@@ -1,9 +1,11 @@
 # EVI_SPEC.md — EVI
 
-> **Documento de arquitectura y especificación técnica del MVP**
-> Versión 1.16 · 7 de noviembre de 2026
-> Proyecto académico — Licenciatura en Informática e Inteligencia de Negocios, UMES
-> Equipo: 3 integrantes · Plazo: 8 semanas · Inversión de infraestructura: ≈ Q300
+> **Documento de arquitectura y especificación técnica**
+> Versión 2.0 · 2 de diciembre de 2026
+> Proyecto propio de Kilmer (nació como proyecto académico en UMES)
+> **Nueva dirección:** EVI pasa de finanzas personales a un **ERP multiempresa** para empresas de rubros distintos: abarrotería, granos básicos, calzado y farmacia.
+> El estudio que guía esa transformación está en [`docs/ERP_ESTUDIO.md`](docs/ERP_ESTUDIO.md).
+> Las secciones 0 a 8 describen el EVI personal que existe hoy; se reemplazan módulo por módulo según ese estudio.
 
 ---
 
@@ -34,9 +36,9 @@ Este documento describe **únicamente** lo que entra en el MVP. Nada fuera de es
 | Metas de ahorro (crear y registrar avance) | Gestión de invitados de un evento |
 | Pantalla de planes con pago manual | Cobro automático de suscripciones |
 
-### Propuestas de cambio al alcance (pendientes del acuerdo del equipo)
+### Propuestas de cambio al alcance
 
-Surgieron en las pruebas del 24/10/2026. **No se construyen hasta que los tres integrantes las aprueben** y se anote la decisión en la bitácora.
+Surgieron en las pruebas del 24/10/2026. Se construyen cuando el dueño del proyecto las aprueba y se anota la decisión en la bitácora.
 
 | Propuesta | Qué resuelve | Diseño elegido |
 |---|---|---|
@@ -220,7 +222,7 @@ Prueba rápida: *¿puedo mover este componente a otro proyecto con otra base de 
 
 ### 2.4 Estándar de comentarios (didáctico)
 
-Este proyecto es material de estudio además de ser un producto. El código se comenta para que otro integrante — o el catedrático — entienda **por qué** existe cada bloque, no solo qué hace.
+Este proyecto es material de estudio además de ser un producto. El código se comenta para que quien lo lea después — otra persona o un agente de IA — entienda **por qué** existe cada bloque, no solo qué hace.
 
 **Cabecera obligatoria en todo archivo:**
 
@@ -256,17 +258,17 @@ const isNearLimit = usage >= BUDGET_ALERT_THRESHOLD;
 
 **Qué NO comentar:** `// incrementa el contador` sobre `count++`. Ese comentario suma ruido y resta legibilidad.
 
-### 2.5 Flujo de trabajo del equipo
+### 2.5 Flujo de trabajo
 
 - Rama `main` siempre desplegable. Nadie hace commit directo a `main`.
 - Una rama por funcionalidad: `feat/registro-movimiento`, `fix/barra-presupuesto`.
-- Todo pull request lo revisa otro integrante. Revisión mínima: ¿cumple las 10 reglas anti-spaghetti?
+- Todo pull request pasa la lista de la plantilla (las 10 reglas anti-spaghetti) y una revisión de código (Claude y/o Codex) antes de unirse.
 - Commits en español con prefijo: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
 - **Herramientas que lo hacen cumplir** (desde v1.2):
   - `CONTRIBUTING.md`: los comandos exactos del flujo, paso a paso.
   - `.github/pull_request_template.md`: cada PR trae la lista de las 10 reglas y la Definición de Terminado.
   - `.github/workflows/ci.yml`: GitHub Actions corre lint, tipos y build en cada PR; si falla, no se une.
-  - Protección de `main` en GitHub: exige PR, 1 aprobación y la verificación en verde.
+  - Protección de `main` en GitHub: exige PR y la verificación en verde.
   - `.gitattributes`: saltos de línea LF para todos, sin cambios fantasma entre Windows y Mac.
 
 ---
@@ -904,7 +906,7 @@ En la app, cada cuenta inició sesión y vio solo su propio perfil. Los perfiles
 | Cuota gratuita de Gemini agotada | Bajo | La categorización es opcional por diseño | Cubierto por diseño |
 | Capa gratuita de Supabase superada (~500 MB) | Bajo en el MVP | Ocurre cerca de los 500 usuarios activos; para entonces debería haber ingresos | Monitorear |
 | **Sin respaldos automáticos en el plan gratuito** | Medio | `schema.sql` versionado en GitHub reconstruye la base completa | `schema.sql` escrito · falta subirlo a GitHub |
-| 3 personas a 12 h/semana durante 8 semanas | **Alto.** Cuello de botella real | Alcance congelado, roles con dueño único, revisión los viernes | En curso |
+| Una sola persona decide y revisa todo | **Alto.** Cuello de botella real | Construir por fases (docs/ERP_ESTUDIO.md §10), revisión con Claude y Codex, pruebas automáticas | En curso |
 
 ---
 
@@ -919,7 +921,7 @@ Una funcionalidad está lista cuando cumple **todo** lo siguiente:
 - [ ] Dispara los eventos de telemetría que le corresponden
 - [ ] Tiene comentarios de cabecera y de decisión
 - [ ] **Probada con dos usuarios distintos:** el segundo no ve los datos del primero
-- [ ] La revisó otro integrante del equipo
+- [ ] Pasó la revisión de código (lista del PR + Claude/Codex)
 - [ ] Los textos están en español y los montos en formato `Q1,250.00`
 
 ---
@@ -948,7 +950,8 @@ Una funcionalidad está lista cuando cumple **todo** lo siguiente:
 | 2026-10-31 | 1.14 | Guía de marca "Mayúsculas con estilo": logotipo de trazo continuo e isotipo de flujo (landing con isotipo, acceso con descriptor "EVENTOS Y DINERO", ícono de la pestaña), tipografía Outfit y textos en grises cálidos |
 | 2026-11-07 | 1.15 | App responsiva: celular (también acostado), tablet y PC. Barra lateral en PC, páginas en columnas, hojas y flujos paso a paso como ventana centrada desde tablet |
 | 2026-11-07 | 1.16 | Teclado físico en PC: montos, calculadora, categorías, cuentas, Enter y Esc en todos los formularios y ventanas, y foco dentro de las ventanas |
+| 2026-12-02 | 2.0 | **Nueva dirección:** EVI es proyecto propio y se transforma en un ERP multiempresa (abarrotería, granos básicos, calzado y farmacia). Se quitan las reglas de equipo de 3 integrantes (aprobaciones, revisor obligatorio). Estudio por módulos, fallas encontradas y plan por fases en `docs/ERP_ESTUDIO.md` |
 
 ---
 
-*Documento vivo. Toda modificación al alcance congelado requiere acuerdo de los tres integrantes y queda registrada en la bitácora.*
+*Documento vivo. Toda modificación al alcance la decide el dueño del proyecto y queda registrada en la bitácora.*

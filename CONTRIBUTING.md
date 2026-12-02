@@ -6,14 +6,14 @@ Guía práctica del flujo de §2.5 de `EVI_SPEC.md`. Si algo aquí contradice al
 
 - **`main` siempre funciona.** Nadie hace commit directo a `main`: todo entra por pull request (PR).
 - **Una rama por funcionalidad:** `feat/registro-movimiento`, `fix/barra-presupuesto`, `docs/...`, `refactor/...`, `chore/...`.
-- **Todo PR lo revisa otro integrante** antes de unirlo. Revisión mínima: la lista de la plantilla del PR (las 10 reglas anti-spaghetti).
+- **Todo PR se revisa** antes de unirlo: la lista de la plantilla del PR (las 10 reglas anti-spaghetti) y una revisión de código con Claude y/o Codex.
 - **La verificación automática tiene que estar en verde** (lint, tipos y build). Si falla, no se une.
 - **Commits en español con prefijo:** `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
-- **`.env.local` nunca se sube.** Cada integrante tiene el suyo (copia de `.env.example`).
+- **`.env.local` nunca se sube.** Cada computadora tiene el suyo (copia de `.env.example`).
 
 ---
 
-## Primera vez (cada integrante, una sola vez)
+## Primera vez (en cada computadora, una sola vez)
 
 1. Instalar [Git](https://git-scm.com/download/win) y [Node.js LTS](https://nodejs.org).
 2. Decirle a Git quién sos (aparece en cada commit):
@@ -31,7 +31,7 @@ Guía práctica del flujo de §2.5 de `EVI_SPEC.md`. Si algo aquí contradice al
    npm install
    ```
 
-4. Crear `.env.local` copiando `.env.example` y pedir los valores al equipo **por un medio privado** (nunca por el grupo de WhatsApp ni en el repositorio).
+4. Crear `.env.local` copiando `.env.example` y llenar los valores desde el panel de Supabase. Si alguien más los necesita, se pasan **por un medio privado** (nunca por WhatsApp ni en el repositorio).
 5. Probar: `npm run dev` y abrir http://localhost:3000.
 
 ---
@@ -58,8 +58,8 @@ npx tsc --noEmit
 git push -u origin feat/nombre-corto
 ```
 
-6. GitHub muestra el botón **"Compare & pull request"**. Abrí el PR, llená la plantilla y asigná a otro integrante como revisor.
-7. Cuando el revisor apruebe y la verificación esté en verde: **"Squash and merge"**.
+6. GitHub muestra el botón **"Compare & pull request"**. Abrí el PR y llená la plantilla.
+7. Cuando la revisión esté hecha y la verificación esté en verde: **"Squash and merge"**.
 8. Borrar la rama en GitHub (botón que aparece después del merge) y en tu compu:
 
    ```bash
