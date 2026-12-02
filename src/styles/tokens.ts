@@ -32,6 +32,9 @@ export const marca = {
   gold: '#FFD166',
   noche: '#1A1035',
   mutedFaint: '#A49CC4',
+  // ERP (docs/ERP_APP.md): visual básico en gris, blanco y negro.
+  carbon: '#18181B',
+  carbonSoft: '#27272A',
 } as const;
 
 export const colors = {
@@ -46,6 +49,8 @@ export const colors = {
   surface: tema('superficie'),
   // Siempre oscuro, en ambos modos (pantalla de la calculadora).
   noche: marca.noche,
+  // Barra del ERP: negro neutro, igual en claro y oscuro.
+  carbon: { DEFAULT: marca.carbon, soft: marca.carbonSoft },
   muted: { DEFAULT: tema('muted'), soft: tema('muted-soft'), faint: tema('muted-faint') },
   line: tema('line'),
   track: tema('track'),

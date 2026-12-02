@@ -8,12 +8,10 @@
  *            en snake_case. authService los traduce a estos dos tipos
  *            mínimos, que son lo único que la interfaz necesita.
  *
- * DEPENDE DE: types/database.ts
+ * DEPENDE DE: (nada)
  * USADO EN:   services/authService.ts, hooks/useAuth.ts
  * ---------------------------------------------------------------
  */
-import type { PlanName } from './database';
-
 export interface AuthUser {
   id: string;
   email: string;
@@ -22,5 +20,6 @@ export interface AuthUser {
 export interface Profile {
   id: string;
   fullName: string;
-  plan: PlanName;
+  // El Dueño ve todas las empresas y crea las nuevas (supabase/erp/13).
+  esDueno: boolean;
 }

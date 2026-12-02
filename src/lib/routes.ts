@@ -14,7 +14,10 @@
  * ---------------------------------------------------------------
  */
 
-export const RUTA_INICIO = '/inicio';
+// Inicio del ERP (docs/ERP_APP.md). /inicio de EVI personal queda fuera
+// de la navegación hasta borrarse en la fase 8.
+export const RUTA_INICIO = '/panel';
+export const RUTA_INICIO_PERSONAL = '/inicio';
 export const RUTA_LOGIN = '/login';
 export const RUTA_REGISTRO = '/registro';
 export const RUTA_RECUPERAR = '/recuperar';
@@ -25,8 +28,19 @@ export const RUTA_POR_COBRAR = '/por-cobrar';
 export const RUTA_CUENTAS = '/cuentas';
 export const RUTA_METAS = '/metas';
 
+// Módulos del ERP.
+export const RUTA_VENDER = '/vender';
+export const RUTA_CAJA = '/caja';
+export const RUTA_PRODUCTOS = '/productos';
+export const RUTA_INVENTARIO = '/inventario';
+export const RUTA_COMPRAS = '/compras';
+export const RUTA_CLIENTES = '/clientes';
+export const RUTA_PENDIENTES = '/pendientes';
+export const RUTA_REPORTES_ERP = '/reportes-erp';
+const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP];
+
 // Carpetas de app/(dashboard) definidas en §2.3.
-export const RUTAS_PROTEGIDAS = [RUTA_INICIO, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR, RUTA_CUENTAS, RUTA_METAS];
+export const RUTAS_PROTEGIDAS = [...RUTAS_ERP, RUTA_INICIO_PERSONAL, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR, RUTA_CUENTAS, RUTA_METAS];
 
 // Quien ya tiene sesión no necesita ver estas: se le manda a /inicio.
 export const RUTAS_DE_AUTH = [RUTA_LOGIN, RUTA_REGISTRO, RUTA_RECUPERAR];

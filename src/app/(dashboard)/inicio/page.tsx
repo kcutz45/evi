@@ -62,7 +62,7 @@ export default function InicioPage() {
   return (
     <PageContainer floatingAction={<AddMovementButton onClick={registro.abrir} />}>
       <Header eyebrow={saludoGT()} title={nombre || 'qué gusto verte'}
-        action={<UserMenu nombre={nombre} plan={perfil?.plan ?? null} onLogout={cerrarSesion} />} />
+        action={<UserMenu nombre={nombre} plan={null} onLogout={cerrarSesion} />} />
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div>
           <BalanceSection monthLabel={nombreDelMes(resumen.inicioDeMes)} {...resumen.data}
