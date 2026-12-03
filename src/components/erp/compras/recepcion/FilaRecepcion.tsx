@@ -1,0 +1,115 @@
+/**
+ * FilaRecepcion.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Un producto pagado que llegó: presentación, cuántas, costo
+ *            de cada una y subtotal; lote si lo pide; y debajo lo que
+ *            vino de bonificación por él.
+ *
+ * POR QUÉ EXISTE: Se recibe como dice el envío: "100 fardos a Q88". Solo
+ *            la línea en la que se trabaja va abierta (en PC en columnas,
+ *            cada campo con su etiqueta); las demás se cierran como
+ *            ticket (TicketRecepcion).
+ *
+ * USADO EN:   components/erp/compras/recepcion/PasosFinRecepcion.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { ChevronUp, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { costoPorBase } from '@/lib/inventarioInicial';
+import { presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
+import type { Producto } from '@/types/catalogo';
+import type { Bonificacion, LineaRecepcion } from '@/types/compras';
+import { CAMPO } from '../../inventario/CampoFila';
+import { BonificacionesLinea } from './BonificacionesLinea';
+import { CamposLote } from './CamposLote';
+import { TicketRecepcion } from './TicketRecepcion';
+
+// Producto | Presentación | Cantidad | Costo de cada una | Subtotal | quitar
+const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_6.5rem_9rem_7rem_2.25rem]';
+
+interface FilaRecepcionProps {
+  linea: LineaRecepcion;
+  producto: Producto;
+  productos: Producto[];
+  falta: string | null;
+  avisos: string[];
+  // Solo la línea en la que se trabaja va abierta; las demás, como ticket.
+  abierta: boolean;
+  onAbrir: () => void;
+  onCerrar: () => void;
+  onCambiar: (cambio: Partial<LineaRecepcion>) => void;
+  onQuitar: () => void;
+  onAgregarBonificacion: (p: Producto, presentacionId?: string) => void;
+  onCambiarBonificacion: (claveB: string, cambio: Partial<Bonificacion>) => void;
+  onQuitarBonificacion: (claveB: string) => void;
+}
+
+// La etiqueta va arriba de cada campo: solo la línea abierta los muestra.
+function Celda({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1">
+      <span className="text-[11px] font-bold uppercase tracking-wide text-muted">{etiqueta}</span>
+      {children}
+    </label>
+  );
+}
+
+function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea' | 'producto' | 'onCambiar'>) {
+  const pres = presentacionDe(linea, producto)?.nombre.toLowerCase() ?? 'unidad';
+  return (
+    <>
+      <Celda etiqueta="Presentación">
+        <select value={linea.presentacionId} onChange={(e) => onCambiar({ presentacionId: e.target.value })} className={CAMPO}>
+          {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
+        </select>
+      </Celda>
+      <Celda etiqueta="Cantidad"><input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} /></Celda>
+      <Celda etiqueta={`Costo por ${pres}`}>
+        <input inputMode="decimal" value={linea.costo} onChange={(e) => onCambiar({ costo: e.target.value })} placeholder={`Q por ${pres}`} aria-label={`Costo por ${pres}`} className={CAMPO} />
+      </Celda>
+    </>
+  );
+}
+
+// Lote (si vence) y bonificación, uno al lado del otro mientras están cerrados.
+function Extras(props: FilaRecepcionProps) {
+  const { linea, producto } = props;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {producto.vence && <CamposLote lote={linea.lote} vence={linea.vence} onCambiar={props.onCambiar} />}
+      <BonificacionesLinea linea={linea} producto={producto} productos={props.productos} onAgregar={props.onAgregarBonificacion}
+        onCambiar={props.onCambiarBonificacion} onQuitar={props.onQuitarBonificacion} />
+    </div>
+  );
+}
+
+export function FilaRecepcion(props: FilaRecepcionProps) {
+  const { linea, producto, falta, avisos, onCambiar } = props;
+  if (!props.abierta) return <TicketRecepcion linea={linea} producto={producto} falta={falta} onAbrir={props.onAbrir} />;
+  const quitar = <button type="button" onClick={props.onQuitar} aria-label={`Quitar ${producto.nombre}`}
+    className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark"><X size={18} aria-hidden /></button>;
+  const porBase = costoPorBase(linea, producto);
+  return (
+    <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
+      <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
+        <div className="col-span-2 flex items-center justify-between gap-2 lg:col-span-1 lg:h-11">
+          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-extrabold leading-tight hover:text-primary">
+            <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
+          </button>
+          <span className="lg:hidden">{quitar}</span>
+        </div>
+        <Campos linea={linea} producto={producto} onCambiar={onCambiar} />
+        <p className="flex h-11 items-center justify-end text-lg font-black">{formatCurrency(subtotalRecepcion(linea))}</p>
+        <span className="hidden h-11 items-center lg:flex">{quitar}</span>
+      </div>
+      {porBase && <p className="text-xs font-bold text-muted lg:text-right">{porBase}</p>}
+      <Extras {...props} />
+      {avisos.map((a) => <p key={a} className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-ink">{a}</p>)}
+      {falta && <p className="text-xs font-bold text-gold-dark">{falta}</p>}
+    </li>
+  );
+}

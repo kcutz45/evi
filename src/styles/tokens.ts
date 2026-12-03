@@ -49,6 +49,9 @@ export const colors = {
   surface: tema('superficie'),
   // Siempre oscuro, en ambos modos (pantalla de la calculadora).
   noche: marca.noche,
+  // Botones principales y lo elegido en el ERP: negro en claro y casi
+  // blanco en oscuro, para que nunca se pierda sobre el fondo.
+  fuerte: { DEFAULT: tema('fuerte'), soft: tema('fuerte-soft'), ink: tema('fuerte-ink') },
   // Barra del ERP: negro neutro, igual en claro y oscuro.
   carbon: { DEFAULT: marca.carbon, soft: marca.carbonSoft },
   muted: { DEFAULT: tema('muted'), soft: tema('muted-soft'), faint: tema('muted-faint') },

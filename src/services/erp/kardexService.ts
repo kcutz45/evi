@@ -1,0 +1,70 @@
+/**
+ * kardexService.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Leer los últimos movimientos de un producto (stock_moves)
+ *            con el nombre de cada ubicación, documento y lote.
+ *
+ * POR QUÉ EXISTE: Única capa que lee el Kardex. stock_moves guarda ids;
+ *            aquí se cambian por "Tienda", "Merma ME-000002" o "L2412"
+ *            para que la pantalla solo pinte.
+ *
+ * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/kardex.ts
+ * USADO EN:   hooks/useKardex.ts
+ * ---------------------------------------------------------------
+ */
+import { MAX_KARDEX } from '@/lib/constants';
+import { mensajeErp } from '@/lib/erpErrores';
+import { nombreDocumento } from '@/lib/kardex';
+import { supabaseErp } from '@/lib/supabaseErp';
+import type { MovimientoKardex, StockMoveRow } from '@/types/kardex';
+
+function falla(error: unknown): never {
+  throw new Error(mensajeErp(error, 'No pudimos cargar los movimientos.'), { cause: error });
+}
+
+const unicos = (ids: (string | null)[]) => [...new Set(ids.filter((x): x is string => !!x))];
+
+// Los ids de cada tipo de documento, para pedir solo esos.
+function idsPorTipo(movs: StockMoveRow[], tipos: string[]) {
+  return unicos(movs.filter((m) => tipos.includes(m.document_type)).map((m) => m.document_id));
+}
+
+async function nombres(companyId: string, movs: StockMoveRow[]) {
+  const [ubicaciones, docs, ventas, compras, lotes] = await Promise.all([
+    supabaseErp.from('locations').select('id, name').eq('company_id', companyId),
+    supabaseErp.from('inventory_documents').select('id, kind, number, reason').in('id', idsPorTipo(movs, ['inventory'])),
+    supabaseErp.from('sales').select('id, number').in('id', idsPorTipo(movs, ['sale', 'sale_void'])),
+    supabaseErp.from('purchase_receipts').select('id, number').in('id', idsPorTipo(movs, ['receipt'])),
+    supabaseErp.from('lots').select('id, code').in('id', unicos(movs.map((m) => m.lot_id))),
+  ]);
+  const error = ubicaciones.error ?? docs.error ?? ventas.error ?? compras.error ?? lotes.error;
+  if (error) falla(error);
+  return {
+    ubicacion: new Map((ubicaciones.data ?? []).map((u) => [u.id, u.name])),
+    doc: new Map((docs.data ?? []).map((d) => [d.id, d])),
+    numero: new Map([...(ventas.data ?? []), ...(compras.data ?? [])].map((d) => [d.id, d.number])),
+    lote: new Map((lotes.data ?? []).map((l) => [l.id, l.code])),
+  };
+}
+
+// Del más nuevo al más viejo, hasta MAX_KARDEX.
+export async function listarKardex(companyId: string, variantId: string): Promise<MovimientoKardex[]> {
+  const { data, error } = await supabaseErp.from('stock_moves')
+    .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, unit_cost, document_type, document_id, moved_at, note')
+    .eq('company_id', companyId).eq('variant_id', variantId).order('id', { ascending: false }).limit(MAX_KARDEX);
+  if (error) falla(error);
+  const movs = data ?? [];
+  if (movs.length === 0) return [];
+  const n = await nombres(companyId, movs);
+  return movs.map((m) => {
+    const doc = n.doc.get(m.document_id);
+    return {
+      id: m.id, fecha: m.moved_at, cantidad: Number(m.quantity), costo: Number(m.unit_cost),
+      documento: doc ? nombreDocumento(doc.kind, doc.number) : nombreDocumento(m.document_type, n.numero.get(m.document_id) ?? null),
+      deId: m.from_location_id, de: n.ubicacion.get(m.from_location_id) ?? '—',
+      aId: m.to_location_id, a: n.ubicacion.get(m.to_location_id) ?? '—',
+      lote: m.lot_id ? n.lote.get(m.lot_id) ?? null : null,
+      nota: m.note ?? doc?.reason ?? null,
+    };
+  });
+}

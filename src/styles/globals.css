@@ -30,6 +30,10 @@
     --c-closed: 239 235 250;       /* #EFEBFA */
     --c-closed-ink: 75 67 112;     /* #4B4370 */
     --c-closed-badge: 220 213 240; /* #DCD5F0 */
+    /* "Fuerte" del ERP: botón principal y opción elegida. */
+    --c-fuerte: 24 24 27;          /* #18181B */
+    --c-fuerte-soft: 39 39 42;     /* #27272A */
+    --c-fuerte-ink: 255 255 255;
     color-scheme: light;
   }
 
@@ -51,6 +55,10 @@
     --c-closed: 31 20 64;          /* #1F1440 */
     --c-closed-ink: 196 174 255;   /* #C4AEFF */
     --c-closed-badge: 46 34 88;    /* #2E2258 */
+    /* En oscuro se invierte: claro con texto oscuro (el negro se perdía). */
+    --c-fuerte: 245 242 255;       /* #F5F2FF */
+    --c-fuerte-soft: 220 213 240;  /* #DCD5F0 */
+    --c-fuerte-ink: 18 11 36;      /* #120B24 */
     color-scheme: dark;
   }
 
@@ -102,4 +110,42 @@
     mask: radial-gradient(circle 12px at 0 var(--muesca, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
       radial-gradient(circle 12px at 100% var(--muesca, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
   }
+}
+
+/* Etiquetas (components/erp/etiquetas): en pantalla la zona de impresión
+   no se ve; al imprimir solo se ve ella. Térmica = una etiqueta de
+   50 × 25 mm por página; hoja = carta con varias. */
+@media screen {
+  .zona-impresion {
+    display: none;
+  }
+}
+
+@media print {
+  body > *:not(.zona-impresion) {
+    display: none !important;
+  }
+
+  .zona-impresion {
+    display: block;
+  }
+}
+
+@page termica {
+  size: 50mm 25mm;
+  margin: 0;
+}
+
+@page hoja {
+  size: letter;
+  margin: 8mm;
+}
+
+.pagina-termica {
+  page: termica;
+  break-after: page;
+}
+
+.pagina-hoja {
+  page: hoja;
 }

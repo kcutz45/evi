@@ -1,14 +1,58 @@
 /**
  * page.tsx (/inventario)
  * ---------------------------------------------------------------
- * PROPÓSITO: Módulo Inventario del ERP. Por ahora dice qué hará y en qué
- *            fase llega (docs/ERP_APP.md); se reemplaza en esa fase.
- * USADO EN:   ruta /inventario
+ * PROPÓSITO: Existencias de la empresa activa: cuánto hay, dónde y
+ *            cuánto vale.
+ *
+ * POR QUÉ EXISTE: Une la empresa, sus permisos y useInventario con la
+ *            pantalla, que solo pinta. Si llega ?listo=inicial|ajuste|
+ *            merma|traslado (después de confirmar) muestra el aviso. Fase 3.
+ *
+ * USADO EN:   ruta /inventario (RUTA_INVENTARIO)
  * ---------------------------------------------------------------
  */
-import { ModuloEnConstruccion } from '@/components/erp/ModuloEnConstruccion';
-import { RUTA_INVENTARIO } from '@/lib/routes';
+'use client';
 
+import { lotesPendientes } from '@/lib/lotes';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useState } from 'react';
+import { AvisoErp } from '@/components/erp/AvisoErp';
+import { ListaInventario } from '@/components/erp/inventario/ListaInventario';
+import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useCategorias } from '@/hooks/useCategorias';
+import { useInventario } from '@/hooks/useInventario';
+import { useVista } from '@/hooks/useVista';
+import { CARGAN_INVENTARIO } from '@/lib/constants';
+import { tiposPermitidos } from '@/lib/movimientoInventario';
+
+const LISTO: Record<string, string> = {
+  inicial: 'Inventario inicial guardado', ajuste: 'Ajuste guardado', merma: 'Merma guardada', traslado: 'Traslado guardado',
+};
+
+function Inventario() {
+  const { activa, esDueno } = useEmpresaActual();
+  const categorias = useCategorias(activa?.id ?? null);
+  const inventario = useInventario(activa?.id ?? null, categorias.data);
+  const [agrupar, setAgrupar] = useState(false);
+  const { vista, elegir } = useVista('inventario', 'cuadricula');
+  const listo = useSearchParams().get('listo');
+  const [aviso, setAviso] = useState<string | null>(listo ? LISTO[listo] ?? 'Guardado' : null);
+  const cerrarAviso = useCallback(() => setAviso(null), []);
+  if (!activa) return null;
+  return (
+    <>
+      <ListaInventario existencias={inventario.filtradas} ubicaciones={inventario.data.ubicaciones} resumen={inventario.resumen}
+        filtro={inventario.filtro} isLoading={inventario.isLoading && inventario.data.productos.length === 0} error={inventario.error}
+        puedeCargar={esDueno || activa.roles.some((r) => CARGAN_INVENTARIO.includes(r))} tipos={tiposPermitidos(esDueno, activa.roles)}
+        hayProductos={inventario.data.existencias.length > 0} onFiltro={inventario.cambiarFiltro} vista={vista} onVista={elegir}
+        categorias={categorias.data} agrupar={agrupar} onAgrupar={setAgrupar} onReintentar={inventario.recargar}
+        pendientes={new Set(lotesPendientes(inventario.data).map((l) => l.id)).size} />
+      <AvisoErp texto={aviso} onCerrar={cerrarAviso} />
+    </>
+  );
+}
+
+// useSearchParams pide un límite de Suspense en Next 14.
 export default function InventarioPage() {
-  return <ModuloEnConstruccion ruta={RUTA_INVENTARIO} />;
+  return <Suspense><Inventario /></Suspense>;
 }

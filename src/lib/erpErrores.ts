@@ -22,24 +22,79 @@ const MENSAJES: Record<string, string> = {
   LOTE_VENCIDO: 'Ese lote ya venció y no se puede vender.',
   LOTE_BLOQUEADO: 'Ese lote está bloqueado y no se puede vender.',
   LOTE_INVALIDO: 'El lote no corresponde a este producto.',
+  LOTE_FECHA_DISTINTA: 'El lote {detalle} ya existe con otra fecha de vencimiento. Revisá la fecha.',
+  MOTIVO_REQUERIDO: 'Escribí el motivo: queda en el historial.',
+  IVA_YA_SEPARADO: 'Esa factura ya tiene su IVA separado.',
+  IVA_NO_APLICA: 'El total es muy pequeño para separarle IVA.',
+  PROVEEDOR_SIN_IVA: 'El proveedor no está como régimen general. Cambialo en Proveedores y volvé a intentar.',
+  DOCUMENTO_VACIO: 'Agregá al menos un producto.',
+  UBICACION_INVALIDA: 'Elegí una ubicación válida (y distinta en un traslado).',
+  LINEA_INVALIDA: 'Hay una cantidad que no es válida.',
   CAJA_CERRADA: 'Abrí la caja antes de vender.',
   CAJA_YA_ABIERTA: 'Esta caja ya tiene un turno abierto.',
   PRECIO_NO_DEFINIDO: 'Ese producto no tiene precio. Pedile al Gerente que lo ponga.',
   TOTAL_NO_COINCIDE: 'Los precios cambiaron. Revisá el total y volvé a confirmar.',
   PAGO_INCOMPLETO: 'Falta cobrar parte del total.',
   CREDITO_SIN_CLIENTE: 'Para dar crédito elegí un cliente con NIT.',
-  REQUIERE_AUTORIZACION: 'Esto necesita autorización. Pedila y esperá la respuesta.',
+  REQUIERE_AUTORIZACION: 'Esto pasa del límite de tu rol. Por ahora lo tiene que hacer el Dueño (las autorizaciones llegan pronto).',
   AUTORIZACION_NO_COINCIDE: 'La venta cambió después de autorizarse. Pedí una autorización nueva.',
   FUERA_DE_TU_LIMITE: 'Esto pasa tu límite. Le toca al Dueño autorizarlo.',
   NO_PUEDE_AUTORIZARSE: 'No podés autorizar algo que vos mismo pediste.',
   PERIODO_CERRADO: 'Ese mes ya está cerrado.',
+  PERIODO_INVALIDO: 'Ese mes no existe ({detalle}).',
   CLAVE_REUTILIZADA: 'Este formulario ya se envió con otros datos. Abrilo de nuevo.',
+  PROVEEDOR_INVALIDO: 'Ese proveedor no existe o está archivado.',
+  LOTE_YA_COMPLETO: 'Ese lote ya tiene código ({detalle}).',
+  LOTE_REPETIDO: 'El lote {detalle} ya existe en este producto. Revisá el código.',
+  RECEPCION_VACIA: 'Agregá al menos un producto que llegó.',
   FACTURA_DUPLICADA: 'Esa factura del proveedor ya está registrada.',
+  TOTALES_NO_CUADRAN: 'Los montos de la factura no cuadran. Revisá el total y el descuento.',
+  FACTURA_SIN_RECEPCION: 'Elegí la recepción de esta compra.',
+  RECEPCION_INVALIDA: 'Una de las recepciones no es de este proveedor o ya no está confirmada.',
+  RECEPCION_YA_FACTURADA: 'Esa recepción ya tiene su compra registrada. Volvé a cargar la pantalla.',
+  // 21_compra_simple.sql y pagos (11).
+  DOCUMENTO_INVALIDO: 'Falta el número del documento o ya no existe.',
+  DOCUMENTO_YA_COMPLETO: 'Ese documento ya tiene número ({detalle}).',
+  PAGO_INVALIDO: 'Revisá el monto del pago.',
+  ABONO_INVALIDO: 'Ese pago es mayor a lo que se debe. Volvé a cargar la pantalla.',
+  ABONOS_MAYORES_AL_PAGO: 'Lo repartido es mayor al pago.',
+  BOLETA_DUPLICADA: 'Esa boleta o referencia ya se registró en esa cuenta.',
+  CUENTA_DINERO_INVALIDA: 'Esa cuenta de dinero no existe o está archivada.',
+  CUENTA_INVALIDA: 'Revisá la cuenta: {detalle}.',
+  CUENTA_DUPLICADA: 'Ya tenés una cuenta llamada «{detalle}».',
+  MOVIMIENTO_INVALIDO: 'Revisá el movimiento: {detalle}.',
+  SALDO_INSUFICIENTE: 'En {detalle} no hay tanto dinero según EVI. Revisá el monto o corregí el saldo primero.',
   UBICACION_NO_VENDIBLE: 'Desde esa ubicación no se vende.',
+  // Catálogo (14_rpc_catalogo.sql). {detalle} = lo que manda el servidor.
+  CODIGO_EN_USO: 'Ese código de barras ya es de «{detalle}».',
+  UNIDAD_INVALIDA: 'Esa unidad no va con este tipo de producto.',
+  SIN_PRESENTACIONES: 'Agregá al menos una presentación.',
+  TIPO_NO_DISPONIBLE: 'Ese tipo de producto todavía no se puede crear.',
+  CATEGORIA_INVALIDA: 'Esa categoría no existe o está archivada.',
+  // Categorías (17_rpc_categorias.sql).
+  CATEGORIA_REPETIDA: 'Ya hay una categoría «{detalle}» en ese lugar.',
+  CATEGORIA_NIVEL: 'Solo hay dos niveles: categoría y subcategoría.',
+  CATEGORIA_ARCHIVADA: 'Primero recuperá la categoría «{detalle}».',
+  PRODUCTO_INVALIDO: 'Ese producto no es de esta empresa.',
+  // Códigos y etiquetas (18_rpc_codigos_etiquetas.sql).
+  CODIGO_INVALIDO: 'Ese código no se puede usar: solo letras sin tilde, números y signos comunes (4 a 64).',
+  SIN_ETIQUETAS: 'Agregá al menos una etiqueta.',
+  ETIQUETAS_INVALIDAS: 'Revisá las etiquetas: de 1 a 500 por código, y que el código siga vigente.',
+  PRECIO_INVALIDO: 'Revisá las cantidades y los precios: no pueden ser negativos ni quedar vacíos.',
+  // Precios y listas (16_rpc_precios.sql).
+  LISTA_INVALIDA: 'Esa lista de precios no existe o está archivada.',
+  LISTA_REPETIDA: 'Ya hay una lista que se llama «{detalle}».',
+  LISTA_PRINCIPAL: 'La lista principal no se puede archivar.',
+  NOMBRE_REQUERIDO: 'Escribí un nombre.',
+  PRESENTACION_INVALIDA: 'Esa presentación ya no existe.',
+  ESCALAS_INVALIDAS: 'Hay demasiadas escalas para esta presentación.',
+  ESCALA_REPETIDA: 'Hay dos precios para la misma cantidad.',
+  ESCALA_SIN_BASE: 'La lista principal necesita el precio “desde 1”.',
+  PRECIO_BAJO_COSTO: 'Q{detalle} queda por debajo del costo. Eso es una liquidación y necesita autorización.',
 };
 
 const GENERAL = 'No se pudo completar. Intentá de nuevo.';
-const CODIGO = /^([A-Z_]{3,}):/;
+const CODIGO = /^([A-Z_]{3,}):\s*([\s\S]*)$/;
 
 // Si no hay internet, supabase-js lanza TypeError("Failed to fetch").
 function esSinConexion(err: unknown): boolean {
@@ -58,8 +113,17 @@ export function codigoErp(err: unknown): string | null {
   return CODIGO.exec(textoDe(err))?.[1] ?? null;
 }
 
+// PGRST202: la app llama a una función que la base todavía no tiene
+// (falta correr un archivo de supabase/erp en el SQL Editor).
+function esFuncionFaltante(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === 'PGRST202';
+}
+
 export function mensajeErp(err: unknown, porDefecto = GENERAL): string {
   if (esSinConexion(err)) return 'Sin conexión. Revisá el internet y volvé a intentar.';
+  if (esFuncionFaltante(err)) return 'La base de datos no está al día: falta correr un archivo SQL en Supabase.';
   const codigo = codigoErp(err);
-  return (codigo && MENSAJES[codigo]) || porDefecto;
+  const plantilla = codigo ? MENSAJES[codigo] : undefined;
+  if (!plantilla) return porDefecto;
+  return plantilla.replace('{detalle}', CODIGO.exec(textoDe(err))?.[2]?.trim() ?? '');
 }

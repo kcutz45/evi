@@ -1,0 +1,135 @@
+/**
+ * productoSchema.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Reglas de cada paso de "Nuevo producto" y la conversión
+ *            del formulario (todo texto) al NuevoProducto que va a la RPC.
+ *
+ * POR QUÉ EXISTE: El asistente valida paso por paso (no deja seguir con
+ *            un error) y el servidor vuelve a validar. Aquí viven los
+ *            mensajes en voseo, una sola vez.
+ *
+ * DEPENDE DE: zod, lib/formatCurrency.ts, types/catalogo.ts
+ * USADO EN:   hooks/useNuevoProducto.ts
+ * ---------------------------------------------------------------
+ */
+import { z } from 'zod';
+import { leerMonto } from './formatCurrency';
+import { TIPOS_PRODUCTO, type NuevoProducto, type TipoProducto } from '@/types/catalogo';
+
+export interface FormaProducto {
+  tipo: TipoProducto | '';
+  nombre: string;
+  marca: string;
+  // id de categories; '' = sin categoría.
+  categoria: string;
+  unidad: string;
+  sku: string;
+  minimo: string;
+  vence: boolean;
+  principioActivo: string;
+  concentracion: string;
+  forma: string;
+  laboratorio: string;
+  registro: string;
+  receta: boolean;
+}
+
+export interface FilaPresentacion {
+  clave: string;
+  nombre: string;
+  factor: string;
+  codigo: string;
+  precio: string;
+}
+
+export type Errores = Record<string, string>;
+
+const numero = (texto: string) => Number(texto.replace(/,/g, '').trim());
+
+const queEsSchema = z.object({
+  tipo: z.enum(TIPOS_PRODUCTO, { errorMap: () => ({ message: 'Elegí cómo se vende.' }) }),
+  nombre: z.string().trim().min(2, 'Escribí el nombre.').max(120, 'Máximo 120 letras.'),
+  unidad: z.string().min(1, 'Elegí la unidad.'),
+  sku: z.string().trim().max(40, 'Máximo 40 letras.').regex(/^[A-Za-z0-9-]*$/, 'Solo letras, números y guion.'),
+  minimo: z.string().refine((t) => t.trim() === '' || numero(t) >= 0, 'Escribí un número (0 o más).'),
+});
+
+const filaSchema = z.object({
+  nombre: z.string().trim().min(1, 'Nombre de la presentación.').max(40, 'Máximo 40 letras.'),
+  factor: z.string().refine((t) => numero(t) > 0, '¿Cuántas trae? Mayor que 0.'),
+  codigo: z.string().trim().refine((t) => t === '' || /^[A-Za-z0-9-]{4,64}$/.test(t), 'Código de 4 a 64 letras o números.'),
+});
+
+function erroresDe(resultado: z.SafeParseReturnType<unknown, unknown>, prefijo = ''): Errores {
+  if (resultado.success) return {};
+  const salida: Errores = {};
+  resultado.error.issues.forEach((i) => {
+    const campo = `${prefijo}${String(i.path[0])}`;
+    salida[campo] ??= i.message;
+  });
+  return salida;
+}
+
+export function erroresQueEs(forma: FormaProducto): Errores {
+  return erroresDe(queEsSchema.safeParse(forma));
+}
+
+// El mismo código en dos presentaciones del producto también es error.
+export function erroresPresentaciones(filas: FilaPresentacion[]): Errores {
+  const salida: Errores = {};
+  const vistos = new Set<string>();
+  const nombres = new Set<string>();
+  filas.forEach((f) => {
+    Object.assign(salida, erroresDe(filaSchema.safeParse(f), `${f.clave}.`));
+    const codigo = f.codigo.trim().toUpperCase();
+    if (codigo && vistos.has(codigo)) salida[`${f.clave}.codigo`] = 'Ese código ya está en otra presentación.';
+    if (codigo) vistos.add(codigo);
+    const nombre = f.nombre.trim().toLowerCase();
+    if (nombre && nombres.has(nombre)) salida[`${f.clave}.nombre`] = 'Ya hay una presentación con ese nombre.';
+    nombres.add(nombre);
+  });
+  if (filas.length === 0) salida.filas = 'Agregá al menos una presentación.';
+  return salida;
+}
+
+export function erroresPrecios(filas: FilaPresentacion[]): Errores {
+  const salida: Errores = {};
+  filas.forEach((f) => {
+    if (f.precio.trim() !== '' && leerMonto(f.precio) === null) salida[`${f.clave}.precio`] = 'Monto no válido.';
+  });
+  return salida;
+}
+
+const opcional = (t: string) => (t.trim() === '' ? undefined : t.trim());
+
+function farmaciaDe(forma: FormaProducto): NuevoProducto['farmacia'] {
+  if (forma.tipo !== 'medicamento') return undefined;
+  return {
+    principioActivo: opcional(forma.principioActivo),
+    concentracion: opcional(forma.concentracion),
+    forma: opcional(forma.forma),
+    laboratorio: opcional(forma.laboratorio),
+    registroSanitario: opcional(forma.registro),
+    receta: forma.receta,
+  };
+}
+
+export function aNuevoProducto(forma: FormaProducto, filas: FilaPresentacion[], conPrecios: boolean): NuevoProducto {
+  return {
+    tipo: forma.tipo as TipoProducto,
+    nombre: forma.nombre.trim(),
+    marca: opcional(forma.marca),
+    categoriaId: opcional(forma.categoria),
+    unidad: forma.unidad,
+    sku: opcional(forma.sku)?.toUpperCase(),
+    minimo: forma.minimo.trim() === '' ? 0 : numero(forma.minimo),
+    controlaVencimiento: forma.tipo === 'medicamento' || forma.vence,
+    farmacia: farmaciaDe(forma),
+    presentaciones: filas.map((f) => ({
+      nombre: f.nombre.trim(),
+      factor: numero(f.factor),
+      codigo: opcional(f.codigo),
+      precio: conPrecios ? (leerMonto(f.precio) ?? undefined) : undefined,
+    })),
+  };
+}

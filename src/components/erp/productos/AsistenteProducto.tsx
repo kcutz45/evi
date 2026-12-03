@@ -1,0 +1,110 @@
+/**
+ * AsistenteProducto.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: "Nuevo producto" completo: riel de pasos a la izquierda
+ *            (arriba en el celular), un paso a la vez a la derecha y la
+ *            barra de acciones fija abajo.
+ *
+ * POR QUÉ EXISTE: docs/ERP_DISENO.md (Transom). Cada paso entra
+ *            deslizándose; al crear, vuelve a la lista con el producto
+ *            resaltado.
+ *
+ * DEPENDE DE: hooks/useNuevoProducto.ts (vía props), lib/productoSchema.ts
+ * USADO EN:   app/(erp)/productos/nuevo/page.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { X } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+import type { useNuevoProducto } from '@/hooks/useNuevoProducto';
+import { nombreUnidad } from '@/lib/catalogo';
+import { nombreCategoria } from '@/lib/categorias';
+import { aNuevoProducto } from '@/lib/productoSchema';
+import { RUTA_PRODUCTOS } from '@/lib/routes';
+import type { UnitRow } from '@/types/catalogo';
+import type { Categoria } from '@/types/categorias';
+import { BarraAccionesPaso } from '../BarraAccionesPaso';
+import { ENTRA_PASO } from '../movimiento';
+import { RielPasos } from '../RielPasos';
+import { PasoPrecios } from './PasoPrecios';
+import { PasoPresentaciones } from './PasoPresentaciones';
+import { PasoQueEs } from './PasoQueEs';
+import { PasoRevisar } from './PasoRevisar';
+import { PASOS_PRODUCTO } from './pasosProducto';
+
+type Asistente = ReturnType<typeof useNuevoProducto>;
+
+interface AsistenteProductoProps {
+  asistente: Asistente;
+  unidades: UnitRow[];
+  categorias: Categoria[];
+  conPrecios: boolean;
+  onCreado: (id: string) => void;
+}
+
+function PasoActual({ asistente: a, unidades, categorias, conPrecios }: Omit<AsistenteProductoProps, 'onCreado'>) {
+  const unidad = nombreUnidad(unidades, a.forma.unidad).toLowerCase();
+  if (a.paso === 0) {
+    return <PasoQueEs forma={a.forma} errores={a.errores} unidades={unidades} categorias={categorias} onTipo={a.elegirTipo}
+      onUnidad={(code) => a.elegirUnidad(code, nombreUnidad(unidades, code))} onCambiar={a.cambiar} onMarcar={a.marcar} />;
+  }
+  if (a.paso === 1) {
+    return <PasoPresentaciones filas={a.filas} errores={a.errores} unidad={unidad} onCambiar={a.cambiarFila} onAgregar={a.agregarFila} onQuitar={a.quitarFila} />;
+  }
+  if (a.paso === 2) return <PasoPrecios filas={a.filas} errores={a.errores} unidad={unidad} conPrecios={conPrecios} onCambiar={a.cambiarFila} />;
+  return <PasoRevisar producto={aNuevoProducto(a.forma, a.filas, conPrecios)} unidad={nombreUnidad(unidades, a.forma.unidad)}
+    categoria={nombreCategoria(categorias, a.forma.categoria)} conPrecios={conPrecios} errorServidor={a.errorServidor} />;
+}
+
+// Cada paso nuevo empieza arriba, no donde quedó el anterior.
+function useArribaAlCambiar(valor: number) {
+  const inicio = useRef<HTMLElement>(null);
+  useEffect(() => {
+    inicio.current?.scrollIntoView({ block: 'start' });
+  }, [valor]);
+  return inicio;
+}
+
+export function AsistenteProducto({ asistente: a, unidades, categorias, conPrecios, onCreado }: AsistenteProductoProps) {
+  const ultimo = a.paso === PASOS_PRODUCTO.length - 1;
+  const inicio = useArribaAlCambiar(a.paso);
+  const seguir = async () => {
+    if (!ultimo) return a.seguir();
+    const id = await a.crear();
+    if (id) onCreado(id);
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header ref={inicio} className="flex scroll-mt-5 items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-muted">Productos</p>
+          <h1 className="text-2xl font-black tracking-tight">Nuevo producto</h1>
+        </div>
+        <Link href={RUTA_PRODUCTOS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+          <X size={16} aria-hidden /> Cancelar
+        </Link>
+      </header>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[17rem_1fr]">
+        <aside className="lg:sticky lg:top-0 lg:self-start">
+          <RielPasos pasos={PASOS_PRODUCTO} actual={a.paso} hecho={a.hecho} onIr={a.irA} />
+        </aside>
+        <div className="rounded-card bg-surface px-5 pt-5 ring-1 ring-line md:px-6 md:pt-6">
+          <div key={a.paso} className={ENTRA_PASO}>
+            <PasoActual asistente={a} unidades={unidades} categorias={categorias} conPrecios={conPrecios} />
+          </div>
+          <BarraAccionesPaso
+            textoSeguir={ultimo ? 'Crear producto' : (PASOS_PRODUCTO[a.paso + 1]?.ir ?? 'Seguir')}
+            puedeVolver={a.paso > 0}
+            enviando={a.enviando}
+            nota="Los campos sin “opcional” son obligatorios."
+            onAtras={a.atras}
+            onSeguir={() => void seguir()}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

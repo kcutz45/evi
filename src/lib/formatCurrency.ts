@@ -41,3 +41,14 @@ export function leerMonto(texto: string): number | null {
   if (limpio === '' || !/^\d+(\.\d{0,2})?$/.test(limpio)) return null;
   return Math.round(Number(limpio) * 100) / 100;
 }
+
+// Mientras se escribe: deja solo números y un punto, máximo 2 decimales, y
+// pone las comas de miles ("3000" → "3,000"; "1250.5" → "1,250.5").
+export function escribirMonto(texto: string): string {
+  const limpio = texto.replace(/[^\d.]/g, '');
+  const [entero = '', ...resto] = limpio.split('.');
+  const enteroSinCeros = entero.replace(/^0+(?=\d)/, '');
+  const conComas = enteroSinCeros.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  if (resto.length === 0) return conComas;
+  return `${conComas || '0'}.${resto.join('').slice(0, 2)}`;
+}

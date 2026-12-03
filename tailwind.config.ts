@@ -77,6 +77,16 @@ const config: Config = {
           from: { transform: 'translateX(24px)', opacity: '0' },
           to: { transform: 'translateX(0)', opacity: '1' },
         },
+        // ERP (docs/ERP_DISENO.md): tarjetas que suben en cascada,
+        // diálogos que crecen desde el centro y el aviso de abajo.
+        sube: {
+          from: { transform: 'translateY(8px)', opacity: '0' },
+          to: { transform: 'translateY(0)', opacity: '1' },
+        },
+        crece: {
+          from: { transform: 'scale(0.96)', opacity: '0' },
+          to: { transform: 'scale(1)', opacity: '1' },
+        },
       },
       animation: {
         'sheet-in': 'sheet-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
@@ -86,6 +96,8 @@ const config: Config = {
         pop: 'pop 0.45s cubic-bezier(0.22,1,0.36,1) both',
         'step-in': 'step-in 0.28s cubic-bezier(0.22,1,0.36,1) both',
         flota: 'flota 5s ease-in-out infinite',
+        sube: 'sube 0.28s cubic-bezier(0.22,1,0.36,1) both',
+        crece: 'crece 0.3s cubic-bezier(0.22,1,0.36,1) both',
       },
     },
   },

@@ -1,14 +1,21 @@
 /**
  * page.tsx (/reportes-erp)
  * ---------------------------------------------------------------
- * PROPÓSITO: Módulo ReportesErp del ERP. Por ahora dice qué hará y en qué
- *            fase llega (docs/ERP_APP.md); se reemplaza en esa fase.
- * USADO EN:   ruta /reportes-erp
+ * PROPÓSITO: Reporte para el contador: lo del mes (IVA, libro de
+ *            compras, movimientos, pagos y saldos), listo para mandar.
+ *
+ * POR QUÉ EXISTE: Une la empresa activa con la pantalla, que solo pinta.
+ *
+ * USADO EN:   ruta /reportes-erp (RUTA_REPORTES_ERP)
  * ---------------------------------------------------------------
  */
-import { ModuloEnConstruccion } from '@/components/erp/ModuloEnConstruccion';
-import { RUTA_REPORTES_ERP } from '@/lib/routes';
+'use client';
+
+import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { ReporteContador } from '@/components/erp/reportes/ReporteContador';
 
 export default function ReportesErpPage() {
-  return <ModuloEnConstruccion ruta={RUTA_REPORTES_ERP} />;
+  const { activa } = useEmpresaActual();
+  if (!activa) return null;
+  return <ReporteContador key={activa.id} companyId={activa.id} />;
 }

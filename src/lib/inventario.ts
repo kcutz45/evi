@@ -1,0 +1,83 @@
+/**
+ * inventario.ts (lib)
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Funciones puras del inventario: armar la existencia por
+ *            producto y decirla como la cuenta la tienda ("2 Caja + 3
+ *            Bolsa"). El formulario de inventario inicial vive en
+ *            lib/inventarioInicial.ts.
+ *
+ * POR QUÉ EXISTE: La base guarda todo en unidad base; en la tienda se
+ *            cuenta y se compra por caja. Aquí se traduce en ambos
+ *            sentidos, sin tocar la base ni la pantalla.
+ *
+ * USADO EN:   services/erp/inventarioService.ts, hooks/useInventario*.ts,
+ *             components/erp/inventario/*
+ * ---------------------------------------------------------------
+ */
+import { enPlural } from '@/lib/catalogo';
+import type { Producto } from '@/types/catalogo';
+import type { Existencia, LoteExistencia, LotRow, StockLevelRow, VariantCostRow } from '@/types/inventario';
+
+// Servicios no llevan existencia.
+export const llevaExistencia = (p: Producto) => p.tipo !== 'servicio' && !p.archivado;
+
+// internas: ids de las ubicaciones reales (Tienda, Bodega). Las virtuales
+// (Proveedores, Ajuste…) también tienen filas, pero no son existencia.
+export function armarExistencias(productos: Producto[], internas: Set<string>, niveles: StockLevelRow[],
+  costos: VariantCostRow[], lotes: LotRow[]): Existencia[] {
+  const costo = new Map(costos.map((c) => [c.variant_id, Number(c.avg_cost)]));
+  const venceLote = new Map(lotes.map((l) => [l.id, l.expiry_date]));
+  return productos.filter(llevaExistencia).map((producto) => {
+    const propias = niveles.filter((n) => n.variant_id === producto.variantId && internas.has(n.location_id) && Number(n.quantity) > 0);
+    const porUbicacion: Record<string, number> = {};
+    propias.forEach((n) => { porUbicacion[n.location_id] = (porUbicacion[n.location_id] ?? 0) + Number(n.quantity); });
+    const total = propias.reduce((t, n) => t + Number(n.quantity), 0);
+    const unitario = costo.get(producto.variantId) ?? 0;
+    const fechas = propias.map((n) => (n.lot_id ? venceLote.get(n.lot_id) : null)).filter((f): f is string => Boolean(f)).sort();
+    return {
+      producto, total, porUbicacion, costo: unitario, valor: Math.round(total * unitario * 100) / 100,
+      bajo: producto.minimo > 0 && total < producto.minimo, vence: fechas[0] ?? null,
+    };
+  });
+}
+
+// La unidad base dicha como la conoce la tienda: "Bolsa", no "unidad".
+export function nombreBase(producto: Producto): string {
+  return producto.presentaciones.find((p) => p.factor === 1)?.nombre ?? producto.unidad;
+}
+
+// 51 unidades con caja de 24 → "2 Caja 24 + 3 Unidad". De la más grande a la más chica.
+export function enPresentaciones(cantidad: number, producto: Producto): string {
+  if (cantidad <= 0) return 'Sin existencia';
+  const pres = [...producto.presentaciones].sort((a, b) => b.factor - a.factor);
+  let resto = cantidad;
+  const partes: string[] = [];
+  pres.forEach((p, i) => {
+    const ultima = i === pres.length - 1;
+    const n = ultima ? Math.round((resto / p.factor) * 1000) / 1000 : Math.floor(resto / p.factor);
+    if (n > 0) partes.push(`${n} ${p.nombre}`);
+    resto -= n * p.factor;
+  });
+  return partes.join(' + ') || `${cantidad} ${producto.unidad}`;
+}
+
+// "1 Caja (15 bolsas)": en la tienda se cuenta por la unidad chica.
+export function conBase(cantidad: number, producto: Producto): string {
+  const texto = enPresentaciones(cantidad, producto);
+  const base = nombreBase(producto);
+  if (cantidad <= 0 || texto === `${cantidad} ${base}`) return texto;
+  return `${texto} (${cantidad} ${enPlural(cantidad, base.toLowerCase())})`;
+}
+
+// Lotes con existencia en ubicaciones reales, el que vence primero arriba.
+export function lotesConExistencia(internas: Set<string>, niveles: StockLevelRow[], lotes: LotRow[]): LoteExistencia[] {
+  const porId = new Map(lotes.map((l) => [l.id, l]));
+  return niveles
+    .filter((n) => n.lot_id && internas.has(n.location_id) && Number(n.quantity) > 0)
+    .map((n) => {
+      const l = porId.get(n.lot_id ?? '');
+      return { id: n.lot_id ?? '', variantId: n.variant_id, ubicacionId: n.location_id, codigo: l?.code ?? '?',
+        vence: l?.expiry_date ?? null, cantidad: Number(n.quantity), bloqueado: l?.blocked ?? false };
+    })
+    .sort((a, b) => (a.vence ?? '9999').localeCompare(b.vence ?? '9999'));
+}

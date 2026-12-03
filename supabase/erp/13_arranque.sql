@@ -91,6 +91,11 @@ $$;
 create trigger on_auth_user_created_erp after insert on auth.users
   for each row execute function app.on_new_user();
 
+-- Cuentas que ya existían (proyecto reutilizado): también tienen perfil.
+insert into public.user_profiles (id, full_name)
+select id, coalesce(raw_user_meta_data->>'full_name', '') from auth.users
+on conflict do nothing;
+
 -- Asignar al Dueño. NO se expone a la app: se corre una sola vez desde
 -- el SQL Editor de Supabase (como postgres), con el correo del Dueño.
 -- Así nadie que se registre antes puede adueñarse del sistema.

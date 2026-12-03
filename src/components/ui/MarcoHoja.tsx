@@ -16,6 +16,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useVentana } from '@/hooks/useVentana';
 import { cn } from '@/lib/cn';
 
@@ -31,7 +32,10 @@ interface MarcoHojaProps {
 
 export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqueta, clasePanel, children }: MarcoHojaProps) {
   const panel = useVentana<HTMLDivElement>(onCerrar);
-  return (
+  // Va directo al <body>: si el padre tiene una animación con transform
+  // (los pasos del asistente), un `fixed` quedaría encerrado en ese recuadro.
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div className="hoja-marco">
       <button type="button" tabIndex={-1} aria-label={etiquetaCerrar} onClick={onCerrar}
         className="absolute inset-0 bg-black/60 backdrop-blur-[1.5px]" />
@@ -40,6 +44,7 @@ export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqu
         <div aria-hidden className="mx-auto mb-3.5 h-[5px] w-11 rounded-full bg-line md:hidden" />
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

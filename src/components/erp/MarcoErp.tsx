@@ -15,7 +15,8 @@
  */
 'use client';
 
-import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
@@ -46,6 +47,12 @@ function Contenido({ children }: { children: ReactNode }) {
 function Marco({ children }: { children: ReactNode }) {
   const { empresas, activa, elegir } = useEmpresaActual();
   const { cerrarSesion } = useAuth();
+  // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
+  const principal = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  useEffect(() => {
+    principal.current?.scrollTo({ top: 0 });
+  }, [pathname]);
   const salir = async () => {
     if ((await cerrarSesion()).ok) navegarConRecarga(RUTA_LOGIN);
   };
@@ -54,8 +61,8 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light">
       <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">
+        <main ref={principal} className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
+          <div className="w-full">
             <Contenido>{children}</Contenido>
           </div>
         </main>
