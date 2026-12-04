@@ -1,0 +1,107 @@
+# Base de datos del ERP (EVI 3.0)
+
+Reestructuración completa de la base de datos para pasar de EVI personal a un ERP multiempresa
+(abarrotería, granos, calzado y farmacia). El diseño sale de [`docs/ERP_ESTUDIO.md`](../../docs/ERP_ESTUDIO.md).
+
+> ⚠️ **Decisión del 2 de diciembre de 2026:** el ERP se instala sobre el mismo proyecto de Supabase de
+> EVI personal, **sin respaldo** (sus datos eran de prueba). `00` borra todo lo de `public`, `analytics`
+> y el ERP anterior; las cuentas de `auth.users` se conservan y reciben su perfil en `13`.
+> Para instalar de una vez, juntá `begin;` + 00…13 + `commit;` en un solo script: si algo falla, no
+> queda nada a medias. Se puede volver a correr y deja la base limpia otra vez.
+
+## Orden de aplicación
+
+En el SQL Editor de Supabase, un archivo a la vez y en este orden:
+
+| # | Archivo | Qué crea |
+|---|---|---|
+| 00 | `00_reset_evi_personal.sql` | **Destructivo.** Borra todo `public` (tablas, vistas, funciones, tipos), `analytics`, `app` y el rol `looker_readonly` |
+| 01 | `01_base.sql` | Empresas, perfiles, roles, membresías, límites, periodos, numeración, bitácora, autorizaciones, claves de intento |
+| 02 | `02_catalogo.sql` | Unidades, categorías, productos (6 tipos), variantes, presentaciones versionadas, códigos de barras, cajas surtidas |
+| 03 | `03_inventario.sql` | Ubicaciones, lotes, existencias, Kardex, costos (promedio y PEPS), cajas abiertas, ajustes, conteos |
+| 04 | `04_terceros_precios.sql` | Clientes, proveedores, listas de precios con escalas, promociones, cupones |
+| 05 | `05_dinero.sql` | Plan de cuentas, cuentas de dinero, libro de partida doble, cajas y turnos, arqueos |
+| 06 | `06_compras.sql` | Órdenes, recepciones, facturas de proveedor, notas de crédito, pagos y abonos |
+| 07 | `07_ventas.sql` | Ventas con 4 estados, líneas, componentes de caja surtida, venta dividida, recetas, devoluciones |
+| 08 | `08_operacion.sql` | Jornadas de granos, liquidación, reglas de venta dividida, entre empresas, gastos, FEL, alertas y destrucción |
+| 09 | `09_motor.sql` | Funciones internas: permisos, límites, numeración, idempotencia, autorizaciones, Kardex, libro |
+| 10 | `10_rpc_ventas_caja.sql` | RPC: confirmar y anular venta, abrir, cerrar y cuadrar caja, movimientos de efectivo |
+| 11 | `11_rpc_compras_inventario.sql` | RPC: recepción, factura de proveedor, pagos y cobros, inventario, autorizaciones, administración |
+| 12 | `12_seguridad.sql` | RLS en todas las tablas, permisos por columna, sin DELETE |
+| 13 | `13_arranque.sql` | Roles, permisos, unidades, creación de empresa lista para vender |
+| 14 | `14_rpc_catalogo.sql` | RPC `create_product`: producto, variante, presentaciones, códigos y precio, todo o nada |
+| 15 | `15_unidades.sql` | Catálogo de unidades para todo giro: conteo, peso, volumen, largo, área y tiempo, con orden |
+| 16 | `16_rpc_precios.sql` | RPC `set_prices` (escalas por lista, con historia) y `save_price_list` (listas Público, Mayorista…) |
+| 17 | `17_rpc_categorias.sql` | RPC `save_category` (dos niveles, sin repetir, archivar en cascada) y `set_product_category` |
+| 18 | `18_rpc_codigos_etiquetas.sql` | RPC `add_barcode` (del fabricante o interno EV000001), `remove_barcode` (cierra con fecha) y `record_labels` |
+| 19 | `19_rpc_lotes_pendientes.sql` | RPC `complete_lot`: anotar después el código y el vencimiento de un lote que entró pendiente (PEND-…) |
+| 20 | `20_proveedor_regimen.sql` | `suppliers.tax_regime`: régimen general o pequeño contribuyente (la recepción se anota con IVA y se guarda sin IVA si es general) |
+| 21 | `21_compra_simple.sql` | Proveedor «sin factura», `supplier_invoices.doc_kind` (factura, recibo, sin documento), `confirm_supplier_invoice` con tipo y RPC `complete_supplier_document` (número pendiente PEND-…) |
+| 22 | `22_cuentas_dinero.sql` | RPC `create_money_account` (cuenta de banco o caja chica con su cuenta del libro y saldo inicial) y `money_account_balances` (saldo de cada cuenta) |
+| 23 | `23_corregir_saldo.sql` | RPC `set_money_account_balance`: corrige el saldo de una cuenta de dinero al monto real (la diferencia va a capital inicial) |
+| 24 | `24_movimientos_dinero.sql` | Tabla `money_movements` y RPC `register_money_movement`: cada cambio en una cuenta de dinero lleva motivo (cargos del banco, gasto, aporte o retiro del dueño, intereses, faltante, sobrante, traslado, cuadre al empezar). Quita la corrección sin motivo de la 23 |
+| 25 | `25_reporte_contador.sql` | RPC `accountant_month_report` (permiso `reportes.ver`): libro de compras con IVA, ventas, IVA del mes, movimientos de dinero por motivo, pagos a proveedores y saldos al cierre, en un jsonb |
+| 26 | `26_corregir_iva_compra.sql` | RPC `correct_supplier_invoice_vat`: separa el IVA (12 %) de una factura de régimen general que se guardó sin él; asiento de ajuste IVA crédito / diferencia en compras en la fecha de la factura, con motivo en la bitácora |
+| 27 | `27_anular_compra.sql` | Permiso `compra.anular` (Dueño y Gerente) y RPC `void_supplier_invoice`: anula una compra con motivo, revierte su asiento, sus ajustes de IVA (26) y los pagos hechos solo a ella, en la fecha original (el mes debe estar abierto). La mercadería se queda y la recepción vuelve a quedar sin registrar |
+| 28 | `28_anular_entrega.sql` | `supplier_invoices.voided_by`; RPC `void_purchase_receipt` (anula una entrega sin compra: la mercadería vuelve al proveedor consumiendo su propia capa de costo; falla si ya se vendió o movió) y `void_purchase` (anula la compra y, si la mercadería no se queda, también sus entregas). Trigger que impide ligar una compra a una entrega anulada. La app ya no llama `void_supplier_invoice` directo |
+| 29 | `29_dias_pedido.sql` | `suppliers.order_mode` (preventista, mensaje, mercado), `order_days` (días ISO), `delivery_lag`, `every_weeks` y `cycle_start`, con grant de update: base del calendario de pedidos |
+| 30 | `30_pedidos.sql` | Permiso `compra.pedir` (Dueño, Gerente, Bodeguero); RPC `confirm_purchase_order` (pedido PE-000001 ya confirmado) y `close_purchase_order` (cerrado o anulado, con motivo). Triggers: la entrega solo apunta a un pedido abierto del mismo proveedor y a sus líneas (misma presentación y variante); el estado del pedido sale de `qty_received` al recibir o anular. Vuelve a crear `app.void_receipt` (28) para bloquear el pedido antes que el inventario y devolver lo recibido sumado por línea. Bonificaciones pedidas: `is_bonus` y `bonus_of` en `purchase_order_lines` (a Q0, cuelgan de la línea pagada; no cuentan para el estado). Se puede volver a correr completo |
+
+Después de aplicar:
+
+1. Registrarte en la app con tu correo y, en el SQL Editor, correr
+   `select app.set_owner('tu-correo@ejemplo.com');` para quedar como **Dueño**. La app no puede llamar
+   esta función: nadie que se registre por su cuenta puede adueñarse del sistema.
+2. Ya como Dueño, desde la app (o el SQL Editor con tu sesión), crear las empresas: `select public.create_company('ABA', 'Abarrotería', '<NIT>', 'abarroteria');` y así con
+   `granos`, `calzado` y `farmacia`. Cada una nace con ubicaciones, plan de cuentas, cajón, lista "Público",
+   consumidor final y los límites del Gerente confirmados.
+
+## Reglas que la base hace cumplir (no la pantalla)
+
+- **Aislamiento:** cada usuario solo ve las empresas donde es miembro (el Dueño ve todas).
+- **Nadie borra nada.** Los documentos se anulan; los maestros se archivan.
+- **Documentos solo por RPC:** ventas, compras, pagos, existencias, asientos y bitácora no se pueden
+  escribir desde el navegador. La app solo escribe datos maestros (productos, clientes, precios…) y
+  con permiso de la acción.
+- **Existencia nunca negativa** en tienda, bodega o cuarentena.
+- **Lote vencido o bloqueado no se vende**; se despacha primero el lote que vence antes.
+- **Libro siempre cuadrado:** un asiento con debe ≠ haber no se puede guardar.
+- **Reintentos seguros:** la misma clave de intento devuelve el mismo documento; con otro contenido da error.
+- **Numeración sin huecos** por empresa y tipo (V-000001, R-000001…).
+- **Autorizaciones atadas a un intento y a su contenido:** si el documento cambia, la aprobación no vale;
+  quien pide no aprueba; nadie aprueba más allá de su límite.
+- **Bajo costo solo con autorización** (o liquidación por vencimiento aprobada por el Dueño).
+- **Mes cerrado** no acepta documentos.
+
+Los errores llegan como `CODIGO: detalle` (ej. `EXISTENCIA_INSUFICIENTE: …`) para que la app los traduzca.
+
+## Pruebas
+
+`tests/run.mjs` levanta un Postgres en memoria (PGlite) con lo mínimo de Supabase (`auth.users`,
+`auth.uid()`, roles `anon` y `authenticated`), aplica 01-18 y corre **109 pruebas** de ruptura del estudio
+(K01, V01, C08, D01, A01, A03, A05, FA02, FA07, LQ04, LQ06, P03, BC06…).
+
+PGlite no es dependencia del proyecto; se instala aparte:
+
+```powershell
+mkdir $env:TEMP\evi-pgtest; cd $env:TEMP\evi-pgtest; npm init -y; npm install @electric-sql/pglite@0.3
+```
+
+```powershell
+node "<repo>\supabase\erp\tests\run.mjs" "<repo>\supabase\erp"
+```
+
+Lo que PGlite **no** prueba: dos transacciones a la vez (bloqueos reales), Storage, ni la API de Supabase.
+Eso se verifica en un proyecto de Supabase de prueba.
+
+## Qué falta (siguientes fases)
+
+Las tablas ya existen; faltan sus RPC:
+
+- **Venta dividida** abarrotería + granos (dos ventas, dos FEL y la deuda entre empresas).
+- **Devoluciones** de clientes y **notas de crédito** de proveedores.
+- **Entre empresas** (préstamos de mercadería y dinero) y **gastos** con reparto.
+- **Jornadas de granos** (habilitar, cargar camión, liquidar).
+- **Conteos físicos** y **cajas abiertas** (venta fraccionada de farmacia).
+- **FEL** con CARI (etapa 3) y topes de cantidad de la liquidación.
+- **Reportes** (vistas de Kardex, estado de cuenta, ventas por día, pendientes del Dueño).

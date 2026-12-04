@@ -11,6 +11,7 @@
  */
 import {
   Banknote,
+  ArrowLeftRight,
   Briefcase,
   Bus,
   Cake,
@@ -26,10 +27,13 @@ import {
   Globe,
   GraduationCap,
   HeartPulse,
+  HandCoins,
   House,
+  Landmark,
   Laptop,
   PartyPopper,
   PawPrint,
+  PiggyBank,
   Plane,
   Shirt,
   ShoppingBasket,
@@ -45,6 +49,7 @@ import {
 } from 'lucide-react';
 
 const ICONS: Record<string, LucideIcon> = {
+  'arrow-left-right': ArrowLeftRight,
   banknote: Banknote,
   briefcase: Briefcase,
   bus: Bus,
@@ -60,10 +65,13 @@ const ICONS: Record<string, LucideIcon> = {
   globe: Globe,
   'graduation-cap': GraduationCap,
   'heart-pulse': HeartPulse,
+  'hand-coins': HandCoins,
   house: House,
+  landmark: Landmark,
   laptop: Laptop,
   'party-popper': PartyPopper,
   'paw-print': PawPrint,
+  'piggy-bank': PiggyBank,
   plane: Plane,
   shirt: Shirt,
   'shopping-basket': ShoppingBasket,

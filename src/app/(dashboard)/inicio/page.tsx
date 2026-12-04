@@ -15,7 +15,8 @@
  *            el balance ya está al día.
  *
  * DEPENDE DE: hooks/useAuth, useMonthlySummary, useMovements,
- *            useCategories, useCategoryUsage, useActiveEvents
+ *            useCategories, useCategoryUsage, useActiveEvents, useAccounts,
+ *            useGoals
  * ---------------------------------------------------------------
  */
 'use client';
@@ -28,17 +29,20 @@ import { RegistroWizard } from '@/components/finance/registro/RegistroWizard';
 import { Header } from '@/components/layout/Header';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { UserMenu } from '@/components/layout/UserMenu';
+import { MetasCard } from '@/components/metas/MetasCard';
+import { useAccounts } from '@/hooks/useAccounts';
 import { useActiveEvents } from '@/hooks/useActiveEvents';
 import { useAuth } from '@/hooks/useAuth';
 import { useCategories } from '@/hooks/useCategories';
 import { useCategoryUsage } from '@/hooks/useCategoryUsage';
+import { useGoals, type EstadoMetas } from '@/hooks/useGoals';
 import { useMonthlySummary } from '@/hooks/useMonthlySummary';
 import { useMovements } from '@/hooks/useMovements';
 import { useReceivablesSummary } from '@/hooks/useReceivables';
 import { nombreDelMes, saludoGT } from '@/lib/dates';
 import type { Category } from '@/types/category';
 import type { MovementDraft } from '@/types/movement';
-import type { Deudor } from '@/types/receivable';
+import type { Deudor, ResumenPorCobrar } from '@/types/receivable';
 
 export default function InicioPage() {
   const { perfil, cerrarSesion } = useAuth();
@@ -47,29 +51,46 @@ export default function InicioPage() {
   const usos = useCategoryUsage();
   const teDeben = useReceivablesSummary();
   const cats = useCategories();
+  const cuentas = useAccounts();
+  const metas = useGoals();
   const categorias = cats.data;
   const { data: eventos } = useActiveEvents();
   const [isHidden, setIsHidden] = useState(false);
-  const registro = useRegistroEnDashboard(movimientos, categorias, [resumen.recargar, usos.recargar, teDeben.recargar]);
+  const registro = useRegistroEnDashboard(movimientos, categorias, [resumen.recargar, usos.recargar, teDeben.recargar, cuentas.recargar]);
 
   const nombre = perfil?.fullName ?? '';
   return (
     <PageContainer floatingAction={<AddMovementButton onClick={registro.abrir} />}>
       <Header eyebrow={saludoGT()} title={nombre || 'qué gusto verte'}
-        action={<UserMenu nombre={nombre} plan={perfil?.plan ?? null} onLogout={cerrarSesion} />} />
-      <BalanceSection monthLabel={nombreDelMes(resumen.inicioDeMes)} {...resumen.data}
-        isLoading={resumen.isLoading} error={resumen.error} isHidden={isHidden} prestado={teDeben.data.total}
-        onToggleHidden={() => setIsHidden((oculto) => !oculto)} onRetry={resumen.recargar} />
-      <TeDebenCard resumen={teDeben.data} />
-      <RecentMovementsSection movements={movimientos.data} isLoading={movimientos.isLoading}
-        error={movimientos.error} onRetry={movimientos.recargar} />
+        action={<UserMenu nombre={nombre} plan={null} onLogout={cerrarSesion} />} />
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div>
+          <BalanceSection monthLabel={nombreDelMes(resumen.inicioDeMes)} {...resumen.data}
+            isLoading={resumen.isLoading || cuentas.isLoading} error={resumen.error} isHidden={isHidden}
+            dinero={cuentas.error || cuentas.data.length === 0 ? null : cuentas.total}
+            onToggleHidden={() => setIsHidden((oculto) => !oculto)} onRetry={resumen.recargar} />
+          <TarjetasDeInicio teDeben={teDeben.data} metas={metas} isHidden={isHidden} />
+        </div>
+        <RecentMovementsSection movements={movimientos.data} isLoading={movimientos.isLoading}
+          error={movimientos.error} onRetry={movimientos.recargar} />
+      </div>
       {registro.abierto && (
         <RegistroWizard categorias={categorias} onCrearCategoria={cats.crear} creandoCategoria={cats.creando}
           errorCategoria={cats.errorCrear} usos={usos.data} eventosActivos={eventos}
-          guardando={movimientos.isSaving} errorGuardado={movimientos.saveError}
+          cuentas={cuentas.data} cuentaPorDefecto={cuentas.cuentaPorDefecto} guardando={movimientos.isSaving} errorGuardado={movimientos.saveError}
           onGuardar={registro.guardar} onCerrar={registro.cerrar} />
       )}
     </PageContainer>
+  );
+}
+
+// "Te deben" y "Mis metas": lado a lado en tablet, una sobre otra en PC.
+function TarjetasDeInicio({ teDeben, metas, isHidden }: { teDeben: ResumenPorCobrar; metas: EstadoMetas; isHidden: boolean }) {
+  return (
+    <div className="md:grid md:grid-cols-2 md:gap-3 lg:grid-cols-1 lg:gap-0">
+      <TeDebenCard resumen={teDeben} />
+      <MetasCard metas={metas.data.length} totalAhorrado={metas.totalAhorrado} isHidden={isHidden} />
+    </div>
   );
 }
 

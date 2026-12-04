@@ -27,6 +27,7 @@ import { PestanasEvento, type Pestana } from '@/components/events/detalle/Pestan
 import { RegistroWizard } from '@/components/finance/registro/RegistroWizard';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { Button } from '@/components/ui/Button';
+import { useAccounts } from '@/hooks/useAccounts';
 import { useCategories } from '@/hooks/useCategories';
 import { useCategoryUsage } from '@/hooks/useCategoryUsage';
 import { useEventTasks } from '@/hooks/useEventTasks';
@@ -43,7 +44,7 @@ export default function EventoPage() {
   const evento = ev.evento.data;
 
   if (ev.evento.isLoading && !evento) {
-    return <PageContainer><div aria-busy className="mt-16 h-64 animate-pulse rounded-card bg-white/70" /></PageContainer>;
+    return <PageContainer><div aria-busy className="mt-16 h-64 animate-pulse rounded-card bg-surface/70" /></PageContainer>;
   }
   if (!evento) {
     return (
@@ -67,24 +68,26 @@ function DetalleEvento({ evento, ev }: { evento: EventoDetalle; ev: EstadoEvento
 
   return (
     <PageContainer>
-      <EventoEncabezado evento={evento} />
-      <div className="flex flex-col gap-3 pb-4">
-        <PestanasEvento activa={pestana} tareasPendientes={pendientes} gastos={ev.gastos.data.length} onCambiar={setPestana} />
-        <div role="tabpanel" id={`panel-${pestana}`} aria-labelledby={`tab-${pestana}`}>
-          {pestana === 'tareas' ? (
-            <PanelTareas tareas={tareas.data} cargando={tareas.isLoading} error={tareas.error ?? tareas.errorTarea}
-              soloLectura={!activo} onAlternar={tareas.alternar} onAgregar={tareas.agregar} />
-          ) : (
-            <PanelGastos gastos={ev.gastos.data} cargando={ev.gastos.isLoading} error={ev.gastos.error}
-              onAgregar={activo ? registro.abrir : null} />
+      <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-6">
+        <EventoEncabezado evento={evento} />
+        <div className="flex min-w-0 flex-col gap-3 pb-4 lg:pt-[52px]">
+          <PestanasEvento activa={pestana} tareasPendientes={pendientes} gastos={ev.gastos.data.length} onCambiar={setPestana} />
+          <div role="tabpanel" id={`panel-${pestana}`} aria-labelledby={`tab-${pestana}`}>
+            {pestana === 'tareas' ? (
+              <PanelTareas tareas={tareas.data} cargando={tareas.isLoading} error={tareas.error ?? tareas.errorTarea}
+                soloLectura={!activo} onAlternar={tareas.alternar} onAgregar={tareas.agregar} />
+            ) : (
+              <PanelGastos gastos={ev.gastos.data} cargando={ev.gastos.isLoading} error={ev.gastos.error}
+                onAgregar={activo ? registro.abrir : null} />
+            )}
+          </div>
+          {activo && (
+            <Button variant="mint" size="lg" fullWidth className="mt-2" onClick={cierre.abrir}
+              icon={<CircleCheck size={20} strokeWidth={2.4} />}>
+              Cerrar evento
+            </Button>
           )}
         </div>
-        {activo && (
-          <Button variant="mint" size="lg" fullWidth className="mt-2" onClick={cierre.abrir}
-            icon={<CircleCheck size={20} strokeWidth={2.4} />}>
-            Cerrar evento
-          </Button>
-        )}
       </div>
       <CloseEventModal isOpen={cierre.abierto} eventName={evento.name} planned={evento.plannedBudget}
         actual={evento.spentAmount} expensesCount={evento.expensesCount}
@@ -116,6 +119,7 @@ function useGastoDelEvento(recargarEvento: () => void) {
   const movimientos = useMovements(1);
   const cats = useCategories();
   const usos = useCategoryUsage();
+  const cuentas = useAccounts();
   const [abierto, setAbierto] = useState(false);
   const { limpiarError } = movimientos;
 
@@ -128,18 +132,19 @@ function useGastoDelEvento(recargarEvento: () => void) {
   const guardar = async (draft: MovementDraft, segundos: number, deudores: Deudor[]) => {
     const categoria = cats.data.find((c) => c.id === draft.categoryId)?.name ?? null;
     const ok = await movimientos.crear(draft, segundos, categoria, deudores);
-    if (ok) [recargarEvento, usos.recargar].forEach((recargar) => recargar());
+    if (ok) [recargarEvento, usos.recargar, cuentas.recargar].forEach((recargar) => recargar());
     return ok;
   };
 
-  return { abierto, abrir: () => setAbierto(true), cerrar, guardar, movimientos, cats, usos: usos.data };
+  return { abierto, abrir: () => setAbierto(true), cerrar, guardar, movimientos, cats, cuentas, usos: usos.data };
 }
 
 function RegistroDelEvento({ evento, registro }: { evento: EventoDetalle; registro: ReturnType<typeof useGastoDelEvento> }) {
-  const { cats, movimientos } = registro;
+  const { cats, movimientos, cuentas } = registro;
   const fijo = { id: evento.id, name: evento.name };
   return (
     <RegistroWizard eventoFijo={fijo} eventosActivos={[fijo]} categorias={cats.data} usos={registro.usos}
+      cuentas={cuentas.data} cuentaPorDefecto={cuentas.cuentaPorDefecto}
       onCrearCategoria={cats.crear} creandoCategoria={cats.creando} errorCategoria={cats.errorCrear}
       guardando={movimientos.isSaving} errorGuardado={movimientos.saveError}
       onGuardar={registro.guardar} onCerrar={registro.cerrar} />

@@ -8,8 +8,8 @@
  *            que React existe (§2.1): useAuth la orquesta y los
  *            componentes nunca la importan.
  *
- * REGLA:     El perfil en `profiles` lo crea SOLO el trigger
- *            handle_new_user de la base (§5.2). Aquí no se inserta:
+ * REGLA:     El perfil en `user_profiles` (base del ERP) lo crea SOLO
+ *            el trigger on_new_user (supabase/erp/13). Aquí no se inserta:
  *            el nombre viaja en options.data y el trigger lo lee de
  *            raw_user_meta_data ->> 'full_name'.
  *
@@ -17,12 +17,13 @@
  *            (authErrors.ts). `cause` conserva el error original para
  *            la telemetría.
  *
- * DEPENDE DE: lib/supabase.ts, services/authErrors.ts, types/user.ts
+ * DEPENDE DE: lib/supabase.ts, lib/supabaseErp.ts, services/authErrors.ts, types/user.ts
  * USADO EN:   hooks/useAuth.ts
  * ---------------------------------------------------------------
  */
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { supabaseErp } from '@/lib/supabaseErp';
 import type { AuthUser, Profile } from '@/types/user';
 import { traducirErrorAuth } from './authErrors';
 
@@ -84,16 +85,16 @@ export async function obtenerUsuarioActual(): Promise<AuthUser | null> {
   return toAuthUser(data.user);
 }
 
-// RLS (profiles_select_own) garantiza que solo se lee el perfil propio.
+// RLS (user_profiles_read) deja leer solo el perfil propio (o todos, al Dueño).
 export async function obtenerPerfil(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('id, full_name, plan')
+  const { data, error } = await supabaseErp
+    .from('user_profiles')
+    .select('id, full_name, is_owner')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw new Error('No pudimos cargar tu perfil.', { cause: error });
   if (!data) return null;
-  return { id: data.id, fullName: data.full_name, plan: data.plan };
+  return { id: data.id, fullName: data.full_name, esDueno: data.is_owner };
 }
 
 // Avisa cuando la sesión cambia en OTRA pestaña o expira. Devuelve la
@@ -103,4 +104,19 @@ export function escucharCierreDeSesion(alCerrar: () => void): () => void {
     if (evento === 'SIGNED_OUT') alCerrar();
   });
   return () => data.subscription.unsubscribe();
+}
+
+// "¿Olvidaste tu contraseña?": Supabase manda un correo con un enlace
+// que vuelve a /auth/confirm y de ahí a /nueva-contrasena. Si el correo
+// no existe, Supabase igual responde bien: así nadie puede averiguar qué
+// correos tienen cuenta.
+export async function pedirRecuperacion(correo: string, volverA: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(correo, { redirectTo: volverA });
+  if (error) fallar(error);
+}
+
+// Solo funciona con la sesión que abre el enlace del correo.
+export async function cambiarContrasena(nueva: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password: nueva });
+  if (error) fallar(error);
 }

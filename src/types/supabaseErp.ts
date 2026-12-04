@@ -1,0 +1,95 @@
+/**
+ * supabaseErp.ts (tipos)
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Tipo `ErpDatabase` para el cliente de Supabase del ERP.
+ *
+ * POR QUÉ EXISTE: Misma forma que genera `supabase gen types`. Se
+ *            escribe a mano por módulo mientras el proyecto de Supabase
+ *            del ERP no exista; cuando exista, se reemplaza por el
+ *            generado sin tocar el resto del código.
+ *
+ * PENDIENTE: catálogo, inventario, ventas… se agregan en su fase
+ *            (docs/ERP_APP.md).
+ *
+ * DEPENDE DE: types/erp.ts, types/supabaseErpFunciones.ts
+ * USADO EN:   lib/supabaseErp.ts
+ * ---------------------------------------------------------------
+ */
+import type { BarcodeRow, PresentationRow, PriceRow, ProductRow, ProductVariantRow, UnitRow } from './catalogo';
+import type { ApprovalRequestRow, CompanyMemberRow, CompanyRow, UserProfileRow } from './erp';
+import type { CategoryRow } from './categorias';
+import type {
+  PurchaseReceiptLineRow, PurchaseReceiptRow, SupplierInsert, SupplierInvoiceReceiptRow, SupplierRow, SupplierUpdate,
+} from './compras';
+import type { MoneyAccountRow, MoneyAccountUpdate, MoneyMovementRow, SupplierInvoiceRow } from './facturas';
+import type { LocationRow, LotRow, StockLevelRow, VariantCostRow } from './inventario';
+import type { DocumentoNumeroRow, InventoryDocumentRow, StockMoveRow } from './kardex';
+import type { PurchaseOrderLineRow, PurchaseOrderRow } from './pedidos';
+import type { PriceListRow } from './precios';
+import type { FuncionesErp } from './supabaseErpFunciones';
+
+// Igual al `Json` que genera Supabase: lo que viaja en un parámetro jsonb.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+// Tablas que la app solo lee: escribir en ellas es por RPC.
+type SoloLectura<R> = { Row: R; Insert: never; Update: never; Relationships: [] };
+
+export type ErpDatabase = {
+  public: {
+    Tables: {
+      companies: SoloLectura<CompanyRow>;
+      company_members: SoloLectura<CompanyMemberRow>;
+      user_profiles: {
+        Row: UserProfileRow;
+        Insert: never;
+        Update: { full_name?: string };
+        Relationships: [];
+      };
+      approval_requests: SoloLectura<ApprovalRequestRow>;
+      // Catálogo (fase 2): se crea por RPC create_product; archivar es UPDATE.
+      units: SoloLectura<UnitRow>;
+      products: {
+        Row: ProductRow;
+        Insert: never;
+        Update: { archived?: boolean; name?: string; brand?: string | null };
+        Relationships: [];
+      };
+      product_variants: SoloLectura<ProductVariantRow>;
+      presentations: SoloLectura<PresentationRow>;
+      barcodes: SoloLectura<BarcodeRow>;
+      prices: SoloLectura<PriceRow>;
+      // Se escriben por RPC (16_rpc_precios.sql): save_price_list y set_prices.
+      price_lists: SoloLectura<PriceListRow>;
+      // Se escriben por RPC (17_rpc_categorias.sql).
+      categories: SoloLectura<CategoryRow>;
+      // Inventario (fase 3): solo se escribe por confirm_inventory_document.
+      locations: SoloLectura<LocationRow>;
+      stock_levels: SoloLectura<StockLevelRow>;
+      variant_costs: SoloLectura<VariantCostRow>;
+      lots: SoloLectura<LotRow>;
+      // Kardex: los movimientos y los documentos que los originan.
+      stock_moves: SoloLectura<StockMoveRow>;
+      inventory_documents: SoloLectura<InventoryDocumentRow>;
+      sales: SoloLectura<DocumentoNumeroRow>;
+      // Compras (fase 3). Proveedores: INSERT/UPDATE con permiso proveedores.editar.
+      suppliers: { Row: SupplierRow; Insert: SupplierInsert; Update: SupplierUpdate; Relationships: [] };
+      // Recepciones: solo por confirm_purchase_receipt.
+      purchase_receipts: SoloLectura<PurchaseReceiptRow>;
+      purchase_receipt_lines: SoloLectura<PurchaseReceiptLineRow>;
+      supplier_invoice_receipts: SoloLectura<SupplierInvoiceReceiptRow>;
+      // Pedidos: solo por confirm_purchase_order y close_purchase_order (30).
+      purchase_orders: SoloLectura<PurchaseOrderRow>;
+      purchase_order_lines: SoloLectura<PurchaseOrderLineRow>;
+      // Facturas de proveedor: solo por confirm_supplier_invoice.
+      supplier_invoices: SoloLectura<SupplierInvoiceRow>;
+      // Cajón, bancos…: de dónde sale el dinero al pagar.
+      // Movimientos con motivo: solo por register_money_movement.
+      money_movements: SoloLectura<MoneyMovementRow>;
+      money_accounts: { Row: MoneyAccountRow; Insert: never; Update: MoneyAccountUpdate; Relationships: [] };
+    };
+    Views: { [_ in never]: never };
+    Functions: FuncionesErp;
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

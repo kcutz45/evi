@@ -19,6 +19,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { FormAlert } from '@/components/auth/AuthHeading';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { Button } from '@/components/ui/Button';
+import { MarcoHoja } from '@/components/ui/MarcoHoja';
 import { cn } from '@/lib/cn';
 import { fechaLarga } from '@/lib/dates';
 import { formatCurrency, formatSignedCurrency } from '@/lib/formatCurrency';
@@ -38,11 +39,7 @@ export function MovementDetailSheet({ movimiento: m, ocupado, error, onEditar, o
   const esIngreso = m.type === 'ingreso';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button type="button" aria-label="Cerrar detalle" onClick={onCerrar} className="absolute inset-0 bg-dark/60" />
-      <div role="dialog" aria-modal="true" aria-label="Detalle del movimiento"
-        className="relative mx-auto w-full max-w-md animate-sheet-in rounded-t-sheet bg-light px-5 pb-6 pt-2 motion-reduce:animate-none">
-        <div aria-hidden className="mx-auto mb-4 h-[5px] w-11 rounded-full bg-line" />
+    <MarcoHoja onCerrar={onCerrar} etiquetaCerrar="Cerrar detalle" etiqueta="Detalle del movimiento" clasePanel="max-h-[92dvh]">
         <div className="flex flex-col items-center gap-2 text-center">
           <span className={cn('grid h-14 w-14 place-items-center rounded-tile',
             esIngreso ? 'bg-mint-soft text-mint-dark' : 'bg-primary-soft text-primary')}>
@@ -53,13 +50,7 @@ export function MovementDetailSheet({ movimiento: m, ocupado, error, onEditar, o
             {formatSignedCurrency(m.amount, esIngreso)}
           </span>
         </div>
-        <dl className="mt-5 flex flex-col divide-y divide-line rounded-card bg-white px-4 shadow-card">
-          <Fila etiqueta="Categoría" valor={m.categoryName} />
-          <Fila etiqueta="Fecha" valor={fechaLarga(m.occurredOn)} />
-          {m.eventName && <Fila etiqueta="Evento" valor={m.eventName} />}
-          {m.eventName && <Fila etiqueta="Estado" valor={m.isPending ? 'Pendiente: suma al cerrar el evento' : 'Pasado a tus finanzas'} />}
-          {m.note && m.note !== m.title && <Fila etiqueta="Nota" valor={m.note} />}
-        </dl>
+        <Datos m={m} />
         <DivisionResumen personas={m.porCobrar} />
         {error && <div className="mt-3"><FormAlert message={error} /></div>}
         {confirmando ? (
@@ -70,8 +61,21 @@ export function MovementDetailSheet({ movimiento: m, ocupado, error, onEditar, o
             <Button icon={<Pencil size={17} aria-hidden />} onClick={onEditar}>Editar</Button>
           </div>
         )}
-      </div>
-    </div>
+    </MarcoHoja>
+  );
+}
+
+// Categoría, fecha, cuenta, evento y nota del movimiento.
+function Datos({ m }: { m: MovementDetalle }) {
+  return (
+    <dl className="mt-5 flex flex-col divide-y divide-line rounded-card bg-surface px-4 shadow-card">
+      <Fila etiqueta="Categoría" valor={m.categoryName} />
+      <Fila etiqueta="Fecha" valor={fechaLarga(m.occurredOn)} />
+      {m.accountName && <Fila etiqueta={m.type === 'ingreso' ? 'Entró a' : 'Salió de'} valor={m.accountName} />}
+      {m.eventName && <Fila etiqueta="Evento" valor={m.eventName} />}
+      {m.eventName && <Fila etiqueta="Estado" valor={m.isPending ? 'Pendiente: suma al cerrar el evento' : 'Pasado a tus finanzas'} />}
+      {m.note && m.note !== m.title && <Fila etiqueta="Nota" valor={m.note} />}
+    </dl>
   );
 }
 

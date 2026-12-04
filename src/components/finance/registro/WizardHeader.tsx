@@ -8,7 +8,10 @@
  *            un flujo por pasos se sienta controlado y no un laberinto.
  * ---------------------------------------------------------------
  */
+'use client';
+
 import { ArrowLeft, X } from 'lucide-react';
+import { useTeclaEsc } from '@/hooks/useTeclaEsc';
 import { cn } from '@/lib/cn';
 
 interface WizardHeaderProps {
@@ -23,25 +26,27 @@ interface WizardHeaderProps {
 
 export function WizardHeader(props: WizardHeaderProps) {
   const puedeVolver = props.onVolver !== null;
+  // Esc hace lo mismo que el botón de arriba a la izquierda.
+  useTeclaEsc(props.onVolver ?? props.onCerrar);
   return (
-    <header className="flex flex-col gap-4 px-5 pb-4 pt-4">
+    <header className="flex flex-col gap-4 px-5 pb-4 pt-4 bajo:gap-1 bajo:pb-2 bajo:pt-2">
       <div className="flex items-center gap-3">
         <button type="button" onClick={props.onVolver ?? props.onCerrar}
           aria-label={puedeVolver ? 'Volver al paso anterior' : 'Cerrar sin guardar'}
-          className="grid h-10 w-10 flex-none place-items-center rounded-[14px] bg-white shadow-card hover:bg-primary-soft">
+          className="grid h-10 w-10 flex-none place-items-center rounded-[14px] bg-surface shadow-card hover:bg-primary-soft">
           {puedeVolver ? <ArrowLeft size={20} strokeWidth={2.2} /> : <X size={20} strokeWidth={2.2} />}
         </button>
         <Progreso actual={props.numeroDePaso} total={props.totalDePasos} />
         {puedeVolver && (
           <button type="button" onClick={props.onCerrar} aria-label="Cerrar sin guardar"
-            className="grid h-10 w-10 flex-none place-items-center rounded-[14px] text-muted-soft hover:bg-white">
+            className="grid h-10 w-10 flex-none place-items-center rounded-[14px] text-muted-soft hover:bg-surface">
             <X size={20} strokeWidth={2.2} />
           </button>
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-[26px] font-black leading-tight tracking-tight">{props.titulo}</h2>
-        <p className="text-sm font-semibold text-muted">{props.subtitulo}</p>
+        <h2 className="text-[26px] font-black leading-tight tracking-tight bajo:text-lg">{props.titulo}</h2>
+        <p className="text-sm font-semibold text-muted bajo:hidden">{props.subtitulo}</p>
       </div>
     </header>
   );

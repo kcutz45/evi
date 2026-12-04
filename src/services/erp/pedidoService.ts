@@ -1,0 +1,81 @@
+/**
+ * pedidoService.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Pedidos a proveedores: listar los recientes con sus líneas,
+ *            hacer uno nuevo (PE-000001) y cerrar lo que ya no va a
+ *            llegar.
+ *
+ * POR QUÉ EXISTE: Única capa que habla con purchase_orders,
+ *            purchase_order_lines, confirm_purchase_order y
+ *            close_purchase_order (30_pedidos.sql). El estado del pedido
+ *            lo cambia la base al recibir o anular entregas.
+ *
+ * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/constants.ts
+ * USADO EN:   hooks/usePedidos.ts, hooks/usePedidoNuevo.ts,
+ *             app/(erp)/compras/recibir/page.tsx (vía usePedidos.ts)
+ * ---------------------------------------------------------------
+ */
+import { PEDIDOS_RECIENTES } from '@/lib/constants';
+import { mensajeErp } from '@/lib/erpErrores';
+import { supabaseErp } from '@/lib/supabaseErp';
+import type { Pedido, PurchaseOrderLineRow, PurchaseOrderRow } from '@/types/pedidos';
+import type { Json } from '@/types/supabaseErp';
+
+function falla(error: unknown, texto: string): never {
+  throw new Error(mensajeErp(error, texto), { cause: error });
+}
+
+// El nombre del proveedor lo pone el hook (ya tiene la lista).
+const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[]): Pedido => ({
+  id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
+  estado: o.status, llega: o.expected_date ?? o.created_at.slice(0, 10), creado: o.created_at, notas: o.notes,
+  motivoCierre: o.close_reason,
+  lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
+    id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
+    cantidad: Number(l.quantity), recibido: Number(l.qty_received), costo: Number(l.unit_cost),
+    bonificacion: l.is_bonus, de: l.bonus_of,
+  })),
+});
+
+// Un solo texto literal: supabase-js deduce el tipo de la fila a partir de él.
+const COLUMNAS_PEDIDO = 'id, company_id, supplier_id, number, status, expected_date, notes, created_at, closed_at, close_reason';
+
+async function conLineas(pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
+  if (pedidos.length === 0) return [];
+  const lineas = await supabaseErp.from('purchase_order_lines')
+    .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, qty_received, is_bonus, bonus_of')
+    .in('order_id', pedidos.map((o) => o.id));
+  if (lineas.error) falla(lineas.error, 'No pudimos cargar los pedidos.');
+  return pedidos.map((o) => aPedido(o, lineas.data ?? []));
+}
+
+// Los más nuevos primero; los borradores no se usan en la tienda.
+export async function listarPedidos(companyId: string): Promise<Pedido[]> {
+  const { data, error } = await supabaseErp.from('purchase_orders').select(COLUMNAS_PEDIDO)
+    .eq('company_id', companyId).neq('status', 'borrador')
+    .order('created_at', { ascending: false }).limit(PEDIDOS_RECIENTES);
+  if (error) falla(error, 'No pudimos cargar los pedidos.');
+  return conLineas(data ?? []);
+}
+
+// Para recibirlo; null si no existe en esta empresa.
+export async function obtenerPedido(companyId: string, pedidoId: string): Promise<Pedido | null> {
+  const { data, error } = await supabaseErp.from('purchase_orders').select(COLUMNAS_PEDIDO)
+    .eq('company_id', companyId).eq('id', pedidoId).maybeSingle();
+  if (error) falla(error, 'No pudimos cargar el pedido.');
+  return data ? (await conLineas([data]))[0] ?? null : null;
+}
+
+// p_payload como lo espera 30_pedidos.sql. Devuelve el id.
+export async function confirmarPedido(companyId: string, clave: string, payload: Json): Promise<string> {
+  const { data, error } = await supabaseErp.rpc('confirm_purchase_order', { p_company: companyId, p_key: clave, p_payload: payload });
+  if (error) falla(error, 'No pudimos guardar el pedido.');
+  return data;
+}
+
+// Devuelve el estado con que quedó: 'cerrada' (llegó algo) o 'anulada' (nada).
+export async function cerrarPedido(companyId: string, pedidoId: string, motivo: string): Promise<string> {
+  const { data, error } = await supabaseErp.rpc('close_purchase_order', { p_company: companyId, p_order: pedidoId, p_reason: motivo });
+  if (error) falla(error, 'No pudimos cerrar el pedido.');
+  return data;
+}

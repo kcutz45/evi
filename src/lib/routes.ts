@@ -14,16 +14,57 @@
  * ---------------------------------------------------------------
  */
 
-export const RUTA_INICIO = '/inicio';
+// Inicio del ERP (docs/ERP_APP.md). /inicio de EVI personal queda fuera
+// de la navegación hasta borrarse en la fase 8.
+export const RUTA_INICIO = '/panel';
+export const RUTA_INICIO_PERSONAL = '/inicio';
 export const RUTA_LOGIN = '/login';
 export const RUTA_REGISTRO = '/registro';
+export const RUTA_RECUPERAR = '/recuperar';
+// Fuera de las dos listas: se llega CON la sesión que abre el enlace del correo.
+export const RUTA_NUEVA_CONTRASENA = '/nueva-contrasena';
+export const RUTA_LANDING = '/';
 export const RUTA_POR_COBRAR = '/por-cobrar';
+export const RUTA_CUENTAS = '/cuentas';
+export const RUTA_METAS = '/metas';
+
+// Módulos del ERP.
+export const RUTA_VENDER = '/vender';
+export const RUTA_CAJA = '/caja';
+export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
+export const RUTA_PRODUCTOS = '/productos';
+export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
+export const RUTA_LISTAS_PRECIOS = '/productos/listas';
+export const RUTA_CATEGORIAS = '/productos/categorias';
+export const RUTA_ETIQUETAS = '/productos/etiquetas';
+export const rutaEtiquetasDe = (productoId: string) => `${RUTA_ETIQUETAS}?producto=${productoId}`;
+export const rutaProducto = (id: string) => `/productos/${id}`;
+export const RUTA_INVENTARIO = '/inventario';
+export const RUTA_INVENTARIO_INICIAL = '/inventario/inicial';
+export const RUTA_MOVIMIENTO = '/inventario/movimiento';
+export const RUTA_LOTES_PENDIENTES = '/inventario/lotes-pendientes';
+export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado') => `${RUTA_MOVIMIENTO}?tipo=${tipo}`;
+export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${productoId}`;
+export const RUTA_COMPRAS = '/compras';
+export const RUTA_PROVEEDORES = '/compras/proveedores';
+export const RUTA_RECIBIR = '/compras/recibir';
+// Calendario de pedidos a proveedores (docs/ERP_PEDIDOS.md).
+export const RUTA_PEDIDOS = '/compras/pedidos';
+export const RUTA_PEDIDO_NUEVO = '/compras/pedidos/nuevo';
+export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}` : RUTA_PEDIDO_NUEVO);
+export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
+export const RUTA_FACTURAS = '/compras/facturas';
+export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
+export const RUTA_CLIENTES = '/clientes';
+export const RUTA_PENDIENTES = '/pendientes';
+export const RUTA_REPORTES_ERP = '/reportes-erp';
+const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP];
 
 // Carpetas de app/(dashboard) definidas en §2.3.
-export const RUTAS_PROTEGIDAS = [RUTA_INICIO, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR];
+export const RUTAS_PROTEGIDAS = [...RUTAS_ERP, RUTA_INICIO_PERSONAL, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR, RUTA_CUENTAS, RUTA_METAS];
 
 // Quien ya tiene sesión no necesita ver estas: se le manda a /inicio.
-export const RUTAS_DE_AUTH = [RUTA_LOGIN, RUTA_REGISTRO];
+export const RUTAS_DE_AUTH = [RUTA_LOGIN, RUTA_REGISTRO, RUTA_RECUPERAR];
 
 // Navegación COMPLETA (recarga la página) para los cambios de sesión:
 // login, registro y cierre de sesión. Con router.replace() + refresh()

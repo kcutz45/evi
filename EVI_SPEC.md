@@ -1,9 +1,11 @@
 # EVI_SPEC.md — EVI
 
-> **Documento de arquitectura y especificación técnica del MVP**
-> Versión 1.7 · 24 de octubre de 2026
-> Proyecto académico — Licenciatura en Informática e Inteligencia de Negocios, UMES
-> Equipo: 3 integrantes · Plazo: 8 semanas · Inversión de infraestructura: ≈ Q300
+> **Documento de arquitectura y especificación técnica**
+> Versión 2.0 · 2 de diciembre de 2026
+> Proyecto propio de Kilmer (nació como proyecto académico en UMES)
+> **Nueva dirección:** EVI pasa de finanzas personales a un **ERP multiempresa** para empresas de rubros distintos: abarrotería, granos básicos, calzado y farmacia.
+> El estudio que guía esa transformación está en [`docs/ERP_ESTUDIO.md`](docs/ERP_ESTUDIO.md).
+> Las secciones 0 a 8 describen el EVI personal que existe hoy; se reemplazan módulo por módulo según ese estudio.
 
 ---
 
@@ -34,14 +36,16 @@ Este documento describe **únicamente** lo que entra en el MVP. Nada fuera de es
 | Metas de ahorro (crear y registrar avance) | Gestión de invitados de un evento |
 | Pantalla de planes con pago manual | Cobro automático de suscripciones |
 
-### Propuestas de cambio al alcance (pendientes del acuerdo del equipo)
+### Propuestas de cambio al alcance
 
-Surgieron en las pruebas del 24/10/2026. **No se construyen hasta que los tres integrantes las aprueben** y se anote la decisión en la bitácora.
+Surgieron en las pruebas del 24/10/2026. Se construyen cuando el dueño del proyecto las aprueba y se anota la decisión en la bitácora.
 
 | Propuesta | Qué resuelve | Diseño elegido |
 |---|---|---|
 | **Dividir cuenta / Por cobrar** · ✅ **aprobada y construida (24/10/2026)** | Pagar una cuenta de varios y que otros te deban su parte ("dinero flotante") | Al registrar un gasto, *Dividir esta cuenta*: se guarda como gasto **solo tu parte** y el resto queda **Por cobrar** a nombre de cada persona (partes iguales por defecto, editables; el centavo sobrante queda en tu parte). Tarjeta "Te deben" en Inicio y pantalla `/por-cobrar` con **Cobrar** / **Deshacer**. **Cobrar no es un ingreso**: el balance ya contaba solo tu parte. Tabla `receivables` con RLS, RPC atómica `create_split_expense` y vista `vw_receivables_summary` (schema.sql §11, `migrations/20261024b_por_cobrar.sql`) |
 | **Mis categorías** · ✅ **aprobada y construida (24/10/2026)** | Categorías propias de gasto o ingreso además de las 18 del sistema | Mosaico **"＋ Nueva categoría"** al final de "¿En qué?" → pantalla aparte con nombre e ícono (26 íconos) → **Crear y usar**: queda elegida y se pasa al monto. No permite nombres repetidos del mismo tipo. Sin cambios en la base: `categories` ya lo soportaba (`user_id` propio + RLS; verificado en PostgreSQL) |
+| **Mis cuentas** · ✅ **aprobada (24/10/2026)** | La gente tiene su dinero en varios lados (efectivo, bancos, billeteras) y quería ver que un cobro de "Te deben" sí aumenta su dinero | Aparece un segundo número: **Tu dinero hoy** (suma de tus cuentas), distinto del **balance del mes** (ingresos − gastos). Cada usuario arranca con "Efectivo". En el registro, la cuenta es **opcional** y viene elegida la última usada; se cambia en una pantalla aparte ("¿De dónde salió?" / "¿A dónde entró?"). **Saldo inicial** al crear una cuenta (no es ingreso), **transferencias** entre cuentas (no son gasto ni ingreso), **ajustar saldo** (corrige sin inventar gastos) y **cobrar a una cuenta** (sube su saldo, no el balance). Al dividir, de la cuenta sale el total pagado. Pantalla `/cuentas` y tarjeta en Inicio. Tablas `accounts` y `account_transfers`, vista `vw_account_balances` (schema.sql §12, `migrations/20261024c_cuentas_y_metas.sql`) |
+| **Metas conectadas a cuentas** · ✅ **aprobada (24/10/2026)** | Que ahorrar se refleje en el dinero real | Cada abono a una meta **sale de una cuenta**: baja el saldo disponible y sube lo ahorrado. Un retiro devuelve el dinero a una cuenta. `saved_amount` lo calcula un trigger con la suma de `savings_contributions`; al llegar al objetivo la meta pasa a "completada" |
 
 ---
 
@@ -142,16 +146,20 @@ Prueba rápida: *¿puedo mover este componente a otro proyecto con otra base de 
 ```
 /src
 ├── /app                      # Rutas de Next.js (App Router)
-│   ├── /(marketing)
-│   │   └── page.tsx          # Landing pública
+│   ├── page.tsx              # Landing pública (/)
 │   ├── /(auth)
 │   │   ├── /login
-│   │   └── /registro
+│   │   ├── /registro
+│   │   ├── /recuperar
+│   │   └── /nueva-contrasena
+│   ├── /auth/confirm         # Enlaces de los correos de Supabase
 │   ├── /(dashboard)          # Rutas protegidas
 │   │   ├── /inicio
 │   │   ├── /dinero
 │   │   ├── /eventos
 │   │   │   └── /[id]
+│   │   ├── /cuentas
+│   │   │   └── /[id]         # Historial de una cuenta
 │   │   └── /reportes
 │   ├── /demo                 # TEMPORAL: vitrina de componentes con datos simulados.
 │   │                         #   Se borra antes de la beta (semana 7)
@@ -159,7 +167,8 @@ Prueba rápida: *¿puedo mover este componente a otro proyecto con otra base de 
 │       └── /categorizar      # Único punto que habla con Gemini
 │
 ├── /components
-│   ├── /ui                   # Button, Card, Input, Badge, AppIcon
+│   ├── /ui                   # Button, Card, Input, Badge, AppIcon, Hoja, CampoMonto,
+│   │                         # MontoGrande, Brillo, Logo (LogoEvi, IsotipoEvi), PantallaPasoAPaso, MarcoHoja
 │   ├── /finance              # BalanceCard, MovementItem, MovementList, AddMovementButton,
 │   │   │                     # DashboardSections, EventPicker, MonthlyChart
 │   │   └── /registro         # RegistroWizard, WizardHeader, PasoTipo, PasoCategoria,
@@ -171,19 +180,26 @@ Prueba rápida: *¿puedo mover este componente a otro proyecto con otra base de 
 │   │   ├── /nuevo            # EventoWizard, PasoNombreEvento, PasoFechaEvento, PasoPresupuesto
 │   │   └── /detalle          # EventoEncabezado, PestanasEvento, PanelTareas, PanelGastos
 │   ├── /report               # TotalGastado, DesgloseCategorias, ResumenDelMes
+│   ├── /finance/cuentas      # ListaCuentas (+ EncabezadoCuenta), HojaNuevaCuenta,
+│   │                         # HojaTransferir, HojaAjustarSaldo, HojaElegirCuenta,
+│   │                         # SelectorDeCuenta, HistorialCuenta, HojaOpcionesCuenta
+│   ├── /landing              # LandingHeader, Hero, MockupCelular, ProblemaYBeneficios,
+│   │                         # Precios, ListaEspera, TelemetriaLanding
+│   ├── /metas                # MetaDestacada, TarjetaMeta, HojaAbonar, HojaNuevaMeta, MetasCard
 │   ├── /finance/porCobrar    # TeDebenCard, DeudasList (TarjetaPersona, ListaCobradas)
 │   ├── /finance/dinero       # MonthHeader, MovementFilters, MovementDayGroups,
 │   │                         # MovementDetailSheet
-│   └── /layout               # BottomNav, Header (+ UserAvatar), UserMenu, PageContainer,
+│   └── /layout               # BottomNav, BarraLateral, navegacion, Header (+ UserAvatar), UserMenu, PageContainer,
 │                             # ComingSoon
 │
 ├── /hooks                    # useAuth, useAsyncData, useMonthlySummary, useMovements,
 │                             # useCategories, useCategoryUsage, useActiveEvents,
 │                             # useRegistroWizard, useCalculator, useZodForm, useEvents,
 │                             # useEvento, useEventTasks, useEventoWizard…
-│                             # useMonthlyReport…
+│                             # useMonthlyReport, useAccounts, useGoals, useEjecutor…
 ├── /services                 # authService, movementService, eventService, taskService,
-│                             # categoryService, receivableService, reportService,
+│                             # categoryService, receivableService, reportService, accountService,
+│                             # goalService,
 │                             # telemetryService
 ├── /lib                      # supabase, routes, constants, dates, calculator,
 │                             # categoryRanking, formatCurrency, budget, report, text, cn
@@ -206,7 +222,7 @@ Prueba rápida: *¿puedo mover este componente a otro proyecto con otra base de 
 
 ### 2.4 Estándar de comentarios (didáctico)
 
-Este proyecto es material de estudio además de ser un producto. El código se comenta para que otro integrante — o el catedrático — entienda **por qué** existe cada bloque, no solo qué hace.
+Este proyecto es material de estudio además de ser un producto. El código se comenta para que quien lo lea después — otra persona o un agente de IA — entienda **por qué** existe cada bloque, no solo qué hace.
 
 **Cabecera obligatoria en todo archivo:**
 
@@ -242,17 +258,17 @@ const isNearLimit = usage >= BUDGET_ALERT_THRESHOLD;
 
 **Qué NO comentar:** `// incrementa el contador` sobre `count++`. Ese comentario suma ruido y resta legibilidad.
 
-### 2.5 Flujo de trabajo del equipo
+### 2.5 Flujo de trabajo
 
 - Rama `main` siempre desplegable. Nadie hace commit directo a `main`.
 - Una rama por funcionalidad: `feat/registro-movimiento`, `fix/barra-presupuesto`.
-- Todo pull request lo revisa otro integrante. Revisión mínima: ¿cumple las 10 reglas anti-spaghetti?
+- Todo pull request pasa la lista de la plantilla (las 10 reglas anti-spaghetti) y una revisión de código (Claude y/o Codex) antes de unirse.
 - Commits en español con prefijo: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
 - **Herramientas que lo hacen cumplir** (desde v1.2):
   - `CONTRIBUTING.md`: los comandos exactos del flujo, paso a paso.
   - `.github/pull_request_template.md`: cada PR trae la lista de las 10 reglas y la Definición de Terminado.
   - `.github/workflows/ci.yml`: GitHub Actions corre lint, tipos y build en cada PR; si falla, no se une.
-  - Protección de `main` en GitHub: exige PR, 1 aprobación y la verificación en verde.
+  - Protección de `main` en GitHub: exige PR y la verificación en verde.
   - `.gitattributes`: saltos de línea LF para todos, sin cambios fantasma entre Windows y Mac.
 
 ---
@@ -269,7 +285,13 @@ const isNearLimit = usage >= BUDGET_ALERT_THRESHOLD;
 | `dark` | `#1A1035` | Fondos de énfasis, pantalla de planes |
 | `light` | `#F5F2FF` | Fondos de tarjetas y secciones |
 
-Radio de borde: 16–20 px. Tipografía sans-serif redondeada. Moneda siempre `Q1,250.00`. Todo texto en español de Guatemala.
+| Texto | `#141413` · `#4A4541` · `#6B6560` | Grises cálidos para títulos, cuerpo y ayudas (guía de marca v1.14) |
+
+Radio de borde: 16–20 px. Tipografía **Outfit** (peso máximo 800, espaciado −0.02em en títulos). **Logotipo** "EVI" de trazo continuo (E de un solo trazo; V e I unidas arriba; trazo 52, radio 50) e **isotipo de flujo**, en `components/ui/Logo.tsx`: violeta sobre claro, blanco con la V menta sobre oscuro, blanco sobre violeta. Ícono de la pestaña: isotipo sobre violeta (`app/icon.svg`).
+
+**Tamaños de pantalla:** móvil primero. *Celular:* cápsula de navegación abajo y una columna; acostado (`bajo:`, alto ≤ 520 px) monto y teclado van lado a lado. *Tablet (≥ 768 px):* contenido hasta `max-w-2xl`, tarjetas en 2 columnas, hojas y flujos paso a paso como ventana centrada. *PC (≥ 1024 px):* barra lateral con las 6 secciones (incluye Cuentas y Metas), contenido hasta `max-w-5xl` y páginas en columnas.
+
+**Teclado (PC):** todo se puede usar sin mouse. Montos: números, punto o coma, Retroceso, `+ - * /` en la Calculadora y Enter (`useTecladoFisico`; la tecla dibujada se ilumina). Listas y cuadrículas: flechas, primeras letras y G/I en "¿Qué querés registrar?" (`useFocoConFlechas`). Ventanas: Enter envía, Esc vuelve o cierra, y Tab no se sale de la ventana (`useVentana`). Las ayudas de teclado solo se ven con mouse (variante `mouse:`); en pantallas táctiles no se enfoca nada solo, para no abrir el teclado. Moneda siempre `Q1,250.00`. Todo texto en español de Guatemala.
 
 ---
 
@@ -613,7 +635,10 @@ CREATE POLICY analytics_insert_self ON public.analytics_events
 | `monthly_report_viewed` | Se abre el reporte | `{ month, total_spent, categories_count }` |
 | `savings_goal_created` | Se crea una meta | `{ target_amount }` |
 | `expense_split_created` | Se guarda un gasto dividido | `{ total, my_share, debtors_count }` |
-| `receivable_collected` | Se marca una deuda como cobrada | `{ amount }` |
+| `receivable_collected` | Se marca una deuda como cobrada | `{ amount, to_account }` |
+| `account_created` | Se crea una cuenta | `{ kind, has_opening_balance }` |
+| `transfer_created` | Se transfiere entre cuentas | `{ amount }` |
+| `savings_contribution_added` | Se abona o retira de una meta | `{ amount, goal_progress }` |
 
 > `seconds_to_complete` en `movement_created` es la métrica más importante del producto: mide directamente la promesa de "3 toques". Si la mediana sube de 8 segundos, hay que rediseñar la pantalla.
 
@@ -733,7 +758,10 @@ Proyecto en Supabase: **"Evi charger"** · instancia `t3.nano` en `us-west-2` ·
 | `events` | Eventos del usuario (transaccional, con `status`) | ✅ |
 | `event_tasks` | Checklist; pertenencia heredada del evento vía `EXISTS` | ✅ |
 | `movements` | Ingresos y egresos (transaccional, con `status` y, desde v1.2, `accounting_date`) | ✅ |
-| `savings_goals` | Metas de ahorro | ✅ |
+| `savings_goals` | Metas de ahorro (`saved_amount` lo calcula un trigger desde v1.8) | ✅ |
+| `accounts` | Cuentas del usuario (Efectivo, bancos, billeteras) con saldo inicial · v1.8 | ✅ |
+| `account_transfers` | Transferencias entre cuentas propias · v1.8 | ✅ |
+| `savings_contributions` | Abonos (+) y retiros (−) a metas, desde una cuenta · v1.8 | ✅ |
 | `waitlist` | Captura pública: solo INSERT, sin SELECT | ✅ |
 | `analytics_events` | Telemetría: solo INSERT, sin SELECT | ✅ |
 
@@ -795,7 +823,12 @@ END IF;
 | Dividir cuenta / Te deben | ✅ Paso "¿Con quién dividís?" en el registro, tarjeta en Inicio, pantalla `/por-cobrar` agrupada por persona, detalle del gasto con sus deudas. Probado en PostgreSQL (20 verificaciones) y en la demo |
 | Eventos y cierre (§3, pantalla 4) | ✅ `/eventos`: activos arriba y cerrados abajo; "Nuevo evento" paso a paso (nombre e ícono → fecha → presupuesto). `/eventos/[id]`: presupuesto con alerta al 80%, pestañas Tareas y Gastos, "Agregar gasto" (registro ya apuntado al evento) y "Cerrar evento" con la RPC atómica `close_event_and_transfer` |
 | Reporte mensual | ✅ Mes a mes: total gastado y comparación con el mes anterior (dorado si subió, nunca rojo), dona por categoría, desglose con barras, "Tu resumen" con promedio diario y cuánto vino de eventos cerrados. Solo gastos confirmados por `accounting_date` (§4d), igual que el balance |
-| Landing, metas y planes | Pendiente |
+| Mis cuentas | ✅ `/cuentas` (total, lista, nueva cuenta, transferir, ajustar saldo, quitar), tarjeta "Tu dinero hoy" en Inicio, cuenta en el registro y en el detalle de Dinero, cobro a una cuenta. Migración probada en PostgreSQL (26 verificaciones, incluida la seguridad entre usuarios). **Requiere aplicar** `migrations/20261024c_cuentas_y_metas.sql` |
+| Metas de ahorro | ✅ `/metas`: total ahorrado, meta principal con anillo de avance, demás metas con barra, mensaje de ánimo, nueva meta (nombre, ícono, objetivo, fecha opcional), **abonar y retirar desde una cuenta** (atajos Q50/Q100/Q200). Tarjeta "Mis metas" en Inicio. Usa la misma migración de cuentas |
+| Modo oscuro y estilo visual | ✅ Menú del avatar → **Apariencia**: Claro, Oscuro (de una vez) u **Horario** programable (ej. 18:00–06:00, cambia solo cada minuto). Se guarda en el celular; un script en <head> lo aplica antes de pintar. Paleta oscura del diseño "EVI Dashboard Oscuro". Estilo de las referencias: barra de navegación flotante tipo cápsula, centavos chicos en los montos grandes, resplandor y vidrio en las tarjetas moradas, recibos tipo boleto ("¡Listo!" y "Te deben") |
+| Landing (§3, pantalla 1) | ✅ `/` pública: hero con celular de muestra, Sin EVI / Con EVI, beneficios, precios (Q0 · Q50 · Q150) y lista de espera (tabla `waitlist`, correo repetido = éxito). Botón **Iniciar sesión** arriba y "Ya tengo cuenta" en el hero. Con sesión, el middleware manda a `/inicio`. Telemetría `landing_viewed`, `landing_section_viewed`, `waitlist_submitted` |
+| Recuperar contraseña | ✅ "¿Olvidaste tu contraseña?" en el login → `/recuperar` (correo) → enlace → `/auth/confirm` (abre la sesión; acepta `?code` y `?token_hash`) → `/nueva-contrasena`. Requiere agregar `<sitio>/auth/confirm` en Supabase → Authentication → URL Configuration → Redirect URLs |
+| Planes (pantalla de pago) | Pendiente |
 | Servicio de telemetría | ✅ Conectado: `signup_*`, `login_succeeded`, `movement_created` (con `seconds_to_complete`), `event_created`, `event_task_completed`, `budget_alert_shown`, `budget_exceeded`, `event_closed`, `expenses_transferred`, `monthly_report_viewed` · pendientes: `onboarding_completed` y eventos de las pantallas por construir |
 | Configuración de PWA y despliegue en Vercel | Pendiente |
 
@@ -873,7 +906,7 @@ En la app, cada cuenta inició sesión y vio solo su propio perfil. Los perfiles
 | Cuota gratuita de Gemini agotada | Bajo | La categorización es opcional por diseño | Cubierto por diseño |
 | Capa gratuita de Supabase superada (~500 MB) | Bajo en el MVP | Ocurre cerca de los 500 usuarios activos; para entonces debería haber ingresos | Monitorear |
 | **Sin respaldos automáticos en el plan gratuito** | Medio | `schema.sql` versionado en GitHub reconstruye la base completa | `schema.sql` escrito · falta subirlo a GitHub |
-| 3 personas a 12 h/semana durante 8 semanas | **Alto.** Cuello de botella real | Alcance congelado, roles con dueño único, revisión los viernes | En curso |
+| Una sola persona decide y revisa todo | **Alto.** Cuello de botella real | Construir por fases (docs/ERP_ESTUDIO.md §10), revisión con Claude y Codex, pruebas automáticas | En curso |
 
 ---
 
@@ -888,7 +921,7 @@ Una funcionalidad está lista cuando cumple **todo** lo siguiente:
 - [ ] Dispara los eventos de telemetría que le corresponden
 - [ ] Tiene comentarios de cabecera y de decisión
 - [ ] **Probada con dos usuarios distintos:** el segundo no ve los datos del primero
-- [ ] La revisó otro integrante del equipo
+- [ ] Pasó la revisión de código (lista del PR + Claude/Codex)
 - [ ] Los textos están en español y los montos en formato `Q1,250.00`
 
 ---
@@ -908,7 +941,17 @@ Una funcionalidad está lista cuando cumple **todo** lo siguiente:
 | 2026-10-24 | 1.5 | **Alcance:** se aprueba y construye "Mis categorías" (§0): crear categorías propias desde el registro. La calculadora pasa a ser una pantalla aparte (§3). Telemetría `category_created` |
 | 2026-10-24 | 1.6 | Eventos y cierre (§3, pantalla 4): lista de eventos, "Nuevo evento" paso a paso, detalle con tareas y gastos, "Agregar gasto" desde el evento y cierre con `close_event_and_transfer`. Telemetría de eventos conectada (§4.3) |
 | 2026-10-24 | 1.7 | Reporte mensual (§3, pantallas complementarias): total y comparación, dona, desglose por categoría y resumen; cuenta solo lo confirmado por `accounting_date` (§4d). Telemetría `monthly_report_viewed`. En Inicio, la tarjeta del balance muestra "Tenés Q… prestados" (lo pendiente de cobrar, que no es ingreso al cobrarse) |
+| 2026-10-24 | 1.8 | **Alcance:** se aprueban "Mis cuentas" y "Metas conectadas a cuentas" (§0). Tablas `accounts`, `account_transfers`, `savings_contributions`; columnas `movements.account_id`, `receivables.collected_account_id`, `savings_goals.icon`; vista `vw_account_balances`; `create_split_expense` recibe la cuenta; "Efectivo" automático para cada usuario (schema.sql §12). Pantalla `/cuentas`. Telemetría `account_created`, `transfer_created`, `savings_contribution_added` |
+| 2026-10-24 | 1.9 | Metas de ahorro (§0, alcance congelado): pantalla `/metas` según el diseño, abonos y retiros desde una cuenta, tarjeta en Inicio. Telemetría `savings_goal_created` y `savings_contribution_added` |
+| 2026-10-24 | 1.10 | Modo oscuro (claro / oscuro / horario programable) en el menú del avatar. Los colores que cambian con el tema pasan a variables CSS (`styles/globals.css`); `bg-white` → `bg-surface`. Estilo visual tomado de referencias: navegación flotante, montos con centavos chicos, resplandor, vidrio y boletos |
+| 2026-10-31 | 1.11 | Landing pública en `/` (smoke test con lista de espera y telemetría) y "¿Olvidaste tu contraseña?" (`/recuperar`, `/auth/confirm`, `/nueva-contrasena`). El logo de las pantallas de acceso vuelve a la landing |
+| 2026-10-31 | 1.12 | Historial por cuenta (`/cuentas/[id]`): gastos, ingresos, cobros, transferencias y abonos a metas con el saldo después de cada uno. "Corregir saldo" pasa a "Opciones de la cuenta" (tuerquita en la tarjeta de la cuenta) y pide confirmar viendo la diferencia (antes bastaba tocar la cuenta) |
+| 2026-10-31 | 1.13 | Inicio: el número principal pasa a ser **Tu dinero** (suma de las cuentas) con "Entró / Salió en <mes>" y "Este mes te quedan" (ingresos − gastos) debajo; se quita la tarjeta aparte "Tu dinero hoy". Las reglas no cambian: los gastos de eventos activos cuentan en el mes al cerrar el evento (§4d) |
+| 2026-10-31 | 1.14 | Guía de marca "Mayúsculas con estilo": logotipo de trazo continuo e isotipo de flujo (landing con isotipo, acceso con descriptor "EVENTOS Y DINERO", ícono de la pestaña), tipografía Outfit y textos en grises cálidos |
+| 2026-11-07 | 1.15 | App responsiva: celular (también acostado), tablet y PC. Barra lateral en PC, páginas en columnas, hojas y flujos paso a paso como ventana centrada desde tablet |
+| 2026-11-07 | 1.16 | Teclado físico en PC: montos, calculadora, categorías, cuentas, Enter y Esc en todos los formularios y ventanas, y foco dentro de las ventanas |
+| 2026-12-02 | 2.0 | **Nueva dirección:** EVI es proyecto propio y se transforma en un ERP multiempresa (abarrotería, granos básicos, calzado y farmacia). Se quitan las reglas de equipo de 3 integrantes (aprobaciones, revisor obligatorio). Estudio por módulos, fallas encontradas y plan por fases en `docs/ERP_ESTUDIO.md` |
 
 ---
 
-*Documento vivo. Toda modificación al alcance congelado requiere acuerdo de los tres integrantes y queda registrada en la bitácora.*
+*Documento vivo. Toda modificación al alcance la decide el dueño del proyecto y queda registrada en la bitácora.*

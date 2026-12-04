@@ -30,7 +30,7 @@ interface BalanceSectionProps {
   isHidden: boolean;
   onToggleHidden: () => void;
   onRetry: () => void;
-  prestado?: number;
+  dinero: number | null;
 }
 
 export function BalanceSection(props: BalanceSectionProps) {
@@ -41,7 +41,7 @@ export function BalanceSection(props: BalanceSectionProps) {
   return (
     <BalanceCard monthLabel={props.monthLabel} balance={props.balance} income={props.income}
       expense={props.expense} isHidden={props.isHidden} onToggleHidden={props.onToggleHidden}
-      prestado={props.prestado} />
+      dinero={props.dinero} />
   );
 }
 
@@ -54,7 +54,7 @@ interface RecentMovementsSectionProps {
 
 export function RecentMovementsSection({ movements, isLoading, error, onRetry }: RecentMovementsSectionProps) {
   return (
-    <section className="mt-6 flex flex-col gap-3">
+    <section className="mt-6 flex flex-col gap-3 lg:mt-0">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-black tracking-tight">Últimos movimientos</h2>
         <Link href="/dinero" className="text-[13px] font-extrabold text-primary">Ver todo</Link>

@@ -1,0 +1,57 @@
+/**
+ * empresaService.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Empresas del usuario (con sus roles), crear una empresa
+ *            (Dueño) y contar las autorizaciones pendientes.
+ *
+ * POR QUÉ EXISTE: Única capa que conoce companies, company_members y
+ *            approval_requests. RLS ya filtra: cada quien recibe solo
+ *            las empresas donde es miembro (el Dueño, todas).
+ *
+ * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, types/erp.ts
+ * USADO EN:   hooks/useEmpresas.ts, hooks/usePendientes.ts
+ * ---------------------------------------------------------------
+ */
+import { mensajeErp } from '@/lib/erpErrores';
+import { supabaseErp } from '@/lib/supabaseErp';
+import type { Empresa, NuevaEmpresa } from '@/types/erp';
+
+export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
+  const [empresas, membresias] = await Promise.all([
+    supabaseErp.from('companies').select('id, code, name, nit, business_line').eq('active', true).order('code'),
+    supabaseErp.from('company_members').select('company_id, role_code').eq('user_id', userId).eq('active', true),
+  ]);
+  if (empresas.error) throw new Error(mensajeErp(empresas.error, 'No pudimos cargar tus empresas.'), { cause: empresas.error });
+  if (membresias.error) throw new Error(mensajeErp(membresias.error, 'No pudimos cargar tus roles.'), { cause: membresias.error });
+
+  return empresas.data.map((e) => ({
+    id: e.id,
+    codigo: e.code,
+    nombre: e.name,
+    nit: e.nit,
+    rubro: e.business_line,
+    roles: membresias.data.filter((m) => m.company_id === e.id).map((m) => m.role_code),
+  }));
+}
+
+export async function crearEmpresa(nueva: NuevaEmpresa): Promise<string> {
+  const { data, error } = await supabaseErp.rpc('create_company', {
+    p_code: nueva.codigo,
+    p_name: nueva.nombre,
+    p_nit: nueva.nit,
+    p_business_line: nueva.rubro,
+  });
+  if (error?.code === '23505') throw new Error('Ya existe una empresa con ese código.', { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No pudimos crear la empresa.'), { cause: error });
+  return data;
+}
+
+export async function contarPendientes(companyId: string): Promise<number> {
+  const { count, error } = await supabaseErp
+    .from('approval_requests')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', companyId)
+    .eq('status', 'pendiente');
+  if (error) throw new Error(mensajeErp(error, 'No pudimos contar los pendientes.'), { cause: error });
+  return count ?? 0;
+}

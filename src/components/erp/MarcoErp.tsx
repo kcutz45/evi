@@ -1,0 +1,81 @@
+/**
+ * MarcoErp.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Marco de toda pantalla del ERP: barra lateral (PC),
+ *            encabezado con la empresa y barra de abajo (celular), y
+ *            los estados de carga, error y "sin empresas".
+ *
+ * POR QUÉ EXISTE: Ninguna pantalla del ERP tiene sentido sin una
+ *            empresa activa. El marco resuelve eso una vez: el módulo
+ *            recibe la empresa ya elegida y solo se ocupa de lo suyo.
+ *
+ * DEPENDE DE: components/erp/ProveedorEmpresa.tsx, hooks/useAuth.ts
+ * USADO EN:   app/(erp)/layout.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
+import { BarraErp } from './BarraErp';
+import { EstadoErp } from './EstadoErp';
+import { NavInferiorErp } from './NavInferiorErp';
+import { NuevaEmpresaForm } from './NuevaEmpresaForm';
+import { ProveedorEmpresa, useEmpresaActual } from './ProveedorEmpresa';
+import { SelectorEmpresa } from './SelectorEmpresa';
+
+function Contenido({ children }: { children: ReactNode }) {
+  const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
+
+  if (isLoading) return <EstadoErp tipo="cargando" />;
+  if (error) return <EstadoErp tipo="error" mensaje={error} />;
+  if (!activa && esDueno) return <NuevaEmpresaForm onCrear={crear} primera />;
+  if (!activa) return <EstadoErp tipo="sin-empresa" />;
+
+  return (
+    <>
+      <div className="mb-4 lg:hidden">
+        <SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} />
+      </div>
+      {children}
+    </>
+  );
+}
+
+function Marco({ children }: { children: ReactNode }) {
+  const { empresas, activa, elegir } = useEmpresaActual();
+  const { cerrarSesion } = useAuth();
+  // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
+  const principal = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  useEffect(() => {
+    principal.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+  const salir = async () => {
+    if ((await cerrarSesion()).ok) navegarConRecarga(RUTA_LOGIN);
+  };
+
+  return (
+    <div className="flex h-dvh overflow-hidden bg-light">
+      <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main ref={principal} className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
+          <div className="w-full">
+            <Contenido>{children}</Contenido>
+          </div>
+        </main>
+        <NavInferiorErp />
+      </div>
+    </div>
+  );
+}
+
+export function MarcoErp({ children }: { children: ReactNode }) {
+  return (
+    <ProveedorEmpresa>
+      <Marco>{children}</Marco>
+    </ProveedorEmpresa>
+  );
+}

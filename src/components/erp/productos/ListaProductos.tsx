@@ -1,0 +1,131 @@
+/**
+ * ListaProductos.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Pantalla de Productos: encabezado con el total, botón
+ *            "Nuevo producto", filtros y la lista (con carga, vacío y
+ *            error).
+ *
+ * POR QUÉ EXISTE: Fase 2 de docs/ERP_APP.md. Solo pinta: los datos y
+ *            el filtro vienen de hooks/useProductos.ts.
+ *
+ * USADO EN:   app/(erp)/productos/page.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { FolderTree, PackagePlus, RotateCw, Tags } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import type { Vista } from '@/hooks/useVista';
+import type { FiltroProductos } from '@/lib/catalogo';
+import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
+import { RUTA_CATEGORIAS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
+import type { Producto } from '@/types/catalogo';
+import type { Categoria } from '@/types/categorias';
+import { EsqueletoLista } from '../EsqueletoLista';
+import { BotonAgrupar, GruposCategoria } from '../GruposCategoria';
+import { enCascada } from '../movimiento';
+import { SelectorVista } from '../SelectorVista';
+import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
+import { EncabezadoProductos, FilaProducto } from './FilaProducto';
+import { FiltrosProductos } from './FiltrosProductos';
+import { TarjetaProducto } from './TarjetaProducto';
+
+interface ListaProductosProps {
+  total: number;
+  productos: Producto[];
+  categorias: Categoria[];
+  filtro: FiltroProductos;
+  isLoading: boolean;
+  error: string | null;
+  puedeEditar: boolean;
+  nuevoId: string | null;
+  vista: Vista;
+  onVista: (v: Vista) => void;
+  // Dividir por categoría y subcategoría.
+  agrupar: boolean;
+  onAgrupar: (a: boolean) => void;
+  onFiltro: (cambio: Partial<FiltroProductos>) => void;
+  onReintentar: () => void;
+  onArchivar: (id: string, archivar: boolean) => void;
+}
+
+function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEditar: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
+      <PackagePlus size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
+      <h2 className="text-lg font-black">{hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
+      <p className="max-w-sm text-sm font-semibold text-muted">
+        {hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
+      </p>
+      {!hayProductos && puedeEditar && <Link href={RUTA_PRODUCTO_NUEVO} className="font-extrabold text-primary">Crear producto</Link>}
+    </div>
+  );
+}
+
+function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
+      <p className="font-extrabold text-gold-ink">{mensaje}</p>
+      <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={onReintentar}>Reintentar</Button>
+    </div>
+  );
+}
+
+// editando: el botón de archivar solo sale en modo edición.
+function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
+  if (props.isLoading) return <EsqueletoLista />;
+  if (props.error) return <Error mensaje={props.error} onReintentar={props.onReintentar} />;
+  if (props.productos.length === 0) return <Vacio hayProductos={props.total > 0} puedeEditar={props.puedeEditar} />;
+  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5';
+  const Pieza = props.vista === 'lista' ? FilaProducto : TarjetaProducto;
+  const pintar = (p: Producto, i: number) => (
+    <Pieza key={p.id} producto={p} categoria={nombreCategoria(props.categorias, p.categoriaId)} nuevo={p.id === props.nuevoId}
+      puedeEditar={props.puedeEditar && props.editando} className={enCascada(i)} onArchivar={(a) => props.onArchivar(p.id, a)} />
+  );
+  const lista = props.agrupar
+    ? <GruposCategoria grupos={agruparPorCategoria(props.productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
+    : <ul className={clase}>{props.productos.map(pintar)}</ul>;
+  if (props.vista !== 'lista') return lista;
+  return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
+}
+
+function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <BotonEditar editando={editando} onCambiar={onEditar} />
+      <Link href={RUTA_CATEGORIAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+        <FolderTree size={18} aria-hidden /> Categorías
+      </Link>
+      <Link href={RUTA_ETIQUETAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+        <Tags size={18} aria-hidden /> Etiquetas
+      </Link>
+      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+        <PackagePlus size={18} aria-hidden /> Nuevo producto
+      </Link>
+    </div>
+  );
+}
+
+export function ListaProductos(props: ListaProductosProps) {
+  const [editando, setEditando] = useState(false);
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-muted">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
+          <h1 className="text-2xl font-black tracking-tight">Productos</h1>
+        </div>
+        {props.puedeEditar && <Acciones editando={editando} onEditar={setEditando} />}
+      </header>
+      <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1"><FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro} /></div>
+        {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
+        <SelectorVista vista={props.vista} onCambiar={props.onVista} />
+      </div>
+      <Cuerpo {...props} editando={editando} />
+    </div>
+  );
+}

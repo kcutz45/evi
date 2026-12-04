@@ -1,17 +1,151 @@
 /*
  * globals.css — mínimo a propósito: casi todo vive en Tailwind.
+ *
+ * Aquí viven los colores que cambian con el tema (claro / oscuro) como
+ * canales RGB, para que Tailwind pueda agregarles opacidad. La paleta
+ * oscura sale del diseño "EVI Dashboard Oscuro". La clase .dark la pone
+ * en <html> el script de lib/tema.ts antes de pintar (sin parpadeo).
  */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --c-fondo: 245 242 255;        /* #F5F2FF */
+    --c-superficie: 255 255 255;   /* #FFFFFF */
+    /* Textos en grises cálidos (guía de marca "Mayúsculas con estilo"). */
+    --c-ink: 20 20 19;             /* #141413 */
+    --c-muted: 74 69 65;           /* #4A4541 */
+    --c-muted-soft: 107 101 96;    /* #6B6560 */
+    --c-muted-faint: 163 157 152;  /* #A39D98 */
+    --c-line: 235 229 252;         /* #EBE5FC */
+    --c-track: 242 238 255;        /* #F2EEFF */
+    --c-primary-soft: 239 233 255; /* #EFE9FF */
+    --c-mint-soft: 225 251 241;    /* #E1FBF1 */
+    --c-mint-dark: 14 143 99;      /* #0E8F63 */
+    --c-gold-soft: 255 243 216;    /* #FFF3D8 */
+    --c-gold-dark: 138 98 7;       /* #8A6207 */
+    --c-gold-ink: 91 71 18;        /* #5B4712 */
+    --c-closed: 239 235 250;       /* #EFEBFA */
+    --c-closed-ink: 75 67 112;     /* #4B4370 */
+    --c-closed-badge: 220 213 240; /* #DCD5F0 */
+    /* "Fuerte" del ERP: botón principal y opción elegida. */
+    --c-fuerte: 24 24 27;          /* #18181B */
+    --c-fuerte-soft: 39 39 42;     /* #27272A */
+    --c-fuerte-ink: 255 255 255;
+    color-scheme: light;
+  }
+
+  .dark {
+    --c-fondo: 18 11 36;           /* #120B24 */
+    --c-superficie: 36 26 77;      /* #241A4D */
+    --c-ink: 245 242 255;          /* #F5F2FF */
+    --c-muted: 167 158 208;        /* #A79ED0 */
+    --c-muted-soft: 154 146 189;   /* #9A92BD */
+    --c-muted-faint: 126 118 166;  /* #7E76A6 */
+    --c-line: 56 42 102;           /* #382A66 */
+    --c-track: 49 36 95;           /* #31245F */
+    --c-primary-soft: 49 36 95;    /* #31245F */
+    --c-mint-soft: 22 62 64;       /* menta sobre noche */
+    --c-mint-dark: 46 230 168;     /* #2EE6A8: legible sobre oscuro */
+    --c-gold-soft: 62 50 40;
+    --c-gold-dark: 255 209 102;    /* #FFD166 */
+    --c-gold-ink: 255 226 156;
+    --c-closed: 31 20 64;          /* #1F1440 */
+    --c-closed-ink: 196 174 255;   /* #C4AEFF */
+    --c-closed-badge: 46 34 88;    /* #2E2258 */
+    /* En oscuro se invierte: claro con texto oscuro (el negro se perdía). */
+    --c-fuerte: 245 242 255;       /* #F5F2FF */
+    --c-fuerte-soft: 220 213 240;  /* #DCD5F0 */
+    --c-fuerte-ink: 18 11 36;      /* #120B24 */
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-light text-dark antialiased;
+    @apply bg-light text-dark antialiased transition-colors duration-300;
+  }
+
+  /* Con teclado siempre se ve dónde está el foco (con mouse o dedo no). */
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-primary;
   }
 
   /* Los montos se alinean por dígito en listas y tarjetas. */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+@layer components {
+  /* Hojas: suben desde abajo en el celular; desde tablet son una ventana
+     centrada (una hoja pegada abajo se ve perdida en pantalla grande). */
+  .hoja-marco {
+    @apply fixed inset-0 z-50 flex flex-col justify-end md:items-center md:justify-center md:p-6;
+  }
+
+  .hoja-panel {
+    @apply relative mx-auto w-full max-w-md animate-sheet-in rounded-t-sheet bg-light shadow-float motion-reduce:animate-none md:mx-0 md:rounded-sheet;
+  }
+}
+
+@layer utilities {
+  /* En oscuro, el morado de marca se aclara para leerse como texto
+     (#A98BFF del diseño). Los botones morados no cambian. */
+  .dark .text-primary {
+    color: #a98bff;
+  }
+
+  /* Vidrio esmerilado (referencia "Total balance"): tarjetas y chips
+     sobre el fondo morado. */
+  .vidrio {
+    @apply border border-white/15 bg-white/10 backdrop-blur-md;
+  }
+
+  /* Boleto con muescas a los lados (referencias "Recept" y "Boarding
+     pass"): se recortan dos medios círculos con una máscara. */
+  .boleto {
+    -webkit-mask: radial-gradient(circle 12px at 0 var(--muesca, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 12px at 100% var(--muesca, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 12px at 0 var(--muesca, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 12px at 100% var(--muesca, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+}
+
+/* Etiquetas (components/erp/etiquetas): en pantalla la zona de impresión
+   no se ve; al imprimir solo se ve ella. Térmica = una etiqueta de
+   50 × 25 mm por página; hoja = carta con varias. */
+@media screen {
+  .zona-impresion {
+    display: none;
+  }
+}
+
+@media print {
+  body > *:not(.zona-impresion) {
+    display: none !important;
+  }
+
+  .zona-impresion {
+    display: block;
+  }
+}
+
+@page termica {
+  size: 50mm 25mm;
+  margin: 0;
+}
+
+@page hoja {
+  size: letter;
+  margin: 8mm;
+}
+
+.pagina-termica {
+  page: termica;
+  break-after: page;
+}
+
+.pagina-hoja {
+  page: hoja;
 }

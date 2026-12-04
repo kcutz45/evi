@@ -1,0 +1,61 @@
+/**
+ * CamposPago.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Con qué se paga al proveedor: de qué cuenta sale (Cajón o
+ *            banco), el método que permite esa cuenta y la referencia de
+ *            la boleta o el cheque (opcional).
+ *
+ * POR QUÉ EXISTE: Lo usan la compra de contado y el pago posterior desde
+ *            Facturas. Si solo está el Cajón, se ve solo «Efectivo, del
+ *            Cajón»: nada que elegir.
+ *
+ * USADO EN:   components/erp/compras/compra/RegistrarCompra.tsx,
+ *             components/erp/compras/HojaPago.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { Banknote } from 'lucide-react';
+import Link from 'next/link';
+import { Input } from '@/components/ui/Input';
+import { metodosDe, TEXTO_METODO } from '@/lib/pagos';
+import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import type { CuentaDinero, DatosPago } from '@/types/facturas';
+import { Segmentado } from '../Segmentado';
+
+interface CamposPagoProps {
+  cuentas: CuentaDinero[];
+  pago: DatosPago;
+  onCambiar: (c: Partial<DatosPago>) => void;
+}
+
+export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
+  const cuenta = cuentas.find((c) => c.id === pago.cuentaId);
+  const metodos = metodosDe(cuenta);
+  if (cuentas.length === 0) {
+    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Pedile al Dueño que la revise.</p>;
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {cuentas.length > 1 ? (
+        <Segmentado etiqueta="De dónde sale el dinero" valor={pago.cuentaId} onCambiar={(cuentaId) => onCambiar({ cuentaId })}
+          opciones={cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} />
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="inline-flex items-center gap-2 text-sm font-bold text-muted">
+            <Banknote size={18} className="text-mint-dark" aria-hidden /> Sale en efectivo del {cuenta?.nombre ?? 'Cajón'}.
+          </p>
+          {/* Sin cuenta de banco no hay transferencia ni cheque: se agrega una vez. */}
+          <Link href={RUTA_CUENTAS_DINERO} className="w-fit text-xs font-black text-muted underline underline-offset-2 hover:text-dark">¿Pagás desde el banco? Agregá tu cuenta</Link>
+        </div>
+      )}
+      {metodos.length > 1 && (
+        <Segmentado etiqueta="Cómo pagás" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
+          opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
+      )}
+      {pago.metodo !== 'efectivo' && (
+        <Input label="Número de boleta o cheque (opcional)" value={pago.referencia} onChange={(e) => onCambiar({ referencia: e.target.value })} autoComplete="off" />
+      )}
+    </div>
+  );
+}

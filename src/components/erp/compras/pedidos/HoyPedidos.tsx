@@ -1,0 +1,89 @@
+/**
+ * HoyPedidos.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Lo de hoy como tarjetas de acción: a quién le toca pedir
+ *            («Armar pedido»), a dónde ir a comprar y quién llega
+ *            («Recibir» su pedido, o recibir sin pedido).
+ *
+ * POR QUÉ EXISTE: Antes eran etiquetas sin acción. Cada tarjeta lleva al
+ *            siguiente paso. Si hoy no toca nada pero hay atrasados, lo
+ *            dice (prueba de usuario con Codex). Solo pinta.
+ *
+ * DEPENDE DE: lib/calendarioPedidos.ts, lib/routes.ts
+ * USADO EN:   components/erp/compras/pedidos/CalendarioPedidos.tsx
+ * ---------------------------------------------------------------
+ */
+import { ArrowRight, ClipboardList, ShoppingBasket, Sun, Truck } from 'lucide-react';
+import Link from 'next/link';
+import { cn } from '@/lib/cn';
+import { TEXTO_FORMA, type EventoPedido } from '@/lib/calendarioPedidos';
+import { RUTA_RECIBIR, rutaPedidoNuevo, rutaRecibirPedido } from '@/lib/routes';
+import type { Pedido } from '@/types/pedidos';
+
+interface HoyPedidosProps {
+  eventos: EventoPedido[];
+  abiertos: Pedido[];
+  atrasados: number;
+  puedePedir: boolean;
+  puedeRecibir: boolean;
+}
+
+const ACCION = 'inline-flex h-10 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-black transition';
+
+function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {
+  if (e.tipo === 'llega') {
+    if (!puedeRecibir) return null;
+    const suyo = abiertos.find((p) => p.proveedorId === e.proveedorId);
+    return (
+      <Link href={suyo ? rutaRecibirPedido(suyo.id) : RUTA_RECIBIR} className={cn(ACCION, 'bg-mint text-mint-ink hover:shadow-glow-mint')}>
+        Recibir <ArrowRight size={16} aria-hidden />
+      </Link>
+    );
+  }
+  if (e.forma === 'mercado' || !puedePedir) return null;
+  return (
+    <Link href={rutaPedidoNuevo(e.proveedorId)} className={cn(ACCION, 'bg-primary text-white hover:shadow-glow-primary')}>
+      Armar pedido <ArrowRight size={16} aria-hidden />
+    </Link>
+  );
+}
+
+function detalle(e: EventoPedido, abiertos: Pedido[]): string {
+  if (e.tipo === 'pedir') return TEXTO_FORMA[e.forma].pedir;
+  const suyo = abiertos.find((p) => p.proveedorId === e.proveedorId);
+  return suyo ? `Trae el pedido ${suyo.numero}` : 'Sin pedido guardado: se recibe igual';
+}
+
+export function HoyPedidos(props: HoyPedidosProps) {
+  const { eventos, abiertos, atrasados } = props;
+  return (
+    <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
+      <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-black"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
+      {eventos.length === 0 && (
+        <p className="rounded-tile bg-light px-4 py-6 text-center text-sm font-bold text-muted">
+          Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tenés <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
+        </p>
+      )}
+      <ul className="flex flex-col gap-2">
+        {eventos.map((e) => {
+          const llega = e.tipo === 'llega';
+          const Icon = llega ? Truck : e.forma === 'mercado' ? ShoppingBasket : ClipboardList;
+          return (
+            <li key={`${e.tipo}-${e.proveedorId}`} className={cn('flex flex-wrap items-center gap-3 rounded-tile p-3 motion-safe:animate-sube',
+              llega ? 'bg-mint-soft' : 'bg-primary-soft')}>
+              <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full bg-surface', llega ? 'text-mint-ink dark:text-mint-dark' : 'text-primary')}>
+                <Icon size={20} aria-hidden />
+              </span>
+              <span className="min-w-[10rem] flex-1">
+                <span className="block text-xs font-black uppercase tracking-wide text-muted">{llega ? 'Llega' : e.forma === 'mercado' ? 'Ir a comprar' : 'Pedir'}</span>
+                <span className="block font-black leading-tight">{e.proveedor}</span>
+                <span className="block text-xs font-semibold text-muted">{detalle(e, abiertos)}</span>
+              </span>
+              <Accion e={e} {...props} />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
