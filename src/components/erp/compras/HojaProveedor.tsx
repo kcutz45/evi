@@ -3,19 +3,24 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Hoja para crear o editar un proveedor: nombre, NIT (o CF),
  *            teléfono, a quién se le habla, a cuántos días se le paga y
- *            qué documento da (factura, de pequeño contribuyente o nada).
+ *            qué documento da (factura, de pequeño contribuyente o nada) y
+ *            cómo y cuándo se le pide (CamposPedido).
  *
  * POR QUÉ EXISTE: Se abre desde Proveedores y desde la recepción
  *            ("el camión ya llegó y el proveedor no está"): se crea ahí
  *            mismo sin perder lo que ya se anotó. Solo pinta; guardar
  *            lo hace hooks/useProveedores.ts.
  *
- * USADO EN:   components/erp/compras/ListaProveedores.tsx,
- *             components/erp/compras/recepcion/PasoProveedor.tsx
+ *            Si el NIT ya es de otro proveedor, lo dice mientras se escribe
+ *            y ofrece usar ese en vez de crear un duplicado.
+ *
+ * USADO EN:   app/(erp)/compras/proveedores/page.tsx, app/(erp)/compras/pedidos/page.tsx,
+ *             components/erp/compras/recepcion/PasosInicioRecepcion.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
+import { Copy } from 'lucide-react';
 import { useState } from 'react';
 import { FormAlert } from '@/components/auth/AuthHeading';
 import { Button } from '@/components/ui/Button';
@@ -23,8 +28,9 @@ import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
 import type { ErroresProveedor, ResultadoProveedor } from '@/hooks/useProveedores';
 import { cn } from '@/lib/cn';
-import { aForma, FORMA_PROVEEDOR_VACIA, TEXTO_DOCUMENTO } from '@/lib/proveedores';
+import { aForma, FORMA_PROVEEDOR_VACIA, nitRepetido, TEXTO_DOCUMENTO } from '@/lib/proveedores';
 import type { DocumentoProveedor, FormaProveedorDatos, Proveedor } from '@/types/compras';
+import { CamposPedido } from './CamposPedido';
 
 interface HojaProveedorProps {
   // null = proveedor nuevo.
@@ -34,6 +40,13 @@ interface HojaProveedorProps {
   // Recibe el proveedor guardado (la recepción lo deja elegido).
   onListo: (p: Proveedor) => void;
   onCerrar: () => void;
+  // Los proveedores que ya hay, para avisar de un NIT repetido.
+  existentes?: Proveedor[];
+  // Usar (o abrir) el que ya tiene ese NIT. Sin él solo se avisa.
+  onUsarExistente?: (p: Proveedor) => void;
+  // Un archivado no se puede elegir para recibir, pero sí abrir para editar.
+  usaArchivados?: boolean;
+  textoUsar?: string;
 }
 
 const DOCUMENTOS = Object.keys(TEXTO_DOCUMENTO) as DocumentoProveedor[];
@@ -56,33 +69,52 @@ function QueDa({ valor, onCambiar }: { valor: DocumentoProveedor; onCambiar: (d:
   );
 }
 
-export function HojaProveedor({ proveedor, enviando, onGuardar, onListo, onCerrar }: HojaProveedorProps) {
+const textoRepetido = (p: Proveedor) => `Ese NIT ya es de «${p.nombre}»${p.archivado ? ' (archivado)' : ''}.`;
+
+function NitRepetido({ p, texto, onUsar }: { p: Proveedor; texto: string; onUsar?: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2.5 text-sm font-bold text-gold-ink ring-1 ring-gold">
+      <Copy size={16} className="flex-none" aria-hidden />
+      <span className="min-w-0 flex-1">{textoRepetido(p)} No lo crees dos veces.</span>
+      {onUsar && (
+        <button type="button" onClick={onUsar} className="h-9 rounded-tile bg-surface px-3 text-sm font-extrabold text-dark ring-1 ring-gold hover:ring-dark">{texto}</button>
+      )}
+    </div>
+  );
+}
+
+export function HojaProveedor({ proveedor, enviando, onGuardar, onListo, onCerrar, existentes = [], onUsarExistente, textoUsar = 'Usar ese', usaArchivados = false }: HojaProveedorProps) {
   const [datos, setDatos] = useState<FormaProveedorDatos>(proveedor ? aForma(proveedor) : FORMA_PROVEEDOR_VACIA);
   const [errores, setErrores] = useState<ErroresProveedor>({});
   const [general, setGeneral] = useState<string | null>(null);
-  const campo = (k: Exclude<keyof FormaProveedorDatos, 'documento'>) => ({
+  const campo = (k: Exclude<keyof FormaProveedorDatos, 'documento' | 'pedido'>) => ({
     value: datos[k], error: errores[k],
     onChange: (e: { target: { value: string } }) => setDatos((d) => ({ ...d, [k]: e.target.value })),
   });
+  const repetido = nitRepetido(existentes, datos.nit, proveedor?.id ?? null);
+  const usar = repetido && onUsarExistente && (usaArchivados || !repetido.archivado) ? () => onUsarExistente(repetido) : undefined;
   const guardar = async () => {
+    if (repetido) return setErrores({ nit: textoRepetido(repetido) });
     const r = await onGuardar(datos);
     if (r.ok) return onListo(r.proveedor);
     setErrores(r.errores);
     setGeneral(r.general ?? null);
   };
   return (
-    <Hoja titulo={proveedor ? 'Editar proveedor' : 'Nuevo proveedor'} subtitulo="Lo que necesitás para recibirle y pagarle."
+    <Hoja titulo={proveedor ? 'Editar proveedor' : 'Nuevo proveedor'} subtitulo="Lo que necesitás para pedirle, recibirle y pagarle."
       onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <Input label="Nombre" placeholder="Ej. Distribuidora La Fe" autoFocus {...campo('nombre')} />
       <div className="grid grid-cols-2 gap-3">
         <Input label="NIT" placeholder="CF o 1234567K" hint="Sin guion. Si no tiene, dejá CF." {...campo('nit')} />
         <Input label="Días de crédito" inputMode="numeric" hint="0 = de contado" {...campo('diasCredito')} />
       </div>
+      {repetido && <NitRepetido p={repetido} texto={textoUsar} onUsar={usar} />}
       <div className="grid grid-cols-2 gap-3">
         <Input label="Teléfono" inputMode="tel" placeholder="5555 5555" {...campo('telefono')} />
         <Input label="Contacto" placeholder="Quién te atiende" {...campo('contacto')} />
       </div>
       <QueDa valor={datos.documento} onCambiar={(documento) => setDatos((d) => ({ ...d, documento }))} />
+      <CamposPedido valor={datos.pedido} error={errores.pedido} onCambiar={(pedido) => setDatos((d) => ({ ...d, pedido }))} />
       <FormAlert message={general} />
       <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar proveedor'}</Button>
     </Hoja>

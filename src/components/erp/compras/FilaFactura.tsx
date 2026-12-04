@@ -1,68 +1,88 @@
 /**
  * FilaFactura.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Una compra registrada en la lista: tipo y número del
- *            documento, proveedor, fechas, total, estado de pago y, si toca,
- *            «Pagar» y la etiqueta «Falta el número».
+ * PROPÓSITO: Una compra registrada como tarjeta: proveedor (con su
+ *            inicial), tipo y número del papel, fecha, cuándo vence en
+ *            palabras («Vence en 5 días»), total, lo que falta pagar y
+ *            las acciones «Pagar», «Anular» y «Falta el número».
  *
- * POR QUÉ EXISTE: Lo que se debe se paga desde la misma fila; lo que
- *            quedó sin número se ve en dorado para no olvidarlo.
+ * POR QUÉ EXISTE: En la tabla el proveedor y el documento se cortaban
+ *            («Distribuid…») y «Anular» pesaba igual que «Pagar». Ahora
+ *            se lee completo; lo que se debe va en dorado y Anular es
+ *            secundario. Solo pinta.
  *
- * USADO EN:   components/erp/compras/ListaFacturas.tsx
+ * DEPENDE DE: lib/comprasRegistradas.ts, lib/formatCurrency.ts
+ * USADO EN:   components/erp/compras/registradas/TablaCompras.tsx
  * ---------------------------------------------------------------
  */
+import { FileText } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { fechaCorta, saldoDe, vencida } from '@/lib/comprasRegistradas';
+import { fechaCorta, saldoDe, textoVence, vencida } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { Factura, TipoDocumento } from '@/types/facturas';
 
 interface FilaFacturaProps {
   f: Factura;
   puedeEditar: boolean;
+  puedeAnular: boolean;
   onPagar: () => void;
   onAnotar: () => void;
+  onAnular: () => void;
   className: string;
 }
 
-// Las mismas columnas las usa el encabezado de la tabla en ListaFacturas.
-export const COLUMNAS_FACTURA = 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_8rem_minmax(0,12rem)]';
 const ETIQUETA = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-black';
 const TIPO: Record<TipoDocumento, string> = { factura: 'Factura', recibo: 'Recibo', sin_documento: 'Sin documento' };
 
 function Estado({ f }: { f: Factura }) {
-  if (f.estadoPago === 'pagada') return <span className={cn(ETIQUETA, 'bg-mint text-mint-ink')}>Pagada</span>;
-  if (vencida(f)) return <span className={cn(ETIQUETA, 'bg-gold text-carbon')}>Vencida · {formatCurrency(saldoDe(f))}</span>;
-  return <span className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink')}>Debés {formatCurrency(saldoDe(f))}</span>;
+  if (f.estadoPago === 'pagada') return <span className={cn(ETIQUETA, 'bg-mint-soft text-mint-ink dark:text-mint-dark')}>Pagada</span>;
+  const abono = f.pagado > 0 ? ` · abonaste ${formatCurrency(f.pagado)}` : '';
+  return <span className={cn(ETIQUETA, vencida(f) ? 'bg-gold text-carbon' : 'bg-gold-soft text-gold-ink')}>Debés {formatCurrency(saldoDe(f))}{abono}</span>;
 }
 
-function Documento({ f, puedeEditar, onAnotar }: Pick<FilaFacturaProps, 'f' | 'puedeEditar' | 'onAnotar'>) {
+// «Factura A1B2-123 · 03/12/2026» y, si se debe, cuándo vence.
+function Papel({ f, puedeEditar, onAnotar }: Pick<FilaFacturaProps, 'f' | 'puedeEditar' | 'onAnotar'>) {
+  const vence = textoVence(f);
+  const numero = f.tipo === 'sin_documento' ? '' : ` ${f.numero}`;
   return (
-    <div className="min-w-0">
-      <p className="text-xs font-bold text-muted">{TIPO[f.tipo]}</p>
-      {f.sinNumero ? (
-        <button type="button" disabled={!puedeEditar} onClick={onAnotar}
-          className={cn(ETIQUETA, 'mt-0.5 bg-gold-soft text-gold-ink ring-1 ring-gold enabled:hover:ring-gold-dark')}>Falta el número</button>
-      ) : (
-        <p className="truncate font-black">{f.numero}</p>
-      )}
+    <div className="flex flex-col gap-0.5 text-sm font-semibold text-muted">
+      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <FileText size={14} className="flex-none" aria-hidden />
+        {f.sinNumero ? (
+          <button type="button" disabled={!puedeEditar} onClick={onAnotar}
+            className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink ring-1 ring-gold enabled:hover:ring-gold-dark')}>{TIPO[f.tipo]} · falta el número</button>
+        ) : <span className="font-bold text-dark">{TIPO[f.tipo]}{numero}</span>}
+        <span>· {fechaCorta(f.fecha)}</span>
+      </span>
+      {vence && <span className={cn('text-xs font-bold', vencida(f) ? 'text-gold-ink' : 'text-muted')}>{vence} ({fechaCorta(f.vence)})</span>}
     </div>
   );
 }
 
-export function FilaFactura({ f, puedeEditar, onPagar, onAnotar, className }: FilaFacturaProps) {
+export function FilaFactura({ f, puedeEditar, puedeAnular, onPagar, onAnotar, onAnular, className }: FilaFacturaProps) {
+  const debe = f.estadoPago !== 'pagada';
   return (
-    <li className={cn('grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-card bg-surface p-4 ring-1 ring-line', COLUMNAS_FACTURA, className)}>
-      <Documento f={f} puedeEditar={puedeEditar} onAnotar={onAnotar} />
-      <p className="truncate font-extrabold">{f.proveedor}</p>
-      <p className="text-sm font-semibold text-muted">
-        {fechaCorta(f.fecha)}
-        {f.estadoPago !== 'pagada' && f.vence !== f.fecha && <span className="block text-xs">Vence {fechaCorta(f.vence)}</span>}
-      </p>
-      <p className="font-black lg:text-right">{formatCurrency(f.total)}</p>
-      <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:justify-end">
+    <li className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 ring-1 transition hover:shadow-float',
+      vencida(f) ? 'ring-gold' : 'ring-line', className)}>
+      <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-black',
+        debe ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary')} aria-hidden>
+        {f.proveedor.charAt(0).toUpperCase() || '?'}
+      </span>
+      <div className="min-w-[12rem] flex-1">
+        <p className="font-black leading-tight">{f.proveedor}</p>
+        <Papel f={f} puedeEditar={puedeEditar} onAnotar={onAnotar} />
+      </div>
+      <div className="flex flex-col items-start gap-1 sm:items-end">
+        <p className="text-lg font-black">{formatCurrency(f.total)}</p>
         <Estado f={f} />
-        {f.estadoPago !== 'pagada' && puedeEditar && (
-          <button type="button" onClick={onPagar} className="h-9 rounded-tile bg-fuerte px-3 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">Pagar</button>
+      </div>
+      <div className="ml-auto flex flex-wrap justify-end gap-2">
+        {puedeAnular && (
+          <button type="button" onClick={onAnular} aria-label={`Anular la compra ${f.numero} de ${f.proveedor}`}
+            className="h-10 rounded-tile px-3 text-sm font-bold text-muted hover:bg-light hover:text-dark">Anular</button>
+        )}
+        {debe && puedeEditar && (
+          <button type="button" onClick={onPagar} className="h-10 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">Pagar</button>
         )}
       </div>
     </li>

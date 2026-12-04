@@ -32,6 +32,10 @@ export type SupplierInvoiceRow = {
   total: number;
   amount_paid: number;
   payment_status: 'pendiente' | 'parcial' | 'pagada';
+  // 27 y 28: cuándo, por qué y quién la anuló.
+  voided_at: string | null;
+  void_reason: string | null;
+  voided_by: string | null;
 };
 
 export type MoneyAccountRow = {
@@ -63,6 +67,20 @@ export interface Factura {
   total: number;
   pagado: number;
   estadoPago: SupplierInvoiceRow['payment_status'];
+}
+
+// Compra anulada (27_anular_compra.sql): se ve aparte, en gris y sin acciones.
+export interface FacturaAnulada {
+  id: string;
+  tipo: TipoDocumento;
+  numero: string;
+  proveedor: string;
+  fecha: string;
+  total: number;
+  anuladaEl: string;
+  motivo: string;
+  // Nombre de quien la anuló, si se puede ver (cada quien ve el suyo; el Dueño, todos).
+  anuladaPor: string | null;
 }
 
 // Lo que se escribe al registrar la compra, todo como texto. El total va

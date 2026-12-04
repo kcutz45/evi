@@ -62,6 +62,12 @@ export const RECIBEN_COMPRAS = ['gerente', 'bodeguero'];
 export const EDITAN_PROVEEDORES = ['gerente'];
 // compra.facturar: registrar facturas de proveedor.
 export const FACTURAN_COMPRAS = ['gerente'];
+// compra.anular (27_anular_compra.sql): anular una compra mal registrada.
+export const ANULAN_COMPRAS = ['gerente'];
+// compra.pedir (30_pedidos.sql): hacer y cerrar pedidos a proveedores.
+export const PIDEN_COMPRAS = ['gerente', 'bodeguero'];
+// Cuántos pedidos (los más nuevos) se cargan en la pantalla de Pedidos.
+export const PEDIDOS_RECIENTES = 60;
 // Crean y archivan cuentas de dinero (permiso config.editar), además del Dueño.
 export const EDITAN_CUENTAS = ['gerente'];
 // Cuántos movimientos de dinero se ven en la pantalla de cuentas.
@@ -88,3 +94,15 @@ export const MAX_RESULTADOS_ETIQUETAS = 30;
 
 // Presentaciones con precio que caben en una fila de Productos; el resto sale como "+N".
 export const PRESENTACIONES_EN_FILA = 4;
+// Motivo de una anulación o corrección: lo pide el servidor (mínimo 5) y queda en la bitácora.
+export const MOTIVO_MINIMO = 5;
+export const MOTIVO_MAXIMO = 200;
+// Días de pedido de un proveedor (29_dias_pedido.sql): mismos topes que la base.
+export const DIAS_POR_SEMANA = 7;
+export const MAX_DIAS_ENTREGA = 14;
+export const MAX_CADA_SEMANAS = 4;
+// WhatsApp de un proveedor (wa.me): un teléfono de Guatemala tiene 8 dígitos y se le antepone 502.
+export const CODIGO_PAIS_GT = '502';
+export const DIGITOS_TELEFONO_GT = 8;
+// Con código de país (502 + 8, o uno de fuera) un número tiene al menos 10 dígitos.
+export const MIN_DIGITOS_INTERNACIONAL = 10;

@@ -14,18 +14,19 @@
  */
 'use client';
 
-import { X } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { useProveedores } from '@/hooks/useProveedores';
 import { PASOS_RECEPCION, type FormaRecepcion } from '@/hooks/useRecepcion';
 import { TITULO_PASO_RECEPCION } from '@/lib/recepcion';
 import { RUTA_COMPRAS } from '@/lib/routes';
+import type { Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import { BarraAccionesPaso } from '../../BarraAccionesPaso';
+import { CancelarConAviso } from '../../CancelarConAviso';
 import { ENTRA_PASO } from '../../movimiento';
 import { RielPasos } from '../../RielPasos';
-import { PasoProductosRecepcion, PasoRevisarRecepcion } from './PasosFinRecepcion';
+import { PasoProductosRecepcion } from './PasosFinRecepcion';
+import { PasoRevisarRecepcion } from './RevisarRecepcion';
 import { PasoDondeRecepcion, PasoProveedor } from './PasosInicioRecepcion';
 
 interface AsistenteRecepcionProps {
@@ -33,14 +34,16 @@ interface AsistenteRecepcionProps {
   forma: FormaRecepcion;
   proveedores: ReturnType<typeof useProveedores>;
   puedeCrearProveedor: boolean;
+  // Entregas ya recibidas: para avisar si hoy ya llegó algo del mismo proveedor.
+  recientes: Recepcion[];
   onSeguir: () => void;
 }
 
-function PasoActual({ forma, datos, proveedores, puedeCrearProveedor }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
+function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, recientes }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
   if (forma.actual === 'proveedor') return <PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor} />;
   if (forma.actual === 'donde') return <PasoDondeRecepcion forma={forma} ubicaciones={datos.ubicaciones} />;
   if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} />;
-  return <PasoRevisarRecepcion forma={forma} datos={datos} proveedor={proveedores.data.find((p) => p.id === forma.proveedorId)} />;
+  return <PasoRevisarRecepcion forma={forma} datos={datos} recientes={recientes} proveedor={proveedores.data.find((p) => p.id === forma.proveedorId)} />;
 }
 
 const RIEL = PASOS_RECEPCION.map((p) => ({ titulo: TITULO_PASO_RECEPCION[p].nombre, ayuda: TITULO_PASO_RECEPCION[p].ayuda }));
@@ -57,10 +60,13 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
         <div>
           <p className="text-sm font-bold text-muted">Compras</p>
           <h1 className="text-2xl font-black tracking-tight">Recibir mercadería</h1>
+          {forma.pedido && (
+            <p className="mt-1 w-fit rounded-tile bg-primary-soft px-2 py-1 text-sm font-bold text-primary">
+              Pedido {forma.pedido.numero}: ya trae lo que falta por llegar. Corregí lo que vino distinto.
+            </p>
+          )}
         </div>
-        <Link href={RUTA_COMPRAS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
-          <X size={16} aria-hidden /> Cancelar
-        </Link>
+        <CancelarConAviso href={RUTA_COMPRAS} sucio={forma.lineas.length > 0} />
       </header>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[17rem_1fr]">
         <aside className="lg:sticky lg:top-0 lg:self-start">

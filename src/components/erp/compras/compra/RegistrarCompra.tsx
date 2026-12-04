@@ -4,7 +4,8 @@
  * PROPÓSITO: Pantalla para registrar la compra de una recepción, toda en
  *            una: documento y número, total del papel y cómo se paga;
  *            al lado (abajo en celular) el total, cómo se paga y un solo
- *            botón «Guardar» (o «Guardar y pagar»).
+ *            botón «Guardar» (o «Guardar y pagar»), que antes de guardar
+ *            muestra el resumen para confirmar (HojaConfirmarCompra).
  *
  * POR QUÉ EXISTE: La recepción la hace bodega; la compra la cierra la
  *            oficina con lo que dio el proveedor (factura, recibos o
@@ -18,11 +19,13 @@
 
 import { X } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { FormaCompra } from '@/hooks/useCompra';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_COMPRAS } from '@/lib/routes';
 import type { CuentaDinero } from '@/types/facturas';
+import { HojaConfirmarCompra } from './HojaConfirmarCompra';
 import { ComoPaga, DeQueRecepcion, Documento, Monto } from './SeccionesCompra';
 
 interface RegistrarCompraProps {
@@ -54,7 +57,7 @@ function Encabezado() {
 // Columna derecha en PC: el total grande, cómo se paga y el botón, siempre a la vista.
 function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
   return (
-    <aside className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6 lg:sticky lg:top-6">
+    <aside className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6 xl:sticky xl:top-6">
       <div>
         <p className="text-sm font-bold text-muted">Total de la compra</p>
         <p className="text-3xl font-black tracking-tight">{formatCurrency(forma.montos.total)}</p>
@@ -73,17 +76,24 @@ function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
 
 export function RegistrarCompra(props: RegistrarCompraProps) {
   const { forma } = props;
+  const [confirmando, setConfirmando] = useState(false);
+  // Si falta algo, guardar lo marca; si no, primero el resumen.
+  const pedir = () => (forma.falta ? props.onGuardar() : setConfirmando(true));
   return (
     <div className="flex w-full flex-col gap-5">
       <Encabezado />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6">
           <DeQueRecepcion forma={forma} />
           <Documento forma={forma} />
           <Monto forma={forma} />
         </div>
-        <Cierre {...props} />
+        <Cierre {...props} onGuardar={pedir} />
       </div>
+      {confirmando && (
+        <HojaConfirmarCompra forma={forma} cuentas={props.cuentas} textoBoton={textoBoton(forma)}
+          onConfirmar={props.onGuardar} onCerrar={() => setConfirmando(false)} />
+      )}
     </div>
   );
 }

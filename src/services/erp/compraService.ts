@@ -4,8 +4,8 @@
  * PROPÓSITO: Proveedores (leer, crear, editar, archivar) y recepciones
  *            de mercadería (listar y confirmar).
  *
- * POR QUÉ EXISTE: Única capa que habla con suppliers, purchase_receipts
- *            y confirm_purchase_receipt. La recepción nunca se escribe
+ * POR QUÉ EXISTE: Única capa que habla con suppliers, purchase_receipts,
+ *            confirm_purchase_receipt y void_purchase_receipt. La recepción nunca se escribe
  *            directo: la RPC mueve el inventario, el costo y la
  *            contabilidad en un solo paso.
  *
@@ -24,7 +24,8 @@ function falla(error: unknown, texto: string): never {
   throw new Error(mensajeErp(error, texto), { cause: error });
 }
 
-const COLUMNAS_PROVEEDOR = 'id, company_id, nit, name, phone, contact_name, credit_days, tax_regime, archived';
+// Un solo texto literal: supabase-js deduce el tipo de la fila a partir de él.
+const COLUMNAS_PROVEEDOR = 'id, company_id, nit, name, phone, contact_name, credit_days, tax_regime, archived, order_mode, order_days, delivery_lag, every_weeks, cycle_start';
 
 export async function listarProveedores(companyId: string): Promise<Proveedor[]> {
   const { data, error } = await supabaseErp.from('suppliers').select(COLUMNAS_PROVEEDOR)
@@ -35,7 +36,8 @@ export async function listarProveedores(companyId: string): Promise<Proveedor[]>
 
 const aFila = (d: ProveedorValido) => ({
   nit: d.nit, name: d.nombre, phone: d.telefono || null, contact_name: d.contacto || null, credit_days: d.diasCredito,
-  tax_regime: d.documento,
+  tax_regime: d.documento, order_mode: d.pedido.forma, order_days: d.pedido.dias, delivery_lag: d.pedido.entregaEn,
+  every_weeks: d.pedido.cadaSemanas, cycle_start: d.pedido.desde,
 });
 
 // id null = nuevo. Devuelve el proveedor guardado.
@@ -56,6 +58,34 @@ export async function archivarProveedor(companyId: string, id: string, archivar:
 
 const valor = (ls: PurchaseReceiptLineRow[]) => Math.round(ls.reduce((t, l) => t + l.quantity * l.unit_cost, 0) * 100) / 100;
 
+interface EstadoCompras {
+  conCompra: Set<string>;
+  // Entrega → cuándo se anuló su última compra (la mercadería se quedó).
+  anuladaEl: Map<string, string>;
+}
+
+// Una recepción cuya compra se anuló (27_anular_compra.sql) vuelve a quedar sin registrar.
+async function estadoCompras(enlaces: { invoice_id: string; receipt_id: string }[]): Promise<EstadoCompras> {
+  const ids = Array.from(new Set(enlaces.map((e) => e.invoice_id)));
+  if (ids.length === 0) return { conCompra: new Set(), anuladaEl: new Map() };
+  const { data, error } = await supabaseErp.from('supplier_invoices').select('id, voided_at').in('id', ids).eq('status', 'anulada');
+  if (error) falla(error, 'No pudimos cargar las compras.');
+  const anuladas = new Map((data ?? []).map((f) => [f.id, f.voided_at ?? '']));
+  const conCompra = new Set(enlaces.filter((e) => !anuladas.has(e.invoice_id)).map((e) => e.receipt_id));
+  const anuladaEl = new Map<string, string>();
+  for (const e of enlaces) {
+    const cuando = anuladas.get(e.invoice_id);
+    if (cuando && cuando > (anuladaEl.get(e.receipt_id) ?? '')) anuladaEl.set(e.receipt_id, cuando);
+  }
+  return { conCompra, anuladaEl };
+}
+
+// Entrega sin compra que no llegó o se anotó por error: la mercadería vuelve al proveedor.
+export async function anularEntrega(companyId: string, recepcionId: string, motivo: string): Promise<void> {
+  const { error } = await supabaseErp.rpc('void_purchase_receipt', { p_company: companyId, p_receipt: recepcionId, p_reason: motivo });
+  if (error) falla(error, 'No pudimos anular la entrega.');
+}
+
 // Recepciones confirmadas, la más nueva arriba, con su valor y si ya tienen factura.
 // costo = lo guardado (sin IVA); valor = como en el papel (con IVA si es régimen general).
 export async function listarRecepciones(companyId: string, proveedores: Proveedor[]): Promise<Recepcion[]> {
@@ -71,7 +101,7 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
     supabaseErp.from('supplier_invoice_receipts').select('invoice_id, receipt_id').in('receipt_id', ids),
   ]);
   if (lineas.error ?? facturas.error) falla(lineas.error ?? facturas.error, 'No pudimos cargar las compras.');
-  const facturadas = new Set((facturas.data ?? []).map((f) => f.receipt_id));
+  const compras = await estadoCompras(facturas.data ?? []);
   const provs = new Map(proveedores.map((p) => [p.id, p]));
   const ubis = new Map((ubicaciones.data ?? []).map((u) => [u.id, u.name]));
   return (recepciones.data ?? []).map((r) => {
@@ -81,7 +111,8 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
     return {
       id: r.id, numero: r.number ?? '', fecha: r.confirmed_at ?? r.business_date,
       proveedorId: r.supplier_id, proveedor: prov?.nombre ?? '', ubicacion: ubis.get(r.location_id) ?? '',
-      lineas: suyas.length, costo, valor: Math.round(costo * factorIva(separaIva(prov)) * 100) / 100, facturada: facturadas.has(r.id),
+      lineas: suyas.length, costo, valor: Math.round(costo * factorIva(separaIva(prov)) * 100) / 100, facturada: compras.conCompra.has(r.id),
+      compraAnulada: compras.conCompra.has(r.id) ? null : compras.anuladaEl.get(r.id) ?? null,
     };
   });
 }

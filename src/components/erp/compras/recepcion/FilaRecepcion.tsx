@@ -21,15 +21,18 @@ import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { costoPorBase } from '@/lib/inventarioInicial';
 import { presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
+import { partesLinea } from '@/lib/unidadesRecepcion';
 import type { Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion } from '@/types/compras';
 import { CAMPO } from '../../inventario/CampoFila';
 import { BonificacionesLinea } from './BonificacionesLinea';
 import { CamposLote } from './CamposLote';
+import { DesgloseUnidades } from './DesgloseUnidades';
+import { useAlPedir } from './modoLineas';
 import { TicketRecepcion } from './TicketRecepcion';
 
 // Producto | Presentación | Cantidad | Costo de cada una | Subtotal | quitar
-const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_6.5rem_9rem_7rem_2.25rem]';
+const COLUMNAS = 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_6.5rem_9rem_7rem_2.25rem]';
 
 interface FilaRecepcionProps {
   linea: LineaRecepcion;
@@ -75,12 +78,22 @@ function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea'
   );
 }
 
+// Si vino del pedido: cuántas se pidieron, y si se cambió la presentación ya no cuenta.
+function NotaPedido({ linea }: { linea: LineaRecepcion }) {
+  if (!linea.pedido) return null;
+  if (linea.pedido.presentacionId !== linea.presentacionId) {
+    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-ink">Cambiaste la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
+  }
+  return <p className="text-xs font-bold text-primary">Del pedido: pediste {linea.pedido.pedidas}.</p>;
+}
+
 // Lote (si vence) y bonificación, uno al lado del otro mientras están cerrados.
 function Extras(props: FilaRecepcionProps) {
   const { linea, producto } = props;
+  const pedir = useAlPedir();
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {producto.vence && <CamposLote lote={linea.lote} vence={linea.vence} onCambiar={props.onCambiar} />}
+      {producto.vence && !pedir && <CamposLote lote={linea.lote} vence={linea.vence} onCambiar={props.onCambiar} />}
       <BonificacionesLinea linea={linea} producto={producto} productos={props.productos} onAgregar={props.onAgregarBonificacion}
         onCambiar={props.onCambiarBonificacion} onQuitar={props.onQuitarBonificacion} />
     </div>
@@ -93,21 +106,24 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
   const quitar = <button type="button" onClick={props.onQuitar} aria-label={`Quitar ${producto.nombre}`}
     className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark"><X size={18} aria-hidden /></button>;
   const porBase = costoPorBase(linea, producto);
+  const partes = partesLinea(linea, producto, new Map(props.productos.map((p) => [p.id, p])));
   return (
     <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
       <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
-        <div className="col-span-2 flex items-center justify-between gap-2 lg:col-span-1 lg:h-11">
+        <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:h-11">
           <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-extrabold leading-tight hover:text-primary">
             <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
           </button>
-          <span className="lg:hidden">{quitar}</span>
+          <span className="xl:hidden">{quitar}</span>
         </div>
         <Campos linea={linea} producto={producto} onCambiar={onCambiar} />
         <p className="flex h-11 items-center justify-end text-lg font-black">{formatCurrency(subtotalRecepcion(linea))}</p>
-        <span className="hidden h-11 items-center lg:flex">{quitar}</span>
+        <span className="hidden h-11 items-center xl:flex">{quitar}</span>
       </div>
-      {porBase && <p className="text-xs font-bold text-muted lg:text-right">{porBase}</p>}
+      {porBase && <p className="text-xs font-bold text-muted xl:text-right">{porBase}</p>}
+      <NotaPedido linea={linea} />
       <Extras {...props} />
+      <DesgloseUnidades partes={partes} productoId={producto.id} />
       {avisos.map((a) => <p key={a} className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-ink">{a}</p>)}
       {falta && <p className="text-xs font-bold text-gold-dark">{falta}</p>}
     </li>

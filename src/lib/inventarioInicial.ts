@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------
  */
 import { hoyGT } from '@/lib/dates';
-import { formatCurrency, leerMonto } from '@/lib/formatCurrency';
+import { formatCurrency, leerMonto, leerNumero } from '@/lib/formatCurrency';
 import { enPresentaciones, nombreBase } from '@/lib/inventario';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 import type { LineaInicial } from '@/types/inventario';
@@ -28,10 +28,7 @@ export function lineaNueva(producto: Producto, presentacionId?: string): LineaIn
   return { clave: crypto.randomUUID(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '', cantidad: '', costo: '', lote: '', vence: '' };
 }
 
-const leerCantidad = (t: string) => {
-  const n = Number(t.replace(/,/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : null;
-};
+const leerCantidad = leerNumero;
 
 const presentacionDe = (l: LineaInicial, p: Producto): PresentacionProducto | undefined =>
   p.presentaciones.find((x) => x.id === l.presentacionId);

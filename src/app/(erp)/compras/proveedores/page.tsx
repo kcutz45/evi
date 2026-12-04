@@ -45,7 +45,8 @@ export default function ProveedoresPage() {
         puedeEditar={editaProveedores(esDueno, activa.roles)} onNuevo={() => setHoja(null)} onEditar={setHoja} onArchivar={archivar} />
       {hoja !== undefined && (
         <HojaProveedor key={hoja?.id ?? 'nuevo'} proveedor={hoja} enviando={proveedores.enviando}
-          onGuardar={(d) => proveedores.guardar(hoja?.id ?? null, d)} onListo={listo} onCerrar={() => setHoja(undefined)} />
+          onGuardar={(d) => proveedores.guardar(hoja?.id ?? null, d)} onListo={listo} onCerrar={() => setHoja(undefined)}
+          existentes={proveedores.data} onUsarExistente={setHoja} textoUsar="Abrir ese" usaArchivados />
       )}
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
     </>

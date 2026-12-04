@@ -18,8 +18,10 @@ import { ChevronDown, Clock, Gift } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { lotePendiente, presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
+import { enPlural, partesLinea, textoUnidades, totalesPorProducto } from '@/lib/unidadesRecepcion';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
+import { useAlPedir } from './modoLineas';
 
 interface TicketRecepcionProps {
   linea: LineaRecepcion;
@@ -33,11 +35,15 @@ const ETIQUETA = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[
 function detalle(l: LineaRecepcion, p: Producto): string {
   const pres = presentacionDe(l, p)?.nombre.toLowerCase() ?? '';
   if (!l.cantidad.trim()) return 'Sin cantidad';
-  return `${l.cantidad} ${pres}${l.costo.trim() ? ` × Q${l.costo}` : ''}`;
+  // Unidades de este producto (lo pagado más su bonificación del mismo producto).
+  const [total] = totalesPorProducto(partesLinea(l, p, new Map([[p.id, p]])));
+  const unidades = total ? ` · entran ${textoUnidades(total.unidades, total.base)}` : '';
+  return `${l.cantidad} ${enPlural(Number(l.cantidad), pres)}${l.costo.trim() ? ` × Q${l.costo}` : ''}${unidades}`;
 }
 
 export function TicketRecepcion({ linea, producto, falta, onAbrir }: TicketRecepcionProps) {
   const bonos = linea.bonificaciones.length;
+  const pedir = useAlPedir();
   return (
     <li>
       <button type="button" onClick={onAbrir} aria-label={`Abrir ${producto.nombre}`}
@@ -50,7 +56,7 @@ export function TicketRecepcion({ linea, producto, falta, onAbrir }: TicketRecep
           </span>
           <span className="hidden flex-wrap justify-end gap-1.5 sm:flex">
             {bonos > 0 && <span className={cn(ETIQUETA, 'bg-mint-soft text-mint-dark')}><Gift size={12} aria-hidden /> +{bonos} bonificación{bonos === 1 ? '' : 'es'}</span>}
-            {lotePendiente(linea, producto) && <span className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink')}><Clock size={12} aria-hidden /> Lote pendiente</span>}
+            {!pedir && lotePendiente(linea, producto) && <span className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink')}><Clock size={12} aria-hidden /> Lote pendiente</span>}
           </span>
           <span className="flex-none font-black">{formatCurrency(subtotalRecepcion(linea))}</span>
         </span>

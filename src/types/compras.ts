@@ -18,6 +18,10 @@ import type { LineaInicial } from './inventario';
 // sin_factura = recibos o nada. Solo con 'general' se separa el IVA.
 export type DocumentoProveedor = 'general' | 'pequeno' | 'sin_factura';
 
+// 29_dias_pedido.sql: el preventista pasa a tomar el pedido, al de
+// 'mensaje' se le llama o escribe, y al 'mercado' se va a comprar.
+export type FormaPedido = 'preventista' | 'mensaje' | 'mercado';
+
 // ------------------------------------------------------------- filas
 export type SupplierRow = {
   id: string;
@@ -30,6 +34,12 @@ export type SupplierRow = {
   // 20 y 21: qué documento da (solo 'general' trae IVA que se descuenta).
   tax_regime: DocumentoProveedor;
   archived: boolean;
+  // 29: días de pedido (ISO 1 lunes … 7 domingo), entrega y cada cuántas semanas.
+  order_mode: FormaPedido;
+  order_days: number[];
+  delivery_lag: number;
+  every_weeks: number;
+  cycle_start: string | null;
 };
 
 export type SupplierInsert = Omit<SupplierRow, 'id' | 'archived'>;
@@ -67,6 +77,19 @@ export interface Proveedor {
   // Qué documento da: factura con IVA, de pequeño contribuyente o nada.
   documento: DocumentoProveedor;
   archivado: boolean;
+  pedido: DiasPedido;
+}
+
+// Cómo y cuándo se le pide (lo usa lib/calendarioPedidos.ts).
+export interface DiasPedido {
+  forma: FormaPedido;
+  // ISO: 1 lunes … 7 domingo. Vacío = sin día fijo.
+  dias: number[];
+  // Días entre el pedido y la entrega (0 = el mismo día).
+  entregaEn: number;
+  cadaSemanas: number;
+  // Lunes de una semana en que sí toca (solo si cadaSemanas > 1).
+  desde: string | null;
 }
 
 // Lo que se escribe en el formulario, todo como texto.
@@ -77,6 +100,7 @@ export interface FormaProveedorDatos {
   contacto: string;
   diasCredito: string;
   documento: DocumentoProveedor;
+  pedido: DiasPedido;
 }
 
 export interface Recepcion {
@@ -92,10 +116,19 @@ export interface Recepcion {
   // Lo que guarda la base: costo sin IVA. Contra esto cuadra la factura.
   costo: number;
   facturada: boolean;
+  // Su compra se anuló y la mercadería se quedó: cuándo (para explicar por qué volvió).
+  compraAnulada: string | null;
 }
 
 // Lo que vino gratis colgado de una línea pagada: el mismo producto u otro
 // ("por 100 fardos de Coca Jumbo, 2 bandejas de Coca desechable"). Costo Q0.
+// Si vino del pedido (30_pedidos.sql): su línea y cuántas se pidieron.
+export interface EnlacePedido {
+  lineaId: string;
+  presentacionId: string;
+  pedidas: number;
+}
+
 export interface Bonificacion {
   clave: string;
   productoId: string;
@@ -103,6 +136,7 @@ export interface Bonificacion {
   cantidad: string;
   lote: string;
   vence: string;
+  pedido?: EnlacePedido;
 }
 
 // Una línea pagada de la recepción, con sus bonificaciones abajo.
@@ -111,6 +145,7 @@ export interface LineaRecepcion extends LineaInicial {
   // El costo lo puso la app (el de la última vez): al cambiar de
   // presentación se recalcula; si la persona lo escribió, no se toca.
   costoAuto: boolean;
+  pedido?: EnlacePedido;
 }
 
 // Un lote que entró sin código ni fecha y falta completar.

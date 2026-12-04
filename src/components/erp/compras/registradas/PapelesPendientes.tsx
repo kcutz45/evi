@@ -3,7 +3,9 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Alerta dorada con la lista de papeles que faltan: entregas
  *            que entraron a bodega sin registrar su compra, y compras que
- *            se guardaron sin el número de la factura o el recibo.
+ *            se guardaron sin el número de la factura o el recibo. Si la
+ *            compra de una entrega se anuló, lo dice; y una entrega que no
+ *            llegó se puede anular desde aquí.
  *
  * POR QUÉ EXISTE: Si el papel no se anota el mismo día, se olvida. Esta
  *            lista queda arriba hasta que no falte nada, con el botón para
@@ -26,32 +28,41 @@ interface PapelesPendientesProps {
   sinRegistrar: Recepcion[];
   sinNumero: Factura[];
   puedeEditar: boolean;
+  puedeAnular: boolean;
   onAnotar: (f: Factura) => void;
+  onAnularEntrega: (r: Recepcion) => void;
 }
 
-const ACCION = 'inline-flex h-10 w-full shrink-0 items-center justify-center rounded-tile sm:w-auto bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft';
+const SECUNDARIA = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-bold text-muted ring-1 ring-line hover:bg-light hover:text-dark';
+const ACCION = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft';
 
 interface PapelProps {
   Icon: LucideIcon;
   que: string;
   detalle: string;
+  nota?: string;
   children: ReactNode;
 }
 
-function Papel({ Icon, que, detalle, children }: PapelProps) {
+function Papel({ Icon, que, detalle, nota, children }: PapelProps) {
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-tile bg-surface p-3 ring-1 ring-line">
       <Icon size={20} className="shrink-0 text-gold-dark" aria-hidden />
-      <div className="min-w-0 flex-1">
+      {/* Ancho mínimo: si no caben los botones, bajan de línea en vez de cortar el texto. */}
+      <div className="min-w-[14rem] flex-1">
         <p className="font-black">{que}</p>
         <p className="truncate text-sm font-semibold text-muted">{detalle}</p>
+        {nota && <p className="text-xs font-bold text-gold-ink">{nota}</p>}
       </div>
-      {children}
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto">{children}</div>
     </li>
   );
 }
 
-export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, onAnotar }: PapelesPendientesProps) {
+// Por qué volvió a pedir papel una entrega que ya tenía compra.
+const notaEntrega = (r: Recepcion) => (r.compraAnulada ? `Su compra se anuló el ${fechaCorta(r.compraAnulada)}: registrala de nuevo.` : undefined);
+
+export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeAnular, onAnotar, onAnularEntrega }: PapelesPendientesProps) {
   const total = sinRegistrar.length + sinNumero.length;
   if (total === 0) return null;
   return (
@@ -59,13 +70,15 @@ export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, onAnot
       <div className="flex items-start gap-2 text-gold-ink">
         <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h2 id="papeles" className="font-black">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
+          <h2 id="papeles" className="scroll-mt-5 font-black">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
           <p className="text-sm font-semibold">Anotalos cuando tengas el papel en la mano; si se deja para después, se olvida.</p>
         </div>
       </div>
       <ul className="grid gap-2 xl:grid-cols-2">
         {sinRegistrar.map((r) => (
-          <Papel key={r.id} Icon={PackageOpen} que={`Entrega ${r.numero} sin registrar`} detalle={`${r.proveedor} · ${fechaCorta(r.fecha)} · ${formatCurrency(r.valor)}`}>
+          <Papel key={r.id} Icon={PackageOpen} que={`Entrega ${r.numero} sin registrar`} nota={notaEntrega(r)}
+            detalle={`${r.proveedor} · ${fechaCorta(r.fecha)} · ${formatCurrency(r.valor)}`}>
+            {puedeAnular && <button type="button" onClick={() => onAnularEntrega(r)} className={SECUNDARIA}>Anular entrega</button>}
             {puedeEditar && <Link href={`${RUTA_NUEVA_FACTURA}?recepcion=${r.id}`} className={ACCION}>Registrar</Link>}
           </Papel>
         ))}

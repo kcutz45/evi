@@ -24,9 +24,8 @@ import { formatCurrency, leerMonto } from '@/lib/formatCurrency';
 import type { CuentaDinero, TipoDocumento } from '@/types/facturas';
 import { Segmentado } from '../../Segmentado';
 import { CamposPago } from '../CamposPago';
+import { ComparaBodega } from './ComparaBodega';
 
-// Diferencia que se toma como redondeo al comparar con lo de bodega.
-const REDONDEO = 0.1;
 const TIPOS = (Object.keys(TEXTO_TIPO) as TipoDocumento[]).map((t) => ({ valor: t, texto: TEXTO_TIPO[t] }));
 
 function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -80,9 +79,6 @@ export function Documento({ forma }: { forma: FormaCompra }) {
 export function Monto({ forma }: { forma: FormaCompra }) {
   const { datos, cambiar, montos } = forma;
   const [descuento, setDescuento] = useState(Boolean(datos.descuento));
-  const bodega = valorDe(forma.elegidas);
-  const total = leerMonto(datos.total);
-  const distinto = total !== null && Math.abs(total - bodega) > REDONDEO;
   return (
     <Bloque titulo="¿Cuánto dice el papel?">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -90,7 +86,7 @@ export function Monto({ forma }: { forma: FormaCompra }) {
           hint={forma.separa && montos.iva > 0 ? `Trae ${formatCurrency(montos.iva)} de IVA incluido.` : undefined} />
         <Input label="Fecha del papel" type="date" value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
-      {distinto && <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">Bodega anotó {formatCurrency(bodega)}. Si el papel dice otra cosa, guardá con lo del papel: la diferencia queda anotada aparte para revisarla.</p>}
+      <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(datos.total)} />
       {datos.tipo === 'factura' && (descuento
         ? <Input label="Descuento que trae la factura" inputMode="decimal" value={datos.descuento} onChange={(e) => cambiar({ descuento: e.target.value })} hint="El total de arriba ya lo trae restado." />
         : <button type="button" onClick={() => setDescuento(true)} className="inline-flex w-fit items-center gap-1 text-xs font-black text-muted hover:text-dark"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}

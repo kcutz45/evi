@@ -37,19 +37,22 @@ export function Titulo({ titulo, ayuda }: { titulo: string; ayuda: string }) {
 }
 
 interface PasoProveedorProps {
-  forma: FormaRecepcion;
+  // También lo usa el pedido (AsistentePedido): solo hace falta elegir.
+  forma: { proveedorId: string; elegirProveedor: (id: string) => void };
   proveedores: ReturnType<typeof useProveedores>;
   puedeCrear: boolean;
+  titulo?: string;
+  ayuda?: string;
 }
 
-export function PasoProveedor({ forma, proveedores, puedeCrear }: PasoProveedorProps) {
+export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }: PasoProveedorProps) {
   const [texto, setTexto] = useState('');
   const [creando, setCreando] = useState(false);
   const buscado = sinTildes(texto.trim());
   const lista = proveedores.data.filter((p) => !p.archivado && (!buscado || sinTildes(`${p.nombre} ${p.nit}`).includes(buscado)));
   return (
     <div>
-      <Titulo titulo="¿Quién la trajo?" ayuda="El proveedor que entrega. Después se registra su factura o recibo." />
+      <Titulo titulo={titulo ?? '¿Quién la trajo?'} ayuda={ayuda ?? 'El proveedor que entrega. Después se registra su factura o recibo.'} />
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="min-w-[14rem] flex-1">
           <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre o NIT" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
@@ -74,7 +77,9 @@ export function PasoProveedor({ forma, proveedores, puedeCrear }: PasoProveedorP
       )}
       {creando && (
         <HojaProveedor proveedor={null} enviando={proveedores.enviando} onGuardar={(d) => proveedores.guardar(null, d)}
-          onListo={(p) => { forma.elegirProveedor(p.id); setCreando(false); }} onCerrar={() => setCreando(false)} />
+          onListo={(p) => { forma.elegirProveedor(p.id); setCreando(false); }} onCerrar={() => setCreando(false)}
+          existentes={proveedores.data} textoUsar="Elegir ese"
+          onUsarExistente={(p) => { forma.elegirProveedor(p.id); setCreando(false); }} />
       )}
     </div>
   );

@@ -6,13 +6,15 @@
  *            para tocar una.
  *
  * POR QUÉ EXISTE: La compra siempre es de algo que ya entró: primero
- *            bodega recibe y después se registra con su papel.
+ *            bodega recibe y después se registra con su papel. La fecha
+ *            ayuda a distinguir entregas del mismo proveedor.
  *
  * USADO EN:   app/(erp)/compras/facturas/nueva/page.tsx
  * ---------------------------------------------------------------
  */
 import { ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
+import { fechaCorta } from '@/lib/comprasRegistradas';
 import { sinFactura } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_COMPRAS, RUTA_NUEVA_FACTURA } from '@/lib/routes';
@@ -40,7 +42,7 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
               <Link href={`${RUTA_NUEVA_FACTURA}?recepcion=${r.id}`} className="flex items-center gap-3 rounded-card bg-surface p-4 ring-1 ring-line hover:ring-dark">
                 <span className="min-w-0 flex-1">
                   <span className="block font-extrabold">{r.proveedor}</span>
-                  <span className="block text-sm font-semibold text-muted">{r.numero} · {r.ubicacion} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</span>
+                  <span className="block text-sm font-semibold text-muted">{fechaCorta(r.fecha)} · {r.numero} · {r.ubicacion} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</span>
                 </span>
                 <span className="font-black">{formatCurrency(r.valor)}</span>
                 <ChevronRight size={18} className="text-muted" aria-hidden />

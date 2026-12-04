@@ -48,6 +48,11 @@ export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${producto
 export const RUTA_COMPRAS = '/compras';
 export const RUTA_PROVEEDORES = '/compras/proveedores';
 export const RUTA_RECIBIR = '/compras/recibir';
+// Calendario de pedidos a proveedores (docs/ERP_PEDIDOS.md).
+export const RUTA_PEDIDOS = '/compras/pedidos';
+export const RUTA_PEDIDO_NUEVO = '/compras/pedidos/nuevo';
+export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}` : RUTA_PEDIDO_NUEVO);
+export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
 export const RUTA_CLIENTES = '/clientes';
