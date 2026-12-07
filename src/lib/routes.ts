@@ -31,6 +31,7 @@ export const RUTA_METAS = '/metas';
 // Módulos del ERP.
 export const RUTA_VENDER = '/vender';
 export const RUTA_CAJA = '/caja';
+export const RUTA_MIEMBROS = '/miembros';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';

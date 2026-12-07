@@ -75,6 +75,8 @@ export const PEDIDOS_RECIENTES = 60;
 // Topes del historial de ventas y arqueos aprobados en /caja.
 export const LIMITE_HISTORIAL_VENTAS = 150;
 export const LIMITE_HISTORIAL_TURNOS = 60;
+// Ventas por llamada a sale_payment_methods (la base acepta hasta 200; 35_cierre_a_ciegas.sql).
+export const LOTE_FORMAS_PAGO = 75;
 // Crean y archivan cuentas de dinero (permiso config.editar), además del Dueño.
 export const EDITAN_CUENTAS = ['gerente'];
 // Cuántos movimientos de dinero se ven en la pantalla de cuentas.

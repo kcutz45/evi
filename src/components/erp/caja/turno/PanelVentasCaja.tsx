@@ -30,6 +30,8 @@ import type { VentaTurno } from '@/lib/ventaSchemas';
 import { ListaVentasHistorial } from './ListaVentasHistorial';
 
 interface PanelVentasCajaProps {
+  /** Supervisa la caja: ve sumas y todo el historial. El cajero solo su turno abierto (lo filtra la base). */
+  verTotales: boolean;
   companyId: string;
   version: number;
   turnoAbiertoId: string | null;
@@ -98,11 +100,11 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
 }
 
 export function PanelVentasCaja({
-  companyId, version, turnoAbiertoId, puedeAnular, onVerDetalle, onVerTicket, onAnular,
+  companyId, version, verTotales, turnoAbiertoId, puedeAnular, onVerDetalle, onVerTicket, onAnular,
 }: PanelVentasCajaProps) {
   const { data: ventas, isLoading, error, recargar, cortado, limite } = useHistorialVentas(companyId, version);
   const [consulta, setConsulta] = useState('');
-  const [periodo, setPeriodo] = useState<FiltroPeriodoVenta>('mes');
+  const [periodo, setPeriodo] = useState<FiltroPeriodoVenta>(verTotales ? 'mes' : 'todas');
   const [estado, setEstado] = useState<FiltroEstadoVenta>('todas');
   const filtradas = useMemo(() => filtrarVentasHistorial(ventas, { consulta, periodo, estado }), [ventas, consulta, periodo, estado]);
   const kpis = useMemo(() => resumenVentasHistorial(filtradas), [filtradas]);
@@ -117,8 +119,12 @@ export function PanelVentasCaja({
   }
   return (
     <section aria-label="Registro histórico de ventas" className="flex flex-col gap-3">
-      <KpisVentas confirmadas={kpis.confirmadas} anuladas={kpis.anuladas} total={kpis.totalConfirmado} />
-      {cortado && (
+      {verTotales ? <KpisVentas confirmadas={kpis.confirmadas} anuladas={kpis.anuladas} total={kpis.totalConfirmado} /> : (
+        <p className="rounded-tile bg-light px-3.5 py-2 text-xs font-medium text-muted ring-1 ring-line">
+          Aquí ves las ventas de tu turno abierto. El historial completo lo revisa el gerente o el dueño.
+        </p>
+      )}
+      {verTotales && cortado && (
         <p role="status" className="rounded-tile bg-gold-soft px-3.5 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">
           Se muestran las últimas {limite} ventas; los totales de «Mes» y «Todo el tiempo» pueden ser mayores.
         </p>

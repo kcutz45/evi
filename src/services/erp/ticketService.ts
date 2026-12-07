@@ -13,10 +13,12 @@
  * USADO EN:   hooks/useTicketVenta.ts
  * ---------------------------------------------------------------
  */
+import { z } from 'zod';
 import { mensajeErp } from '@/lib/erpErrores';
+import { FORMAS_PAGO } from '@/lib/formasPago';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { armarTicketDesdeDetalle, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
-import type { PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow } from '@/types/ventas';
+import type { FormaPago, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow } from '@/types/ventas';
 
 const COLS_VENTA = 'id, company_id, number, status, customer_nit, customer_name, subtotal, discount, total, confirmed_at, created_at, void_reason';
 const COLS_LINEA = 'id, sale_id, line_no, description, quantity, factor, unit_price, discount, line_total, variant_id';
@@ -44,16 +46,23 @@ async function leerNombresVariantes(variantIds: string[]): Promise<Map<string, s
   return new Map((data ?? []).map((v) => [v.id, v.name]));
 }
 
-async function leerPagosDeAsignaciones(companyId: string, paymentIds: string[]): Promise<PaymentRow[]> {
-  const unicos = Array.from(new Set(paymentIds));
-  if (unicos.length === 0) return [];
-  const { data, error } = await supabaseErp
-    .from('payments')
-    .select('id, company_id, method, reference, amount, status')
-    .eq('company_id', companyId)
-    .in('id', unicos);
+// Cierre a ciegas (35): el cajero no lee la tabla de pagos; los de un ticket
+// los pide a la base de una venta a la vez.
+const formaPago = z.string().refine((m): m is FormaPago => (FORMAS_PAGO as string[]).includes(m));
+const pagosTicket = z.object({
+  asignaciones: z.array(z.object({ id: z.string(), payment_id: z.string(), sale_id: z.string().nullable(), amount: z.coerce.number() })),
+  pagos: z.array(z.object({
+    id: z.string(), company_id: z.string(), method: formaPago, reference: z.string().nullable(),
+    amount: z.coerce.number(), status: z.enum(['confirmado', 'anulado']),
+  })),
+});
+
+async function leerPagosTicket(companyId: string, ventaId: string): Promise<{ asignaciones: PaymentAllocationRow[]; pagos: PaymentRow[] }> {
+  const { data, error } = await supabaseErp.rpc('sale_ticket_payments', { p_company: companyId, p_sale: ventaId });
   if (error) falla(error, 'No pudimos cargar las formas de pago del ticket.');
-  return (data ?? []) as PaymentRow[];
+  const r = pagosTicket.safeParse(data);
+  if (!r.success) throw new Error('Los pagos del ticket llegaron incompletos. Volvé a cargar.', { cause: r.error });
+  return r.data;
 }
 
 export async function cargarTicketVenta(
@@ -70,24 +79,19 @@ export async function cargarTicketVenta(
   if (errVenta) falla(errVenta, 'No pudimos cargar la venta.');
   if (!venta) throw new Error('La venta solicitada no existe o no pertenece a esta empresa.');
 
-  const [resLineas, resAsig] = await Promise.all([
+  const [resLineas, { asignaciones, pagos }] = await Promise.all([
     supabaseErp.from('sale_lines').select(COLS_LINEA).eq('sale_id', ventaId).order('line_no'),
-    supabaseErp.from('payment_allocations').select('id, payment_id, sale_id, amount').eq('sale_id', ventaId),
+    leerPagosTicket(companyId, ventaId),
   ]);
   if (resLineas.error) falla(resLineas.error, 'No pudimos cargar las líneas del ticket.');
-  if (resAsig.error) falla(resAsig.error, 'No pudimos cargar los pagos de la venta.');
 
   const lineas = (resLineas.data ?? []) as SaleLineRow[];
-  const asignaciones = (resAsig.data ?? []) as PaymentAllocationRow[];
   const componentes = await leerComponentes(lineas.map((l) => l.id));
   const idsVar = [
     ...componentes.map((c) => c.variant_id),
     ...lineas.map((l) => l.variant_id).filter((id): id is string => Boolean(id)),
   ];
-  const [nombresVariantes, pagos] = await Promise.all([
-    leerNombresVariantes(idsVar),
-    leerPagosDeAsignaciones(companyId, asignaciones.map((a) => a.payment_id)),
-  ]);
+  const nombresVariantes = await leerNombresVariantes(idsVar);
 
   return armarTicketDesdeDetalle({
     empresa,

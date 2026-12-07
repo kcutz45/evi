@@ -14,13 +14,15 @@
  * USADO EN:   hooks/useHistorialVentas.ts, hooks/useHistorialTurnos.ts
  * ---------------------------------------------------------------
  */
-import { LIMITE_HISTORIAL_TURNOS, LIMITE_HISTORIAL_VENTAS } from '@/lib/constants';
+import { z } from 'zod';
+import { LIMITE_HISTORIAL_TURNOS, LIMITE_HISTORIAL_VENTAS, LOTE_FORMAS_PAGO } from '@/lib/constants';
 import { mensajeErp } from '@/lib/erpErrores';
+import { FORMAS_PAGO } from '@/lib/formasPago';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type {
   CashCountRow, CashMovementRow, CashSessionRow, DetalleTurnoHistorial, TurnoAprobado, VentaHistorial,
 } from '@/types/historialCaja';
-import type { FormaPago, PaymentAllocationRow, SaleRow } from '@/types/ventas';
+import type { FormaPago, SaleRow } from '@/types/ventas';
 
 const COLS_VENTA =
   'id, company_id, number, status, customer_nit, customer_name, cash_session_id, business_date, subtotal, discount, total, amount_paid, payment_status, confirmed_at, created_at, voided_at, void_reason';
@@ -31,31 +33,21 @@ function falla(error: unknown, texto: string): never {
   throw new Error(mensajeErp(error, texto), { cause: error });
 }
 
+// Cierre a ciegas (35): las formas de pago llegan sin montos, por RPC, para que
+// el cajero no pueda sumar el efectivo del turno leyendo la tabla de pagos.
+const formaPago = z.string().refine((m): m is FormaPago => (FORMAS_PAGO as string[]).includes(m));
+const formasDeVenta = z.array(z.object({ sale_id: z.string(), methods: z.array(formaPago) }));
+
 async function cargarFormasPorVenta(companyId: string, saleIds: string[]): Promise<Map<string, FormaPago[]>> {
-  if (saleIds.length === 0) return new Map();
-  const asignaciones: PaymentAllocationRow[] = [];
-  for (let i = 0; i < saleIds.length; i += 75) {
-    const lote = saleIds.slice(i, i + 75);
-    const { data, error } = await supabaseErp.from('payment_allocations').select('id, payment_id, sale_id, amount').in('sale_id', lote);
+  const porVenta = new Map<string, FormaPago[]>();
+  for (let i = 0; i < saleIds.length; i += LOTE_FORMAS_PAGO) {
+    const lote = saleIds.slice(i, i + LOTE_FORMAS_PAGO);
+    const { data, error } = await supabaseErp.rpc('sale_payment_methods', { p_company: companyId, p_sales: lote });
     // Sin esto el registro mostraría ventas sin forma de pago, como si no se hubieran cobrado.
     if (error) falla(error, 'No pudimos cargar las formas de pago de las ventas.');
-    asignaciones.push(...((data ?? []) as PaymentAllocationRow[]));
-  }
-  const paymentIds = Array.from(new Set(asignaciones.map((a) => a.payment_id)));
-  if (paymentIds.length === 0) return new Map();
-  const metodoDe = new Map<string, FormaPago>();
-  for (let i = 0; i < paymentIds.length; i += 75) {
-    const lote = paymentIds.slice(i, i + 75);
-    const { data, error } = await supabaseErp.from('payments').select('id, method').eq('company_id', companyId).in('id', lote);
-    if (error) falla(error, 'No pudimos cargar las formas de pago de las ventas.');
-    for (const p of (data ?? []) as { id: string; method: FormaPago }[]) metodoDe.set(p.id, p.method);
-  }
-  const porVenta = new Map<string, FormaPago[]>();
-  for (const a of asignaciones) {
-    const method = a.sale_id ? metodoDe.get(a.payment_id) : undefined;
-    if (!a.sale_id || !method) continue;
-    const prev = porVenta.get(a.sale_id) ?? [];
-    if (!prev.includes(method)) porVenta.set(a.sale_id, [...prev, method]);
+    const r = formasDeVenta.safeParse(data ?? []);
+    if (!r.success) throw new Error('Las formas de pago llegaron incompletas. Volvé a cargar.', { cause: r.error });
+    for (const f of r.data) porVenta.set(f.sale_id, f.methods);
   }
   return porVenta;
 }

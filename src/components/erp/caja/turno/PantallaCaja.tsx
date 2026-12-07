@@ -113,7 +113,7 @@ function CuerpoPestanas({ props, pestana, turno, verTurnos, verVentas, verArqueo
   if (pestana === 'turno') return <ContenidoTurno turno={turno} listaRef={listaRef} puedeAnular={props.puedeAnular} onHoja={onHoja} />;
   if (pestana === 'ventas') {
     return (
-      <PanelVentasCaja companyId={props.companyId} version={verVentas} turnoAbiertoId={turno?.id ?? null} puedeAnular={props.puedeAnular}
+      <PanelVentasCaja companyId={props.companyId} version={verVentas} verTotales={verTurnos} turnoAbiertoId={turno?.id ?? null} puedeAnular={props.puedeAnular}
         onVerDetalle={(venta, esTurnoAbierto) => onHoja({ tipo: 'detalleVenta', venta, esTurnoAbierto })}
         onVerTicket={(venta) => onHoja({ tipo: 'ticket', venta })} onAnular={(venta) => onHoja({ tipo: 'anular', venta })} />
     );

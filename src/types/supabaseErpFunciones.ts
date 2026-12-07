@@ -136,6 +136,22 @@ export type FuncionesErp = {
     Args: { p_company: string; p_session: string; p_denominations: Json };
     Returns: Json;
   };
+  // 36_miembros.sql: el Dueño maneja su equipo.
+  list_company_members: { Args: { p_company: string }; Returns: Json };
+  add_company_member: { Args: { p_company: string; p_email: string; p_role: string }; Returns: string };
+  set_company_member_active: {
+    Args: { p_company: string; p_user: string; p_role: string; p_active: boolean };
+    Returns: undefined;
+  };
+  // 35_cierre_a_ciegas.sql: el cajero no lee pagos directo.
+  sale_payment_methods: {
+    Args: { p_company: string; p_sales: string[] };
+    Returns: { sale_id: string; methods: string[] }[];
+  };
+  sale_ticket_payments: {
+    Args: { p_company: string; p_sale: string };
+    Returns: Json;
+  };
   register_cash_movement: {
     Args: { p_company: string; p_key: string; p_payload: Json };
     Returns: string;

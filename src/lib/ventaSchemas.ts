@@ -49,7 +49,14 @@ export const resumenCajaSchema = z.object({
   caja: caja.nullable(), turno: turno.nullable(), por_cuadrar: z.array(porCuadrar),
 }).transform((r) => ({ caja: r.caja, turno: r.turno, porCuadrar: r.por_cuadrar }));
 
-export const cierreCajaSchema = z.object({ esperado: monto, contado: monto, diferencia: monto });
+// Cierre a ciegas (35_cierre_a_ciegas.sql): a quien no supervisa la caja la
+// base le devuelve solo lo que contó; esperado y diferencia los ve quien cuadra.
+export const cierreCajaSchema = z.object({
+  contado: monto, esperado: monto.optional(), diferencia: monto.optional(),
+}).transform((c) => ({
+  contado: c.contado,
+  comparativo: c.esperado === undefined || c.diferencia === undefined ? null : { esperado: c.esperado, diferencia: c.diferencia },
+}));
 
 export type VentaTurno = z.output<typeof ventaTurno>;
 export type DetalleTurno = z.output<typeof detalleTurno>;

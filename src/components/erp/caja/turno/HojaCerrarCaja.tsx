@@ -62,13 +62,36 @@ function PasoConfirmar({ nombreCaja, conteo, total }: { nombreCaja: string; cont
           <FilaConteo texto="Total contado" monto={total} total />
         </ul>
       )}
-      <p className="text-xs text-muted">Al confirmar se registrará el cierre y se mostrará el comparativo contra el saldo esperado.</p>
+      <p className="text-xs text-muted">Al confirmar se registra el cierre del turno. La diferencia la revisa quien cuadra la caja.</p>
+    </div>
+  );
+}
+
+// A ciegas: quien no supervisa la caja solo sabe que cerró y cuánto contó.
+function ResultadoCiego({ contado, onListo }: { contado: number; onListo: () => void }) {
+  return (
+    <div className="flex flex-col gap-4 text-left">
+      <div className="flex flex-col gap-1 rounded-card bg-mint-soft p-4 text-mint-dark ring-1 ring-mint-dark/20">
+        <span className="inline-flex items-center gap-2 text-lg font-semibold"><CheckCircle2 size={20} aria-hidden /> Caja cerrada</span>
+        <p className="text-xs opacity-90">Tu conteo quedó guardado. El gerente o el dueño revisa el cierre al cuadrar.</p>
+      </div>
+      <dl className="rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
+        <div className="flex items-baseline justify-between py-2.5">
+          <dt className="text-muted">Efectivo contado</dt>
+          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(contado)}</dd>
+        </div>
+      </dl>
+      <div className="flex justify-end">
+        <Button variant="primary" size="lg" onClick={onListo} autoFocus>Listo</Button>
+      </div>
     </div>
   );
 }
 
 function PasoResultado({ resultado, onListo }: { resultado: CierreCaja; onListo: () => void }) {
-  const estado = estadoDiferenciaCaja(resultado.diferencia);
+  const { comparativo } = resultado;
+  if (!comparativo) return <ResultadoCiego contado={resultado.contado} onListo={onListo} />;
+  const estado = estadoDiferenciaCaja(comparativo.diferencia);
   const Icon = estado.tono === 'mint' ? CheckCircle2 : AlertTriangle;
   return (
     <div className="flex flex-col gap-4 text-left">
@@ -84,7 +107,7 @@ function PasoResultado({ resultado, onListo }: { resultado: CierreCaja; onListo:
       <dl className="divide-y divide-line rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Saldo esperado</dt>
-          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(resultado.esperado)}</dd>
+          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(comparativo.esperado)}</dd>
         </div>
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Efectivo contado</dt>
@@ -93,7 +116,7 @@ function PasoResultado({ resultado, onListo }: { resultado: CierreCaja; onListo:
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="font-medium text-dark">Diferencia</dt>
           <dd className={cn('tabular font-mono text-base font-semibold', estado.tono === 'mint' ? 'text-mint-dark' : 'text-gold-ink')}>
-            {resultado.diferencia > 0 ? `+${formatCurrency(resultado.diferencia)}` : formatCurrency(resultado.diferencia)}
+            {comparativo.diferencia > 0 ? `+${formatCurrency(comparativo.diferencia)}` : formatCurrency(comparativo.diferencia)}
           </dd>
         </div>
       </dl>

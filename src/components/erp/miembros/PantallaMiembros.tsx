@@ -1,0 +1,73 @@
+/**
+ * PantallaMiembros.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: El equipo de la empresa: quién entra, con qué rol, y
+ *            agregar o quitar acceso.
+ *
+ * POR QUÉ EXISTE: Antes, sumar un cajero era correr SQL. Solo pinta: los
+ *            datos y acciones vienen de hooks/useMiembros.ts.
+ *
+ * DEPENDE DE: CabeceraPantalla, EsqueletoLista, TarjetaMiembro,
+ *             HojaAgregarMiembro, lib/miembros.ts
+ * USADO EN:   app/(erp)/miembros/page.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { UserCog, UserPlus } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { estaActivo } from '@/lib/miembros';
+import { RUTA_INICIO } from '@/lib/routes';
+import type { EquipoEmpresa } from '@/types/miembros';
+import { CabeceraPantalla } from '../CabeceraPantalla';
+import { EsqueletoLista } from '../EsqueletoLista';
+import { HojaAgregarMiembro } from './HojaAgregarMiembro';
+import { TarjetaMiembro } from './TarjetaMiembro';
+
+interface PantallaMiembrosProps {
+  equipo: EquipoEmpresa;
+  isLoading: boolean;
+  error: string | null;
+  enviando: boolean;
+  onReintentar: () => void;
+  onAgregar: (correo: string, rol: string) => Promise<string | null>;
+  onCambiar: (userId: string, rol: string, activo: boolean) => Promise<string | null>;
+}
+
+function Lista({ equipo, onCambiar }: Pick<PantallaMiembrosProps, 'equipo'> & { onCambiar: (userId: string, rol: string, activo: boolean) => void }) {
+  const nombres = new Map(equipo.roles.map((r) => [r.codigo, r.nombre]));
+  // El rol «dueno» no viene en roles si quien mira no es el dueño general.
+  const nombreRol = (codigo: string) => nombres.get(codigo) ?? (codigo === 'dueno' ? 'Dueño' : codigo);
+  return (
+    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {equipo.miembros.map((m) => (
+        <TarjetaMiembro key={m.userId} miembro={m} nombreRol={nombreRol} onCambiar={(rol, activo) => onCambiar(m.userId, rol, activo)} />
+      ))}
+    </ul>
+  );
+}
+
+export function PantallaMiembros(props: PantallaMiembrosProps) {
+  const { equipo, isLoading, error } = props;
+  const [agregando, setAgregando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const activos = equipo.miembros.filter((m) => estaActivo(m.roles)).length;
+  const cambiar = async (userId: string, rol: string, activo: boolean) => setAviso(await props.onCambiar(userId, rol, activo));
+  return (
+    <div className="flex flex-col gap-5">
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={UserCog} titulo="Miembros"
+        frase="Quién entra a la empresa y qué puede hacer." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]}
+        accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => setAgregando(true)} disabled={isLoading}>Agregar</Button>} />
+      {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{aviso}</p>}
+      {isLoading && equipo.miembros.length === 0 ? <EsqueletoLista /> : error ? (
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
+          <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
+        </div>
+      ) : equipo.miembros.length === 0 ? (
+        <p className="rounded-card bg-surface px-6 py-10 text-center text-muted ring-1 ring-line">Todavía no hay nadie más en el equipo. Agregá a tu primer cajero.</p>
+      ) : <Lista equipo={equipo} onCambiar={(u, r, a) => void cambiar(u, r, a)} />}
+      {agregando && <HojaAgregarMiembro roles={equipo.roles} enviando={props.enviando} onAgregar={props.onAgregar} onCerrar={() => setAgregando(false)} />}
+    </div>
+  );
+}
