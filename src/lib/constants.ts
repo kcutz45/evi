@@ -46,6 +46,9 @@ export const AVISO_ERP_MS = 3200;
 // Presentaciones que admite un producto nuevo (Unidad, Caja, Fardo…).
 export const MAX_PRESENTACIONES = 6;
 
+// Largo de un sabor («Chich BBQ»): cabe en el ticket y en el botón de /vender.
+export const MAX_LARGO_SABOR = 40;
+
 // Escalas por cantidad por presentación y lista (16_rpc_precios.sql acepta 10).
 export const MAX_ESCALAS = 5;
 
@@ -62,12 +65,16 @@ export const RECIBEN_COMPRAS = ['gerente', 'bodeguero'];
 export const EDITAN_PROVEEDORES = ['gerente'];
 // compra.facturar: registrar facturas de proveedor.
 export const FACTURAN_COMPRAS = ['gerente'];
-// compra.anular (27_anular_compra.sql): anular una compra mal registrada.
+// compra.anular (27_anular_compra.sql) y venta.anular (10_rpc_ventas_caja.sql).
 export const ANULAN_COMPRAS = ['gerente'];
+export const ANULAN_VENTAS = ['gerente'];
 // compra.pedir (30_pedidos.sql): hacer y cerrar pedidos a proveedores.
 export const PIDEN_COMPRAS = ['gerente', 'bodeguero'];
 // Cuántos pedidos (los más nuevos) se cargan en la pantalla de Pedidos.
 export const PEDIDOS_RECIENTES = 60;
+// Topes del historial de ventas y arqueos aprobados en /caja.
+export const LIMITE_HISTORIAL_VENTAS = 150;
+export const LIMITE_HISTORIAL_TURNOS = 60;
 // Crean y archivan cuentas de dinero (permiso config.editar), además del Dueño.
 export const EDITAN_CUENTAS = ['gerente'];
 // Cuántos movimientos de dinero se ven en la pantalla de cuentas.
@@ -106,3 +113,26 @@ export const CODIGO_PAIS_GT = '502';
 export const DIGITOS_TELEFONO_GT = 8;
 // Con código de país (502 + 8, o uno de fuera) un número tiene al menos 10 dígitos.
 export const MIN_DIGITOS_INTERNACIONAL = 10;
+
+// Punto de venta (31_punto_venta.sql). Billetes y monedas de quetzal que se cuentan en la caja, de mayor
+// a menor. La base también acepta '0.01', pero en la tienda no se usa (decidido con el dueño).
+export const DENOMINACIONES_Q = ['200', '100', '50', '20', '10', '5', '1', '0.50', '0.25', '0.10', '0.05'] as const;
+// El buscador del punto de venta empieza a buscar desde esta cantidad de letras (igual que pos_lookup).
+export const MIN_LETRAS_BUSQUEDA_VENTA = 2;
+// Tope de billetes o monedas de una misma denominación en un conteo (más es casi siempre un dedo de más).
+export const MAX_PIEZAS_CONTEO = 9999;
+// Tope de una línea del ticket (en presentaciones): más es casi siempre el lector repitiendo.
+export const MAX_CANTIDAD_LINEA = 9999;
+// Lo más que se pide en un combo (pagadas, regalo o topes): coincide con el \d{1,3} de save_combo.
+export const MAX_CANTIDAD_COMBO = 999;
+// Productos que muestra el buscador al armar un combo.
+export const MAX_RESULTADOS_COMBO = 6;
+// Billetes rápidos para «¿con cuánto paga?» en el cobro en efectivo.
+export const BILLETES_RAPIDOS = [50, 100, 200];
+// Espera después de la última letra antes de buscar por texto (el lector escribe todo de golpe y da Enter).
+export const ESPERA_BUSQUEDA_VENTA_MS = 250;
+// «coca 5» es cantidad, pero «Agua 500» o «Coca 600» es el tamaño: un número al final sin «x»
+// solo es cantidad hasta aquí. Con «x» («coca x500») o al inicio («500 coca») sí cuenta.
+export const MAX_CANTIDAD_SUFIJO = 99;
+// Centavos en un quetzal: los totales se suman en centavos enteros para no arrastrar decimales.
+export const CENTAVOS = 100;

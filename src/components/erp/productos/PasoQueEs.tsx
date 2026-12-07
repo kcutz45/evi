@@ -50,13 +50,13 @@ function Tipos({ forma, errores, onTipo }: Pick<PasoQueEsProps, 'forma' | 'error
               activo ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
             <Icon size={20} strokeWidth={1.9} className="mt-0.5 flex-none" aria-hidden />
             <span>
-              <span className="block text-sm font-extrabold">{NOMBRE_TIPO[t]}</span>
-              <span className={cn('block text-xs font-semibold', activo ? 'text-fuerte-ink/70' : 'text-muted')}>{AYUDA_TIPO[t]}</span>
+              <span className="block text-sm font-semibold">{NOMBRE_TIPO[t]}</span>
+              <span className={cn('block text-xs font-normal', activo ? 'text-fuerte-ink/70' : 'text-muted')}>{AYUDA_TIPO[t]}</span>
             </span>
           </button>
         );
       })}
-      {errores.tipo && <p className="text-xs font-bold text-gold-dark sm:col-span-2">{errores.tipo}</p>}
+      {errores.tipo && <p className="text-xs font-medium text-gold-dark sm:col-span-2">{errores.tipo}</p>}
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function PasoQueEs(props: PasoQueEsProps) {
           <Input label="Existencia mínima" inputMode="decimal" placeholder="0" hint="Te avisamos cuando baje de aquí." {...campo('minimo')} />
         </div>
         {forma.tipo !== 'medicamento' && forma.tipo !== 'servicio' && (
-          <label className="flex items-center gap-3 text-sm font-bold">
+          <label className="flex items-center gap-3 text-sm font-medium">
             <input type="checkbox" checked={forma.vence} onChange={(e) => props.onMarcar('vence', e.target.checked)} className="h-5 w-5 accent-fuerte" />
             Controla vencimiento (lote y fecha al recibir)
           </label>

@@ -34,7 +34,7 @@ function Avisos({ escalas, presentacion }: { escalas: Escala[]; presentacion: st
   const sinRebaja = escalasSinRebaja(escalas);
   if (sinRebaja.length === 0) return null;
   return (
-    <p className="flex items-start gap-2 rounded-tile bg-gold-soft p-3 text-xs font-bold text-gold-ink">
+    <p className="flex items-start gap-2 rounded-tile bg-gold-soft p-3 text-xs font-medium text-gold-ink">
       <TriangleAlert size={16} className="mt-px flex-none" aria-hidden />
       Desde {sinRebaja.join(', ')} {presentacion.toLowerCase()} no baja el precio. ¿Seguro?
     </p>
@@ -46,7 +46,7 @@ type Editor = ReturnType<typeof useEditorEscalas>;
 function Filas({ e }: { e: Editor }) {
   const base = leerMonto(e.filas.find((f) => f.minimo.trim() === '1')?.precio ?? '') ?? undefined;
   if (e.filas.length === 0) {
-    return <p className="text-sm font-bold text-muted">Sin precios en esta lista: se cobra el de la lista principal.</p>;
+    return <p className="text-sm font-medium text-muted">Sin precios en esta lista: se cobra el de la lista principal.</p>;
   }
   return e.filas.map((f) => {
     const ahorro = ahorroPorcentaje(base, leerMonto(f.precio) ?? Infinity);
@@ -76,19 +76,19 @@ export function EditorEscalas({ presentacion, inicial, principal, onGuardar, onC
     <div className={`flex flex-col gap-3 rounded-tile bg-light p-3 md:p-4 ${CRECE}`}>
       <Filas e={e} />
       <Avisos escalas={aEscalas(e.filas)} presentacion={presentacion} />
-      {e.errores.general && <p className="text-xs font-bold text-gold-dark">{e.errores.general}</p>}
-      {e.errorServidor && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink">{e.errorServidor}</p>}
+      {e.errores.general && <p className="text-xs font-medium text-gold-dark">{e.errores.general}</p>}
+      {e.errorServidor && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink">{e.errorServidor}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={e.agregar} disabled={e.lleno}
-          className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-primary hover:bg-surface disabled:opacity-40">
+          className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-primary hover:bg-surface disabled:opacity-40">
           <Plus size={16} aria-hidden /> Agregar escala
         </button>
         <div className="flex gap-2">
-          <button type="button" onClick={onCerrar} className="h-10 rounded-tile px-4 text-sm font-extrabold text-muted hover:bg-surface">
+          <button type="button" onClick={onCerrar} className="h-10 rounded-tile px-4 text-sm font-semibold text-muted hover:bg-surface">
             Cancelar
           </button>
           <button type="button" onClick={() => void guardar()} disabled={e.enviando}
-            className="inline-flex h-10 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-60">
+            className="inline-flex h-10 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-60">
             {e.enviando && <Loader2 size={16} className="animate-spin" aria-hidden />} Guardar
           </button>
         </div>

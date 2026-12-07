@@ -36,7 +36,7 @@ interface SelectorCategoriaProps {
   hint?: string;
 }
 
-const COMPACTO = 'h-12 w-full rounded-tile bg-surface px-3.5 text-sm font-bold text-dark ring-1 ring-line outline-none focus:ring-primary disabled:opacity-60';
+const COMPACTO = 'h-10 w-full rounded-tile bg-surface px-3.5 text-sm font-normal text-dark ring-1 ring-line outline-none focus:ring-2 focus:ring-fuerte disabled:opacity-60';
 
 function Compacto({ etiqueta, value, opciones, disabled, onChange }: {
   etiqueta: string; value: string; opciones: { valor: string; texto: string }[]; disabled?: boolean; onChange: (v: string) => void;
@@ -60,7 +60,7 @@ export function SelectorCategoria({ categorias, value, onChange, modo, vacio, di
 
   if (modo === 'filtro') {
     return (
-      <div className={cn('grid gap-2', hijas.length > 0 && 'grid-cols-2')}>
+      <div className={cn('grid min-w-0 gap-2', hijas.length > 0 && 'grid-cols-2')}>
         <Compacto etiqueta="Filtrar por categoría" value={raiz} opciones={raices} disabled={disabled} onChange={elegirRaiz} />
         {hijas.length > 0 && <Compacto etiqueta="Filtrar por subcategoría" value={sub} opciones={subs} disabled={disabled} onChange={elegirSub} />}
       </div>

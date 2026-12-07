@@ -20,8 +20,8 @@ import type { ReactNode } from 'react';
 import { Input } from '@/components/ui/Input';
 import { MOTIVO_MAXIMO, MOTIVO_MINIMO } from '@/lib/constants';
 
-export const BOTON_ANULAR = 'inline-flex h-12 items-center justify-center rounded-tile px-4 font-black';
-export const PUNTO_ANULAR = 'rounded-tile bg-light p-3 text-sm font-semibold';
+export const BOTON_ANULAR = 'inline-flex h-12 items-center justify-center rounded-tile px-4 font-semibold';
+export const PUNTO_ANULAR = 'rounded-tile bg-light p-3 text-sm font-normal';
 
 export const motivoCorto = (motivo: string) => motivo.trim().length < MOTIVO_MINIMO;
 
@@ -41,7 +41,7 @@ export function MotivoAnular({ motivo, onMotivo, intento, error, anulando, place
       <Input label="¿Por qué se anula?" placeholder={placeholder} maxLength={MOTIVO_MAXIMO}
         value={motivo} onChange={(e) => onMotivo(e.target.value)}
         error={intento && motivoCorto(motivo) ? `Contanos el motivo (mínimo ${MOTIVO_MINIMO} letras).` : undefined} />
-      {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink ring-1 ring-gold">{error}</p>}
+      {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">{error}</p>}
       <button type="submit" disabled={anulando} className={`${BOTON_ANULAR} bg-fuerte text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-40`}>
         {anulando ? 'Anulando…' : textoBoton}
       </button>
@@ -53,7 +53,7 @@ export function MotivoAnular({ motivo, onMotivo, intento, error, anulando, place
 export function ListoAnular({ titulo, children, onCerrar }: { titulo: string; children: ReactNode; onCerrar: () => void }) {
   return (
     <div className="flex flex-col gap-3">
-      <p role="status" className="flex items-center gap-2 rounded-tile bg-mint-soft p-3 font-black text-mint-ink dark:text-mint-dark">
+      <p role="status" className="flex items-center gap-2 rounded-tile bg-mint-soft p-3 font-semibold text-mint-ink dark:text-mint-dark">
         <CircleCheck size={20} aria-hidden /> {titulo}
       </p>
       {children}

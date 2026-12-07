@@ -27,7 +27,7 @@ function falla(error: unknown, texto: string): never {
 export async function listarProductos(companyId: string): Promise<Producto[]> {
   const [productos, variantes, presentaciones, codigos, precios, lista] = await Promise.all([
     supabaseErp.from('products').select('*').eq('company_id', companyId).order('name'),
-    supabaseErp.from('product_variants').select('id, product_id, sku, min_stock, archived').eq('company_id', companyId).order('created_at'),
+    supabaseErp.from('product_variants').select('id, product_id, sku, name, min_stock, archived').eq('company_id', companyId).order('created_at'),
     supabaseErp.from('presentations').select('id, product_id, name, factor, sellable, valid_to')
       .eq('company_id', companyId).is('valid_to', null).order('factor'),
     supabaseErp.from('barcodes').select('id, code, presentation_id, is_internal, valid_to').eq('company_id', companyId).is('valid_to', null),

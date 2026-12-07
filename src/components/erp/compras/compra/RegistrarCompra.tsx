@@ -44,10 +44,10 @@ function Encabezado() {
   return (
     <header className="flex items-start justify-between gap-3">
       <div>
-        <p className="text-sm font-bold text-muted">Compras</p>
-        <h1 className="text-2xl font-black tracking-tight">Registrar compra</h1>
+        <p className="text-sm font-medium text-muted">Compras</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Registrar compra</h1>
       </div>
-      <Link href={RUTA_COMPRAS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_COMPRAS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
         <X size={16} aria-hidden /> Cancelar
       </Link>
     </header>
@@ -59,14 +59,14 @@ function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
   return (
     <aside className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6 xl:sticky xl:top-6">
       <div>
-        <p className="text-sm font-bold text-muted">Total de la compra</p>
-        <p className="text-3xl font-black tracking-tight">{formatCurrency(forma.montos.total)}</p>
+        <p className="text-sm font-medium text-muted">Total de la compra</p>
+        <p className="text-3xl font-semibold tracking-tight">{formatCurrency(forma.montos.total)}</p>
       </div>
       <ComoPaga forma={forma} cuentas={cuentas} />
-      {forma.marcar && forma.falta && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">{forma.falta}</p>}
+      {forma.marcar && forma.falta && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
       <div className="flex flex-col gap-2 border-t border-line pt-5">
         <Button size="lg" fullWidth disabled={forma.enviando} onClick={onGuardar}>{textoBoton(forma)}</Button>
-        <p className="text-xs font-semibold text-muted">
+        <p className="text-xs font-normal text-muted">
           {forma.datos.credito ? 'Queda la deuda con el proveedor; la pagás después desde Compras registradas.' : 'Queda registrada y pagada. No se puede deshacer.'}
         </p>
       </div>

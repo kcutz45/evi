@@ -39,7 +39,7 @@ function Chip({ activo, texto, onClick }: { activo: boolean; texto: string; onCl
       aria-pressed={activo}
       onClick={onClick}
       className={cn(
-        'flex-none rounded-full px-3.5 py-2 text-xs font-extrabold ring-1 transition-colors',
+        'min-h-11 flex-none rounded-full px-3.5 py-2 text-xs font-medium ring-1 transition-colors md:min-h-9',
         activo ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark',
       )}
     >
@@ -51,7 +51,7 @@ function Chip({ activo, texto, onClick }: { activo: boolean; texto: string; onCl
 export function FiltrosProductos({ filtro, categorias, onCambiar }: FiltrosProductosProps) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <Input
           aria-label="Buscar producto"
           placeholder="Buscá por nombre, marca, SKU o escaneá el código"

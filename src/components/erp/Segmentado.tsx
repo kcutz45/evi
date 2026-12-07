@@ -28,11 +28,11 @@ interface SegmentadoProps<T extends string> {
 
 export function Segmentado<T extends string>({ etiqueta, opciones, valor, onCambiar }: SegmentadoProps<T>) {
   return (
-    <div role="radiogroup" aria-label={etiqueta} className="inline-flex w-full flex-wrap gap-1 rounded-tile bg-light p-1 ring-1 ring-line sm:w-auto">
+    <div role="radiogroup" aria-label={etiqueta} className="inline-flex w-full flex-wrap gap-1 rounded-tile bg-track p-1 ring-1 ring-line sm:w-auto">
       {opciones.map((o) => (
         <button key={o.valor} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onCambiar(o.valor)}
-          className={cn('h-10 flex-1 rounded-tile px-4 text-sm font-extrabold transition sm:flex-none',
-            valor === o.valor ? 'bg-fuerte text-fuerte-ink' : 'text-muted hover:text-dark')}>
+          className={cn('min-h-11 flex-1 whitespace-nowrap rounded-[8px] px-2.5 text-xs transition-colors sm:h-9 sm:min-h-0 sm:flex-none sm:px-3.5 sm:text-sm',
+            valor === o.valor ? 'bg-surface font-medium text-dark shadow-card ring-1 ring-line' : 'font-normal text-muted hover:text-dark')}>
           {o.texto}
         </button>
       ))}

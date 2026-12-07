@@ -35,7 +35,7 @@ const leidas = (filas: FilaPresentacion[]) =>
 
 function SinPermiso() {
   return (
-    <p className="rounded-tile bg-gold-soft p-4 text-sm font-bold text-gold-ink">
+    <p className="rounded-tile bg-gold-soft p-4 text-sm font-medium text-gold-ink">
       Tu rol no pone precios. El producto queda &ldquo;Sin precio&rdquo; y el Gerente lo completa desde Productos.
     </p>
   );
@@ -52,11 +52,11 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
             const porUnidad = precioPorUnidad(d.precioN, d.factorN);
             return (
               <li key={d.clave} className="grid grid-cols-[1fr_1.2fr] items-center gap-3 rounded-tile bg-light p-3">
-                <p className="text-sm font-extrabold">
+                <p className="text-sm font-semibold">
                   {d.nombre}
-                  <span className="block text-xs font-semibold text-muted">{d.factorN} {enPlural(d.factorN, unidad)}</span>
+                  <span className="block text-xs font-normal text-muted">{d.factorN} {enPlural(d.factorN, unidad)}</span>
                 </p>
-                <Input aria-label={`Precio de ${d.nombre}`} inputMode="decimal" placeholder="0.00" icon={<span className="text-sm font-black">Q</span>}
+                <Input aria-label={`Precio de ${d.nombre}`} inputMode="decimal" placeholder="0.00" icon={<span className="text-sm font-semibold">Q</span>}
                   value={d.precio} error={errores[`${d.clave}.precio`]}
                   hint={porUnidad !== null && d.factorN !== 1 ? `${formatCurrency(porUnidad)} por ${unidad}` : undefined}
                   onChange={(e) => onCambiar(d.clave, 'precio', e.target.value)} />
@@ -66,7 +66,7 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
         </ul>
       )}
       {caras.length > 0 && (
-        <p role="status" className="flex items-start gap-2 rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink">
+        <p role="status" className="flex items-start gap-2 rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink">
           <AlertTriangle size={17} className="mt-0.5 flex-none" aria-hidden />
           {caras.join(', ')} sale más cara por {unidad} que la unidad suelta. ¿Es correcto?
         </p>

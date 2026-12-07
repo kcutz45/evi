@@ -30,7 +30,7 @@ interface ElegirProductosProps {
   onGenerar: (presentacionId: string) => void;
 }
 
-const BOTON = 'inline-flex h-9 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-black disabled:opacity-50';
+const BOTON = 'inline-flex h-9 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium disabled:opacity-50';
 
 function Presentaciones({ producto, enviando, onAgregar, onGenerar }: Omit<ElegirProductosProps, 'productos'> & { producto: Producto }) {
   return (
@@ -40,7 +40,7 @@ function Presentaciones({ producto, enviando, onAgregar, onGenerar }: Omit<Elegi
         return (
           <li key={p.id} className="flex items-center justify-between gap-2 rounded-tile bg-light px-3 py-2">
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{p.nombre}</p>
+              <p className="truncate text-sm font-medium">{p.nombre}</p>
               <p className="truncate font-mono text-xs text-muted">{item?.codigo ?? 'Sin código'}</p>
             </div>
             {item ? (
@@ -68,17 +68,17 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
     <section className="flex flex-col gap-3" aria-label="Elegir productos">
       <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá o escaneá un código" value={texto}
         onChange={(e) => setTexto(e.target.value)} aria-label="Buscar producto" />
-      {visibles.length === 0 && <p className="rounded-card bg-surface p-6 text-center text-sm font-bold text-muted ring-1 ring-line">Nada coincide con tu búsqueda.</p>}
+      {visibles.length === 0 && <p className="rounded-card bg-surface p-6 text-center text-sm font-medium text-muted ring-1 ring-line">Nada coincide con tu búsqueda.</p>}
       <ul className="flex flex-col gap-2">
         {visibles.map((producto) => (
           <li key={producto.id} className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-line">
-            <p className="font-extrabold">{producto.nombre}</p>
+            <p className="font-semibold">{producto.nombre}</p>
             <Presentaciones producto={producto} {...acciones} />
           </li>
         ))}
       </ul>
       {encontrados.length > visibles.length && (
-        <p className="text-center text-xs font-bold text-muted-soft">Hay {encontrados.length - visibles.length} más: escribí más letras para encontrarlos.</p>
+        <p className="text-center text-xs font-medium text-muted-soft">Hay {encontrados.length - visibles.length} más: escribí más letras para encontrarlos.</p>
       )}
     </section>
   );

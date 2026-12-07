@@ -30,8 +30,8 @@ const GRUPO = 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3';
 export function Titulo({ titulo, ayuda }: { titulo: string; ayuda: string }) {
   return (
     <div className="mb-4">
-      <h2 className="text-xl font-black tracking-tight">{titulo}</h2>
-      <p className="text-sm font-semibold text-muted">{ayuda}</p>
+      <h2 className="text-xl font-semibold tracking-tight">{titulo}</h2>
+      <p className="text-sm font-normal text-muted">{ayuda}</p>
     </div>
   );
 }
@@ -58,13 +58,13 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
           <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre o NIT" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
         </div>
         {puedeCrear && (
-          <button type="button" onClick={() => setCreando(true)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold ring-1 ring-line hover:ring-dark">
+          <button type="button" onClick={() => setCreando(true)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold ring-1 ring-line hover:ring-dark">
             <Plus size={18} aria-hidden /> Nuevo proveedor
           </button>
         )}
       </div>
       {lista.length === 0 ? (
-        <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-bold text-muted">
+        <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">
           {proveedores.isLoading ? 'Cargando proveedores…' : proveedores.data.length === 0 ? 'Todavía no hay proveedores: creá el primero.' : 'Nada coincide con tu búsqueda.'}
         </p>
       ) : (

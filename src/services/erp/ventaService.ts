@@ -1,0 +1,65 @@
+/**
+ * ventaService.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Punto de venta: buscar un producto para vender (lector o
+ *            texto), confirmar la venta con sus pagos y anularla con
+ *            motivo.
+ *
+ * POR QUÉ EXISTE: Única capa que habla con pos_search (32_venta_por_madre.sql),
+ *            confirm_sale y void_sale (10_rpc_ventas_caja.sql). La base
+ *            valida precios, existencias y pagos; aquí solo se llama y se
+ *            traduce el error.
+ *
+ * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/madreSchemas.ts,
+ *             types/ventas.ts
+ * USADO EN:   hooks/useBuscadorVenta.ts, hooks/useCobroVenta.ts
+ * ---------------------------------------------------------------
+ */
+import { MIN_LETRAS_BUSQUEDA_VENTA } from '@/lib/constants';
+import { mensajeErp } from '@/lib/erpErrores';
+import { supabaseErp } from '@/lib/supabaseErp';
+import { busquedaMadreSchema, type BusquedaMadre } from '@/lib/madreSchemas';
+import type { VentaPayload } from '@/types/ventas';
+
+function falla(error: unknown, texto: string): never {
+  throw new Error(mensajeErp(error, texto), { cause: error });
+}
+
+const SIN_RESULTADOS: BusquedaMadre = { ubicaciones: [], codigo: null, noVendible: false, productos: [] };
+
+// Código exacto → ese producto madre y qué leyó el lector. Texto → por nombre, marca o sabor.
+export async function buscarMadre(companyId: string, cajaId: string, texto: string, listaId?: string): Promise<BusquedaMadre> {
+  if (texto.trim().length < MIN_LETRAS_BUSQUEDA_VENTA) return SIN_RESULTADOS;
+  const { data, error } = await supabaseErp.rpc('pos_search', {
+    p_company: companyId, p_register: cajaId, p_query: texto, p_price_list: listaId,
+  });
+  if (error) falla(error, 'No pudimos buscar el producto.');
+  const r = busquedaMadreSchema.safeParse(data);
+  if (!r.success) throw new Error('La búsqueda llegó incompleta. Volvé a intentar.', { cause: r.error });
+  return r.data;
+}
+
+// clave: la misma en cada reintento, para que un doble toque no cobre dos veces.
+export async function confirmarVenta(companyId: string, clave: string, venta: VentaPayload): Promise<string> {
+  const { data, error } = await supabaseErp.rpc('confirm_sale', { p_company: companyId, p_key: clave, p_payload: venta });
+  // Misma clave con otros pagos: el intento anterior sí se guardó (la red falló al responder).
+  if (error?.message.startsWith('CLAVE_REUTILIZADA')) {
+    throw new Error('Esta venta ya se guardó con otra forma de pago. Revisá el Registro de ventas en Caja antes de cobrar otra vez.', { cause: error });
+  }
+  if (error) falla(error, 'No pudimos guardar la venta. Tu ticket sigue aquí.');
+  return data;
+}
+
+// El número V-… para el resultado del cobro; null si no se pudo leer (la venta ya quedó).
+export async function numeroDeVenta(companyId: string, ventaId: string): Promise<string | null> {
+  const { data, error } = await supabaseErp.from('sales').select('id, company_id, number')
+    .eq('company_id', companyId).eq('id', ventaId).maybeSingle();
+  if (error) return null;
+  return data?.number ?? null;
+}
+
+// Solo ventas del turno abierto; después es devolución.
+export async function anularVenta(companyId: string, ventaId: string, motivo: string): Promise<void> {
+  const { error } = await supabaseErp.rpc('void_sale', { p_company: companyId, p_sale: ventaId, p_reason: motivo.trim() });
+  if (error) falla(error, 'No pudimos anular la venta.');
+}

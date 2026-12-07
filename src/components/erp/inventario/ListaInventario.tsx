@@ -64,13 +64,13 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
       {tipos.map((t) => {
         const Icono = ICONO[t];
         return (
-          <Link key={t} href={rutaMovimiento(t)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-black ring-1 ring-line hover:ring-primary">
+          <Link key={t} href={rutaMovimiento(t)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold ring-1 ring-line hover:ring-primary">
             <Icono size={18} aria-hidden /> {NOMBRE_MOVIMIENTO[t]}
           </Link>
         );
       })}
       {puedeCargar && (
-        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
           <Boxes size={18} aria-hidden /> Inventario inicial
         </Link>
       )}
@@ -80,9 +80,9 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="rounded-card bg-surface p-4 ring-1 ring-line">
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-xl font-black">{valor}</p>
+    <div className="rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="tabular text-xl font-semibold tracking-tight text-dark">{valor}</p>
     </div>
   );
 }
@@ -91,11 +91,11 @@ function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: bool
   return (
     <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
       <PackageOpen size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <h2 className="text-lg font-black">{hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
-      <p className="max-w-sm text-sm font-semibold text-muted">
+      <h2 className="text-lg font-semibold">{hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
+      <p className="max-w-sm text-sm font-normal text-muted">
         {hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
       </p>
-      {!hayDatos && puedeCargar && <Link href={RUTA_INVENTARIO_INICIAL} className="font-extrabold text-primary">Cargar inventario inicial</Link>}
+      {!hayDatos && puedeCargar && <Link href={RUTA_INVENTARIO_INICIAL} className="font-semibold text-primary">Cargar inventario inicial</Link>}
     </div>
   );
 }
@@ -105,7 +105,7 @@ function Cuerpo(props: ListaInventarioProps) {
   if (props.error) {
     return (
       <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
-        <p className="font-extrabold text-gold-ink">{props.error}</p>
+        <p className="font-semibold text-gold-ink">{props.error}</p>
         <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={props.onReintentar}>Reintentar</Button>
       </div>
     );
@@ -128,8 +128,8 @@ export function ListaInventario(props: ListaInventarioProps) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">Existencias y costo</p>
-          <h1 className="text-2xl font-black tracking-tight">Inventario</h1>
+          <p className="text-sm font-medium text-muted">Existencias y costo</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Inventario</h1>
         </div>
         <Acciones puedeCargar={props.puedeCargar} tipos={props.tipos} />
       </header>
@@ -140,9 +140,9 @@ export function ListaInventario(props: ListaInventarioProps) {
         <Cifra titulo="Bajos o agotados" valor={String(r.bajos)} />
       </div>
       {props.pendientes > 0 && (
-        <Link href={RUTA_LOTES_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 text-sm font-extrabold text-gold-ink hover:brightness-95">
+        <Link href={RUTA_LOTES_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 text-sm font-semibold text-gold-ink hover:brightness-95">
           <span>{props.pendientes} lote{props.pendientes === 1 ? '' : 's'} sin anotar: falta el código y el vencimiento.</span>
-          <span className="font-black underline">Anotar</span>
+          <span className="font-semibold underline">Anotar</span>
         </Link>
       )}
       <FiltrosInventario filtro={props.filtro} ubicaciones={props.ubicaciones} categorias={props.categorias} vista={props.vista} agrupar={props.agrupar}

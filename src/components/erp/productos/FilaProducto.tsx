@@ -49,11 +49,11 @@ export function Faltantes({ producto }: { producto: Producto }) {
 
 // Producto | Categoría y SKU | Precios | Avisos: mismas columnas en el
 // encabezado y en cada fila para que todo quede alineado.
-const COLUMNAS = 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,2.4fr)_7rem]';
+const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,2.1fr)_auto]';
 
 export function EncabezadoProductos({ conBoton }: { conBoton: boolean }) {
   return (
-    <div className={cn(COLUMNAS, 'hidden gap-4 pl-3 text-[11px] font-bold uppercase tracking-wide text-muted lg:grid', conBoton ? 'pr-16' : 'pr-3')}>
+    <div className={cn(COLUMNAS, 'hidden gap-4 pl-3 text-[11px] font-medium uppercase tracking-wide text-muted lg:grid', conBoton ? 'pr-16' : 'pr-3')}>
       <span className="pl-14">Producto</span><span>Categoría · SKU</span><span>Presentaciones y precio</span><span className="text-right">Avisos</span>
     </div>
   );
@@ -63,16 +63,16 @@ function Precios({ producto }: { producto: Producto }) {
   const vistas = producto.presentaciones.slice(0, PRESENTACIONES_EN_FILA);
   const resto = producto.presentaciones.length - vistas.length;
   return (
-    <div className="inline-flex max-w-full divide-x divide-line overflow-hidden rounded-tile bg-light ring-1 ring-line">
+    <div className="flex flex-wrap gap-1.5">
       {vistas.map((p) => (
-        <div key={p.id} className="min-w-0 px-3 py-1.5">
-          <p className="truncate text-[10px] font-bold uppercase tracking-wide text-muted">{p.nombre}</p>
-          <p className={cn('whitespace-nowrap text-sm font-black', p.precio !== null ? 'text-dark' : 'text-gold-ink')}>
+        <div key={p.id} className="rounded-tile bg-light px-2.5 py-1 ring-1 ring-line">
+          <p className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted">{p.nombre}</p>
+          <p className={cn('tabular whitespace-nowrap text-sm font-semibold', p.precio !== null ? 'text-dark' : 'text-gold-ink')}>
             {p.precio !== null ? formatCurrency(p.precio) : 'Sin precio'}
           </p>
         </div>
       ))}
-      {resto > 0 && <p className="grid place-items-center px-3 text-xs font-black text-muted">+{resto}</p>}
+      {resto > 0 && <p className="grid place-items-center px-2 text-xs font-medium text-muted">+{resto}</p>}
     </div>
   );
 }
@@ -85,8 +85,8 @@ function Nombre({ producto }: { producto: Producto }) {
         <Icon size={20} strokeWidth={1.9} aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="truncate font-extrabold leading-tight">{producto.nombre}</p>
-        <p className="truncate text-xs font-semibold text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]}</p>
+        <p className="line-clamp-2 font-semibold leading-tight">{producto.nombre}</p>
+        <p className="truncate text-xs font-normal text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]}</p>
       </div>
     </div>
   );
@@ -98,8 +98,8 @@ export function FilaProducto({ producto, categoria, nuevo, puedeEditar, classNam
       <Link href={rutaProducto(producto.id)} className={cn(COLUMNAS, 'grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2 rounded-tile')}>
         <Nombre producto={producto} />
         <div className="min-w-0 pl-14 lg:pl-0">
-          <p className="truncate text-sm font-bold">{categoria ?? 'Sin categoría'}</p>
-          <p className="truncate text-xs font-semibold text-muted">{NOMBRE_TIPO[producto.tipo]} · {producto.sku}</p>
+          <p className="truncate text-sm font-medium">{categoria ?? 'Sin categoría'}</p>
+          <p className="truncate text-xs font-normal text-muted">{NOMBRE_TIPO[producto.tipo]} · {producto.sku}</p>
         </div>
         <div className="pl-14 lg:pl-0"><Precios producto={producto} /></div>
         <div className="flex flex-wrap gap-1.5 pl-14 empty:hidden lg:justify-end lg:pl-0"><Faltantes producto={producto} /></div>
@@ -107,7 +107,7 @@ export function FilaProducto({ producto, categoria, nuevo, puedeEditar, classNam
       {puedeEditar && (
         <button type="button" onClick={() => onArchivar(!producto.archivado)}
           aria-label={producto.archivado ? `Recuperar ${producto.nombre}` : `Archivar ${producto.nombre}`}
-          className="grid h-10 w-10 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark">
+          className="grid h-11 w-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark md:h-10 md:w-10">
           {producto.archivado ? <ArchiveRestore size={18} aria-hidden /> : <Archive size={18} aria-hidden />}
         </button>
       )}

@@ -59,7 +59,7 @@ function Fila({ c, sub, editable, enviando, onGuardar, onSub }: FilaProps) {
   return (
     <div className="flex items-center gap-1">
       {sub && <CornerDownRight size={16} className="mr-1 flex-none text-muted-soft" aria-hidden />}
-      <p className={`min-w-0 flex-1 truncate ${sub ? 'text-sm font-bold' : 'text-base font-extrabold'}`}>{c.nombre}</p>
+      <p className={`min-w-0 flex-1 truncate ${sub ? 'text-sm font-medium' : 'text-base font-semibold'}`}>{c.nombre}</p>
       {c.archivada && <Badge tone="neutral">Archivada</Badge>}
       {editable && <Acciones c={c} enviando={enviando} onSub={onSub} onEditar={() => setEditando(true)} cambio={(x) => void cambio(x)} />}
     </div>

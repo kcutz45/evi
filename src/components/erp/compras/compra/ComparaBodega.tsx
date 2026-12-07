@@ -26,8 +26,8 @@ export const difiere = (papel: number | null, bodega: number) => papel !== null 
 function Celda({ titulo, valor, clase }: { titulo: string; valor: string; clase?: string }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="text-[11px] font-black uppercase tracking-wide opacity-80">{titulo}</span>
-      <span className={cn('truncate text-base font-black', clase)}>{valor}</span>
+      <span className="text-[11px] font-medium uppercase tracking-wide opacity-80">{titulo}</span>
+      <span className={cn('truncate text-base font-semibold', clase)}>{valor}</span>
     </div>
   );
 }
@@ -42,10 +42,10 @@ export function ComparaBodega({ bodega, papel }: { bodega: number; papel: number
         <Celda titulo="El papel dice" valor={papel === null ? '—' : formatCurrency(papel)} />
         {distinto
           ? <Celda titulo="Diferencia" valor={`${diferencia > 0 ? '+' : '−'}${formatCurrency(Math.abs(diferencia))}`} />
-          : <span className="inline-flex items-center gap-1.5 self-center text-sm font-black text-mint-dark"><CheckCircle2 size={16} aria-hidden /> Cuadra</span>}
+          : <span className="inline-flex items-center gap-1.5 self-center text-sm font-semibold text-mint-dark"><CheckCircle2 size={16} aria-hidden /> Cuadra</span>}
       </div>
       {distinto && (
-        <p className="text-xs font-bold">
+        <p className="text-xs font-medium">
           {diferencia > 0 ? 'El papel cobra más de lo que entró.' : 'El papel cobra menos de lo que entró.'} Se guarda con lo del papel y la diferencia queda anotada aparte para revisarla.
         </p>
       )}

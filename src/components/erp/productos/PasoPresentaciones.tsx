@@ -53,7 +53,7 @@ function Fila({ fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<
       </div>
       <button type="button" onClick={() => acciones.onQuitar(fila.clave)} disabled={!puedeQuitar}
         aria-label={`Quitar ${fila.nombre || 'presentación'}`}
-        className="col-span-2 inline-flex h-10 items-center justify-center gap-2 justify-self-end rounded-tile px-3 text-xs font-bold text-muted hover:bg-surface hover:text-dark disabled:hidden md:col-span-1 md:mt-7 md:h-11 md:w-11 md:px-0">
+        className="col-span-2 inline-flex h-10 items-center justify-center gap-2 justify-self-end rounded-tile px-3 text-xs font-medium text-muted hover:bg-surface hover:text-dark disabled:hidden md:col-span-1 md:mt-7 md:h-11 md:w-11 md:px-0">
         <Trash2 size={17} aria-hidden /><span className="md:hidden">Quitar</span>
       </button>
     </li>
@@ -70,10 +70,10 @@ export function PasoPresentaciones({ filas, errores, unidad, onCambiar, onAgrega
             onCambiar={onCambiar} onQuitar={onQuitar} />
         ))}
       </ul>
-      {errores.filas && <p className="text-xs font-bold text-gold-dark">{errores.filas}</p>}
+      {errores.filas && <p className="text-xs font-medium text-gold-dark">{errores.filas}</p>}
       {filas.length < MAX_PRESENTACIONES && (
         <button type="button" onClick={onAgregar}
-          className="inline-flex items-center gap-2 self-start rounded-tile px-3 py-2 text-sm font-extrabold text-dark ring-1 ring-line hover:bg-light">
+          className="inline-flex items-center gap-2 self-start rounded-tile px-3 py-2 text-sm font-semibold text-dark ring-1 ring-line hover:bg-light">
           <Plus size={16} aria-hidden /> Agregar presentación
         </button>
       )}

@@ -36,10 +36,10 @@ interface PieConfirmarProps {
 
 function Resumen({ frase, avisos }: Pick<PieConfirmarProps, 'frase' | 'avisos'>) {
   return (
-    <div className="flex flex-col gap-1 text-sm font-semibold">
-      <p className="font-black">{frase}</p>
+    <div className="flex flex-col gap-1 text-sm font-normal">
+      <p className="font-semibold">{frase}</p>
       <p className="text-muted">No se puede deshacer: si algo queda mal, después se corrige con un ajuste.</p>
-      {avisos > 0 && <p className="font-bold text-gold-dark">Hay {avisos} aviso{avisos === 1 ? '' : 's'} en amarillo arriba. Revisalos antes.</p>}
+      {avisos > 0 && <p className="font-medium text-gold-dark">Hay {avisos} aviso{avisos === 1 ? '' : 's'} en amarillo arriba. Revisalos antes.</p>}
     </div>
   );
 }
@@ -51,11 +51,11 @@ export function PieConfirmar(props: PieConfirmarProps) {
   return (
     <div className="sticky bottom-20 z-10 flex flex-col gap-3 rounded-card bg-surface p-4 shadow-float ring-1 ring-line lg:bottom-4">
       {revisando && <Resumen frase={props.frase} avisos={props.avisos} />}
-      {revisado && !revisando && props.bloqueo && <p className="text-sm font-bold text-gold-dark">{props.bloqueo}</p>}
+      {revisado && !revisando && props.bloqueo && <p className="text-sm font-medium text-gold-dark">{props.bloqueo}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{props.lineas} línea{props.lineas === 1 ? '' : 's'} · vale</p>
-          <p className="text-2xl font-black">{formatCurrency(props.total)}</p>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{props.lineas} línea{props.lineas === 1 ? '' : 's'} · vale</p>
+          <p className="text-2xl font-semibold tracking-tight">{formatCurrency(props.total)}</p>
         </div>
         {revisando ? (
           <div className="flex flex-wrap gap-2">

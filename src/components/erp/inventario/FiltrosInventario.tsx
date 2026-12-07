@@ -35,7 +35,7 @@ interface FiltrosInventarioProps {
   onAgrupar: (a: boolean) => void;
 }
 
-const chip = (activo: boolean) => cn('h-10 rounded-tile px-3 text-xs font-black ring-1',
+const chip = (activo: boolean) => cn('min-h-11 rounded-tile px-3 text-xs font-medium ring-1 md:min-h-10',
   activo ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark');
 
 export function FiltrosInventario({ filtro, ubicaciones, categorias, vista, agrupar, onFiltro, onVista, onAgrupar }: FiltrosInventarioProps) {

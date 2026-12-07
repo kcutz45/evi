@@ -13,8 +13,8 @@ import { cn } from '@/lib/cn';
 type CardVariant = 'surface' | 'muted' | 'hero';
 
 const VARIANTS: Record<CardVariant, string> = {
-  surface: 'bg-surface shadow-card',
-  muted: 'bg-closed',
+  surface: 'bg-surface ring-1 ring-line shadow-card',
+  muted: 'bg-closed ring-1 ring-line',
   hero: 'relative overflow-hidden bg-hero text-white',
 };
 

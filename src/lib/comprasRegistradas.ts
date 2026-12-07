@@ -30,7 +30,7 @@ export interface ResumenCompras {
   nPapeles: number;
 }
 
-export const saldoDe = (f: Factura) => f.total - f.pagado;
+export const saldoDe = (f: Factura) => Math.round((f.total - f.pagado) * 100) / 100;
 export const debeDe = (f: Factura) => f.estadoPago !== 'pagada';
 export const vencida = (f: Factura, hoy: string = hoyGT()) => debeDe(f) && f.vence < hoy;
 

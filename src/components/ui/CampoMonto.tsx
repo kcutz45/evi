@@ -23,12 +23,12 @@ export function CampoMonto({ etiqueta, valor, onCambiar, autoFocus = false }: Ca
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-muted">{etiqueta}</label>
-      <div className="flex items-center gap-1 rounded-tile bg-surface px-4 py-3 ring-1 ring-transparent focus-within:ring-primary">
-        <span className="text-2xl font-black text-muted-soft" aria-hidden>Q</span>
+      <label htmlFor={id} className="text-xs font-medium text-dark">{etiqueta}</label>
+      <div className="flex items-center gap-1.5 rounded-tile bg-surface px-3.5 py-2.5 ring-1 ring-line transition-shadow focus-within:ring-2 focus-within:ring-fuerte">
+        <span className="text-xl font-medium text-muted-soft" aria-hidden>Q</span>
         <input id={id} type="text" inputMode="decimal" autoComplete="off" value={valor} autoFocus={autoFocus}
           onChange={(e) => onCambiar(e.target.value)} placeholder="0.00"
-          className="tabular min-w-0 flex-1 bg-transparent text-2xl font-black text-dark outline-none placeholder:text-line" />
+          className="tabular min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-tight text-dark outline-none placeholder:text-muted-faint" />
       </div>
     </div>
   );

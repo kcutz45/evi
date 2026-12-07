@@ -22,14 +22,14 @@ const EN_BARRA = [PANEL, ...MODULOS.filter((m) => m.enBarraInferior)];
 export function NavInferiorErp() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Módulos" className="flex border-t border-line bg-surface lg:hidden">
+    <nav aria-label="Módulos" className="flex border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden">
       {EN_BARRA.map(({ href, label, Icon }) => {
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link key={href} href={href} aria-current={isActive ? 'page' : undefined}
-            className={cn('flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold',
-              isActive ? 'text-dark' : 'text-muted')}>
-            <Icon size={21} strokeWidth={isActive ? 2.3 : 1.8} aria-hidden />
+            className={cn('flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs transition-colors',
+              isActive ? 'font-medium text-dark' : 'font-normal text-muted')}>
+            <Icon size={20} strokeWidth={isActive ? 2 : 1.65} aria-hidden />
             {label}
           </Link>
         );

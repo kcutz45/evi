@@ -72,7 +72,9 @@ export type ProductRow = {
   created_at: string;
 };
 
-export type ProductVariantRow = { id: string; company_id: string; product_id: string; sku: string; min_stock: number; archived: boolean };
+export type ProductVariantRow = { id: string; company_id: string; product_id: string; sku: string; name: string; min_stock: number; archived: boolean };
+// Lo que la app escribe directo (12_seguridad.sql da insert y update de name con catalogo.editar).
+export type ProductVariantInsert = { company_id: string; product_id: string; sku: string; name: string };
 
 export type PresentationRow = {
   id: string;
@@ -111,6 +113,9 @@ export interface PresentacionProducto {
   precio: number | null;
 }
 
+// Un sabor (variante): cada uno lleva su existencia y su costo.
+export interface Sabor { id: string; nombre: string; sku: string }
+
 export interface Producto {
   id: string;
   nombre: string;
@@ -123,6 +128,8 @@ export interface Producto {
   receta: boolean;
   // Variante principal: la existencia y el costo se llevan por variante.
   variantId: string;
+  // Todos los sabores vigentes, el principal primero (uno solo = sin sabores).
+  sabores: Sabor[];
   // Existencia mínima en unidad base (aviso de "bajo").
   minimo: number;
   // Pide lote y vencimiento al entrar (leche, medicinas…).

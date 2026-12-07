@@ -52,7 +52,7 @@ export function FilaLista({ lista, enviando, editable, className, onGuardar }: F
       ) : (
         <>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <p className="truncate font-extrabold">{lista.nombre}</p>
+            <p className="truncate font-semibold">{lista.nombre}</p>
             {lista.principal && <Badge tone="mint">Principal</Badge>}
             {lista.archivada && <Badge tone="neutral">Archivada</Badge>}
           </div>

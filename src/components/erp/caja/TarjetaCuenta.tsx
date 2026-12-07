@@ -38,8 +38,8 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
           <Icon size={22} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-black leading-tight">{c.nombre}</p>
-          <p className="truncate text-xs font-semibold text-muted">{detalle(c)}</p>
+          <p className="truncate text-lg font-semibold leading-tight">{c.nombre}</p>
+          <p className="truncate text-xs font-normal text-muted">{detalle(c)}</p>
         </div>
         {puedeEditar && c.tipo === 'banco' && (
           <button type="button" onClick={onArchivar} aria-label={c.archivada ? `Recuperar ${c.nombre}` : `Archivar ${c.nombre}`}
@@ -50,17 +50,17 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
       </div>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs font-bold text-muted">Saldo según EVI</p>
-          <p className={cn('text-2xl font-black tracking-tight', c.saldo < 0 && 'text-gold-dark')}>{formatCurrency(c.saldo)}</p>
+          <p className="text-xs font-medium text-muted">Saldo según EVI</p>
+          <p className={cn('tabular text-2xl font-semibold tracking-tight', c.saldo < 0 && 'text-gold-dark')}>{formatCurrency(c.saldo)}</p>
         </div>
         {puedeEditar && !c.archivada && (
           <button type="button" onClick={onMover}
-            className={cn('inline-flex h-9 items-center gap-1.5 rounded-tile px-3 text-sm font-black ring-1', c.saldo < 0 ? 'bg-gold text-carbon ring-gold' : 'text-muted ring-line hover:text-dark')}>
+            className={cn('inline-flex h-9 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1', c.saldo < 0 ? 'bg-gold text-carbon ring-gold' : 'text-muted ring-line hover:text-dark')}>
             <ArrowLeftRight size={15} aria-hidden /> Movimiento
           </button>
         )}
       </div>
-      {c.saldo < 0 && <p className="text-xs font-semibold text-gold-ink">Está en negativo: registrá el movimiento que falta (saldo al empezar, aporte, traslado…).</p>}
+      {c.saldo < 0 && <p className="text-xs font-normal text-gold-ink">Está en negativo: registrá el movimiento que falta (saldo al empezar, aporte, traslado…).</p>}
     </li>
   );
 }

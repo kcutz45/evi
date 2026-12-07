@@ -73,7 +73,8 @@ function accionesBonificacion(setLineas: Fijar) {
   const enLinea = (clave: string, f: (bs: Bonificacion[]) => Bonificacion[]) =>
     setLineas((ls) => ls.map((l) => (l.clave === clave ? { ...l, bonificaciones: f(l.bonificaciones) } : l)));
   return {
-    agregarBonificacion: (clave: string, p: Producto, presentacionId?: string) => enLinea(clave, (bs) => [...bs, bonificacionNueva(p, presentacionId)]),
+    agregarBonificacion: (clave: string, p: Producto, presentacionId?: string, varianteId?: string) =>
+      enLinea(clave, (bs) => [...bs, bonificacionNueva(p, presentacionId, varianteId)]),
     cambiarBonificacion: (clave: string, claveB: string, cambio: Partial<Bonificacion>) =>
       enLinea(clave, (bs) => bs.map((b) => (b.clave === claveB ? { ...b, ...cambio } : b))),
     quitarBonificacion: (clave: string, claveB: string) => enLinea(clave, (bs) => bs.filter((b) => b.clave !== claveB)),
@@ -93,9 +94,11 @@ function faltaDelPaso(paso: PasoRecepcion, proveedorId: string, ubicacionId: str
 }
 
 // Un costo muy distinto al de siempre o que no deja ganancia: antes de guardar
-// hay que decir que está bien (un cero de más pasaba solo con un aviso).
+// hay que decir que está bien (se reinicia si algún costo cambia después).
 function useConfirmarCostos(l: LineasRecepcion) {
   const [costosOk, setCostosOk] = useState(false);
+  const firma = l.lineas.map((x) => `${x.clave}:${x.costo}:${x.presentacionId}`).join('|');
+  useEffect(() => setCostosOk(false), [firma]);
   const hayAvisos = [...l.avisos.values()].some((a) => a.length > 0);
   return {
     costosOk, hayAvisos, confirmarCostos: setCostosOk,
@@ -122,7 +125,9 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   const [hecho, setHecho] = useState(0);
   const [marcar, setMarcar] = useState(false);
   const [proveedorId, setProveedorId] = useState('');
-  const [ubicacionId, setUbicacionId] = useState('');
+  const [ubicacionElegida, setUbicacion] = useState('');
+  // Si solo hay una ubicación en la empresa, queda seleccionada sin pedir clic extra.
+  const ubicacionId = ubicacionElegida || (datos.ubicaciones.length === 1 ? datos.ubicaciones[0]?.id ?? '' : '');
   const conIva = separaIva(proveedores.find((p) => p.id === proveedorId));
   const l = useLineasRecepcion(datos, conIva);
   // Desde un pedido se empieza en «¿Dónde la guardás?».
@@ -157,7 +162,7 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   return {
     ...l, ...envio, ...costos, paso, hecho, actual, falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
     atras: () => irA(Math.max(0, paso - 1)),
-    elegirProveedor: setProveedorId, elegirUbicacion: setUbicacionId,
+    elegirProveedor: setProveedorId, elegirUbicacion: setUbicacion,
   };
 }
 

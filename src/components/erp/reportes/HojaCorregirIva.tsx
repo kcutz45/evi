@@ -36,9 +36,9 @@ interface HojaCorregirIvaProps {
 function Columna({ titulo, base, iva }: { titulo: string; base: number; iva: number }) {
   return (
     <div className="flex flex-1 flex-col gap-0.5 rounded-tile bg-light p-3">
-      <p className="text-xs font-black uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-sm font-semibold tabular-nums">Base {formatCurrency(base)}</p>
-      <p className="text-sm font-black tabular-nums">IVA {formatCurrency(iva)}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-sm font-normal tabular-nums">Base {formatCurrency(base)}</p>
+      <p className="text-sm font-semibold tabular-nums">IVA {formatCurrency(iva)}</p>
     </div>
   );
 }
@@ -60,14 +60,14 @@ export function HojaCorregirIva({ compra, corrigiendo, error, onCorregir, onCerr
         <Columna titulo="Antes" base={compra.base} iva={compra.iva} />
         <Columna titulo="Después" base={despues.base} iva={despues.iva} />
       </div>
-      <p className="text-sm font-semibold text-muted">El total no cambia: {formatCurrency(compra.total)}.</p>
-      <p className="text-sm font-black">Se suma {formatCurrency(despues.iva)} a tu crédito fiscal de este mes.</p>
+      <p className="text-sm font-normal text-muted">El total no cambia: {formatCurrency(compra.total)}.</p>
+      <p className="text-sm font-semibold">Se suma {formatCurrency(despues.iva)} a tu crédito fiscal de este mes.</p>
       <Input label="¿Por qué se corrige?" placeholder="La factura traía IVA y se registró sin él" maxLength={MOTIVO_MAX}
         value={motivo} onChange={(e) => setMotivo(e.target.value)}
         error={intento && corto ? `Contanos el motivo (mínimo ${MOTIVO_MIN} letras).` : undefined} />
-      {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink ring-1 ring-gold">{error}</p>}
+      {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">{error}</p>}
       <button type="submit" disabled={corrigiendo}
-        className="inline-flex h-12 items-center justify-center rounded-tile bg-fuerte px-4 font-black text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-40">
+        className="inline-flex h-12 items-center justify-center rounded-tile bg-fuerte px-4 font-semibold text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-40">
         {corrigiendo ? 'Corrigiendo…' : 'Corregir IVA'}
       </button>
     </Hoja>

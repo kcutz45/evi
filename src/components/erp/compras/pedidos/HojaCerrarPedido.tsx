@@ -30,7 +30,7 @@ function MotivosRapidos({ motivo, onMotivo }: { motivo: string; onMotivo: (m: st
     <div role="group" aria-label="Motivos frecuentes" className="flex flex-wrap gap-2">
       {MOTIVOS.map((m) => (
         <button key={m} type="button" onClick={() => onMotivo(m)} aria-pressed={motivo === m}
-          className={cn('h-9 rounded-full px-3 text-xs font-black ring-1', motivo === m ? 'bg-primary text-white ring-primary' : 'bg-surface ring-line hover:ring-dark')}>
+          className={cn('h-9 rounded-full px-3 text-xs font-medium ring-1', motivo === m ? 'bg-primary text-white ring-primary' : 'bg-surface ring-line hover:ring-dark')}>
           {m}
         </button>
       ))}

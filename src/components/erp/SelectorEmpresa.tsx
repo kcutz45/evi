@@ -26,15 +26,15 @@ interface SelectorEmpresaProps {
 
 export function SelectorEmpresa({ empresas, activa, onElegir, oscuro = false }: SelectorEmpresaProps) {
   if (!activa) return null;
-  const tono = oscuro ? 'bg-carbon-soft text-white' : 'bg-surface text-dark ring-1 ring-line';
+  const tono = oscuro ? 'bg-white/[0.06] text-white ring-1 ring-white/10' : 'bg-surface text-dark ring-1 ring-line';
 
   if (empresas.length < 2) {
     return (
-      <div className={cn('flex items-center gap-2 rounded-tile px-3 py-2.5', tono)}>
-        <Building2 size={18} aria-hidden className="flex-none opacity-70" />
+      <div className={cn('flex items-center gap-2.5 rounded-tile px-3 py-2', tono)}>
+        <Building2 size={16} strokeWidth={1.75} aria-hidden className="flex-none opacity-65" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-extrabold">{activa.nombre}</p>
-          <p className="text-xs font-semibold opacity-60">{NOMBRE_RUBRO[activa.rubro]}</p>
+          <p className="truncate text-sm font-medium leading-tight">{activa.nombre}</p>
+          <p className="text-xs font-normal opacity-55">{NOMBRE_RUBRO[activa.rubro]}</p>
         </div>
       </div>
     );
@@ -42,12 +42,12 @@ export function SelectorEmpresa({ empresas, activa, onElegir, oscuro = false }: 
 
   return (
     <label className={cn('flex items-center gap-2 rounded-tile px-3 py-1.5', tono)}>
-      <Building2 size={18} aria-hidden className="flex-none opacity-70" />
+      <Building2 size={16} strokeWidth={1.75} aria-hidden className="flex-none opacity-65" />
       <span className="sr-only">Empresa activa</span>
       <select
         value={activa.id}
         onChange={(e) => onElegir(e.target.value)}
-        className="min-w-0 flex-1 cursor-pointer bg-transparent py-1 text-sm font-extrabold outline-none"
+        className="min-w-0 flex-1 cursor-pointer bg-transparent py-1 text-sm font-medium outline-none"
       >
         {empresas.map((e) => (
           <option key={e.id} value={e.id} className="text-dark">

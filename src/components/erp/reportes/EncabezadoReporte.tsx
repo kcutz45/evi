@@ -28,28 +28,28 @@ interface EncabezadoReporteProps {
 }
 
 const FLECHA = 'grid size-11 place-items-center rounded-tile bg-surface text-dark ring-1 ring-line hover:bg-light disabled:opacity-40 disabled:hover:bg-surface';
-const ACCION = 'inline-flex h-11 items-center gap-2 rounded-tile px-4 text-sm font-black disabled:opacity-40';
+const ACCION = 'inline-flex h-11 items-center gap-2 rounded-tile px-4 text-sm font-semibold disabled:opacity-40';
 
 export function EncabezadoReporte(p: EncabezadoReporteProps) {
   return (
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-black tracking-tight">Reporte para el contador</h1>
-        <p className="text-sm font-bold text-muted">Lo del mes, listo para mandar.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Reporte para el contador</h1>
+        <p className="text-sm font-medium text-muted">Lo del mes, listo para mandar.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 print:hidden">
           <button type="button" onClick={p.onAnterior} aria-label="Mes anterior" className={FLECHA}>
             <ChevronLeft size={20} aria-hidden />
           </button>
-          <p className="min-w-40 text-center text-lg font-black capitalize" aria-live="polite">{etiquetaDeMes(p.mes)}</p>
+          <p className="min-w-40 text-center text-lg font-semibold capitalize" aria-live="polite">{etiquetaDeMes(p.mes)}</p>
           <button type="button" onClick={p.onSiguiente} disabled={p.esActual} aria-label="Mes siguiente" className={FLECHA}>
             <ChevronRight size={20} aria-hidden />
           </button>
         </div>
-        <p className="hidden text-lg font-black capitalize print:block">{etiquetaDeMes(p.mes)}</p>
+        <p className="hidden text-lg font-semibold capitalize print:block">{etiquetaDeMes(p.mes)}</p>
         {p.estado && (
-          <span className={cn('rounded-full px-3 py-1 text-xs font-black', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
+          <span className={cn('rounded-full px-3 py-1 text-xs font-medium', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
             {p.estado === 'abierto' ? 'Mes abierto' : 'Mes cerrado'}
           </span>
         )}

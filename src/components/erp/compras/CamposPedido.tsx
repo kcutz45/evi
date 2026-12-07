@@ -28,8 +28,8 @@ interface CamposPedidoProps {
 }
 
 const FORMAS = Object.keys(TEXTO_FORMA) as FormaPedido[];
-const ETIQUETA = 'mb-1.5 text-sm font-bold text-muted';
-const opcion = (activa: boolean) => cn('rounded-tile px-2 py-2.5 text-center text-sm font-extrabold ring-1 transition',
+const ETIQUETA = 'mb-1.5 text-sm font-medium text-muted';
+const opcion = (activa: boolean) => cn('rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition',
   activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark');
 const PREGUNTA_DIAS: Record<FormaPedido, string> = {
   preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pedís?', mercado: '¿Qué días vas?',
@@ -55,7 +55,7 @@ function Entrega({ valor, onCambiar }: { valor: number; onCambiar: (n: number) =
     <label className="flex flex-col">
       <span className={ETIQUETA}>¿Cuándo llega?</span>
       <select value={valor} onChange={(e) => onCambiar(Number(e.target.value))}
-        className="h-12 rounded-tile bg-surface px-3 font-bold ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
+        className="h-12 rounded-tile bg-surface px-3 font-medium ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
         {Array.from({ length: MAX_DIAS_ENTREGA + 1 }, (_, n) => (
           <option key={n} value={n}>{n === 0 ? 'El mismo día' : `${n} día${n === 1 ? '' : 's'} después`}</option>
         ))}
@@ -104,7 +104,7 @@ export function CamposPedido({ valor, error, onCambiar }: CamposPedidoProps) {
       <Dias dias={valor.dias} pregunta={PREGUNTA_DIAS[valor.forma]} onCambiar={(dias) => onCambiar({ ...valor, dias })} />
       {valor.dias.length > 0 && valor.forma !== 'mercado' && <Entrega valor={valor.entregaEn} onCambiar={(entregaEn) => onCambiar({ ...valor, entregaEn })} />}
       {valor.dias.length > 0 && <Frecuencia valor={valor} onCambiar={onCambiar} />}
-      <p className={cn('text-xs font-bold', error ? 'text-gold-ink' : 'text-muted-soft')}>{error ?? resumenPedido(valor)}</p>
+      <p className={cn('text-xs font-medium', error ? 'text-gold-ink' : 'text-muted-soft')}>{error ?? resumenPedido(valor)}</p>
     </section>
   );
 }

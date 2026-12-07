@@ -33,7 +33,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
   const cuenta = cuentas.find((c) => c.id === pago.cuentaId);
   const metodos = metodosDe(cuenta);
   if (cuentas.length === 0) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Pedile al Dueño que la revise.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Pedile al Dueño que la revise.</p>;
   }
   return (
     <div className="flex flex-col gap-3">
@@ -42,11 +42,11 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
           opciones={cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} />
       ) : (
         <div className="flex flex-col gap-1">
-          <p className="inline-flex items-center gap-2 text-sm font-bold text-muted">
+          <p className="inline-flex items-center gap-2 text-sm font-medium text-muted">
             <Banknote size={18} className="text-mint-dark" aria-hidden /> Sale en efectivo del {cuenta?.nombre ?? 'Cajón'}.
           </p>
           {/* Sin cuenta de banco no hay transferencia ni cheque: se agrega una vez. */}
-          <Link href={RUTA_CUENTAS_DINERO} className="w-fit text-xs font-black text-muted underline underline-offset-2 hover:text-dark">¿Pagás desde el banco? Agregá tu cuenta</Link>
+          <Link href={RUTA_CUENTAS_DINERO} className="w-fit text-xs font-medium text-muted underline underline-offset-2 hover:text-dark">¿Pagás desde el banco? Agregá tu cuenta</Link>
         </div>
       )}
       {metodos.length > 1 && (

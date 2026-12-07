@@ -20,8 +20,14 @@ const formatter = new Intl.NumberFormat('en-US', {
 const shortFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 export function formatCurrency(amount: number): string {
-  const sign = amount < 0 ? '−' : '';
-  return `${sign}Q${formatter.format(Math.abs(amount))}`;
+  const limpio = Math.abs(amount) < 0.005 ? 0 : amount;
+  const sign = limpio < 0 ? '−' : '';
+  return `${sign}Q${formatter.format(Math.abs(limpio))}`;
+}
+
+// Solo la cifra (1,100.00), para columnas donde la «Q» va aparte y las cifras se alinean a la derecha.
+export function formatCifra(amount: number): string {
+  return formatCurrency(amount).replace('Q', '');
 }
 
 // Monto con signo explícito para listas de movimientos: +Q350.00 / −Q45.00.
@@ -57,9 +63,14 @@ export function leerMonto(texto: string): number | null {
   return Math.round(Number(limpio) * 100) / 100;
 }
 
+const contarComas = (texto: string) => (texto.match(/,/g) ?? []).length;
+
 // Mientras se escribe: deja solo números y un punto, máximo 2 decimales, y
-// pone las comas de miles ("3000" → "3,000"; "1250.5" → "1,250.5").
-export function escribirMonto(texto: string): string {
+// pone las comas de miles ("3000" → "3,000"). Si el usuario teclea o pega una
+// coma decimal ("88,50"), la conserva para que comaMalPuesta avise en vez de
+// convertirla en "8,850".
+export function escribirMonto(texto: string, anterior = ''): string {
+  if (contarComas(texto) > contarComas(anterior) && comaMalPuesta(texto)) return texto;
   const limpio = texto.replace(/[^\d.]/g, '');
   const [entero = '', ...resto] = limpio.split('.');
   const enteroSinCeros = entero.replace(/^0+(?=\d)/, '');

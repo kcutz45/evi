@@ -13,8 +13,9 @@
  */
 'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/Card';
+import { RUTA_PENDIENTES } from '@/lib/routes';
 import { NOMBRE_RUBRO, type Empresa } from '@/types/erp';
 import { MODULOS } from './navegacionErp';
 
@@ -37,27 +38,34 @@ function rolesDe(empresa: Empresa, esDueno: boolean): string {
 
 export function PanelInicio({ empresa, esDueno, pendientes }: PanelInicioProps) {
   return (
-    <div className="flex flex-col gap-5">
-      <header>
-        <p className="text-sm font-bold text-muted">{NOMBRE_RUBRO[empresa.rubro]} · NIT {empresa.nit}</p>
-        <h1 className="text-2xl font-black tracking-tight">{empresa.nombre}</h1>
-        <p className="text-sm font-semibold text-muted-soft">Tu rol: {rolesDe(empresa, esDueno)}</p>
+    <div className="flex flex-col gap-6">
+      <header className="border-b border-line pb-5">
+        <p className="text-xs font-medium text-muted">
+          {NOMBRE_RUBRO[empresa.rubro]} · <span className="font-mono">NIT {empresa.nit}</span>
+        </p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tighter text-dark">{empresa.nombre}</h1>
+        <p className="mt-1 text-sm font-normal text-muted">Tu rol: {rolesDe(empresa, esDueno)}</p>
       </header>
 
       {pendientes !== null && pendientes > 0 && (
-        <Card className="ring-1 ring-gold">
-          <p className="text-sm font-extrabold">{pendientes} autorización{pendientes === 1 ? '' : 'es'} esperando respuesta</p>
-        </Card>
+        <Link href={RUTA_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 text-gold-ink ring-1 ring-gold-dark/20 transition-colors hover:bg-gold-soft/80">
+          <p className="text-sm font-medium">{pendientes} autorización{pendientes === 1 ? '' : 'es'} esperando respuesta</p>
+          <ArrowUpRight size={16} aria-hidden />
+        </Link>
       )}
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {MODULOS.map(({ href, label, descripcion, Icon, fase }) => (
+        {MODULOS.map(({ href, label, descripcion, Icon }) => (
           <li key={href}>
-            <Link href={href} className="flex h-full flex-col gap-2 rounded-card bg-surface p-4 ring-1 ring-line transition-colors hover:ring-dark">
-              <Icon size={22} strokeWidth={1.9} aria-hidden />
-              <span className="font-extrabold">{label}</span>
-              <span className="text-xs font-semibold leading-snug text-muted">{descripcion}</span>
-              <span className="mt-auto text-[11px] font-bold uppercase tracking-wide text-muted-faint">Fase {fase}</span>
+            <Link href={href} className="group flex h-full flex-col gap-2.5 rounded-card bg-surface p-5 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30">
+              <div className="flex items-center justify-between">
+                <span className="grid size-9 place-items-center rounded-tile bg-track text-dark">
+                  <Icon size={18} strokeWidth={1.75} aria-hidden />
+                </span>
+                <ArrowUpRight size={15} className="text-muted-faint transition-colors group-hover:text-dark" aria-hidden />
+              </div>
+              <span className="mt-1 text-base font-semibold tracking-tight text-dark">{label}</span>
+              <span className="text-xs font-normal leading-relaxed text-muted">{descripcion}</span>
             </Link>
           </li>
         ))}

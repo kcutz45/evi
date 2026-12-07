@@ -28,10 +28,10 @@ interface ChipsUbicacionProps {
 export function ChipsUbicacion({ etiqueta, ubicaciones, elegida, onElegir, excepto }: ChipsUbicacionProps) {
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label={etiqueta}>
-      <span className="text-sm font-bold text-muted">{etiqueta}</span>
+      <span className="text-sm font-medium text-muted">{etiqueta}</span>
       {ubicaciones.map((u) => (
         <button key={u.id} type="button" aria-pressed={elegida === u.id} disabled={u.id === excepto} onClick={() => onElegir(u.id)}
-          className={cn('h-10 rounded-tile px-4 text-sm font-black ring-1 disabled:opacity-40',
+          className={cn('h-10 rounded-tile px-4 text-sm font-semibold ring-1 disabled:opacity-40',
             elegida === u.id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
           {u.nombre}
         </button>

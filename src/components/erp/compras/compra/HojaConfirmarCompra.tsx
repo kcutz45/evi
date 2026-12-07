@@ -38,8 +38,8 @@ interface HojaConfirmarCompraProps {
 function Renglon({ que, valor }: { que: string; valor: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-      <dt className="font-bold text-muted">{que}</dt>
-      <dd className="text-right font-black">{valor}</dd>
+      <dt className="font-medium text-muted">{que}</dt>
+      <dd className="text-right font-semibold">{valor}</dd>
     </div>
   );
 }
@@ -54,12 +54,12 @@ function papel({ datos }: FormaCompra): string {
 function Pago({ forma, cuentas }: Pick<HojaConfirmarCompraProps, 'forma' | 'cuentas'>) {
   const total = formatCurrency(forma.montos.total);
   if (forma.datos.credito) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">Queda por pagar {total}: hay que pagarla el {fechaCorta(forma.datos.vence)}.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">Queda por pagar {total}: hay que pagarla el {fechaCorta(forma.datos.vence)}.</p>;
   }
   const cuenta = cuentas.find((c) => c.id === forma.pago.cuentaId)?.nombre ?? 'la cuenta elegida';
   const ref = forma.pago.referencia.trim() ? ` · ref. ${forma.pago.referencia.trim()}` : '';
   return (
-    <p className="rounded-tile bg-mint-soft px-3 py-2 text-sm font-bold text-mint-ink dark:text-mint-dark">
+    <p className="rounded-tile bg-mint-soft px-3 py-2 text-sm font-medium text-mint-ink dark:text-mint-dark">
       Salen {total} de la cuenta «{cuenta}» ({TEXTO_METODO[forma.pago.metodo].toLowerCase()}{ref}). La compra queda pagada, saldo Q0.00.
     </p>
   );

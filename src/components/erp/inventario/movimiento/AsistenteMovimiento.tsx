@@ -64,10 +64,10 @@ export function AsistenteMovimiento({ datos, forma, tipos, onSeguir }: Asistente
     <div className="flex flex-col gap-5">
       <header ref={inicio} className="flex scroll-mt-5 items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">Inventario</p>
-          <h1 className="text-2xl font-black tracking-tight">{forma.hecho > 0 ? NOMBRE_MOVIMIENTO[forma.tipo] : 'Registrar un movimiento'}</h1>
+          <p className="text-sm font-medium text-muted">Inventario</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{forma.hecho > 0 ? NOMBRE_MOVIMIENTO[forma.tipo] : 'Registrar un movimiento'}</h1>
         </div>
-        <Link href={RUTA_INVENTARIO} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+        <Link href={RUTA_INVENTARIO} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>
@@ -79,7 +79,7 @@ export function AsistenteMovimiento({ datos, forma, tipos, onSeguir }: Asistente
           <div key={`${forma.tipo}-${forma.paso}`} className={ENTRA_PASO}>
             <PasoActual forma={forma} datos={datos} tipos={tipos} />
           </div>
-          {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">{forma.falta}</p>}
+          {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
           {forma.actual !== 'tipo' && (
             <BarraAccionesPaso textoSeguir={ultimo ? `Guardar ${NOMBRE_MOVIMIENTO[forma.tipo].toLowerCase()}` : 'Seguir'}
               puedeVolver={forma.paso > 0} enviando={forma.enviando} onAtras={forma.atras} onSeguir={onSeguir}

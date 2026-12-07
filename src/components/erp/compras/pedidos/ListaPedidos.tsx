@@ -38,12 +38,12 @@ function Anteriores({ pedidos }: { pedidos: Pedido[] }) {
   if (pedidos.length === 0) return null;
   return (
     <details className="rounded-tile bg-surface ring-1 ring-line">
-      <summary className="cursor-pointer px-4 py-3 text-sm font-black">Anteriores ({pedidos.length})</summary>
+      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Anteriores ({pedidos.length})</summary>
       <ul className="flex flex-col divide-y divide-line px-4 pb-2">
         {pedidos.map((x) => (
           <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
-            <span className="font-bold">{x.proveedor} <span className="text-xs text-muted">{x.numero}</span></span>
-            <span className="text-xs font-bold text-muted">{TEXTO_ESTADO_PEDIDO[x.estado]}{x.motivoCierre ? ` · ${x.motivoCierre}` : ''}</span>
+            <span className="font-medium">{x.proveedor} <span className="text-xs text-muted">{x.numero}</span></span>
+            <span className="text-xs font-medium text-muted">{TEXTO_ESTADO_PEDIDO[x.estado]}{x.motivoCierre ? ` · ${x.motivoCierre}` : ''}</span>
           </li>
         ))}
       </ul>
@@ -55,9 +55,9 @@ function Vacio({ puedePedir }: { puedePedir: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-4 py-8 text-center ring-1 ring-line">
       <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary"><PackageOpen size={26} aria-hidden /></span>
-      <p className="text-sm font-bold text-muted">No hay pedidos por llegar.</p>
+      <p className="text-sm font-medium text-muted">No hay pedidos por llegar.</p>
       {puedePedir && (
-        <Link href={rutaPedidoNuevo()} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-black text-white hover:bg-primary-dark">
+        <Link href={rutaPedidoNuevo()} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">
           <Plus size={16} aria-hidden /> Hacer un pedido
         </Link>
       )}
@@ -68,9 +68,9 @@ function Vacio({ puedePedir }: { puedePedir: boolean }) {
 function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedidosProps) {
   if (p.error) {
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-tile bg-gold-soft px-4 py-3 text-sm font-bold text-gold-ink">
+      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-tile bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink">
         <span className="flex-1">No pudimos cargar los pedidos. Revisá tu conexión.</span>
-        <button type="button" onClick={p.recargar} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-surface px-3 font-black text-dark ring-1 ring-gold">
+        <button type="button" onClick={p.recargar} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-gold">
           <RotateCw size={16} aria-hidden /> Reintentar
         </button>
       </div>
@@ -91,9 +91,9 @@ export function ListaPedidos(props: ListaPedidosProps) {
   const { p } = props;
   return (
     <section id="por-llegar" aria-labelledby="por-llegar-titulo" className="flex scroll-mt-5 flex-col gap-3">
-      <h2 id="por-llegar-titulo" className="flex items-center gap-2 text-lg font-black">
+      <h2 id="por-llegar-titulo" className="flex items-center gap-2 text-lg font-semibold">
         Por llegar
-        {p.atrasados > 0 && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-black text-gold-ink">{p.atrasados} atrasado{p.atrasados === 1 ? '' : 's'}</span>}
+        {p.atrasados > 0 && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{p.atrasados} atrasado{p.atrasados === 1 ? '' : 's'}</span>}
       </h2>
       <Cuerpo {...props} />
       <Anteriores pedidos={p.anteriores} />

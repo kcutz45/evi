@@ -15,6 +15,7 @@
  */
 'use client';
 
+import { LogOut } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -26,7 +27,7 @@ import { NuevaEmpresaForm } from './NuevaEmpresaForm';
 import { ProveedorEmpresa, useEmpresaActual } from './ProveedorEmpresa';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
-function Contenido({ children }: { children: ReactNode }) {
+function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => void }) {
   const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
@@ -36,8 +37,12 @@ function Contenido({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="mb-4 lg:hidden">
-        <SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} />
+      <div className="mb-4 flex items-center gap-2 lg:hidden print:hidden">
+        <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
+        <button type="button" onClick={onSalir} aria-label="Salir" title="Salir"
+          className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
+          <LogOut size={16} aria-hidden />
+        </button>
       </div>
       {children}
     </>
@@ -63,7 +68,7 @@ function Marco({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <main ref={principal} className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
           <div className="w-full">
-            <Contenido>{children}</Contenido>
+            <Contenido onSalir={() => void salir()}>{children}</Contenido>
           </div>
         </main>
         <NavInferiorErp />

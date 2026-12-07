@@ -35,13 +35,13 @@ function Pie({ e }: { e: Existencia }) {
   const base = e.producto.presentaciones.find((p) => p.factor === 1);
   return (
     <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3">
-      <div className="text-xs font-bold text-muted">
+      <div className="text-xs font-medium text-muted">
         <p>{base?.precio != null ? `Se vende a ${formatCurrency(base.precio)}` : 'Sin precio'}</p>
         <p>{e.costo > 0 ? `Cuesta ${formatCurrency(e.costo)}` : 'Sin costo'}</p>
       </div>
       <div className="text-right">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Vale</p>
-        <p className="font-black">{formatCurrency(e.valor)}</p>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Vale</p>
+        <p className="font-semibold">{formatCurrency(e.valor)}</p>
       </div>
     </div>
   );
@@ -59,17 +59,17 @@ export function TarjetaExistencia({ existencia: e, ubicaciones, className }: Tar
           <span className={cn('grid h-12 w-12 flex-none place-items-center rounded-tile', e.bajo ? 'bg-gold-soft text-gold-ink' : 'bg-light text-muted')}>
             <Icon size={22} strokeWidth={1.9} aria-hidden />
           </span>
-          <p className="line-clamp-2 min-w-0 flex-1 font-extrabold leading-tight">{e.producto.nombre}</p>
+          <p className="line-clamp-2 min-w-0 flex-1 font-semibold leading-tight">{e.producto.nombre}</p>
           <ChevronRight size={18} className="flex-none text-muted" aria-hidden />
         </div>
         <div>
-          <p className={cn('text-3xl font-black leading-none', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
-            {e.total} <span className="text-base font-extrabold">{enPlural(e.total, base)}</span>
+          <p className={cn('text-3xl font-semibold tracking-tight leading-none', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
+            {e.total} <span className="text-base font-semibold">{enPlural(e.total, base)}</span>
           </p>
-          {e.total > 0 && <p className="mt-1 text-xs font-bold text-muted">{enPresentaciones(e.total, e.producto)}</p>}
+          {e.total > 0 && <p className="mt-1 text-xs font-medium text-muted">{enPresentaciones(e.total, e.producto)}</p>}
         </div>
         <BarraExistencia e={e} />
-        <p className="text-xs font-semibold text-muted">
+        <p className="text-xs font-normal text-muted">
           {donde}{e.producto.minimo > 0 && ` · mínimo ${e.producto.minimo}`}
         </p>
         <AvisosExistencia e={e} />

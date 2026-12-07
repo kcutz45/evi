@@ -33,7 +33,7 @@ export function CategoriaFicha({ categoriaId, categorias, puedeEditar, onCambiar
   const [error, setError] = useState<string | undefined>();
   const nombre = nombreCategoria(categorias, categoriaId);
   if (!puedeEditar) {
-    return <p className="flex items-center gap-2 text-sm font-bold text-muted"><FolderTree size={16} aria-hidden /> {nombre ?? 'Sin categoría'}</p>;
+    return <p className="flex items-center gap-2 text-sm font-medium text-muted"><FolderTree size={16} aria-hidden /> {nombre ?? 'Sin categoría'}</p>;
   }
   const cambiar = async (valor: string) => {
     setEnviando(true);
@@ -50,7 +50,7 @@ export function CategoriaFicha({ categoriaId, categorias, puedeEditar, onCambiar
     <div className="flex flex-col gap-1.5 lg:max-w-2xl">
       <SelectorCategoria modo="campo" vacio="Sin categoría" categorias={categorias} value={categoriaId ?? ''} disabled={enviando}
         error={error} onChange={(v) => void cambiar(v)} />
-      <p className="flex items-center gap-2 text-xs font-bold text-muted-soft">
+      <p className="flex items-center gap-2 text-xs font-medium text-muted-soft">
         {enviando && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {enviando ? 'Guardando…' : <Link href={RUTA_CATEGORIAS} className="hover:text-dark">Ordenar categorías</Link>}
       </p>

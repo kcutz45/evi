@@ -31,7 +31,7 @@ interface FilaFacturaProps {
   className: string;
 }
 
-const ETIQUETA = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-black';
+const ETIQUETA = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium';
 const TIPO: Record<TipoDocumento, string> = { factura: 'Factura', recibo: 'Recibo', sin_documento: 'Sin documento' };
 
 function Estado({ f }: { f: Factura }) {
@@ -43,18 +43,18 @@ function Estado({ f }: { f: Factura }) {
 // «Factura A1B2-123 · 03/12/2026» y, si se debe, cuándo vence.
 function Papel({ f, puedeEditar, onAnotar }: Pick<FilaFacturaProps, 'f' | 'puedeEditar' | 'onAnotar'>) {
   const vence = textoVence(f);
-  const numero = f.tipo === 'sin_documento' ? '' : ` ${f.numero}`;
+  const textoPapel = f.tipo === 'factura' ? `${TIPO[f.tipo]} ${f.numero}` : f.numero;
   return (
-    <div className="flex flex-col gap-0.5 text-sm font-semibold text-muted">
+    <div className="flex flex-col gap-0.5 text-sm font-normal text-muted">
       <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
         <FileText size={14} className="flex-none" aria-hidden />
         {f.sinNumero ? (
           <button type="button" disabled={!puedeEditar} onClick={onAnotar}
             className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink ring-1 ring-gold enabled:hover:ring-gold-dark')}>{TIPO[f.tipo]} · falta el número</button>
-        ) : <span className="font-bold text-dark">{TIPO[f.tipo]}{numero}</span>}
+        ) : <span className="font-medium text-dark">{textoPapel}</span>}
         <span>· {fechaCorta(f.fecha)}</span>
       </span>
-      {vence && <span className={cn('text-xs font-bold', vencida(f) ? 'text-gold-ink' : 'text-muted')}>{vence} ({fechaCorta(f.vence)})</span>}
+      {vence && <span className={cn('text-xs font-medium', vencida(f) ? 'text-gold-ink' : 'text-muted')}>{vence} ({fechaCorta(f.vence)})</span>}
     </div>
   );
 }
@@ -62,27 +62,27 @@ function Papel({ f, puedeEditar, onAnotar }: Pick<FilaFacturaProps, 'f' | 'puede
 export function FilaFactura({ f, puedeEditar, puedeAnular, onPagar, onAnotar, onAnular, className }: FilaFacturaProps) {
   const debe = f.estadoPago !== 'pagada';
   return (
-    <li className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 ring-1 transition hover:shadow-float',
+    <li className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 shadow-card ring-1',
       vencida(f) ? 'ring-gold' : 'ring-line', className)}>
-      <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-black',
+      <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-semibold',
         debe ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary')} aria-hidden>
         {f.proveedor.charAt(0).toUpperCase() || '?'}
       </span>
       <div className="min-w-[12rem] flex-1">
-        <p className="font-black leading-tight">{f.proveedor}</p>
+        <p className="font-semibold leading-tight">{f.proveedor}</p>
         <Papel f={f} puedeEditar={puedeEditar} onAnotar={onAnotar} />
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end">
-        <p className="text-lg font-black">{formatCurrency(f.total)}</p>
+        <p className="tabular text-lg font-semibold">{formatCurrency(f.total)}</p>
         <Estado f={f} />
       </div>
       <div className="ml-auto flex flex-wrap justify-end gap-2">
         {puedeAnular && (
           <button type="button" onClick={onAnular} aria-label={`Anular la compra ${f.numero} de ${f.proveedor}`}
-            className="h-10 rounded-tile px-3 text-sm font-bold text-muted hover:bg-light hover:text-dark">Anular</button>
+            className="h-10 rounded-tile px-3 text-sm font-medium text-muted hover:bg-light hover:text-dark">Anular</button>
         )}
         {debe && puedeEditar && (
-          <button type="button" onClick={onPagar} className="h-10 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">Pagar</button>
+          <button type="button" onClick={onPagar} className="h-10 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">Pagar</button>
         )}
       </div>
     </li>

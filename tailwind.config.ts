@@ -18,28 +18,27 @@ const config: Config = {
   theme: {
     extend: {
       colors,
-      // Outfit es más ancha que la anterior: la guía de marca usa peso 800
-      // como máximo y un espaciado de -0.02em. Así font-black y
-      // tracking-tight(er) se ven como en la guía en toda la app.
+      // Inter (estilo Vercel/Apple): tracking ligeramente negativo en
+      // titulares para precisión geométrica y mono para SKU/códigos.
       // bajo: celular acostado. Con tan poca altura, teclado y monto no caben
       // uno sobre otro y se ponen lado a lado.
       // mouse: PC con teclado; ahí se muestran las ayudas de teclado.
       screens: { bajo: { raw: '(max-height: 520px)' }, mouse: { raw: '(hover: hover) and (pointer: fine)' } },
-      fontWeight: { black: '800' },
-      letterSpacing: { tighter: '-0.03em', tight: '-0.015em' },
+      letterSpacing: { tighter: '-0.04em', tight: '-0.025em', normal: '-0.011em' },
       fontFamily: {
-        sans: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
-        card: '20px',
-        tile: '16px',
-        sheet: '28px',
+        card: '16px',
+        tile: '10px',
+        sheet: '20px',
       },
       boxShadow: {
-        card: '0 6px 18px rgba(26,16,53,0.05)',
-        float: '0 14px 34px rgba(26,16,53,0.18)',
-        'glow-primary': '0 8px 20px rgba(108,59,244,0.32)',
-        'glow-mint': '0 10px 26px rgba(46,230,168,0.45)',
+        card: '0 1px 2px rgba(0,0,0,0.04), 0 1px 1px rgba(0,0,0,0.02)',
+        float: '0 16px 40px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06)',
+        'glow-primary': '0 1px 2px rgba(0,0,0,0.08)',
+        'glow-mint': '0 1px 2px rgba(0,0,0,0.08)',
       },
       backgroundImage: {
         hero: `linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,

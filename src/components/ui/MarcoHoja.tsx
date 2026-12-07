@@ -38,10 +38,10 @@ export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqu
   return createPortal(
     <div className="hoja-marco">
       <button type="button" tabIndex={-1} aria-label={etiquetaCerrar} onClick={onCerrar}
-        className="absolute inset-0 bg-black/60 backdrop-blur-[1.5px]" />
+        className="absolute inset-0 bg-black/45 backdrop-blur-sm" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-label={etiqueta}
-        className={cn('hoja-panel overflow-y-auto px-5 pb-6 pt-2 outline-none md:pt-5', clasePanel)}>
-        <div aria-hidden className="mx-auto mb-3.5 h-[5px] w-11 rounded-full bg-line md:hidden" />
+        className={cn('hoja-panel overflow-y-auto px-5 pb-6 pt-3 outline-none md:p-6', clasePanel)}>
+        <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line md:hidden" />
         {children}
       </div>
     </div>,

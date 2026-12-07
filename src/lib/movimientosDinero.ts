@@ -62,7 +62,7 @@ export function saldoDespues(c: CuentaConSaldo, d: DatosMovimiento): number | nu
 export function faltaEnMovimiento(c: CuentaConSaldo, d: DatosMovimiento): string | null {
   if (!d.motivo) return 'Elegí qué pasó.';
   const monto = leerMonto(d.monto);
-  if (monto === null) return 'Escribí el monto, por ejemplo 1,500.00';
+  if (monto === null) return 'Ingresá el monto, por ejemplo 1,500.00.';
   if (monto > MONTO_MAXIMO_MOVIMIENTO) return `${formatCurrency(monto)} parece demasiado. Revisá que no sobre un cero.`;
   if (d.motivo === 'cuadre_inicial') return monto === c.saldo ? `Ya cuadra: ${c.nombre} tiene ${formatCurrency(monto)}.` : null;
   if (monto <= 0) return 'El monto tiene que ser mayor a cero.';

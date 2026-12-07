@@ -14,7 +14,7 @@
  */
 'use client';
 
-import { ArrowLeft, FolderPlus, Sparkles } from 'lucide-react';
+import { ArrowLeft, FolderPlus, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Vista } from '@/hooks/useVista';
@@ -44,11 +44,11 @@ interface CategoriasProps {
 function Sugeridas({ sugeridas, giro, enviando, onSugeridas }: Pick<CategoriasProps, 'sugeridas' | 'giro' | 'enviando' | 'onSugeridas'>) {
   if (sugeridas.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-primary-soft p-4">
-      <p className="flex items-center gap-2 text-sm font-extrabold text-primary"><Sparkles size={16} aria-hidden /> Sugeridas para {giro}</p>
-      <p className="text-sm font-semibold text-primary/80">{sugeridas.join(' · ')}</p>
+    <div className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+      <p className="flex items-center gap-2 text-sm font-semibold text-dark"><Layers size={15} strokeWidth={1.75} className="text-muted" aria-hidden /> Sugeridas para {giro}</p>
+      <p className="text-sm font-normal text-muted">{sugeridas.join(' · ')}</p>
       <button type="button" disabled={enviando} onClick={onSugeridas}
-        className="h-10 w-fit rounded-tile bg-primary px-4 text-sm font-black text-white hover:bg-primary-dark disabled:opacity-60">
+        className="h-9 w-fit rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft disabled:opacity-60">
         Agregar {sugeridas.length === 1 ? 'esta' : `las ${sugeridas.length}`}
       </button>
     </div>
@@ -60,7 +60,7 @@ function Nueva({ enviando, onGuardar }: Pick<CategoriasProps, 'enviando' | 'onGu
   if (!abierta) {
     return (
       <button type="button" onClick={() => setAbierta(true)}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft sm:w-fit">
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-fit">
         <FolderPlus size={18} aria-hidden /> Nueva categoría
       </button>
     );
@@ -79,7 +79,7 @@ function Arbol({ categorias, archivadas, editando, enviando, vista, onGuardar }:
   const ramas = armarArbol(categorias, archivadas);
   if (ramas.length === 0) {
     return (
-      <p className="rounded-card bg-surface p-6 text-center text-sm font-bold text-muted ring-1 ring-line">
+      <p className="rounded-card bg-surface p-6 text-center text-sm font-medium text-muted ring-1 ring-line">
         {archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Creá una o agregá las sugeridas.' : 'Tocá Editar para crear la primera.'}`}
       </p>
     );
@@ -97,16 +97,16 @@ export function Categorias(props: CategoriasProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted hover:text-dark">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
           <ArrowLeft size={16} aria-hidden /> Productos
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-black tracking-tight">Categorías</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Categorías</h1>
           <div className="flex items-center gap-2">
             <SelectorVista vista={props.vista} onCambiar={props.onVista} />
             <BotonEditar editando={editando} onCambiar={setEditando} />
             <button type="button" aria-pressed={archivadas} onClick={() => setArchivadas(!archivadas)}
-              className={cn('rounded-full px-3.5 py-2 text-xs font-extrabold ring-1', archivadas ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line')}>
+              className={cn('rounded-full px-3.5 py-2 text-xs font-medium ring-1', archivadas ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line')}>
               Archivadas
             </button>
           </div>

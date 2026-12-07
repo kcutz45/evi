@@ -18,9 +18,9 @@ import { ivaAPagar, totalesCompras, type ReporteMes } from '@/lib/reporteContado
 function Recuadro({ titulo, valor, ayuda }: { titulo: string; valor: string; ayuda: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
-      <p className="text-sm font-bold text-muted">{titulo}</p>
-      <p className="text-2xl font-black tracking-tight tabular-nums">{valor}</p>
-      <p className="text-xs font-semibold text-muted">{ayuda}</p>
+      <p className="text-sm font-medium text-muted">{titulo}</p>
+      <p className="text-2xl font-semibold tracking-tight tabular-nums">{valor}</p>
+      <p className="text-xs font-normal text-muted">{ayuda}</p>
     </div>
   );
 }
@@ -32,12 +32,12 @@ export function ResumenIva({ r }: { r: ReporteMes }) {
   return (
     <section aria-label="Resumen del mes" className="grid gap-3 lg:grid-cols-[1.6fr_1fr_1fr]">
       <div className="flex flex-col gap-2 rounded-card bg-fuerte p-5 text-fuerte-ink md:p-6">
-        <p className="text-sm font-bold">{remanente ? 'Remanente de crédito' : 'IVA a pagar'}</p>
-        <p className="text-4xl font-black tracking-tight tabular-nums md:text-5xl">{formatCurrency(Math.abs(iva))}</p>
-        <p className="text-sm font-semibold">
+        <p className="text-sm font-medium">{remanente ? 'Remanente de crédito' : 'IVA a pagar'}</p>
+        <p className="text-4xl font-semibold tracking-tight tabular-nums md:text-5xl">{formatCurrency(Math.abs(iva))}</p>
+        <p className="text-sm font-normal">
           Débito (ventas) {formatCurrency(r.iva.debito)} · Crédito (compras) {formatCurrency(r.iva.credito)}
         </p>
-        {remanente && <p className="text-sm font-semibold">No debés IVA este mes; el crédito pasa al mes siguiente.</p>}
+        {remanente && <p className="text-sm font-normal">No debés IVA este mes; el crédito pasa al mes siguiente.</p>}
       </div>
       <Recuadro titulo="Compras del mes" valor={formatCurrency(compras.total)}
         ayuda={`${r.compras.length} ${r.compras.length === 1 ? 'documento' : 'documentos'}`} />

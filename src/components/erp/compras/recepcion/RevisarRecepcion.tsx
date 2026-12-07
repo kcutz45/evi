@@ -35,12 +35,12 @@ interface RevisarRecepcionProps {
 // «Hoy ya recibiste de X: R-000006 a las 10:35 por Q4,400.00». No bloquea.
 function YaRecibido({ hoy, proveedor }: { hoy: Recepcion[]; proveedor: string }) {
   return (
-    <div role="alert" className="flex gap-2 rounded-tile bg-gold-soft px-3 py-3 text-sm font-bold text-gold-ink ring-1 ring-gold">
+    <div role="alert" className="flex gap-2 rounded-tile bg-gold-soft px-3 py-3 text-sm font-medium text-gold-ink ring-1 ring-gold">
       <Copy size={16} className="mt-0.5 flex-none" aria-hidden />
       <div>
-        <p className="font-black">Hoy ya recibiste de {proveedor}:</p>
+        <p className="font-semibold">Hoy ya recibiste de {proveedor}:</p>
         <ul>{hoy.map((r) => <li key={r.id}>{r.numero}{horaDe(r.fecha)} · {r.ubicacion} · {formatCurrency(r.valor)}</li>)}</ul>
-        <p className="mt-1 font-semibold">Si es la misma entrega, no la guardes otra vez: tocá «Cancelar».</p>
+        <p className="mt-1 font-normal">Si es la misma entrega, no la guardes otra vez: tocá «Cancelar».</p>
       </div>
     </div>
   );
@@ -52,9 +52,9 @@ function Destino({ nombre, vendible }: { nombre: string; vendible: boolean }) {
     <div className="flex items-center gap-3 rounded-tile bg-primary-soft px-4 py-3">
       <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-primary text-white"><Icon size={22} aria-hidden /></span>
       <div>
-        <p className="text-[11px] font-black uppercase tracking-wide text-primary">Entra a</p>
-        <p className="text-xl font-black leading-tight">{nombre}</p>
-        <p className="text-xs font-semibold text-muted">{vendible ? 'Se puede vender desde ya.' : 'Solo se guarda; para venderlo, después hacés un traslado.'}</p>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-primary">Entra a</p>
+        <p className="text-xl font-semibold leading-tight">{nombre}</p>
+        <p className="text-xs font-normal text-muted">{vendible ? 'Se puede vender desde ya.' : 'Solo se guarda; para venderlo, después hacés un traslado.'}</p>
       </div>
     </div>
   );
@@ -64,9 +64,9 @@ function Destino({ nombre, vendible }: { nombre: string; vendible: boolean }) {
 function ConfirmarCostos({ forma, avisos }: { forma: FormaRecepcion; avisos: string[] }) {
   return (
     <div className={cn('flex flex-col gap-2 rounded-tile bg-gold-soft px-3 py-3 text-gold-ink ring-1', forma.marcar && !forma.costosOk ? 'ring-2 ring-gold-dark' : 'ring-gold')}>
-      <p className="inline-flex items-center gap-2 text-sm font-black"><AlertTriangle size={16} aria-hidden /> Revisá estos costos antes de guardar</p>
-      <ul className="flex list-disc flex-col gap-1 pl-6 text-sm font-semibold">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-black">
+      <p className="inline-flex items-center gap-2 text-sm font-semibold"><AlertTriangle size={16} aria-hidden /> Revisá estos costos antes de guardar</p>
+      <ul className="flex list-disc flex-col gap-1 pl-6 text-sm font-normal">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
+      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={forma.costosOk} onChange={(e) => forma.confirmarCostos(e.target.checked)} className="h-5 w-5 accent-primary" />
         Sí, los revisé y están bien
       </label>
@@ -82,8 +82,8 @@ export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes }: Rev
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-black tracking-tight">Revisá y guardá</h2>
-        <p className="text-sm font-semibold text-muted">
+        <h2 className="text-xl font-semibold tracking-tight">Revisá y guardá</h2>
+        <p className="text-sm font-normal text-muted">
           Lo que trajo <b className="text-dark">{proveedor?.nombre}</b>. La factura o el recibo se registra después.
         </p>
       </div>

@@ -36,7 +36,7 @@ interface TarjetaPedidoProps {
   onMandar: (pedido: Pedido) => void;
 }
 
-const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-black transition';
+const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition';
 
 function cuando(p: Pedido, hoy: string): string {
   if (atrasado(p, hoy)) return `Atrasado · debía llegar el ${textoDia(p.llega)}`;
@@ -60,11 +60,11 @@ function Linea({ l, porVariante }: { l: LineaPedido; porVariante: Map<string, Pr
   const falta = pendienteDe(l);
   return (
     <li className={cn('flex items-baseline justify-between gap-3 py-1.5 text-sm', l.bonificacion && 'pl-4 text-xs')}>
-      <span className="inline-flex min-w-0 items-center gap-1.5 font-bold">
+      <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
         {l.bonificacion && <Gift size={13} className="flex-none text-mint-dark" aria-hidden />}
         {l.cantidad} {pres} · {p?.nombre ?? 'Producto archivado'}
       </span>
-      <span className={cn('flex-none text-xs font-black', falta === 0 ? 'text-mint-dark' : 'text-muted')}>
+      <span className={cn('flex-none text-xs font-medium', falta === 0 ? 'text-mint-dark' : 'text-muted')}>
         {falta === 0 ? 'Llegó' : l.recibido > 0 ? `Faltan ${falta}` : l.bonificacion ? 'Bonificación' : 'Pendiente'}
       </span>
     </li>
@@ -100,25 +100,25 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
   return (
     <li className={cn('flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 transition hover:shadow-float motion-safe:animate-sube', tarde ? 'ring-gold' : 'ring-line')}>
       <div className="flex items-start gap-3">
-        <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-black', tarde ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary')}>
+        <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-semibold', tarde ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary')}>
           {pedido.proveedor.charAt(0).toUpperCase() || '?'}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-black leading-tight">{pedido.proveedor} <span className="text-xs font-bold text-muted">{pedido.numero}</span></p>
-          <p className={cn('text-sm font-bold', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
+          <p className="font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
+          <p className={cn('text-sm font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
         </div>
-        <p className="flex-none text-right font-black">{formatCurrency(valorPedido(pedido))}<span className="block text-[11px] font-bold text-muted">sin IVA</span></p>
+        <p className="flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-[11px] font-medium text-muted">sin IVA</span></p>
       </div>
       <div className="flex flex-col gap-1">
         <Barra parte={avance.parte} tarde={tarde} />
-        <p className="text-xs font-bold text-muted">{avance.completos} de {avance.total} producto{avance.total === 1 ? '' : 's'} llegaron</p>
+        <p className="text-xs font-medium text-muted">{avance.completos} de {avance.total} producto{avance.total === 1 ? '' : 's'} llegaron</p>
       </div>
       <details className="group rounded-tile bg-light px-3">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-black">
+        <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold">
           Qué se pidió <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <ul className="divide-y divide-line pb-2">{pedido.lineas.map((l) => <Linea key={l.id} l={l} porVariante={porVariante} />)}</ul>
-        {pedido.notas && <p className="pb-2 text-xs font-semibold italic text-muted">Nota: «{pedido.notas}»</p>}
+        {pedido.notas && <p className="pb-2 text-xs font-normal italic text-muted">Nota: «{pedido.notas}»</p>}
       </details>
       <Acciones pedido={pedido} puedePedir={puedePedir} puedeRecibir={puedeRecibir} onCerrar={onCerrar} onMandar={onMandar} />
     </li>

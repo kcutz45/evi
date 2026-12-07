@@ -40,9 +40,9 @@ function Pestanas({ listas, actual, onElegir }: { listas: ListaPrecios[]; actual
     <div role="tablist" aria-label="Listas de precios" className="flex flex-wrap gap-2">
       {listas.map((l) => (
         <button key={l.id} type="button" role="tab" aria-selected={l.id === actual} onClick={() => onElegir(l.id)}
-          className={cn('h-10 rounded-full px-4 text-sm font-extrabold ring-1 transition',
+          className={cn('min-h-11 rounded-full px-4 text-sm font-semibold ring-1 transition md:h-10 md:min-h-0',
             l.id === actual ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
-          {l.nombre}{l.principal && <span className="font-semibold opacity-70"> · principal</span>}
+          {l.nombre}{l.principal && <span className="font-normal opacity-70"> · principal</span>}
         </button>
       ))}
     </div>
@@ -62,7 +62,7 @@ export function PreciosProducto({ producto, listas, precios, puedeEditar, onGuar
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Pestanas listas={activas} actual={lista.id} onElegir={setElegida} />
         {puedeEditar && (
-          <Link href={RUTA_LISTAS_PRECIOS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted hover:text-dark">
+          <Link href={RUTA_LISTAS_PRECIOS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted hover:text-dark md:h-10 md:min-h-0">
             <Settings2 size={16} aria-hidden /> Listas de precios
           </Link>
         )}

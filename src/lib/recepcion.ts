@@ -14,7 +14,7 @@
  *            en el papel (con IVA); si el proveedor es régimen general, a
  *            la base va sin IVA (el costo real del inventario).
  *
- * DEPENDE DE: lib/inventarioInicial.ts, lib/formatCurrency.ts, lib/lotes.ts
+ * DEPENDE DE: lib/inventarioInicial.ts, lib/formatCurrency.ts, lib/lotes.ts, lib/sabores.ts
  * USADO EN:   hooks/useRecepcion.ts, components/erp/compras/recepcion/*
  * ---------------------------------------------------------------
  */
@@ -23,6 +23,7 @@ import { hoyGT } from '@/lib/dates';
 import { AVISO_COMA, comaMalPuesta, formatCurrency, leerMonto, leerNumero } from '@/lib/formatCurrency';
 import { lineaNueva } from '@/lib/inventarioInicial';
 import { codigoLotePendiente } from '@/lib/lotes';
+import { conSabores, varianteDe } from '@/lib/sabores';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion, PasoRecepcion } from '@/types/compras';
 import type { Existencia } from '@/types/inventario';
@@ -37,7 +38,7 @@ export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayud
 };
 
 // Lote y fecha: lo que comparten la línea pagada y la bonificación.
-type ConLote = { productoId: string; presentacionId: string; cantidad: string; lote: string; vence: string };
+type ConLote = { productoId: string; presentacionId: string; varianteId?: string; cantidad: string; lote: string; vence: string };
 
 const leer = leerNumero;
 
@@ -64,8 +65,9 @@ export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, 
   return { ...base, bonificaciones: [], costo: costoSugerido(p, base.presentacionId, existencia, conIva), costoAuto: true };
 }
 
-export const bonificacionNueva = (p: Producto, presentacionId?: string): Bonificacion =>
-  ({ clave: crypto.randomUUID(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), cantidad: '', lote: '', vence: '' });
+// «Lo mismo» trae el sabor de la línea pagada (la bonificación suele ser del mismo).
+export const bonificacionNueva = (p: Producto, presentacionId?: string, varianteId?: string): Bonificacion =>
+  ({ clave: crypto.randomUUID(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), varianteId, cantidad: '', lote: '', vence: '' });
 
 export const subtotalRecepcion = (l: LineaRecepcion) => Math.round((leer(l.cantidad) ?? 0) * (leerMonto(l.costo) ?? 0) * 100) / 100;
 export const lotePendiente = (l: ConLote, p: Producto) => p.vence && !l.lote.trim() && !l.vence;
@@ -73,6 +75,7 @@ export const lotePendiente = (l: ConLote, p: Producto) => p.vence && !l.lote.tri
 // Cantidad entera (salvo peso), lote y fecha juntos o los dos vacíos, fecha que no pasó.
 function faltaComun(l: ConLote, producto: Producto, sinCantidad: string): string | null {
   const cantidad = leer(l.cantidad);
+  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
   if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   if (cantidad === null) return sinCantidad;
   if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se reciben enteras: si vienen sueltas, usá la presentación más chica.';
@@ -86,9 +89,10 @@ function faltaComun(l: ConLote, producto: Producto, sinCantidad: string): string
 export function faltaEnRecepcion(l: LineaRecepcion, porId: Map<string, Producto>, pedir = false): string | null {
   const producto = porId.get(l.productoId);
   if (!producto) return 'Ese producto ya no existe.';
+  const costo = leerMonto(l.costo);
   const propia = faltaComun(l, producto, pedir ? 'Escribí cuántas le pedís.' : 'Escribí cuántas llegaron.')
     ?? (comaMalPuesta(l.costo) ? AVISO_COMA : null)
-    ?? (leerMonto(l.costo) === null ? 'Escribí cuánto costó cada una (solo números, ej. 88.00).' : null);
+    ?? (costo === null || costo <= 0 ? 'Escribí un costo mayor a Q0.00 (lo gratis va en Bonificación).' : null);
   if (propia) return propia;
   for (const b of l.bonificaciones) {
     const p = porId.get(b.productoId);
@@ -118,14 +122,15 @@ function aLineaBase(l: ConLote, porId: Map<string, Producto>) {
   const producto = porId.get(l.productoId);
   const lote = producto && lotePendiente(l, producto) ? codigoLotePendiente() : l.lote.trim().toUpperCase() || null;
   return {
-    presentation_id: l.presentacionId, variant_id: producto?.variantId ?? '', quantity: leer(l.cantidad) ?? 0,
+    presentation_id: l.presentacionId, variant_id: varianteDe(producto, l.varianteId), quantity: leer(l.cantidad) ?? 0,
     lot_code: lote, expiry_date: l.vence || null,
   };
 }
 
-// Cuenta para el pedido solo si sigue con la presentación pedida (la base lo exige).
-const lineaDelPedido = (l: Pick<LineaRecepcion, 'pedido' | 'presentacionId'>) =>
-  (l.pedido && l.pedido.presentacionId === l.presentacionId ? { order_line_id: l.pedido.lineaId } : {});
+// Cuenta para el pedido solo si sigue con la presentación y el sabor pedidos (la base lo exige).
+const lineaDelPedido = (l: Pick<LineaRecepcion, 'pedido' | 'presentacionId' | 'varianteId'>) =>
+  (l.pedido && l.pedido.presentacionId === l.presentacionId && (!l.pedido.varianteId || l.pedido.varianteId === l.varianteId)
+    ? { order_line_id: l.pedido.lineaId } : {});
 
 // Cada línea pagada y cada bonificación (a Q0) van como líneas de la recepción.
 // La base recibe cantidad y costo POR PRESENTACIÓN, sin IVA, y hace la conversión.

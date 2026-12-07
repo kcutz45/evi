@@ -18,6 +18,7 @@
 import { hoyGT } from '@/lib/dates';
 import { formatCurrency, leerMonto, leerNumero } from '@/lib/formatCurrency';
 import { enPresentaciones, nombreBase } from '@/lib/inventario';
+import { conSabores, varianteDe } from '@/lib/sabores';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 import type { LineaInicial } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
@@ -36,6 +37,7 @@ const presentacionDe = (l: LineaInicial, p: Producto): PresentacionProducto | un
 // Qué le falta a la línea (no deja confirmar); null = lista.
 export function faltaEnLinea(l: LineaInicial, producto: Producto | undefined): string | null {
   if (!producto) return 'Ese producto ya no existe.';
+  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
   const cantidad = leerCantidad(l.cantidad);
   if (cantidad === null) return 'Escribí cuántas hay.';
   // Solo lo que se vende por peso admite decimales (2.5 lb).
@@ -81,7 +83,7 @@ export function aPayloadInicial(ubicacionId: string, lineas: LineaInicial[], pro
       const producto = porId.get(l.productoId);
       const factor = (producto && presentacionDe(l, producto)?.factor) ?? 1;
       return {
-        variant_id: producto?.variantId ?? '',
+        variant_id: varianteDe(producto, l.varianteId),
         quantity: Math.round((leerCantidad(l.cantidad) ?? 0) * factor * 1000) / 1000,
         unit_cost: Math.round(((leerMonto(l.costo) ?? 0) / factor) * 10000) / 10000,
         lot_code: l.lote.trim() || null,

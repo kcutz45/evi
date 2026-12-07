@@ -18,6 +18,7 @@
 import { sumarDias } from '@/lib/calendarioPedidos';
 import { leerMonto, leerNumero } from '@/lib/formatCurrency';
 import { factorIva } from '@/lib/recepcion';
+import { varianteDe } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion, Proveedor } from '@/types/compras';
 import type { EstadoPedido, LineaPedido, Pedido } from '@/types/pedidos';
@@ -47,12 +48,13 @@ export const valorPedido = (p: Pedido) =>
 
 const leerCantidad = leerNumero;
 
-// La base no deja la misma presentación pagada dos veces: se suma en una línea.
+// La base no deja el mismo sabor y presentación pagados dos veces: se suman en una línea.
 export function presentacionRepetida(lineas: LineaRecepcion[]): string | null {
   const vistas = new Set<string>();
   for (const l of lineas) {
-    if (vistas.has(l.presentacionId)) return 'Un producto está dos veces con la misma presentación: sumalo en una sola línea.';
-    vistas.add(l.presentacionId);
+    const llave = `${l.presentacionId}:${l.varianteId ?? ''}`;
+    if (vistas.has(llave)) return 'Un producto está dos veces con la misma presentación y sabor: sumalo en una sola línea.';
+    vistas.add(llave);
   }
   return null;
 }
@@ -62,9 +64,9 @@ const DECIMALES_COSTO = 10_000;
 // Cada línea pagada con sus bonificaciones (a Q0) colgadas, como en el ticket.
 export function aPayloadPedido(proveedorId: string, llega: string, notas: string, lineas: LineaRecepcion[], productos: Producto[], conIva: boolean): Json {
   const porId = new Map(productos.map((p) => [p.id, p]));
-  const base = (l: { productoId: string; presentacionId: string; cantidad: string }) => ({
+  const base = (l: { productoId: string; presentacionId: string; cantidad: string; varianteId?: string }) => ({
     presentation_id: l.presentacionId,
-    variant_id: porId.get(l.productoId)?.variantId ?? '',
+    variant_id: varianteDe(porId.get(l.productoId), l.varianteId),
     quantity: leerCantidad(l.cantidad) ?? 0,
   });
   return {

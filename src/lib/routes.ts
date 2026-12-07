@@ -37,13 +37,15 @@ export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
 export const RUTA_LISTAS_PRECIOS = '/productos/listas';
 export const RUTA_CATEGORIAS = '/productos/categorias';
 export const RUTA_ETIQUETAS = '/productos/etiquetas';
+export const RUTA_COMBOS = '/productos/combos';
 export const rutaEtiquetasDe = (productoId: string) => `${RUTA_ETIQUETAS}?producto=${productoId}`;
 export const rutaProducto = (id: string) => `/productos/${id}`;
 export const RUTA_INVENTARIO = '/inventario';
 export const RUTA_INVENTARIO_INICIAL = '/inventario/inicial';
 export const RUTA_MOVIMIENTO = '/inventario/movimiento';
 export const RUTA_LOTES_PENDIENTES = '/inventario/lotes-pendientes';
-export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado') => `${RUTA_MOVIMIENTO}?tipo=${tipo}`;
+export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado', productoId?: string) =>
+  (productoId ? `${RUTA_MOVIMIENTO}?tipo=${tipo}&producto=${productoId}` : `${RUTA_MOVIMIENTO}?tipo=${tipo}`);
 export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${productoId}`;
 export const RUTA_COMPRAS = '/compras';
 export const RUTA_PROVEEDORES = '/compras/proveedores';

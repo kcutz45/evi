@@ -32,8 +32,8 @@ export function BotonEditar({ editando, onCambiar }: Omit<ModoEdicionProps, 'que
   if (editando) return null;
   return (
     <button type="button" onClick={() => onCambiar(true)}
-      className="inline-flex h-12 flex-none items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold text-dark ring-1 ring-line hover:ring-dark">
-      <Pencil size={16} aria-hidden /> Editar
+      className="inline-flex min-h-11 flex-none items-center gap-2 rounded-tile bg-surface px-4 text-sm font-medium text-dark shadow-card ring-1 ring-line transition-colors hover:bg-track md:h-10 md:min-h-0">
+      <Pencil size={15} strokeWidth={1.75} aria-hidden /> Editar
     </button>
   );
 }
@@ -41,13 +41,13 @@ export function BotonEditar({ editando, onCambiar }: Omit<ModoEdicionProps, 'que
 export function AvisoEdicion({ editando, onCambiar, que }: ModoEdicionProps) {
   if (!editando) return null;
   return (
-    <div role="status" className={`flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 ${CRECE}`}>
-      <p className="flex items-center gap-2 text-sm font-extrabold text-gold-ink">
-        <Pencil size={16} aria-hidden /> Estás editando {que}. Cada cambio se guarda al momento y queda en la bitácora.
+    <div role="status" className={`flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 ring-1 ring-gold-dark/20 ${CRECE}`}>
+      <p className="flex items-center gap-2 text-sm font-medium text-gold-ink">
+        <Pencil size={15} strokeWidth={1.75} aria-hidden /> Estás editando {que}. Cada cambio se guarda al momento y queda en la bitácora.
       </p>
       <button type="button" onClick={() => onCambiar(false)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
-        <Check size={16} aria-hidden /> Terminar
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-fuerte px-3.5 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft md:h-9 md:min-h-0">
+        <Check size={15} aria-hidden /> Terminar
       </button>
     </div>
   );

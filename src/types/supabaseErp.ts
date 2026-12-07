@@ -15,7 +15,7 @@
  * USADO EN:   lib/supabaseErp.ts
  * ---------------------------------------------------------------
  */
-import type { BarcodeRow, PresentationRow, PriceRow, ProductRow, ProductVariantRow, UnitRow } from './catalogo';
+import type { BarcodeRow, PresentationRow, PriceRow, ProductRow, ProductVariantInsert, ProductVariantRow, UnitRow } from './catalogo';
 import type { ApprovalRequestRow, CompanyMemberRow, CompanyRow, UserProfileRow } from './erp';
 import type { CategoryRow } from './categorias';
 import type {
@@ -23,9 +23,13 @@ import type {
 } from './compras';
 import type { MoneyAccountRow, MoneyAccountUpdate, MoneyMovementRow, SupplierInvoiceRow } from './facturas';
 import type { LocationRow, LotRow, StockLevelRow, VariantCostRow } from './inventario';
-import type { DocumentoNumeroRow, InventoryDocumentRow, StockMoveRow } from './kardex';
+import type { InventoryDocumentRow, StockMoveRow } from './kardex';
 import type { PurchaseOrderLineRow, PurchaseOrderRow } from './pedidos';
 import type { PriceListRow } from './precios';
+import type { CashCountRow, CashMovementRow, CashSessionRow } from '@/types/historialCaja';
+import type {
+  CustomerInsert, CustomerRow, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
+} from '@/types/ventas';
 import type { FuncionesErp } from './supabaseErpFunciones';
 
 // Igual al `Json` que genera Supabase: lo que viaja en un parámetro jsonb.
@@ -54,7 +58,8 @@ export type ErpDatabase = {
         Update: { archived?: boolean; name?: string; brand?: string | null };
         Relationships: [];
       };
-      product_variants: SoloLectura<ProductVariantRow>;
+      // Agregar sabores y renombrarlos (services/erp/saborService.ts).
+      product_variants: { Row: ProductVariantRow; Insert: ProductVariantInsert; Update: { name?: string }; Relationships: [] };
       presentations: SoloLectura<PresentationRow>;
       barcodes: SoloLectura<BarcodeRow>;
       prices: SoloLectura<PriceRow>;
@@ -70,9 +75,15 @@ export type ErpDatabase = {
       // Kardex: los movimientos y los documentos que los originan.
       stock_moves: SoloLectura<StockMoveRow>;
       inventory_documents: SoloLectura<InventoryDocumentRow>;
-      sales: SoloLectura<DocumentoNumeroRow>;
+      sales: SoloLectura<SaleRow>;
+      sale_lines: SoloLectura<SaleLineRow>;
+      sale_line_components: SoloLectura<SaleLineComponentRow>;
+      payments: SoloLectura<PaymentRow>;
+      payment_allocations: SoloLectura<PaymentAllocationRow>;
       // Compras (fase 3). Proveedores: INSERT/UPDATE con permiso proveedores.editar.
       suppliers: { Row: SupplierRow; Insert: SupplierInsert; Update: SupplierUpdate; Relationships: [] };
+      // Clientes (fase 4): lectura para miembros; INSERT con permiso clientes.editar.
+      customers: { Row: CustomerRow; Insert: CustomerInsert; Update: never; Relationships: [] };
       // Recepciones: solo por confirm_purchase_receipt.
       purchase_receipts: SoloLectura<PurchaseReceiptRow>;
       purchase_receipt_lines: SoloLectura<PurchaseReceiptLineRow>;
@@ -86,6 +97,9 @@ export type ErpDatabase = {
       // Movimientos con motivo: solo por register_money_movement.
       money_movements: SoloLectura<MoneyMovementRow>;
       money_accounts: { Row: MoneyAccountRow; Insert: never; Update: MoneyAccountUpdate; Relationships: [] };
+      cash_sessions: SoloLectura<CashSessionRow>;
+      cash_counts: SoloLectura<CashCountRow>;
+      cash_movements: SoloLectura<CashMovementRow>;
     };
     Views: { [_ in never]: never };
     Functions: FuncionesErp;

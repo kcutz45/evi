@@ -9,9 +9,10 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 - **Rama de trabajo: `erp/punto-venta`** (salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
 - Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`. Pedidos: `docs/ERP_PEDIDOS.md`.
   Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
-- SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 30** (el 30, en
+- SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en
   su versión final con bonificaciones; es re-ejecutable).
-- Última actualización: 4 de diciembre de 2026.
+- Última actualización: 6 de diciembre de 2026.
+- **Cambios recientes (5–6 dic 2026 — rediseño Apple/Vercel, POS dual, Fase 4 Partes D–E y pruebas de estrés):** ver detalle completo en `docs/ERP_CAMBIOS_SESION.md` antes de continuar o revisar la rama `erp/punto-venta`.
 
 ---
 
@@ -20,21 +21,101 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
    fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
 2. Estamos en la rama nueva `erp/punto-venta`, sin cambios, todavía **sin subir** a GitHub.
-3. **Siguiente paso: Fase 4, punto de venta y caja** (ver §7). Empezar por diseñar el flujo, no por código.
+3. **Fase 4, punto de venta y caja**: diseño listo en `docs/ERP_VENTAS.md` con las decisiones del dueño
+   (el dueño puede cuadrar su caja, sin existencia se bloquea, una sola caja).
+4. **Parte A hecha, sin commit**: `supabase/erp/31_punto_venta.sql` (revisado por `database-reviewer` y
+   corregido), `services/erp/ventaService.ts`, `services/erp/cajaService.ts`, `lib/ventaSchemas.ts`,
+   `types/ventas.ts`. SQL 31 **corrido** en Supabase (3 de diciembre de 2026).
+5. **Parte B hecha, sin commit**: `/caja` abre la caja contando billetes y monedas (con confirmación) y muestra
+   el turno: ventas, total, anuladas, lo cobrado por forma de pago (solo si la base lo manda: cierre a ciegas)
+   y la lista de ventas. Archivos: `hooks/useCaja.ts`, `hooks/useConteo.ts`, `lib/conteoCaja.ts`,
+   `lib/formasPago.ts`, `components/erp/caja/turno/*`. El conteo es una ventana ancha con tarjetas
+   (`Hoja amplia`); sin moneda de 1 centavo. Al abrir, lleva a `/vender`.
+6. **Parte C hecha, sin commit**: `/vender` con buscador (lector o texto, ↑ ↓ Enter, F2), ticket (suma si se
+   repite, −/+/escribir, quitar con confirmación, precio por escala), avisos dorados sin precio o sin
+   existencia (bloquea «Cobrar» y ofrece «Ajustar existencia» a quien puede) y cobro en efectivo con vuelto
+   (F9, Exacto/Q50/Q100/Q200, resultado «Venta V-…»). Archivos: `lib/ticketVenta.ts`, `hooks/useVender.ts`,
+   `useTicket.ts`, `useBuscadorVenta.ts`, `useCobroVenta.ts`, `useAtajosVenta.ts`, `components/erp/vender/*`.
+   Probado en PC, tablet y celular **sin cobrar**: ningún producto tiene existencia en la Tienda todavía, así
+   que una venta real queda pendiente (con permiso del dueño; se anula hasta la parte F).
+7. **Rediseño: vender por producto madre (programado, sin commit; SQL 32 corrido y probado en navegador el
+   4 de diciembre de 2026 sin cobrar)**: búsqueda, ventana, pregunta con teclas, repetir, F4/F6/Supr, forma A,
+   pasar/quitar por línea y celular, con Bom Bom (13 bolsas en Tienda). Pendiente: la Bodega todavía no es
+   vendible (Coca sale «Sin existencia») y una venta real con permiso.
+   **Simplificado el mismo día** (estudio §14): «qué y cuántas» como en papel (`3d`, `5u`, `2f`), escala por
+   madre y forma A solo si conviene al cliente; se quitaron pregunta, F4, F6, Supr y repetir (se borraron
+   `useEscaneo`, `useAvisoEscaneo`, `PreguntaPresentacion`, `BarraEscaneo`, `lib/escaneoMadre.ts`; nuevo
+   `lib/entradaVenta.ts`). Probado en PC y celular sin cobrar; la Bodega ya es vendible.
+   **Combos programados** (estudio §15, «Cómo quedó»; `33_combos.sql` **corrido** y probado en navegador el 4 de diciembre de 2026
+   sin cobrar: combo de prueba con Bom Bom, extra suelto aparte, tope y combo incompleto; el combo de prueba quedó terminado).
+   **Primera venta real: V-000001, Q20.00 en efectivo** (combo «Combo prueba Bom Bom 2»: 2 bolsas pagadas + 1 de
+   regalo; el cupo bajó a 0, el combo dejó de salir en Vender y quedó terminado): combo con
+   regalo y cupo («Pagá 6, llevá 1») y combo de precio fijo para liquidar («3 por Q25»), con topes. Se
+   administran en `/productos/combos`; activar y sumar regalos solo lo hace el Dueño. En `/vender` salen
+   como botones bajo el buscador. Nuevos: `lib/ticketCombo.ts`, `lib/cobroTicket.ts` (el total y el payload
+   salieron de `lineasMadre.ts`), `lib/comboSchemas.ts`, `lib/comboBorrador.ts`, `services/erp/comboService.ts`,
+   `hooks/useCombos.ts`, `hooks/useCombosVenta.ts`, `components/erp/combos/*`, `HojaVenderCombo`,
+   `ComboEnTicket`, `CombosDisponibles`.
+   **Sabores y primera factura real (4 de diciembre de 2026, sin SQL nuevo)**: la ficha del producto tiene
+   «Sabores» (se escriben separados por coma; el primero le pone nombre a la variante con que nació; se
+   insertan directo en `product_variants`, que RLS deja con `catalogo.editar`). La recepción, los pedidos y
+   las bonificaciones, el inventario inicial y los ajustes, mermas y traslados piden el sabor por línea
+   («Lo mismo» hereda el de la línea; lo disponible es el del sabor). Inventario, Kardex y la ficha
+   suman todos los sabores y pesan el costo por existencia. Pendiente menor: líneas de pedido de un sabor
+   archivado no se pueden recibir (no se avisa por nombre). Nuevos: `lib/sabores.ts`,
+   `services/erp/saborService.ts`, `SaboresProducto`, `SelectorSabor`. Datos reales: producto
+   «Golosina Señorial Q1» (P-000007, Unidad Q1, Docena Q12, 16 sabores), proveedor «Señorial» (NIT CF,
+   factura) y la recepción de su factura: 1,000 docenas pagadas a Q10.30 + 150 docenas de Chich BBQ
+   bonificadas = 1,150 docenas en Bodega, Q10,300.00 con IVA (Q9,196.77 sin IVA; la docena sale a Q8.00).
+   **«Combo Señorial» activo**: pagá 6 docenas de cualquier sabor + 1 docena de regalo de cualquier sabor,
+   cupo 75 (la mitad de la bonificación). **Venta real V-000002, Q72.00 en efectivo**: 2 Chbx BBQ + 2 Chich BBQ +
+   2 Maní Jap pagadas y 1 Tortllama de regalo; el cupo quedó en 74 y la Bodega en 1,143 docenas.
+   Falta registrar la factura de Señorial en Compras registradas. Siguiente: el SQL de escala por madre en `confirm_sale`. Estudio y
+   simulación en `docs/ERP_PUNTO_VENTA_ESTUDIO.md` y `docs/simulacion_pos/` (`python docs/simulacion_pos/pruebas.py`; en Windows con `PYTHONIOENCODING=utf-8`).
+   Madre (fija el precio) → sabores (costo, existencia, código propio) → presentaciones (factor) → precios.
+   Lector: forma habitual del catálogo o pregunta «¿unidad o docena?» (teclas 1, 2, 3; «repetir en esta venta»;
+   «siempre así» para quien edita catálogo); aviso «+1 docena» con «Era unidad» (F6) y «Deshacer» (Supr);
+   F4 = próxima es unidad (dos veces = fija). Por nombre: ventana con presentación y cuántas de cada sabor.
+   Forma A: 14 sueltas de Q1 = 1 docena Q10 + 2 unidades. Vende de todas las bodegas en orden de recorrido.
+   Archivos: `lib/ticketMadre.ts`, `lineasMadre.ts`, `escaneoMadre.ts`, `madreSchemas.ts`;
+   `hooks/useTicketMadre.ts`, `useEscaneo.ts`, `useAvisoEscaneo.ts`, `useVentanaProducto.ts`, `useVender.ts`;
+   `components/erp/vender/HojaProducto`, `PreguntaPresentacion`, `BarraEscaneo`, `LineaMadre`, `TicketVenta`,
+   `PantallaVender`. Se borraron `useTicket.ts` y `LineaTicket.tsx`. Falta
+   marcar la docena de golosinas como surtida, las bodegas como vendibles con su `pick_order`, y probar.
+8. **Rediseño Apple/Vercel + POS dual (5 dic 2026, sin commit):** tipografía `Inter` + `JetBrains Mono`,
+   paleta neutra claro/oscuro y alineación de tablas; `/vender` suma cantidad bidireccional (`5 coca` / `coca 5`),
+   `F6` Promos en ventana amplia, bandeja multi-presentación/multi-sabor con `Tab` continuo, cambio/borrado
+   rápido en ticket y `F7` Resumen agrupado por producto madre con copia para WhatsApp.
+9. **Fase 4 — Parte D (hecha, sin commit):** cobro multi-pago (**Efectivo, Tarjeta, Transferencia, Mixto**)
+   en centavos, vuelto exclusivo en efectivo, cuentas bancarias desde `/caja/cuentas`, cliente por NIT (`F8`,
+   barra superior destacada y solicitud única al agregar el 1.er ítem) y recibo «Cobro listo» alineado por prioridad.
+10. **Fase 4 — Parte E + pruebas de estrés (5–6 dic 2026, sin commit):** `/caja` unificado en 3 pestañas por
+    permiso (**Turno actual · Turnos y arqueos · Cuentas y bancos**), cierre a ciegas en 3 pasos, `Q1` movido
+    a Monedas (sin `Q0.01`), **Gestión de efectivo** y tono formal en Caja/Cuentas. Se corrieron 21 pruebas
+    adversarias y se corrigieron 5 fallos reales (carrera `Enter` en `F8`, carga asíncrona de bancos en Mixto,
+    aviso de faltante al cambiar presentación masiva, tono visual de `ListaVentasTurno` y códigos con espacios).
+11. **Fase 4 — Parte F (6 dic 2026, sin commit):** anulación de venta con motivo obligatorio desde `/caja`
+    (`void_sale` vía `HojaAnularVenta`) e impresión/reimpresión de comprobante térmico **80 mm** desde «Cobro
+    listo» (`/vender`, sin equivalencia en unidades base) y desde `ListaVentasTurno` (`/caja`) con `Ticket80mm`.
+12. **Historial de ventas y arqueos aprobados — Entrega 1A (6 dic 2026, sin commit):** `/caja` suma la pestaña
+    **Registro de ventas** (`PanelVentasCaja`, `HojaDetalleVenta`, filtros por período/estado/NIT/número, KPIs,
+    reimpresión 80 mm y anulación si pertenece al turno abierto) e incorpora en **Turnos y arqueos** el
+    **Historial de arqueos aprobados** (`PanelArqueosCaja`, `HojaDetalleTurno` con conteos por denominación,
+    movimientos de efectivo y ventas). 6/6 pruebas adversarias (`stress_test_historial.cjs`), 7/7 Parte F y
+    21/21 Fase 4 en verde.
 
 ## 1. Qué está hecho
 
 | Módulo | Pantallas | SQL |
 |---|---|---|
 | Marco y empresas | Barra lateral, selector de empresa, panel, crear empresa | 01, 13 |
-| Catálogo | Productos, nuevo producto en pasos, ficha, listas de precios, categorías, códigos y etiquetas | 14–18 |
+| Catálogo | Productos, nuevo producto en pasos, ficha, listas de precios, categorías, códigos y etiquetas, combos | 14–18, 33 |
 | Inventario | Existencias, inventario inicial, ajustes/mermas/traslados, Kardex, lotes pendientes | 03, 11, 19 |
 | Compras | Proveedores (con régimen y días de pedido), recibir mercadería paso a paso (con bonificaciones y desglose de unidades), registrar compra, facturas, papeles pendientes, anular compra y anular entrega | 06, 11, 20, 21, 27, 28 |
 | Pedidos a proveedores | Calendario semanal, nuevo pedido paso a paso, «Por llegar», recibir contra el pedido, cerrar/anular, mandar por WhatsApp | 29, 30 |
-| Cuentas de dinero | `/caja/cuentas`: Cajón y bancos con saldo, agregar cuenta, archivar, movimiento con motivo en ventana emergente | 22, 24 (23 quedó reemplazada) |
+| Punto de venta (`/vender`, sin commit) | Buscador PC/táctil, bandeja multi-sabor/presentación, combos (`F6`), resumen (`F7`), cliente NIT (`F8`) y cobro multi-pago (`F9`) | 31, 32, 33 |
+| Caja y cuentas (`/caja`, `/caja/cuentas`, sin commit) | Turno actual, apertura/cierre a ciegas, registro histórico de ventas/tickets, historial de arqueos aprobados, gestión de efectivo y cuentas por permisos | 10, 22, 24, 31 |
 | Reporte del contador | `/reportes-erp`: IVA del mes, libro de compras, movimientos, pagos, saldos al cierre, CSV, imprimir, corregir IVA de una factura | 25, 26 |
-
-`/vender` y `/caja` todavía muestran «Módulo en construcción».
 
 ## 2. Cómo se usa cada pantalla
 
@@ -141,10 +222,10 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
    por la barra lateral con un asistente a medio llenar.
 6. Pedidos B: **sugerencia de qué pedir** (mínimo + lo vendido): después del punto de venta.
 
-### Fase 4 — Punto de venta y caja ← **siguiente**
-7. Abrir caja con fondo, vender con lector, cobrar (efectivo, tarjeta, transferencia).
-8. Cierre a ciegas y cuadre; faltante/sobrante va a `money_movements`.
-9. Anulación de venta con motivo (ya existe `void_sale`).
+### Fase 4 — Punto de venta y caja (completa sin commit)
+7. **Hecho (sin commit):** abrir caja con conteo, vender con lector/teclado/táctil, cobro multi-pago (efectivo, tarjeta, transferencia, mixto) y cliente por NIT.
+8. **Hecho (sin commit):** cierre a ciegas en 3 pasos, cuadre, gestión de efectivo y pestañas por permisos en `/caja`.
+9. **Hecho (sin commit):** anulación de venta con motivo desde `/caja` (`void_sale`) e impresión/reimpresión de ticket térmico 80 mm.
 
 ### Fase 5 — Clientes y cobros
 10. Clientes con crédito, abonos y estado de cuenta.
@@ -161,16 +242,14 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 ### Fase 8 — Limpieza
 16. Borrar pantallas, servicios y tipos de EVI personal.
 
-## 7. Siguiente paso concreto: diseñar el punto de venta
+## 7. Siguiente paso concreto: pruebas visuales + mejoras operativas POS/Caja y Fase 5
 
-La base ya tiene casi todo: tablas en `05_dinero.sql` (`cash_registers`, `cash_sessions`, `cash_counts`,
-`cash_movements`) y `07_ventas.sql` (`sales`, `sale_lines`, `sale_returns`…), y funciones en
-`10_rpc_ventas_caja.sql`: `open_cash_session`, `confirm_sale`, `void_sale`, `close_cash_session`.
-Las pantallas `/vender` y `/caja` están vacías («en construcción»).
+Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y pruebas unitarias adversarias (pendiente de prueba visual/impresión en navegador `localhost:3000` y de commit):
 
-1. Leer esas funciones SQL para saber qué `payload` esperan (no reescribirlas sin necesidad).
-2. Escribir `docs/ERP_VENTAS.md` con el flujo (como `ERP_PEDIDOS.md`) y mostrárselo al usuario antes de
-   programar: abrir caja (fondo por denominaciones) → vender (lector/buscador, cantidades, presentaciones,
-   precio por lista y escalas) → cobrar (efectivo con vuelto, tarjeta, transferencia, mixto) → ticket →
-   cierre a ciegas y cuadre → anular venta con motivo.
-3. Programar por partes: `services/erp/ventaService.ts` → hooks → pantallas, empezando por abrir caja y vender en efectivo.
+1. **Mejoras operativas acordadas sobre Ventas y Caja:**
+   - **Hecho (sin commit, Entrega 1A):** historial visible de arqueos aprobados (`cuadrada`) y registro histórico de ventas y tickets en `/caja` (ver detalle, movimientos y reimprimir 80 mm).
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `35_confirmacion_transferencias.sql`, porque el 34 ya se usó).
+   - **`34_correcciones_venta.sql` (revisado por `database-reviewer`; corrido en Supabase el 6-dic-2026 y probado sin crear ventas: 2+1 bolsas de Bom Bom toman la escala de 3, `scale_qty` del cliente se ignora, el reporte trae `regimen`. Falta probar la activación de combos con un Dueño de empresa que no sea dueño general):** combos los activa el Dueño de la empresa (`app.require_company_owner`); escala por producto madre en `confirm_sale` (`scale_qty` lo calcula el servidor; rechaza NaN/Infinity); `regimen` del proveedor en el reporte del contador (`lib/reporteContador.ts` ya no marca «Sin IVA · Corregir» en Pequeño Contribuyente).
+   - **Revisión de las pantallas de Antigravity (7-dic-2026, Haiku pantallas + Sonnet código):** arreglados los 3 ALTO de cobro: (1) el buscador y los combos usan la lista de precios del cliente, y un cliente con otra lista solo se elige con el ticket vacío (`useVender`); (2) la hoja de cobro no se cierra mientras cobra y la clave de idempotencia no depende de los pagos (`CLAVE_REUTILIZADA` → «ya se guardó»); (3) `ticketService` e `historialCajaService` muestran error en vez de datos incompletos. Después (7-dic): «Agua 500» ya no es cantidad (`MAX_CANTIDAD_SUFIJO` = 99 sin «x»); la clave del cobro se reinicia al vaciar el ticket (riesgo conocido: si se pierde la respuesta de una venta guardada, el cajero vacía y arma un ticket idéntico, sale otra venta; se ve en el Registro); `useCaja.ejecutar` ignora el doble toque; quitar línea, vaciar, «Resto» y quitar pago se alcanzan con Tab; `useHistorialVentas`/`useHistorialTurnos` devuelven `cortado`. Lo visual quedó para Antigravity en `docs/ANTIGRAVITY_TAREAS.md` (7 puntos, incluido el aviso de historial cortado). Revisión de su entrega (7-dic, Haiku en pantalla + Sonnet en código): lo visual quedó bien en los 4 tamaños; pero cambió la regla de archivar cuentas (`TarjetaCuenta`), pasó los textos de caja a tono contable y no hizo el punto 7. Devuelto como «Segunda ronda» (puntos 8–11) en el mismo archivo. Pendiente mío: revisar en carga limpia el error de consola «Should have a queue».
+   - **Cierre a ciegas estricto (sin hacer, decisión del dueño):** cualquier miembro puede leer `payments`, `cash_movements` y `sales` del turno abierto (RLS por `is_member`) y `cash_session_summary` le da al cajero el total vendido y la lista. Cerrarlo exige limitar esa lectura y cambiar `historialCajaService` y `ticketService`.
+2. **Luego, según hoja de ruta (`docs/ERP_APP.md`):** **Fase 5 — Clientes con crédito (abonos y estado de cuenta) y cuentas por pagar a proveedores**.

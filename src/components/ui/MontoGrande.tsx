@@ -25,11 +25,11 @@ export function MontoGrande({ monto, oculto = false, className }: MontoGrandePro
   const texto = formatCurrency(monto);
   const punto = texto.lastIndexOf('.');
   return (
-    <p className={cn('tabular font-black leading-none tracking-tighter', className)} aria-label={oculto ? 'Monto oculto' : texto}>
+    <p className={cn('tabular font-semibold leading-none tracking-tighter', className)} aria-label={oculto ? 'Monto oculto' : texto}>
       {oculto ? OCULTO : (
         <span aria-hidden>
           {texto.slice(0, punto)}
-          <span className="ml-1 text-[0.5em] opacity-60">{texto.slice(punto)}</span>
+          <span className="text-[0.72em] font-medium opacity-75">{texto.slice(punto)}</span>
         </span>
       )}
     </p>

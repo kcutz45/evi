@@ -14,6 +14,7 @@
  * ---------------------------------------------------------------
  */
 import { nombreBase } from '@/lib/inventario';
+import { porSabor } from '@/lib/sabores';
 import type { LotePendiente } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 
@@ -29,7 +30,7 @@ export const nombreLote = (codigo: string) => (esLotePendiente(codigo) ? 'Pendie
 
 // Los lotes PEND-… con existencia, con nombres para la pantalla.
 export function lotesPendientes(datos: DatosInventario): LotePendiente[] {
-  const porVariante = new Map(datos.productos.map((p) => [p.variantId, p]));
+  const porVariante = porSabor(datos.productos);
   const ubicacion = new Map(datos.ubicaciones.map((u) => [u.id, u.nombre]));
   return datos.lotes.filter((l) => esLotePendiente(l.codigo)).map((l) => {
     const p = porVariante.get(l.variantId);

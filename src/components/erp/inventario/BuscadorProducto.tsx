@@ -51,11 +51,11 @@ export function BuscadorProducto({ productos, onElegir, placeholder = 'Buscá o 
         onChange={(e) => setTexto(e.target.value)} aria-label="Agregar producto" autoComplete="off" />
       {texto.trim() && (
         <ul className="absolute inset-x-0 top-full z-20 mt-1 flex max-h-80 flex-col overflow-auto rounded-card bg-surface p-1.5 shadow-float ring-1 ring-line">
-          {encontrados.length === 0 && <li className="px-3 py-2 text-sm font-bold text-muted">Nada coincide.</li>}
+          {encontrados.length === 0 && <li className="px-3 py-2 text-sm font-medium text-muted">Nada coincide.</li>}
           {encontrados.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => elegir(p)}
-                className="flex w-full items-center justify-between gap-2 rounded-tile px-3 py-2.5 text-left text-sm font-bold hover:bg-light focus:bg-light focus:outline-none">
+                className="flex w-full items-center justify-between gap-2 rounded-tile px-3 py-2.5 text-left text-sm font-medium hover:bg-light focus:bg-light focus:outline-none">
                 <span className="truncate">{p.nombre}</span>
                 <Plus size={16} className="flex-none text-muted" aria-hidden />
               </button>

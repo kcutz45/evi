@@ -99,3 +99,15 @@ export function proximoSabadoGT(ahora: Date = new Date()): string {
 export function enDiasGT(dias: number, ahora: Date = new Date()): string {
   return format(addDays(parseISO(hoyGT(ahora)), dias), 'yyyy-MM-dd');
 }
+
+const horaEnGuatemala = new Intl.DateTimeFormat('es-GT', { timeZone: APP_TIME_ZONE, hour: 'numeric', minute: '2-digit' });
+
+// Marca de tiempo de la base → '8:15 a. m.' en Guatemala (turnos y ventas de la caja).
+export function horaGT(marcaIso: string): string {
+  return horaEnGuatemala.format(new Date(marcaIso));
+}
+
+// Marca de tiempo → 'Hoy' / 'Ayer' / '26 sep', en el día de Guatemala.
+export function diaDeMarcaGT(marcaIso: string, ahora: Date = new Date()): string {
+  return etiquetaDeDia(hoyGT(new Date(marcaIso)), ahora);
+}

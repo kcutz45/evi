@@ -26,7 +26,7 @@ interface CancelarConAvisoProps {
   sucio: boolean;
 }
 
-const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold ring-1';
+const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1';
 
 export function CancelarConAviso({ href, sucio }: CancelarConAvisoProps) {
   const router = useRouter();
@@ -41,7 +41,7 @@ export function CancelarConAviso({ href, sucio }: CancelarConAvisoProps) {
   }
   return (
     <div role="alertdialog" aria-label="¿Salir sin guardar?" className="flex flex-wrap items-center justify-end gap-2 rounded-tile bg-gold-soft p-2 ring-1 ring-gold">
-      <span className="px-1 text-sm font-black text-gold-ink">¿Salir sin guardar? Se pierde lo que anotaste.</span>
+      <span className="px-1 text-sm font-semibold text-gold-ink">¿Salir sin guardar? Se pierde lo que anotaste.</span>
       <button type="button" autoFocus onClick={() => setPreguntando(false)} className={`${BOTON} bg-surface text-dark ring-line hover:ring-dark`}>Seguir aquí</button>
       <button type="button" onClick={salir} className={`${BOTON} bg-dark text-surface ring-dark hover:opacity-90`}>Sí, salir</button>
     </div>

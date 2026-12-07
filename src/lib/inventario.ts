@@ -28,14 +28,22 @@ export function armarExistencias(productos: Producto[], internas: Set<string>, n
   const costo = new Map(costos.map((c) => [c.variant_id, Number(c.avg_cost)]));
   const venceLote = new Map(lotes.map((l) => [l.id, l.expiry_date]));
   return productos.filter(llevaExistencia).map((producto) => {
-    const propias = niveles.filter((n) => n.variant_id === producto.variantId && internas.has(n.location_id) && Number(n.quantity) > 0);
+    // Todos los sabores suman al producto; el costo es el promedio pesado por existencia.
+    const ids = new Set([producto.variantId, ...producto.sabores.map((s) => s.id)]);
+    const propias = niveles.filter((n) => ids.has(n.variant_id) && internas.has(n.location_id) && Number(n.quantity) > 0);
     const porUbicacion: Record<string, number> = {};
-    propias.forEach((n) => { porUbicacion[n.location_id] = (porUbicacion[n.location_id] ?? 0) + Number(n.quantity); });
+    const porSabor: Record<string, Record<string, number>> = {};
+    propias.forEach((n) => {
+      porUbicacion[n.location_id] = (porUbicacion[n.location_id] ?? 0) + Number(n.quantity);
+      const sabor = (porSabor[n.variant_id] ??= {});
+      sabor[n.location_id] = (sabor[n.location_id] ?? 0) + Number(n.quantity);
+    });
     const total = propias.reduce((t, n) => t + Number(n.quantity), 0);
-    const unitario = costo.get(producto.variantId) ?? 0;
+    const valorSabores = propias.reduce((t, n) => t + Number(n.quantity) * (costo.get(n.variant_id) ?? 0), 0);
+    const unitario = total > 0 ? valorSabores / total : costo.get(producto.variantId) ?? 0;
     const fechas = propias.map((n) => (n.lot_id ? venceLote.get(n.lot_id) : null)).filter((f): f is string => Boolean(f)).sort();
     return {
-      producto, total, porUbicacion, costo: unitario, valor: Math.round(total * unitario * 100) / 100,
+      producto, total, porUbicacion, porSabor, costo: unitario, valor: Math.round(total * unitario * 100) / 100,
       bajo: producto.minimo > 0 && total < producto.minimo, vence: fechas[0] ?? null,
     };
   });

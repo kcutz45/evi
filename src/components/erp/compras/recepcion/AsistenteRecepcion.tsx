@@ -58,10 +58,10 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
     <div className="flex flex-col gap-5">
       <header ref={inicio} className="flex scroll-mt-5 items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">Compras</p>
-          <h1 className="text-2xl font-black tracking-tight">Recibir mercadería</h1>
+          <p className="text-sm font-medium text-muted">Compras</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Recibir mercadería</h1>
           {forma.pedido && (
-            <p className="mt-1 w-fit rounded-tile bg-primary-soft px-2 py-1 text-sm font-bold text-primary">
+            <p className="mt-1 w-fit rounded-tile bg-primary-soft px-2 py-1 text-sm font-medium text-primary">
               Pedido {forma.pedido.numero}: ya trae lo que falta por llegar. Corregí lo que vino distinto.
             </p>
           )}
@@ -74,7 +74,7 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
         </aside>
         <div className="min-w-0 rounded-card bg-surface px-5 pt-5 ring-1 ring-line md:px-6 md:pt-6">
           <div key={forma.paso} className={ENTRA_PASO}><PasoActual {...props} /></div>
-          {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">{forma.falta}</p>}
+          {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
           <BarraAccionesPaso textoSeguir={ultimo ? 'Guardar recepción' : 'Seguir'} puedeVolver={forma.paso > 0} enviando={forma.enviando}
             onAtras={forma.atras} onSeguir={props.onSeguir} nota={ultimo ? 'Al guardar entra al inventario y no se puede deshacer.' : undefined} />
         </div>

@@ -44,7 +44,7 @@ export function CamposFarmacia({ forma, onCambiar, onMarcar }: CamposFarmaciaPro
             onChange={(e) => onCambiar(campo, e.target.value)} />
         ))}
       </div>
-      <label className="flex items-center gap-3 text-sm font-bold">
+      <label className="flex items-center gap-3 text-sm font-medium">
         <input type="checkbox" checked={forma.receta} onChange={(e) => onMarcar('receta', e.target.checked)} className="h-5 w-5 accent-fuerte" />
         Se vende solo con receta
       </label>

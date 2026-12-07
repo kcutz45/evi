@@ -127,4 +127,53 @@ export type FuncionesErp = {
     Args: { p_company: string; p_order: string; p_reason: string };
     Returns: string;
   };
+  // 10_rpc_ventas_caja.sql: caja y ventas del punto de venta.
+  open_cash_session: {
+    Args: { p_company: string; p_register: string; p_denominations: Json };
+    Returns: string;
+  };
+  close_cash_session: {
+    Args: { p_company: string; p_session: string; p_denominations: Json };
+    Returns: Json;
+  };
+  register_cash_movement: {
+    Args: { p_company: string; p_key: string; p_payload: Json };
+    Returns: string;
+  };
+  confirm_sale: {
+    Args: { p_company: string; p_key: string; p_payload: Json };
+    Returns: string;
+  };
+  void_sale: {
+    Args: { p_company: string; p_sale: string; p_reason: string; p_approval?: string };
+    Returns: undefined;
+  };
+  // 31_punto_venta.sql: buscar para vender, estado de la caja y cuadre (el Dueño puede el suyo).
+  pos_lookup: {
+    Args: { p_company: string; p_register: string; p_query: string; p_price_list?: string };
+    Returns: Json;
+  };
+  cash_session_summary: {
+    Args: { p_company: string };
+    Returns: Json;
+  };
+  review_cash_session: {
+    Args: { p_company: string; p_session: string; p_approval?: string };
+    Returns: undefined;
+  };
+  // 32_venta_por_madre.sql: buscar por producto madre y su forma habitual de escanear.
+  pos_search: {
+    Args: { p_company: string; p_register: string; p_query: string; p_price_list?: string };
+    Returns: Json;
+  };
+  set_pos_scan_presentation: {
+    Args: { p_company: string; p_product: string; p_presentation: string | null };
+    Returns: undefined;
+  };
+  // 33_combos.sql: combos con regalo o a precio fijo.
+  save_combo: { Args: { p_company: string; p_promotion: string | null; p_payload: Json }; Returns: string };
+  set_combo_status: { Args: { p_company: string; p_promotion: string; p_status: string }; Returns: undefined };
+  adjust_combo_gifts: { Args: { p_company: string; p_promotion: string; p_delta: number }; Returns: number };
+  list_combos: { Args: { p_company: string }; Returns: Json };
+  pos_combos: { Args: { p_company: string; p_register: string; p_price_list?: string }; Returns: Json };
 };

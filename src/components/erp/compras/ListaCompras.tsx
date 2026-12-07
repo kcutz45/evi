@@ -37,9 +37,9 @@ interface ListaComprasProps {
 }
 
 const FECHA = new Intl.DateTimeFormat('es-GT', { timeZone: APP_TIME_ZONE, day: '2-digit', month: '2-digit', year: 'numeric' });
-const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_8rem_9rem]';
-const ESTADO = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-black lg:justify-self-end';
-const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-bold text-muted ring-1 ring-line';
+const COLUMNAS = 'md:grid-cols-[minmax(0,1.6fr)_minmax(6.5rem,0.9fr)_minmax(5.5rem,auto)_minmax(7.5rem,auto)]';
+const ESTADO = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium md:justify-self-end';
+const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line';
 
 // «Falta registrar» lleva directo a registrar la compra, con la recepción ya elegida.
 function Estado({ r, puedeFacturar }: { r: Recepcion; puedeFacturar: boolean }) {
@@ -52,13 +52,13 @@ function Estado({ r, puedeFacturar }: { r: Recepcion; puedeFacturar: boolean }) 
 
 function Fila({ r, puedeFacturar, className }: { r: Recepcion; puedeFacturar: boolean; className: string }) {
   return (
-    <li className={`grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-card bg-surface p-4 ring-1 ring-line ${COLUMNAS} ${className}`}>
-      <div className="col-span-2 min-w-0 lg:col-span-1">
-        <p className="truncate font-black">{r.proveedor}</p>
-        <p className="text-sm font-semibold text-muted">{r.numero} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</p>
+    <li className={`grid grid-cols-2 items-center gap-x-3 gap-y-2 rounded-card bg-surface p-4 ring-1 ring-line ${COLUMNAS} ${className}`}>
+      <div className="col-span-2 min-w-0 md:col-span-1">
+        <p className="truncate font-semibold">{r.proveedor}</p>
+        <p className="text-sm font-normal text-muted">{r.numero} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</p>
       </div>
-      <p className="text-sm font-semibold text-muted">{FECHA.format(new Date(r.fecha))}<span className="block text-xs">{r.ubicacion}</span></p>
-      <p className="text-right font-black">{formatCurrency(r.valor)}</p>
+      <p className="whitespace-nowrap text-sm font-normal text-muted">{FECHA.format(new Date(r.fecha))}<span className="block truncate text-xs">{r.ubicacion}</span></p>
+      <p className="tabular whitespace-nowrap text-right font-semibold">{formatCurrency(r.valor)}</p>
       <Estado r={r} puedeFacturar={puedeFacturar} />
     </li>
   );
@@ -75,7 +75,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
         { valor: 'falta', texto: `Faltan (${cuenta('falta')})` },
         { valor: 'registradas', texto: `Registradas (${cuenta('registradas')})` },
       ]} />
-      <div className={`hidden gap-x-4 px-4 text-xs font-black uppercase tracking-wide text-muted lg:grid ${COLUMNAS}`} aria-hidden>
+      <div className={`hidden gap-x-3 px-4 text-xs font-medium uppercase tracking-wide text-muted md:grid ${COLUMNAS}`} aria-hidden>
         <span>Entrega</span><span>Fecha</span><span className="text-right">Total</span><span className="text-right">Estado</span>
       </div>
       {lista.length === 0 ? <p className={VACIO}>No hay entregas en este filtro.</p> : (
@@ -87,7 +87,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
-  if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-extrabold text-gold-ink">{error}</p>;
+  if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
   if (recepciones.length === 0) return <p className={VACIO}>Todavía no has recibido mercadería. Cuando llegue el camión, tocá «Recibir mercadería».</p>;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
@@ -96,11 +96,11 @@ export function ListaCompras(props: ListaComprasProps) {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-2xl font-black tracking-tight">Compras</h1>
-        <p className="text-sm font-bold text-muted">Lo que entra a bodega y su papel (factura o recibo).</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Compras</h1>
+        <p className="text-sm font-medium text-muted">Lo que entra a bodega y su papel (factura o recibo).</p>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="order-last lg:order-first"><Cuerpo {...props} /></div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="order-last min-w-0 xl:order-first"><Cuerpo {...props} /></div>
         <PanelCompras r={resumenRecepciones(props.recepciones)} proveedores={props.proveedores}
           puedeRecibir={props.puedeRecibir} puedeFacturar={props.puedeFacturar} />
       </div>

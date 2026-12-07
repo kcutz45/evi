@@ -26,10 +26,10 @@ export function Etiqueta({ item, formato, conPrecio }: { item: ItemEtiqueta; for
   return (
     <div className={cn('flex flex-col overflow-hidden bg-white text-black', MEDIDA[formato])}>
       <div className="flex items-start justify-between gap-[1mm] leading-tight">
-        <p className="line-clamp-2 text-[7pt] font-bold">
-          {item.producto} <span className="font-semibold">· {item.presentacion}</span>
+        <p className="line-clamp-2 text-[7pt] font-medium">
+          {item.producto} <span className="font-normal">· {item.presentacion}</span>
         </p>
-        {conPrecio && item.precio !== null && <p className="flex-none text-[10pt] font-black">{formatCurrency(item.precio)}</p>}
+        {conPrecio && item.precio !== null && <p className="flex-none text-[10pt] font-semibold">{formatCurrency(item.precio)}</p>}
       </div>
       <CodigoBarras codigo={item.codigo} className="mt-auto h-[10mm]" />
       <p className="text-center font-mono text-[7pt] leading-none tracking-wider">{item.codigo}</p>

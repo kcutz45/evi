@@ -28,12 +28,12 @@ import type { TipoMovimiento } from '@/types/inventario';
 
 // Se monta cuando ya se sabe la empresa y sus roles: la pestaña
 // inicial (?tipo=) depende de ellos.
-interface FormularioProps { companyId: string; tipos: TipoMovimiento[]; inicial: TipoMovimiento; yaElegido: boolean }
+interface FormularioProps { companyId: string; tipos: TipoMovimiento[]; inicial: TipoMovimiento; yaElegido: boolean; productoId: string | null }
 
-function Formulario({ companyId, tipos, inicial, yaElegido }: FormularioProps) {
+function Formulario({ companyId, tipos, inicial, yaElegido, productoId }: FormularioProps) {
   const router = useRouter();
   const inventario = useInventario(companyId);
-  const forma = useMovimientoInventario(companyId, inventario.data, inicial, yaElegido);
+  const forma = useMovimientoInventario(companyId, inventario.data, inicial, yaElegido, productoId);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
   if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el inventario" mensaje={inventario.error} />;
 
@@ -50,14 +50,16 @@ function Formulario({ companyId, tipos, inicial, yaElegido }: FormularioProps) {
 
 function Movimiento() {
   const { activa, esDueno } = useEmpresaActual();
-  const pedido = useSearchParams().get('tipo');
+  const params = useSearchParams();
+  const pedido = params.get('tipo');
+  const productoId = params.get('producto');
   if (!activa) return null;
   const tipos = tiposPermitidos(esDueno, activa.roles);
   const inicial = tipos.find((t) => t === pedido) ?? tipos[0];
   if (!inicial) {
     return <EstadoErp tipo="sin-empresa" titulo="Tu rol no mueve inventario" mensaje="Pedile al Dueño, al Gerente o al Bodeguero que lo haga." />;
   }
-  return <Formulario key={activa.id} companyId={activa.id} tipos={tipos} inicial={inicial} yaElegido={tipos.some((t) => t === pedido)} />;
+  return <Formulario key={activa.id} companyId={activa.id} tipos={tipos} inicial={inicial} yaElegido={tipos.some((t) => t === pedido)} productoId={productoId} />;
 }
 
 // useSearchParams pide un límite de Suspense en Next 14.
