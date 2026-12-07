@@ -16,12 +16,15 @@
 import { PantallaMiembros } from '@/components/erp/miembros/PantallaMiembros';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useMiembros } from '@/hooks/useMiembros';
+import { usePersonalPin } from '@/hooks/usePersonalPin';
 
 function Miembros({ companyId }: { companyId: string }) {
   const m = useMiembros(companyId);
+  const p = usePersonalPin(companyId, m.recargar);
+  const personal = { enviando: p.enviandoPersonal, agregar: p.agregarPersonal, cambiarPin: p.cambiarPin, cambiarPermiso: p.cambiarPermiso };
   return (
     <PantallaMiembros equipo={m.data} isLoading={m.isLoading} error={m.error} enviando={m.enviando}
-      onReintentar={m.recargar} onAgregar={m.agregar} onCambiar={m.cambiarActivo} />
+      onReintentar={m.recargar} onAgregar={m.agregar} onCambiar={m.cambiarActivo} personal={personal} />
   );
 }
 

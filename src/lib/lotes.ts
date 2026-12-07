@@ -17,11 +17,12 @@ import { nombreBase } from '@/lib/inventario';
 import { porSabor } from '@/lib/sabores';
 import type { LotePendiente } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
+import { nuevoUuid } from '@/lib/uuid';
 
 export const PREFIJO_PENDIENTE = 'PEND-';
 
 // Único por producto: la base no deja dos lotes con el mismo código.
-export const codigoLotePendiente = () => `${PREFIJO_PENDIENTE}${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+export const codigoLotePendiente = () => `${PREFIJO_PENDIENTE}${nuevoUuid().slice(0, 8).toUpperCase()}`;
 
 export const esLotePendiente = (codigo: string | null | undefined) => !!codigo?.startsWith(PREFIJO_PENDIENTE);
 

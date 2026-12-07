@@ -31,6 +31,7 @@ import { DemoMetas } from './DemoMetas';
 import { DemoReporte } from './DemoReporte';
 import { DemoTeDeben } from './DemoTeDeben';
 import { demoCategories, demoCuentas, demoEvents, demoMovements, demoTasks, demoUsos } from './mockData';
+import { nuevoUuid } from '@/lib/uuid';
 
 // En la demo no hay sesión: cerrar sesión no hace nada.
 const logoutDemo = async () => ({ ok: false as const, error: 'Demo sin sesión' });
@@ -93,7 +94,7 @@ function DemoSection({ title, children }: { title: string; children: ReactNode }
 function useCategoriasDemo() {
   const [demoCategorias, setDemoCategorias] = useState(demoCategories);
   const crearCategoriaDemo = async (datos: NuevaCategoria) => {
-    const nueva = { id: crypto.randomUUID(), ...datos, name: datos.name.trim() };
+    const nueva = { id: nuevoUuid(), ...datos, name: datos.name.trim() };
     setDemoCategorias((actual) => [...actual, nueva]);
     return nueva;
   };

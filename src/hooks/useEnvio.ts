@@ -15,9 +15,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { nuevoUuid } from '@/lib/uuid';
 
 export function useEnvio() {
-  const [clave, setClave] = useState(() => crypto.randomUUID());
+  const [clave, setClave] = useState(() => nuevoUuid());
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Estable: el aviso arma su temporizador con esta función.
@@ -27,7 +28,7 @@ export function useEnvio() {
     setError(null);
     try {
       await guardar(clave);
-      setClave(crypto.randomUUID());
+      setClave(nuevoUuid());
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar.');

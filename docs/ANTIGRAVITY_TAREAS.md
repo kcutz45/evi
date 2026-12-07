@@ -208,3 +208,104 @@ Sigue sin hacerse. Las instrucciones del punto 7 de arriba no cambian:
 - Anotá en `ERP_CAMBIOS_SESION.md`, sección «Arreglos visuales — segunda ronda», qué archivo
   cambiaste por cada punto (8 a 11).
 - Si no pudiste mirarlo en pantalla, decilo así: «no lo vi en pantalla».
+
+---
+
+# Tercera ronda — diseño de pantallas y celular
+
+Fecha: 7-dic-2026. El dueño probó la app en su celular (por la red local) y dice dos cosas:
+**en varias pantallas se pierde información en el teléfono**, y **algunas pantallas no siguen la
+línea visual de EVI**. Esta ronda es tuya entera: diseño y responsivo. **Claude sigue con la
+lógica** en paralelo.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **No toques** `src/hooks/`, `src/services/`, `src/lib/` (salvo `src/lib/constants.ts` si
+  necesitás una constante de diseño), `src/app/api/`, `src/types/` ni `supabase/`. Ahí trabaja
+  Claude. Si un arreglo visual necesita un dato que el componente no recibe, **no lo inventes**:
+  anotalo en «Pendientes para Claude» al final de tu informe.
+- La línea visual está en `EVI_SPEC.md` §3 «Sistema visual» y en `AGENTS.md` («Diseño y
+  textos»): violeta `primary`, menta `mint` para dinero, dorado `gold` para alertas suaves
+  (nunca rojo agresivo), Outfit, bordes de 16 a 20 px, modo oscuro. Colores solo desde
+  `src/styles/tokens.ts`.
+- Reusá `src/components/ui` (Hoja, MarcoHoja, Card, Button, Input, CampoMonto…) antes de crear
+  algo. Si creás un componente nuevo de diseño, va en `src/components/ui` con su cabecera.
+- Tamaños: **375 px** (celular), **768 px** (tablet), **1024 px** y **1280 px** (PC). En celular:
+  una columna, nada de scroll horizontal, botones de al menos 44 px, texto de al menos 12 px.
+
+## 12. Montos: una sola regla en toda la app (ALTO)
+
+- Hoy hay montos en `font-mono` (letra de máquina de escribir) y otros en Outfit. Se ve
+  desparejo; el dueño lo marcó en «Detalle de arqueo aprobado».
+- **Regla:** los montos van en **Outfit con la clase `tabular`** (`src/styles/globals.css`:
+  números del mismo ancho, así se alinean). Sin `font-mono`.
+- **Excepciones que sí se quedan en `font-mono`:**
+  - `src/components/erp/vender/Ticket80mm.tsx` (es el ticket impreso);
+  - el PIN en `src/components/erp/miembros/CampoPin.tsx`, `HojaAgregarMiembro.tsx` y
+    `HojaCambiarPin.tsx` (se dicta número por número);
+  - códigos de barra y NIT, si se leen mejor así (decidilo y anotalo).
+- Archivos con `font-mono` hoy (sacá la lista con `git grep -l font-mono -- src`): caja/turno
+  (HojaDetalleTurno, HojaDetalleVenta, HojaCerrarCaja, HojaAnularVenta, ListaVentasHistorial,
+  TarjetaDenominacion, TurnosPorCuadrar, BarraPestanasCaja), caja/movimiento, vender (casi todos),
+  etiquetas, productos, reportes/LibroCompras y PanelInicio.
+- **Listo cuando** `git grep -n font-mono -- src` solo muestra las excepciones.
+
+## 13. Detalle de arqueo: scroll doble (ALTO)
+
+- **Archivo:** `src/components/erp/caja/turno/HojaDetalleTurno.tsx`, línea ~165:
+  `max-h-[60dvh] ... overflow-y-auto` adentro de una `Hoja` que ya tiene su propio scroll
+  (`max-h-[90dvh]`).
+- **Qué pasa:** la lista «Ventas del turno» se corta abajo sin señal de que hay más, y aparece
+  una barra de scroll suelta al lado del resumen.
+- **Arreglo:** un solo scroll (el de la hoja). Si querés que «Cerrar» quede siempre a la vista,
+  dejalo fijo abajo como en `BarraAccionesPaso.tsx`.
+- Revisá los encabezados de sección («CONTEOS REGISTRADOS», «GESTIÓN DE EFECTIVO»…): que sean
+  iguales a los de las demás hojas de la app (mismo tamaño, peso y color). Elegí el estilo que más
+  se repite y aplicalo parejo.
+- Buscá el mismo patrón (`max-h-[…] overflow-y-auto` dentro de una `Hoja`) en otras hojas y
+  arreglalo igual.
+
+## 14. Barrido en celular: dónde se pierde información (ALTO)
+
+Recorré **todas** estas pantallas a 375 px y a 768 px, con datos reales (empresa «Deposito
+Kandy»), y también sus hojas y pasos:
+
+- `/panel`, `/vender` (buscar, presentación, sabores, combos, cliente, cobro mixto, ticket),
+  `/caja` (turno, registro, turnos, arqueos, movimientos, cerrar caja, detalle de venta y de
+  arqueo), `/productos` (lista, nuevo, editar, códigos, sabores, precios), `/inventario`,
+  `/compras` (lista, nueva, recibir, pedidos), `/clientes`, `/pendientes`, `/miembros`
+  (agregar con PIN y con correo, permisos extra, cambiar PIN), `/reportes-erp`.
+
+Qué buscar:
+
+- texto o montos cortados (`truncate` sin forma de ver el resto), columnas que no caben,
+  tablas que en celular tendrían que ser tarjetas;
+- scroll horizontal de la página entera;
+- botones fuera de la pantalla o tapados por la barra de abajo;
+- hojas que no dejan ver su botón principal sin hacer scroll de más;
+- modo oscuro: algo que no se lee.
+
+Para cada problema: arreglalo y anotalo en la tabla del informe (pantalla, qué se perdía, archivo,
+cómo quedó). Si algo no lo pudiste arreglar sin tocar lógica, va a «Pendientes para Claude».
+
+## 15. Pruebas (obligatorio)
+
+No basta con que compile. Por cada punto 12 a 14:
+
+1. **Capturas antes y después** a 375 px y a 1280 px de cada pantalla que cambiaste. Guardalas en
+   `docs/capturas/ronda3/` con nombres claros (`caja-detalle-arqueo-375-antes.png`).
+2. **Sin scroll horizontal:** en cada pantalla a 375 px, en la consola del navegador:
+   `document.documentElement.scrollWidth <= window.innerWidth` tiene que dar `true`. Anotá el
+   resultado.
+3. **Teclado en PC:** en las hojas que tocaste, Tab recorre todo, Esc cierra, Enter envía.
+4. **Modo oscuro:** una captura en oscuro de cada hoja que tocaste.
+5. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## Al terminar la tercera ronda
+
+- Informe en `docs/ERP_CAMBIOS_SESION.md`, sección «Diseño y celular — tercera ronda», con:
+  - la tabla del punto 14;
+  - el resultado de las pruebas del punto 15 (qué pasó y qué no);
+  - «Pendientes para Claude» (lo que necesita lógica);
+  - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
+- No hagas commit. Avisale al dueño para que Claude lo revise.

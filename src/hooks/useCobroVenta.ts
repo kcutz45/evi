@@ -21,6 +21,7 @@ import { armarVenta } from '@/lib/cobroTicket';
 import type { Ticket } from '@/lib/ticketMadre';
 import { confirmarVenta, numeroDeVenta } from '@/services/erp/ventaService';
 import type { PagoVentaPayload } from '@/types/ventas';
+import { nuevoUuid } from '@/lib/uuid';
 
 export interface VentaHecha {
   id: string;
@@ -36,7 +37,7 @@ export function useCobroVenta(companyId: string, ticketVacio: boolean) {
   const intento = useRef({ firma: '', clave: '' });
   useEffect(() => { if (ticketVacio) intento.current = { firma: '', clave: '' }; }, [ticketVacio]);
   const claveDe = (firma: string) => {
-    if (intento.current.firma !== firma) intento.current = { firma, clave: crypto.randomUUID() };
+    if (intento.current.firma !== firma) intento.current = { firma, clave: nuevoUuid() };
     return intento.current.clave;
   };
   const cobrar = async (

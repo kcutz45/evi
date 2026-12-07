@@ -24,6 +24,7 @@ import { confirmarDocumento } from '@/services/erp/inventarioService';
 import type { Producto } from '@/types/catalogo';
 import type { Existencia, LineaInicial } from '@/types/inventario';
 import { useAvisoAlSalir } from './useAvisoAlSalir';
+import { nuevoUuid } from '@/lib/uuid';
 
 function revisar(lineas: LineaInicial[], productos: Producto[], existencias: Existencia[]) {
   const porId = new Map(productos.map((p) => [p.id, p]));
@@ -40,7 +41,7 @@ function revisar(lineas: LineaInicial[], productos: Producto[], existencias: Exi
 }
 
 export function useInventarioInicial(companyId: string | null, productos: Producto[], existencias: Existencia[], ubicacionInicial: string) {
-  const [clave, setClave] = useState(() => crypto.randomUUID());
+  const [clave, setClave] = useState(() => nuevoUuid());
   const [ubicacion, setUbicacion] = useState('');
   const [lineas, setLineas] = useState<LineaInicial[]>([]);
   const [enviando, setEnviando] = useState(false);
@@ -69,7 +70,7 @@ export function useInventarioInicial(companyId: string | null, productos: Produc
       await confirmarDocumento(companyId, clave, aPayloadInicial(destino, lineas, productos));
       setLineas([]);
       setIntento(false);
-      setClave(crypto.randomUUID());
+      setClave(nuevoUuid());
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar.');

@@ -28,6 +28,7 @@ import type { PresentacionProducto, Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion, PasoRecepcion } from '@/types/compras';
 import type { Existencia } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
+import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que dice el riel de pasos.
 export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayuda: string }> = {
@@ -67,7 +68,7 @@ export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, 
 
 // «Lo mismo» trae el sabor de la línea pagada (la bonificación suele ser del mismo).
 export const bonificacionNueva = (p: Producto, presentacionId?: string, varianteId?: string): Bonificacion =>
-  ({ clave: crypto.randomUUID(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), varianteId, cantidad: '', lote: '', vence: '' });
+  ({ clave: nuevoUuid(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), varianteId, cantidad: '', lote: '', vence: '' });
 
 export const subtotalRecepcion = (l: LineaRecepcion) => Math.round((leer(l.cantidad) ?? 0) * (leerMonto(l.costo) ?? 0) * 100) / 100;
 export const lotePendiente = (l: ConLote, p: Producto) => p.vence && !l.lote.trim() && !l.vence;

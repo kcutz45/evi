@@ -22,11 +22,12 @@ import { conSabores, varianteDe } from '@/lib/sabores';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 import type { LineaInicial } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
+import { nuevoUuid } from '@/lib/uuid';
 
 // Sin presentación elegida (o escaneada), la más chica: así se cuenta lo suelto.
 export function lineaNueva(producto: Producto, presentacionId?: string): LineaInicial {
   const chica = [...producto.presentaciones].sort((a, b) => a.factor - b.factor)[0];
-  return { clave: crypto.randomUUID(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '', cantidad: '', costo: '', lote: '', vence: '' };
+  return { clave: nuevoUuid(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '', cantidad: '', costo: '', lote: '', vence: '' };
 }
 
 const leerCantidad = leerNumero;

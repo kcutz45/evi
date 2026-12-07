@@ -6,14 +6,16 @@
  * POR QUÉ EXISTE: supabaseErp.ts llegó al tope de 200 líneas; las
  *            funciones crecen con cada SQL nuevo y viven aparte.
  *
- * DEPENDE DE: types/supabaseErp.ts (Json), types/erp.ts
+ * DEPENDE DE: types/supabaseErp.ts (Json), types/erp.ts, types/supabaseErpEquipo.ts
  * USADO EN:   types/supabaseErp.ts
  * ---------------------------------------------------------------
  */
 import type { Rubro } from './erp';
+import type { FuncionesEquipo } from './supabaseErpEquipo';
 import type { Json } from './supabaseErp';
 
-export type FuncionesErp = {
+// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts.
+export type FuncionesErp = FuncionesEquipo & {
   // 13_arranque.sql: empresa lista para vender (solo el Dueño).
   create_company: {
     Args: { p_code: string; p_name: string; p_nit: string; p_business_line: Rubro; p_legal_name?: string };
@@ -135,13 +137,6 @@ export type FuncionesErp = {
   close_cash_session: {
     Args: { p_company: string; p_session: string; p_denominations: Json };
     Returns: Json;
-  };
-  // 36_miembros.sql: el Dueño maneja su equipo.
-  list_company_members: { Args: { p_company: string }; Returns: Json };
-  add_company_member: { Args: { p_company: string; p_email: string; p_role: string }; Returns: string };
-  set_company_member_active: {
-    Args: { p_company: string; p_user: string; p_role: string; p_active: boolean };
-    Returns: undefined;
   };
   // 35_cierre_a_ciegas.sql: el cajero no lee pagos directo.
   sale_payment_methods: {

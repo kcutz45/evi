@@ -26,6 +26,7 @@ import { confirmarFactura } from '@/services/erp/facturaService';
 import { registrarPago } from '@/services/erp/pagoService';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosCompra, DatosPago } from '@/types/facturas';
+import { nuevoUuid } from '@/lib/uuid';
 
 interface Inicio {
   recepciones: Recepcion[];
@@ -73,7 +74,7 @@ export function useCompra(companyId: string, inicio: Inicio) {
   const cerrarError = useCallback(() => setError(null), []);
   const [facturaId, setFacturaId] = useState<string | null>(null);
   // Claves fijas en esta pantalla: reintentar no duplica la compra ni el pago.
-  const [claves] = useState(() => ({ compra: crypto.randomUUID(), pago: crypto.randomUUID(), pendiente: numeroPendiente() }));
+  const [claves] = useState(() => ({ compra: nuevoUuid(), pago: nuevoUuid(), pendiente: numeroPendiente() }));
   const separa = d.datos.tipo === 'factura' && separaIva(d.proveedor);
   const montos = montosCompra(d.datos, separa);
   const falta = !d.base || !d.proveedor ? 'Esa recepción ya tiene su compra registrada o no existe.'

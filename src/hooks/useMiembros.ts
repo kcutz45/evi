@@ -21,7 +21,7 @@ import { agregarMiembro, cambiarRolActivo, listarEquipo } from '@/services/erp/m
 import type { EquipoEmpresa } from '@/types/miembros';
 import { useAsyncData } from './useAsyncData';
 
-const VACIO: EquipoEmpresa = { miembros: [], roles: [] };
+const VACIO: EquipoEmpresa = { miembros: [], roles: [], permisos: [] };
 const mensaje = (err: unknown, texto: string) => (err instanceof Error ? err.message : texto);
 
 export function useMiembros(companyId: string) {

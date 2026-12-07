@@ -24,6 +24,7 @@ import { AVISO_COMA, comaMalPuesta, leerMonto } from '@/lib/formatCurrency';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { DatosCompra, TipoDocumento } from '@/types/facturas';
 import type { Json } from '@/types/supabaseErp';
+import { nuevoUuid } from '@/lib/uuid';
 
 const CENTAVOS = 100;
 export const PREFIJO_SIN_NUMERO = 'PEND-';
@@ -89,7 +90,7 @@ export function numeroDocumento(tipo: TipoDocumento, serie: string, numero: stri
 }
 
 // Se crea una vez por pantalla: si se reintenta, el payload es el mismo.
-export const numeroPendiente = () => `${PREFIJO_SIN_NUMERO}${crypto.randomUUID().slice(0, LARGO_CLAVE).toUpperCase()}`;
+export const numeroPendiente = () => `${PREFIJO_SIN_NUMERO}${nuevoUuid().slice(0, LARGO_CLAVE).toUpperCase()}`;
 
 // Sin número: PEND-… para anotarlo después. Sin documento: el de la recepción.
 function numeroParaGuardar(d: DatosCompra, recepciones: Recepcion[], pendiente: string): string {

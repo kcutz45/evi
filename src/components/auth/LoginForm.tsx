@@ -7,7 +7,7 @@
  *            useAuth); al entrar redirige a /inicio.
  *
  * DEPENDE DE: hooks/useAuth.ts, hooks/useZodForm.ts
- * USADO EN:   app/(auth)/login/page.tsx
+ * USADO EN:   components/auth/LoginPantalla.tsx
  * ---------------------------------------------------------------
  */
 'use client';

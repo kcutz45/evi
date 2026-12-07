@@ -21,6 +21,7 @@ import type { Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion } from '@/types/compras';
 import type { Existencia } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
+import { nuevoUuid } from '@/lib/uuid';
 
 // Las bonificaciones pedidas que faltan, colgadas de su línea pagada.
 function bonosDe(pedido: Pedido, lineaId: string, porVariante: Map<string, Producto>): Bonificacion[] {
@@ -28,7 +29,7 @@ function bonosDe(pedido: Pedido, lineaId: string, porVariante: Map<string, Produ
     const p = porVariante.get(b.variantId);
     if (!p) return [];
     return [{
-      clave: crypto.randomUUID(), productoId: p.id, presentacionId: b.presentacionId, varianteId: b.variantId, cantidad: String(pendienteDe(b)),
+      clave: nuevoUuid(), productoId: p.id, presentacionId: b.presentacionId, varianteId: b.variantId, cantidad: String(pendienteDe(b)),
       lote: '', vence: '', pedido: { lineaId: b.id, presentacionId: b.presentacionId, varianteId: b.variantId, pedidas: b.cantidad },
     }];
   });

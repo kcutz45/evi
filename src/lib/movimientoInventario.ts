@@ -23,6 +23,7 @@ import { conSabores, hayDeSabor, varianteDe } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { Existencia, LineaMovimiento, LoteExistencia, TipoMovimiento } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
+import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que el rol puede hacer (el Dueño todo). Un bodeguero solo traslada.
 export function tiposPermitidos(esDueno: boolean, roles: string[]): TipoMovimiento[] {
@@ -42,7 +43,7 @@ export function motivoCompleto(motivo: string, detalle: string): string | null {
 
 export function lineaMovimiento(producto: Producto, presentacionId?: string): LineaMovimiento {
   const chica = [...producto.presentaciones].sort((a, b) => a.factor - b.factor)[0];
-  return { clave: crypto.randomUUID(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '',
+  return { clave: nuevoUuid(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '',
     cantidad: '', direccion: 'salida', costo: '', loteId: '', lote: '', vence: '' };
 }
 

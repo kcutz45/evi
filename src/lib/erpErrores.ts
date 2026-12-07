@@ -12,17 +12,13 @@
  * USADO EN:   services/erp/*
  * ---------------------------------------------------------------
  */
+import { MENSAJES_EQUIPO } from './erpErroresEquipo';
 
 const MENSAJES: Record<string, string> = {
   SIN_SESION: 'Tu sesión venció. Volvé a entrar.',
   SIN_PERMISO: 'Tu rol no permite hacer esto en esta empresa.',
   SOLO_DUENO: 'Solo el Dueño puede hacer esto.',
-  SOLO_DUENO_GENERAL: 'Solo el dueño de la cuenta puede dar o quitar el rol de Dueño.',
-  USUARIO_NO_EXISTE: 'No hay una cuenta confirmada con {detalle}. Pedile que se registre en EVI con ese correo y confirme el enlace que le llega.',
-  NO_PODES_QUITARTE_DUENO: 'No te podés quitar a vos mismo el rol de Dueño.',
-  MIEMBRO_NO_EXISTE: 'Esa persona no tiene ese rol en la empresa.',
-  ROL_INVALIDO: 'Ese rol no existe.',
-  DATO_INVALIDO: 'Faltó un dato. Volvé a intentar.',
+  ...MENSAJES_EQUIPO,
   EXISTENCIA_INSUFICIENTE: 'No hay suficiente existencia para completar esto.',
   LOTE_REQUERIDO: 'Este producto controla vencimiento: anotá el lote y la fecha.',
   LOTE_VENCIDO: 'Ese lote ya venció y no se puede vender.',

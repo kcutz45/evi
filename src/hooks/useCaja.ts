@@ -25,6 +25,7 @@ import {
 } from '@/services/erp/cajaService';
 import { anularVenta as anularVentaSrv } from '@/services/erp/ventaService';
 import type { Conteo, MovimientoCajaPayload } from '@/types/ventas';
+import { nuevoUuid } from '@/lib/uuid';
 
 const VACIO: ResumenCaja = { caja: null, turno: null, porCuadrar: [] };
 
@@ -70,7 +71,7 @@ export function useCaja(companyId: string) {
     const firma = JSON.stringify(payload);
     // La clave se decide dentro de ejecutar: un doble toque ignorado no la cambia.
     const id = await ejecutar(() => {
-      if (intentoMov.current.firma !== firma) intentoMov.current = { firma, clave: crypto.randomUUID() };
+      if (intentoMov.current.firma !== firma) intentoMov.current = { firma, clave: nuevoUuid() };
       return registrarMovimientoCaja(companyId, intentoMov.current.clave, payload);
     }, 'No pudimos guardar el movimiento.');
     if (id !== null) intentoMov.current = { firma: '', clave: '' };
