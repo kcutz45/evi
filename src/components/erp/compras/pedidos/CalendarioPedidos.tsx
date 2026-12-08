@@ -53,18 +53,18 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
   return (
     <section aria-labelledby="sin-dias" className="flex flex-col gap-3 rounded-card bg-gold-soft p-4 ring-1 ring-gold md:p-5">
       <div className="text-gold-ink">
-        <h2 id="sin-dias" className="font-black">{proveedores.length === 1 ? '1 proveedor' : `${proveedores.length} proveedores`} sin día fijo</h2>
-        <p className="text-sm font-semibold">No salen en el calendario. Poneles el día en que pasan, les pedís o vas a comprar.</p>
+        <h2 id="sin-dias" className="font-semibold">{proveedores.length === 1 ? '1 proveedor' : `${proveedores.length} proveedores`} sin día fijo</h2>
+        <p className="text-sm font-normal">No salen en el calendario. Poneles el día en que pasan, les pedís o vas a comprar.</p>
       </div>
       <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {proveedores.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-tile bg-surface p-3 ring-1 ring-line">
             <div className="min-w-[10rem] flex-1">
-              <p className="font-black">{p.nombre}</p>
-              <p className="text-xs font-semibold text-muted">{TEXTO_FORMA[p.pedido.forma].nombre} · {resumenPedido(p.pedido)}</p>
+              <p className="font-semibold">{p.nombre}</p>
+              <p className="text-xs font-normal text-muted">{TEXTO_FORMA[p.pedido.forma].nombre} · {resumenPedido(p.pedido)}</p>
             </div>
             {puedeEditar && (
-              <button type="button" onClick={() => onEditar(p)} className="h-10 rounded-tile bg-fuerte px-3 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+              <button type="button" onClick={() => onEditar(p)} className="h-10 rounded-tile bg-fuerte px-3 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
                 Poner días
               </button>
             )}
@@ -79,8 +79,8 @@ function Semana({ c }: { c: Calendario }) {
   return (
     <section aria-labelledby="semana" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <h2 id="semana" className="min-w-0 flex-1 text-base font-black leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
-        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="h-10 rounded-tile px-3 text-sm font-bold ring-1 ring-line hover:bg-light">Esta semana</button>}
+        <h2 id="semana" className="min-w-0 flex-1 text-base font-semibold leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
+        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="h-10 rounded-tile px-3 text-sm font-medium ring-1 ring-line hover:bg-light">Esta semana</button>}
         <button type="button" onClick={c.anterior} aria-label="Semana anterior" className={FLECHA}><ChevronLeft size={18} aria-hidden /></button>
         <button type="button" onClick={c.siguiente} aria-label="Semana siguiente" className={FLECHA}><ChevronRight size={18} aria-hidden /></button>
       </div>
@@ -92,9 +92,9 @@ function Semana({ c }: { c: Calendario }) {
 function Cuerpo(props: CalendarioPedidosProps) {
   const { c, p } = props;
   if (c.isLoading && c.proveedores.length === 0) return <EsqueletoLista />;
-  if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-extrabold text-gold-ink">{c.error}</p>;
+  if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{c.error}</p>;
   if (c.proveedores.length === 0) {
-    return <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-bold text-muted ring-1 ring-line">Todavía no tenés proveedores. Agregalos en Compras → Proveedores.</p>;
+    return <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">Todavía no tenés proveedores. Agregalos en Compras → Proveedores.</p>;
   }
   const numeros = {
     hoy: c.hoy, pedir: c.deHoy.filter((e) => e.tipo === 'pedir').length, llegan: c.deHoy.filter((e) => e.tipo === 'llega').length,
@@ -109,7 +109,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
         <ListaPedidos p={p} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} onCerrar={props.onCerrar} onMandar={props.onMandar} />
       </div>
       <SinDias proveedores={c.sinDias} puedeEditar={props.puedeEditar} onEditar={props.onEditar} />
-      <p className="text-xs font-semibold text-muted">Para cambiar los días de un proveedor, editalo en Compras → Proveedores. Pronto: sugerencia de qué pedir.</p>
+      <p className="text-xs font-normal text-muted">Para cambiar los días de un proveedor, editalo en Compras → Proveedores. Pronto: sugerencia de qué pedir.</p>
     </>
   );
 }
@@ -118,8 +118,8 @@ function Cuerpo(props: CalendarioPedidosProps) {
 function Titulo() {
   return (
     <header>
-      <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-dark"><ArrowLeft size={14} aria-hidden /> Compras</Link>
-      <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight"><CalendarClock size={24} aria-hidden /> Pedidos</h1>
+      <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={14} aria-hidden /> Compras</Link>
+      <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><CalendarClock size={24} aria-hidden /> Pedidos</h1>
     </header>
   );
 }

@@ -52,18 +52,18 @@ export function InventarioInicial(props: InventarioInicialProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted hover:text-dark">
+        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
           <ArrowLeft size={16} aria-hidden /> Inventario
         </Link>
-        <h1 className="text-2xl font-black tracking-tight">Inventario inicial</h1>
-        <p className="max-w-2xl text-sm font-semibold text-muted">
+        <h1 className="text-2xl font-semibold tracking-tight">Inventario inicial</h1>
+        <p className="max-w-2xl text-sm font-normal text-muted">
           Contá lo que ya tenés y anotá cuánto te costó. Así EVI sabe cuánto hay y cuánto ganás en cada venta.
         </p>
       </header>
       <ChipsUbicacion etiqueta="¿Dónde está?" ubicaciones={props.ubicaciones} elegida={props.ubicacion} onElegir={props.onUbicacion} />
       <BuscadorProducto productos={props.productos.filter(llevaExistencia)} onElegir={props.onAgregar} />
       {props.lineas.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-10 text-center text-sm font-bold text-muted ring-1 ring-line">
+        <p className="rounded-card bg-surface px-6 py-10 text-center text-sm font-medium text-muted ring-1 ring-line">
           Buscá el primer producto o escaneá su código.
         </p>
       ) : (

@@ -34,8 +34,8 @@ interface PasoRevisarProps {
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-tile bg-surface p-3">
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-xl font-black">{valor}</p>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xl font-semibold">{valor}</p>
     </div>
   );
 }
@@ -46,7 +46,7 @@ function Listo({ producto, conPrecios }: Pick<PasoRevisarProps, 'producto' | 'co
   const Icon = completo ? CheckCircle2 : TriangleAlert;
   return (
     <div className={cn('flex flex-col gap-3 rounded-card p-4', completo ? 'bg-mint-soft' : 'bg-gold-soft')}>
-      <p className={cn('flex items-center gap-2 text-sm font-extrabold', completo ? 'text-mint-dark' : 'text-gold-ink')}>
+      <p className={cn('flex items-center gap-2 text-sm font-semibold', completo ? 'text-mint-dark' : 'text-gold-ink')}>
         <Icon size={18} aria-hidden />
         {completo ? 'Listo para vender en cuanto tenga existencia' : 'A alguna presentación le falta precio'}
       </p>
@@ -62,8 +62,8 @@ function Listo({ producto, conPrecios }: Pick<PasoRevisarProps, 'producto' | 'co
 function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div>
-      <dt className="text-xs font-bold text-muted">{titulo}</dt>
-      <dd className="text-sm font-extrabold">{valor}</dd>
+      <dt className="text-xs font-medium text-muted">{titulo}</dt>
+      <dd className="text-sm font-semibold">{valor}</dd>
     </div>
   );
 }
@@ -83,14 +83,14 @@ export function PasoRevisar({ producto, unidad, categoria, conPrecios, errorServ
       <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
         {producto.presentaciones.map((p) => (
           <li key={p.nombre} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-            <span className="font-extrabold">{p.nombre} <span className="font-semibold text-muted">× {p.factor}</span></span>
-            <span className="truncate text-xs font-semibold text-muted">{p.codigo ?? 'Sin código'}</span>
-            <span className="font-black">{p.precio !== undefined ? formatCurrency(p.precio) : '—'}</span>
+            <span className="font-semibold">{p.nombre} <span className="font-normal text-muted">× {p.factor}</span></span>
+            <span className="truncate text-xs font-normal text-muted">{p.codigo ?? 'Sin código'}</span>
+            <span className="font-semibold">{p.precio !== undefined ? formatCurrency(p.precio) : '—'}</span>
           </li>
         ))}
       </ul>
       <Listo producto={producto} conPrecios={conPrecios} />
-      {errorServidor && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink">{errorServidor}</p>}
+      {errorServidor && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink">{errorServidor}</p>}
     </SeccionErp>
   );
 }

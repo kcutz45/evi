@@ -17,6 +17,7 @@ import { EventoWizard } from '@/components/events/nuevo/EventoWizard';
 import { Button } from '@/components/ui/Button';
 import type { EventoDetalle } from '@/types/event';
 import { demoEvents, demoTasks } from './mockData';
+import { nuevoUuid } from '@/lib/uuid';
 
 const base = demoEvents[0];
 
@@ -27,7 +28,7 @@ export function DemoEvento() {
   if (!base) return null;
   const evento: EventoDetalle = { ...base, eventDate: '2026-11-14', countdown: 'faltan 21 días', closedAt: null };
   const agregar = async (titulo: string) => {
-    setTareas((t) => [...t, { id: crypto.randomUUID(), title: titulo.trim(), isDone: false }]);
+    setTareas((t) => [...t, { id: nuevoUuid(), title: titulo.trim(), isDone: false }]);
     return true;
   };
 

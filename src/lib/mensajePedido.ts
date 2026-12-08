@@ -18,6 +18,7 @@
 import { textoDiaLargo } from '@/lib/calendarioPedidos';
 import { CODIGO_PAIS_GT, DIGITOS_TELEFONO_GT, MIN_DIGITOS_INTERNACIONAL } from '@/lib/constants';
 import { pendienteDe } from '@/lib/pedidos';
+import { nombreConSabor } from '@/lib/sabores';
 import { enPlural } from '@/lib/unidadesRecepcion';
 import type { Producto } from '@/types/catalogo';
 import type { LineaPedido, Pedido } from '@/types/pedidos';
@@ -36,7 +37,8 @@ function cantidadDe(l: LineaPedido, porVariante: Map<string, Producto>): { cuant
   if (falta <= 0) return null;
   const p = porVariante.get(l.variantId);
   const pres = p?.presentaciones.find((x) => x.id === l.presentacionId)?.nombre.toLowerCase() ?? '';
-  return { cuanto: `${falta.toLocaleString('es-GT')} ${enPlural(falta, pres)}`.trim(), producto: p?.nombre ?? 'Producto' };
+  const producto = p ? nombreConSabor(p, l.variantId) : 'Producto';
+  return { cuanto: `${falta.toLocaleString('es-GT')} ${enPlural(falta, pres)}`.trim(), producto };
 }
 
 // Cada línea pagada con sus bonificaciones debajo.

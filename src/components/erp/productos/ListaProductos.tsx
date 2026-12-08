@@ -13,14 +13,14 @@
  */
 'use client';
 
-import { FolderTree, PackagePlus, RotateCw, Tags } from 'lucide-react';
+import { FolderTree, Gift, PackagePlus, RotateCw, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
-import { RUTA_CATEGORIAS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
+import { RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -55,11 +55,11 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
   return (
     <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
       <PackagePlus size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <h2 className="text-lg font-black">{hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
-      <p className="max-w-sm text-sm font-semibold text-muted">
+      <h2 className="text-lg font-semibold">{hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
+      <p className="max-w-sm text-sm font-normal text-muted">
         {hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
       </p>
-      {!hayProductos && puedeEditar && <Link href={RUTA_PRODUCTO_NUEVO} className="font-extrabold text-primary">Crear producto</Link>}
+      {!hayProductos && puedeEditar && <Link href={RUTA_PRODUCTO_NUEVO} className="font-semibold text-primary">Crear producto</Link>}
     </div>
   );
 }
@@ -67,7 +67,7 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
 function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
-      <p className="font-extrabold text-gold-ink">{mensaje}</p>
+      <p className="font-semibold text-gold-ink">{mensaje}</p>
       <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={onReintentar}>Reintentar</Button>
     </div>
   );
@@ -78,7 +78,7 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
   if (props.isLoading) return <EsqueletoLista />;
   if (props.error) return <Error mensaje={props.error} onReintentar={props.onReintentar} />;
   if (props.productos.length === 0) return <Vacio hayProductos={props.total > 0} puedeEditar={props.puedeEditar} />;
-  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5';
+  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5';
   const Pieza = props.vista === 'lista' ? FilaProducto : TarjetaProducto;
   const pintar = (p: Producto, i: number) => (
     <Pieza key={p.id} producto={p} categoria={nombreCategoria(props.categorias, p.categoriaId)} nuevo={p.id === props.nuevoId}
@@ -93,15 +93,18 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
 
 function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
         <FolderTree size={18} aria-hidden /> Categorías
       </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
         <Tags size={18} aria-hidden /> Etiquetas
       </Link>
-      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <Gift size={18} aria-hidden /> Combos
+      </Link>
+      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
         <PackagePlus size={18} aria-hidden /> Nuevo producto
       </Link>
     </div>
@@ -114,16 +117,18 @@ export function ListaProductos(props: ListaProductosProps) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
-          <h1 className="text-2xl font-black tracking-tight">Productos</h1>
+          <p className="text-sm font-medium text-muted">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
         </div>
         {props.puedeEditar && <Acciones editando={editando} onEditar={setEditando} />}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
-      <div className="flex items-start gap-2">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:gap-2">
         <div className="min-w-0 flex-1"><FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro} /></div>
-        {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
-        <SelectorVista vista={props.vista} onCambiar={props.onVista} />
+        <div className="flex flex-none items-center justify-end gap-2">
+          {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
+          <SelectorVista vista={props.vista} onCambiar={props.onVista} />
+        </div>
       </div>
       <Cuerpo {...props} editando={editando} />
     </div>

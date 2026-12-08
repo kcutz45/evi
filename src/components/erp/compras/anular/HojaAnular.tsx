@@ -43,14 +43,14 @@ const OPCIONES = [
 function Mercaderia({ queda, onCambiar }: { queda: boolean; onCambiar: (q: boolean) => void }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-black">¿Qué pasa con la mercadería?</legend>
+      <legend className="mb-1 text-sm font-semibold">¿Qué pasa con la mercadería?</legend>
       {OPCIONES.map((o) => (
         <label key={o.titulo} className={cn('flex cursor-pointer gap-3 rounded-tile p-3 ring-1',
           queda === o.queda ? 'bg-primary-soft ring-2 ring-primary' : 'bg-surface ring-line hover:bg-light')}>
           <input type="radio" name="mercaderia" checked={queda === o.queda} onChange={() => onCambiar(o.queda)} className="mt-1 accent-primary" />
           <span>
-            <span className="block font-black">{o.titulo}</span>
-            <span className="block text-sm font-semibold text-muted">{o.texto}</span>
+            <span className="block font-semibold">{o.titulo}</span>
+            <span className="block text-sm font-normal text-muted">{o.texto}</span>
           </span>
         </label>
       ))}
@@ -88,7 +88,7 @@ export function HojaAnular({ factura, anulando, error, onAnular, onCerrar }: Hoj
     <Hoja titulo="Anular esta compra" subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={enviar}>
       <p className={PUNTO_ANULAR}>Sale del libro de compras y de lo que le debés al proveedor. Queda en «Anuladas» con tu motivo.</p>
       {factura.pagado > 0 && (
-        <p className="rounded-tile bg-gold-soft p-3 text-sm font-bold text-gold-ink ring-1 ring-gold">
+        <p className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">
           Ya pagaste {formatCurrency(factura.pagado)}: ese pago también se anula y el dinero vuelve a la cuenta de donde salió.
         </p>
       )}

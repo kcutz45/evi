@@ -55,16 +55,16 @@ const DOCUMENTOS = Object.keys(TEXTO_DOCUMENTO) as DocumentoProveedor[];
 function QueDa({ valor, onCambiar }: { valor: DocumentoProveedor; onCambiar: (d: DocumentoProveedor) => void }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-bold text-muted">¿Qué te da cuando le comprás?</legend>
+      <legend className="mb-1.5 text-sm font-medium text-muted">¿Qué te da cuando le comprás?</legend>
       <div className="grid grid-cols-3 gap-2">
         {DOCUMENTOS.map((d) => (
           <button key={d} type="button" role="radio" aria-checked={valor === d} onClick={() => onCambiar(d)}
-            className={cn('rounded-tile px-2 py-2.5 text-center text-sm font-extrabold ring-1 transition', valor === d ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
+            className={cn('rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition', valor === d ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
             {TEXTO_DOCUMENTO[d].nombre}
           </button>
         ))}
       </div>
-      <span className="text-xs font-bold text-muted-soft">{TEXTO_DOCUMENTO[valor].ayuda}</span>
+      <span className="text-xs font-medium text-muted-soft">{TEXTO_DOCUMENTO[valor].ayuda}</span>
     </fieldset>
   );
 }
@@ -73,11 +73,11 @@ const textoRepetido = (p: Proveedor) => `Ese NIT ya es de «${p.nombre}»${p.arc
 
 function NitRepetido({ p, texto, onUsar }: { p: Proveedor; texto: string; onUsar?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2.5 text-sm font-bold text-gold-ink ring-1 ring-gold">
+    <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold">
       <Copy size={16} className="flex-none" aria-hidden />
       <span className="min-w-0 flex-1">{textoRepetido(p)} No lo crees dos veces.</span>
       {onUsar && (
-        <button type="button" onClick={onUsar} className="h-9 rounded-tile bg-surface px-3 text-sm font-extrabold text-dark ring-1 ring-gold hover:ring-dark">{texto}</button>
+        <button type="button" onClick={onUsar} className="h-9 rounded-tile bg-surface px-3 text-sm font-semibold text-dark ring-1 ring-gold hover:ring-dark">{texto}</button>
       )}
     </div>
   );

@@ -1,0 +1,308 @@
+# Bitácora de cambios — Rediseño Apple/Vercel, POS dual y Fase 4 Partes D–F (5–6 de diciembre de 2026)
+
+> **Para Claude / próximos revisores:** este documento resume todos los cambios realizados sobre la rama `erp/punto-venta` (sin commit y sin tocar `.env*` ni Supabase). Se complementa con `docs/ERP_PROGRESO.md` y `docs/ERP_VENTAS.md`.
+>
+> **Reglas respetadas:** `npx tsc --noEmit` y `npm run lint` en verde (0 errores, 0 advertencias), sin estilos inline, sin colores hex en componentes, sin dependencias nuevas, sin modificar SQL ya corrido y sin `git commit`/`git push`.
+
+---
+
+## 1. Rediseño visual estilo Apple Design + tipografía tipo Vercel (pedido explícito del usuario)
+
+El usuario pidió eliminar señales visuales «hechas con IA» (abuso de `font-black`, tintes morados en toda la app y jerarquía tipográfica invertida), tomando como referencia `vercel.com/pricing` y Apple HIG:
+
+### Fundamentos (`layout.tsx`, `tailwind.config.ts`, `globals.css`)
+- **Fuentes (`src/app/layout.tsx`, `tailwind.config.ts`):** se reemplazó `Outfit` por **`Inter`** (`--font-sans`, pesos `400/500/600/700`, con OpenType `"cv02", "cv03", "cv04", "cv11"` en `globals.css`) y **`JetBrains Mono`** (`--font-mono`, pesos `400/500/600`) para códigos, SKU, NITs y atajos (`F9`). Sin instalar paquetes nuevos (`next/font/google`).
+- **Tracking y escala de pesos:** `letterSpacing` ajustado (`tighter: -0.04em`, `tight: -0.025em`, `normal: -0.011em`); eliminado el override `fontWeight: { black: '800' }`.
+- **Paleta neutra en claro y oscuro (`src/styles/globals.css`):**
+  - Claro: lienzo `#FAFAFA`, tarjetas `#FFFFFF`, bordes hairline 1px `#EAEAEA`, tinta `#171717`, botón fuerte `#0A0A0A` (se quitó el fondo lavanda `#F5F2FF` y bordes `#EBE5FC`).
+  - Oscuro: carbón neutro `#0A0A0A` / `#121214` y bordes `#26262A` (se quitó el fondo morado `#120B24` / `#241A4D`).
+  - Sombras sutiles estilo Apple y radios refinados (`card: 16px`, `tile: 10px`, `sheet: 20px`), quitando sombras neón (`shadow-glow-*`).
+- **Normalización de pesos en 113 componentes ERP:** pasamos de `font-black: 284 / font-medium: 0` a `font-black: 0 / font-semibold: 304 / font-medium: 322 / font-normal: 128` para restaurar jerarquía real (`600` títulos/cifras, `500` botones/etiquetas/badges, `400` cuerpo/ayudas/inputs).
+- **Título raíz:** actualizado en `src/app/layout.tsx` a `EVI — Gestión comercial y punto de venta`.
+
+### Componentes base y de estructura corregidos
+- `src/components/erp/CabeceraPantalla.tsx`: se reemplazó el banner degradado violeta por una cabecera editorial blanca con borde 1px y se corrigió la jerarquía invertida (antes `<h1>` medía 14px dentro del breadcrumb mientras `<p>` medía 24px; ahora `<h1>` mide 24–28px `font-semibold tracking-tighter` y el subtítulo es `14px font-normal`).
+- `src/components/erp/PanelInicio.tsx`: quitadas las etiquetas `Fase N` visibles al usuario final; el aviso de autorizaciones pendientes ahora enlaza a `/pendientes`.
+- `src/components/ui/Button.tsx` (ahora con `forwardRef`), `Card.tsx`, `Badge.tsx` (pill limpia `rounded-full text-xs font-medium`), `Input.tsx` (altura uniforme `h-10`, valor `font-normal`), `CampoMonto.tsx` (borde visible `ring-1 ring-line`), `MontoGrande.tsx` (centavos más legibles `0.72em opacity-75`), `Hoja.tsx` y `MarcoHoja.tsx`.
+- `src/components/erp/BarraErp.tsx`, `NavInferiorErp.tsx`, `MarcoErp.tsx` (añadido botón **Salir** en móvil/tablet y `print:hidden`), `Segmentado.tsx`, `SelectorVista.tsx`, `RielPasos.tsx`, `SeccionErp.tsx`, `BarraAccionesPaso.tsx`, `ModoEdicion.tsx`, `SelectorEmpresa.tsx`, `AvisoErp.tsx` (`z-[60]` sobre modales).
+- `src/components/erp/compras/pedidos/SemanaPedidos.tsx` (quitado hover elevable en columnas no clickeables) y `src/components/erp/categorias/Categorias.tsx` (reemplazado `<Sparkles>` por `<Layers>`).
+
+### Alineación de tablas y barra de filtros («todo estaba movido»)
+- `src/components/erp/inventario/FilaExistencia.tsx`: el grid usaba `_auto]` en la columna `VALE`, haciendo que cada fila desplazara las 5 columnas previas según el ancho del monto (`Q0.00` vs `Q46,565.47`). Cambiado a pista fija `_9.5rem]`, agregando `tabular` y separador de miles en cantidades.
+- `src/components/erp/inventario/LotesPendientes.tsx`: pista fija `_7.5rem]` en lugar de `_auto]`.
+- `src/components/erp/inventario/ListaInventario.tsx`, `SelectorCategoria.tsx` y `GruposCategoria.tsx`: altura unificada `h-10` en toda la barra de filtros (`Input`, `SelectorCategoria`, `BotonAgrupar`, `SelectorVista`) y `tabular` en tarjetas KPI.
+
+---
+
+## 2. Simplificación y correcciones del Punto de Venta (`/vender`)
+
+### Menos pasos confusos en mostrador
+1. **Escaneo, prefijo de cantidad (`5 coca`) y selección directa por presentación (0 modales):**
+   - `src/lib/entradaVenta.ts`: nuevo tipo `'sumar'` en `queHacerConEnter`, helper `esProductoSimple` y `extraerCantidad` (`"5 coca"`, `"5x coca"` → `cantidad: 5, consulta: "coca"`, dejando códigos de barras puros intactos). Si el código exacto trae variante y presentación, o el producto es simple, se suma directo al ticket. También se corrigió `saborQueCoincide` para sabores de 2 letras (`Té`).
+   - `src/hooks/useBuscadorVenta.ts`: busca sin prefijo de cantidad (con fallback automático al texto completo para nombres con número como `"7 up"`) y expone `cantidad`.
+   - `src/components/erp/vender/BuscadorVenta.tsx`: cada resultado muestra **botones directos por presentación con su precio** (`+ Unidad · Q20.00`, `+ Fardo · Q110.00`, o `+5 Fardo · Q110.00` al escribir `5 coca`) y pastilla `×5` en el campo. En productos de 1 sabor suma directo al ticket sin abrir modal; en productos multi-sabor abre `HojaProducto` con esa presentación ya marcada y la cantidad prellenada.
+   - `src/hooks/useVender.ts` y `useVentanaProducto.ts`: ejecutan `sumarDirecto` y `elegirPresentacion`; `terminarVenta` limpia buscador y error de cobro.
+2. **Controles directos en el ticket (`−`, `+` y quitar línea):**
+   - `src/lib/ticketMadre.ts` y `src/hooks/useTicketMadre.ts`: nuevas funciones `sumarUno` y `quitarPiezas`.
+   - `src/components/erp/vender/LineaMadre.tsx` y `TicketVenta.tsx`: en productos de 1 sabor muestra `− [cantidad] +` y botón de basura directo en la fila; en productos con sabores, el panel del sabor permite `− / +` sin cerrarse y «Quitar N» de un toque.
+3. **Ventana emergente amplia paso a paso para sabores y combos (`Hoja amplia` a `max-w-5xl`):**
+   - `src/components/ui/Hoja.tsx`: `amplia` creció de `md:max-w-3xl` a `md:max-w-5xl` (y `max-h-[90dvh]`) para que quepan los 16 sabores en 4 columnas sin cortarse.
+   - Nuevo `src/components/erp/vender/TarjetaSabor.tsx`: tarjeta limpia donde en `0` se toca cualquier parte para sumar `+1` (sin ruido de 16 cajas `− 0 +`); al pasar a `> 0` se resalta con `ring-2 ring-fuerte`, muestra `×N` y controles `− [N] +`.
+   - `src/components/erp/vender/HojaProducto.tsx`: flujo numerado dentro de la ventana emergente (**1. Elegí la presentación** → **2. Tocá los sabores** en 4 columnas con **filtro instantáneo** y **subtotal vivo en quetzales**).
+   - `src/components/erp/vender/HojaVenderCombo.tsx`: ventana emergente amplia con **2 pestañas automáticas** (`1. Pagadas` → salta sola a `2. Regalo` al completar las pagadas) + filtro de sabor + 4 columnas, eliminando los 32 renglones duplicados; secciones de 1 sola opción se autocompletan solas; combos agotados aparecen deshabilitados en `CombosDisponibles.tsx`.
+   - **Bugs corregidos en `ticketCombo.ts`:** `varianteCombo()` conserva `variant_id` en presentaciones surtidas cuando el ítem del combo exige un sabor fijo (evita `COMBO_NO_INCLUYE` en SQL 33); `repartir()` usa `precioDe` de la cantidad del combo antes que `precioMinimo` para no bloquear combos válidos por escalas mayoristas lejanas.
+5. **Cobro en efectivo y buscador (`HojaCobro.tsx`, `PantallaVender.tsx`, `useBuscadorVenta.ts`, `ticketVenta.ts`, `lineasMadre.ts`):**
+   - `billetesRapidos(total)` en `src/lib/ticketVenta.ts`: sugiere billetes útiles (Q5, Q10, Q20, Q50, Q100, Q200 y múltiplos > Q200).
+   - Al elegir billete rápido, el foco pasa al botón `Cobrar` para que `Enter` confirme; etiqueta explícita `Cobrar Q… (exacto)` cuando está vacío; si falta dinero se oculta el bloque verde de vuelto.
+   - `PantallaVender.tsx`: solo enfoca el buscador al cerrar modales cuando `tieneMouse()` (evita abrir teclado virtual en celular); limpia buscador y errores viejos al abrir `HojaCobro`.
+   - `useBuscadorVenta.ts`: evita la doble RPC que reseteaba las flechas tras `mostrar(q, r)`.
+   - `lineasMadre.ts`: `convieneMayor` evalúa la escala según los bloques armables (`Math.floor(sueltas / pres.factor)`) y `porPresentacion` no agrupa filas con distinto precio unitario.
+6. **Rediseño ergonómico dual PC (`Tab` + números) / POS táctil, Promos discretas (`F6`) y Mini-Resumen + Resumen ampliado (`F7`):**
+   - `src/hooks/useVentana.ts`: `ENFOCABLES` excluye `:not([tabindex="-1"])` para que `Tab` salte los botones `−`/`+` y vaya directo entre controles útiles.
+   - **Ventana emergente `HojaProducto.tsx` rediseñada:**
+     - `src/components/erp/vender/PasoPresentacion.tsx`: selector de presentaciones con **`Tab` natural** (`Tab` mueve entre presentaciones, `Enter`/`Espacio` selecciona), teclas **`1`–`9`**, flechas `←/→` y área táctil ≥ `44px`.
+     - `src/components/erp/vender/PasoCantidadUnica.tsx`: en productos de 1 sabor (`Coca Jumbo`, `Bom Bom`), `Presentación → Tab → Cantidad → Enter`, conservando la cantidad al cambiar de presentación, con `↑/↓` y botones rápidos `+1/+5/+10` para táctil + subtotal vivo con escala.
+     - `src/lib/bandejaProducto.ts` + `src/components/erp/vender/BandejaProducto.tsx`: en productos multi-sabor (`Golosina Señorial Q1`), el estado se indexa por clave compuesta `(presentacionId, varianteId)` para mezclar presentaciones y sabores sin sobrescribir ni perder stock, más botón 1-clic **`Pasar todo a …`** (`cambiarPresBandeja`) por si eligió mal la presentación antes de confirmar. Bloquea `Enter` vacío para no agregar el primer sabor por accidente.
+     - `src/components/erp/vender/TarjetaSabor.tsx`: mantiene un único `<input key="cantidad">` montado siempre (sin perder el foco al cambiar de `0` a `N` para que `Tab` avance al siguiente sabor y `Enter` agregue de una vez), `↑/↓` para ajustar ±1 y toque en la tarjeta = `+1` para táctil.
+     - `src/components/erp/vender/BuscadorSabores.tsx` *(nuevo)* y `src/components/erp/vender/BuscadorVenta.tsx`: buscadores ampliados (`h-11` / `h-[52px]`, ancho completo y borde de alto contraste `ring-fuerte/25`) para localizarlos de inmediato en modo oscuro; `Enter` en el filtro salta directo al primer sabor.
+   - **Cambio masivo de presentación y eliminación en 1 clic en el ticket:**
+     - `src/lib/ticketMadre.ts` (`cambiarPiezas`) + `src/hooks/useTicketMadre.ts` (`cambiarTodas`) + `src/components/erp/vender/LineaMadre.tsx`: botón de basura en la cabecera de todo producto madre (1 sabor o 16 sabores) para borrarlo en 1 clic, y selector de presentación clicable en toda fila (`12 × Unidad ⌄` / `Fardo ⌄`) con **`Pasar todas (N) a …`** y **`Quitar línea`**.
+   - **Promociones discretas (`F6`) y armado de combos alineado al POS:**
+     - `src/components/erp/vender/CombosDisponibles.tsx`: botón compacto `Promos (N) [F6]` junto al buscador que abre una **ventana emergente amplia (`Hoja amplia`)** con tarjetas de 2–3 columnas, buscador opcional y estado en vivo, dejando limpia la pantalla principal.
+     - `src/components/erp/vender/HojaVenderCombo.tsx` + `src/components/erp/vender/BandejaCombo.tsx` *(nuevo)*: buscador amplio de sabores de alto contraste, bandeja viva con los sabores elegidos en `Pagadas` y `Regalo` (chips removibles y `Limpiar`) y total estimado en `Q` antes de agregar.
+   - **Mini-Resumen agrupado por producto madre + Hoja de Resumen ampliada (`F7`):**
+     - `src/lib/resumenVenta.ts`, `src/components/erp/vender/MiniResumenVenta.tsx`, `src/components/erp/vender/HojaResumenVenta.tsx`, `src/components/erp/vender/PanelTotal.tsx`, `src/components/erp/vender/PantallaVender.tsx`, `src/hooks/useAtajosVenta.ts`:
+       - Agrupa por producto madre y presentación (`12 u · Golosina Señorial Q1` con cada sabor indentado en su línea y subtotal a la derecha, ej. `5 Chich Pic 9g`, `4 Chich BBQ 9g`, `3 Mix Chich 16g` · `Q12.00`), y muestra `1 producto · 12 u` en el contador.
+       - Apartado compacto plegable debajo de `Total` + `Cobrar F9` con botón `Copiar` (WhatsApp) y `F7` para ampliar con casillas de chequeo locales.
+   - **Protecciones para cajero nuevo:**
+     - `src/lib/entradaVenta.ts` y `src/components/erp/vender/BuscadorVenta.tsx`: `extraerCantidad` soporta tanto prefijo (`5 coca`, `5x bom`) como sufijo (`coca 5`, `bom bom 3`), protegiendo decimales (`coca 2.5`), unidades (`14g`, `q1`) y códigos de barras; en `BuscadorVenta` tanto **`Tab`** como **`↓`** bajan el selector visible (`ring-2 ring-fuerte`) al primer resultado sin saltar a `Promos`, y **`Enter`** abre el ítem al instante.
+     - `src/components/erp/caja/turno/HojaAbrirCaja.tsx`: conectado `onEnviar` a `<Hoja>` para avanzar y abrir caja con `Enter`.
+     - `src/components/erp/vender/HojaCobro.tsx`: doble confirmación cuando el campo está vacío (1.º `Enter` selecciona Pago exacto y enfoca `Confirmar`; 2.º `Enter` cobra) para evitar cobros fantasmas accidentales.
+     - `src/components/erp/vender/LineaMadre.tsx`: apariencia clara de selector en presentación (borde + chevron) y `tabIndex={-1}` en controles directos.
+
+---
+
+## 3. Fase 4 — Parte D: Tarjeta, Transferencia, Pago Mixto y Cliente por NIT (`F8`)
+
+Sin SQL nuevo (usa `confirm_sale`, `money_accounts` y `customers` ya existentes en Supabase):
+
+- **Servicios y tipos:**
+  - `src/types/ventas.ts` y `src/types/supabaseErp.ts`: nuevos tipos `ClienteVenta`, `CustomerRow`, `CustomerInsert` y tabla `customers` en `DatabaseErp`.
+  - `src/services/erp/clienteService.ts` *(nuevo)*: `buscarClientesVenta(companyId, consulta)` (por NIT o nombre, activos) y `crearClienteRapido(companyId, datos)` (maneja NIT duplicado `23505`).
+- **Lógica pura (probada sin React):**
+  - `src/lib/clientesVenta.ts` *(nuevo)*: `limpiarNitCliente`, `validarClienteRapido` (Zod), `borradorDesdeBusqueda`, `etiquetaCliente`.
+  - `src/lib/pagosVenta.ts` *(nuevo)*: `evaluarCobroSimple`, `evaluarCobroMixto` y `faltanteMixtoPara` — calcula todo en centavos, exige cuenta bancaria en tarjeta/transferencia (nunca cajón), bloquea exceso en pagos no efectivo (solo efectivo da vuelto) y descuenta el vuelto para que `payments.amount` sume exactamente `expected_total`.
+  - `src/lib/cobroTicket.ts`: nueva función `armarVenta(turnoId, ticket, pagos, clienteId?, listaPrecioId?)` (mantiene `ventaEnEfectivo`).
+- **Hooks:**
+  - `src/hooks/useBancosVenta.ts` *(nuevo)*: carga cuentas bancarias activas desde `pagoService.listarCuentas`.
+  - `src/hooks/useClientesVenta.ts` *(nuevo)*: búsqueda con debounce y alta rápida de clientes.
+  - `src/hooks/useCobroVenta.ts`, `src/hooks/useVender.ts`, `src/hooks/useAtajosVenta.ts`: atajo **`F8`** para cliente, `cliente` seleccionado (vuelve a Consumidor final al terminar la venta) y cobro con `PagoVentaPayload[]`.
+- **Interfaz en `/vender`:**
+  - `src/components/erp/vender/BarraClienteVenta.tsx` *(nuevo)*: barra prominente arriba del buscador (claro y oscuro) con estado del cliente (`Sin asignar`, `Consumidor final ✓` o `Nombre · NIT …`), botón **`Elegir cliente · F8`** y acceso directo **`+ NIT`**.
+  - `src/components/erp/vender/HojaClienteVenta.tsx` *(nuevo)*: modal `F8` y **solicitud automática una sola vez al agregar el 1.er producto** (si todavía no se definió cliente en la venta). `Enter` vacío confirma `Consumidor final (CF)` al instante; `Enter` con 1 coincidencia lo selecciona; `Enter` sin coincidencias abre el alta rápida prellenada.
+  - `src/components/erp/vender/PanelTotal.tsx` y `PantallaVender.tsx`: conecta `BarraClienteVenta`, el disparo único de cliente en el 1.er ítem y el reinicio de `clienteConfirmado` al iniciar nueva venta.
+  - `src/components/erp/vender/HojaCobro.tsx`, `CobroEfectivo.tsx`, `CobroBanco.tsx`, `CobroMixto.tsx` *(nuevos)*: pestañas **Efectivo · Tarjeta · Transferencia · Mixto**, aviso con enlace a `/caja/cuentas` si no hay banco registrado, botón `Resto Q…` por fila en mixto y resumen de formas de pago + cliente en `Cobro listo`.
+
+---
+
+## 4. Fase 4 — Parte E: Cierre de caja a ciegas, cuadre y movimientos de efectivo (`/caja`)
+
+Sin SQL nuevo (usa `register_cash_movement`, `close_cash_session` y `review_cash_session` de SQL 10 y 31):
+
+- `src/lib/movimientoCaja.ts` *(nuevo)*: validación de movimientos de efectivo del turno (`retiro_boveda`, `salida`, `entrada`, rechazo de coma decimal y motivo obligatorio) y presentación de diferencia (`Cuadra exacto` en menta; `Faltan Q…` / `Sobran Q…` en dorado).
+- `src/hooks/useCaja.ts`: extendido con `moverEfectivo` (con clave de idempotencia por intento), `cerrar` y `cuadrar`, manteniendo `abrir` intacto.
+- `src/components/erp/caja/turno/HojaMovimientoCaja.tsx` *(nuevo)*: ventana de ancho medio (`tamano="medio"`) **Gestión de efectivo** (Retiro a bóveda, Egreso de efectivo, Ingreso de efectivo).
+- `src/components/erp/caja/turno/HojaCerrarCaja.tsx` *(nuevo)*: ventana amplia en 3 pasos — 1) conteo a ciegas por denominaciones sin moneda de Q0.01, 2) confirmación contable del total, 3) resultado con esperado, contado y diferencia.
+- `src/lib/conteoCaja.ts`, `src/components/ui/Hoja.tsx`, `src/components/erp/caja/turno/ContadorBilletes.tsx`, `TarjetaDenominacion.tsx`, `HojaAbrirCaja.tsx`, `HojaCerrarCaja.tsx`: **Q1** pasó a la sección **Monedas** (6 billetes Q200–Q5 en 3×2 + 5 monedas Q1–Q0.05); `<Hoja>` incorpora `tamano="medio"` (`md:max-w-2xl`) para el conteo compacto en PC/tablet/celular y `tamano="normal"` (`md:max-w-lg`) para la confirmación contable; tarjetas de denominación adaptadas a la paleta neutra Apple/Vercel.
+- `src/components/erp/caja/turno/PanelCuentasCaja.tsx` *(nuevo)*, `ListaCuentas.tsx`, `TarjetaCuenta.tsx`, `ResumenTurno.tsx`, `AsistenteMovimiento.tsx`, `PasosMovimiento.tsx`, `lib/movimientosDinero.ts`, `PantallaCaja.tsx` y `src/app/(erp)/caja/page.tsx`: módulo `/caja` unificado con pestañas superiores (**Turno actual** · **Turnos y arqueos** · **Cuentas y bancos** solo para roles autorizados), comprobante final de movimiento alineado a la izquierda por prioridad (monto, origen/destino y nuevo saldo) y lenguaje formal en toda el área de Caja y Cuentas.
+
+### 4.1 Pruebas de estrés y correcciones aplicadas (6 de diciembre de 2026)
+
+Se ejecutó una batería adversaria (`stress_test_fase4.cjs`, **21/21 pruebas aprobadas**), `npm run lint` (0 errores, 0 advertencias) y `npx tsc --noEmit` (0 errores), corrigiendo **5 fallos reales** detectados al intentar quebrar el flujo:
+
+1. **Carrera con `Enter` rápido en cliente por NIT (`useClientesVenta.ts`, `HojaClienteVenta.tsx`):** `useClientesVenta` aplica 250 ms de debounce; si el cajero tecleaba un NIT nuevo y presionaba `Enter` antes de 250 ms, `alEnterCampo` leía `lista` de la consulta previa y podía asignar el cliente equivocado. Ahora rastrea `consultaCargada`, marca `buscando` de inmediato y ejecuta `buscarAhora(q)` antes de resolver `Enter`.
+2. **Carrera al cargar bancos en Pago Mixto (`HojaCobro.tsx`):** `mixtas` iniciaba con `cuentaId: ''` si `useBancosVenta` resolvía después de montar el modal. Se deriva `mixtasEfectivas` (`conBancoActivo`) usando `cuentaActiva` para validar y mostrar de inmediato la cuenta bancaria en filas de tarjeta/transferencia.
+3. **Descarte silencioso de sabores en cambio masivo de presentación (`bandejaProducto.ts`, `HojaProducto.tsx`):** al pulsar «Pasar todo a [presentación]», los sabores sin existencia suficiente para el nuevo factor desaparecían sin aviso. Ahora `cambiarPresBandeja` retorna `{ bandeja, ajustados }` y `HojaMultiSabor` muestra un aviso dorado indicando los sabores ajustados o quitados.
+4. **Código numérico con espacios en buscador (`entradaVenta.ts`):** `extraerCantidad('123 456')` interpretaba `123` como cantidad de `'456'` por no exigir letras ni multiplicador en el prefijo. Ahora exige letras en la consulta o multiplicador explícito (`'5x 7406234'`).
+5. **Consistencia visual y formal en `/caja` (`ListaVentasTurno.tsx`):** actualizado el estado vacío («Aún no hay ventas registradas en este turno.») y botón (`bg-fuerte text-fuerte-ink`, «Ir a punto de venta»).
+
+### 4.2 Fase 4 — Parte F: Anulación de venta y ticket térmico 80 mm (6 de diciembre de 2026)
+
+Sin SQL nuevo (usa `void_sale` de SQL 10 y lectura de `sales`, `sale_lines`, `sale_line_components`, `payments` y `payment_allocations`):
+
+- **Lógica pura y tipos (`src/lib/ticketImpresion.ts`, `src/lib/constants.ts`, `src/lib/erpErrores.ts`, `src/types/ventas.ts`, `supabaseErp.ts`):** permiso `ANULAN_VENTAS` (Dueño o Gerente), validación de motivo (`validarMotivoAnulacionVenta`), `armarTicketDesdeCobro` (efectivo recibido exacto incluso en cobro mixto) y `armarTicketDesdeDetalle` (fusiona sabores por bodega, etiqueta «Regalo de promoción» y conserva pagos anulados en comprobantes anulados).
+- **Servicio y hooks (`src/services/erp/ticketService.ts`, `src/hooks/useTicketVenta.ts`, `useCaja.ts`):** `cargarTicketVenta` arma la vista previa para reimpresión sin que los componentes toquen Supabase; `useCaja` expone `anular`.
+- **Impresión térmica 80 mm (`src/styles/globals.css`, `src/components/erp/vender/Ticket80mm.tsx`, `CobroListo.tsx`, `HojaCobro.tsx`, `PantallaVender.tsx`, `vender/page.tsx`):** `@page ticket80` con papel blanco/tinta negra forzado incluso en modo oscuro, botón **Imprimir ticket** en «Cobro listo» con snapshot inmutable y bandas de `REIMPRESIÓN` y `VENTA ANULADA`.
+- **Anular y reimprimir desde `/caja` (`HojaAnularVenta.tsx`, `HojaTicketVenta.tsx`, `ListaVentasTurno.tsx`, `ModalesCaja.tsx`, `PantallaCaja.tsx`, `caja/page.tsx`):** botones **Ticket** y **Anular** por venta del turno abierto, confirmaciones claras sin perder el motivo escrito ante errores de límite/permiso y estado de carga/error/reintento.
+- **Pruebas Parte F (`stress_test_parte_f.cjs`):** 7/7 pruebas adversarias aprobadas + 21/21 de regresión (`stress_test_fase4.cjs`), `npm run lint` y `npx tsc --noEmit` en verde. Además se ajustó `armarTicketDesdeCobro` (`detallePrecioTicket`) para mostrar únicamente presentaciones vendidas sin unidades base (`5 Bandeja · Coca Jumbo`, `Q110.00 c/bandeja`).
+
+### 4.3 Entrega 1A: Registro histórico de ventas e historial de arqueos aprobados (6 de diciembre de 2026)
+
+Sin SQL nuevo (usa `sales`, `sale_lines`, `sale_line_components`, `payments`, `payment_allocations`, `cash_sessions`, `cash_counts` y `cash_movements` existentes):
+
+- **Tipos, lógica pura y servicio (`src/types/historialCaja.ts`, `src/lib/historialCaja.ts`, `src/services/erp/historialCajaService.ts`, `src/lib/constants.ts`, `src/types/ventas.ts`, `src/types/supabaseErp.ts`):** filtros por período GT (`Hoy`, `7 días`, `Mes`, `Todas`), estado (`Confirmadas`, `Anuladas`), búsqueda insensible a tildes por número `V-…`/cliente/NIT/forma de pago, resumen en centavos enteros y lectura exclusiva de arqueos aprobados (`status = 'cuadrada'`, protegiendo el cierre a ciegas).
+- **Hooks y vistas en `/caja` (`src/hooks/useHistorialVentas.ts`, `useHistorialTurnos.ts`, `PanelVentasCaja.tsx`, `HojaDetalleVenta.tsx`, `PanelArqueosCaja.tsx`, `HojaDetalleTurno.tsx`, `ModalesCaja.tsx`, `PantallaCaja.tsx`):** pestaña permanente **Registro de ventas** (KPIs, detalle completo, reimpresión 80 mm y anulación si pertenece al turno abierto) y sección **Historial de arqueos aprobados** dentro de **Turnos y arqueos** (desglose de billetes y monedas, movimientos de efectivo y ventas de la jornada).
+- **Pruebas (`stress_test_historial.cjs`):** 6/6 pruebas adversarias aprobadas + regresión 7/7 Parte F y 21/21 Fase 4, `npm run lint` (0 warnings/errors) y `npx tsc --noEmit` (0 errores).
+
+---
+
+## 5. Bugs críticos y simplificaciones en Compras, Inventario, Cuentas, Catálogo y Reportes
+
+| Área | Archivos modificados | Cambio realizado |
+|---|---|---|
+| **Impresión de reportes** | `src/styles/globals.css`, `BarraErp.tsx`, `NavInferiorErp.tsx`, `MarcoErp.tsx` | `@media print` usa `body:has(.zona-impresion)` para que `/reportes-erp` imprima completo en lugar de salir en blanco. |
+| **Coma decimal y cero negativo** | `src/lib/formatCurrency.ts`, `movimientoInventario.ts`, `conteoInventario.ts`, `PasosMovimiento.tsx` | `escribirMonto(texto, anterior)` conserva la coma recién tecleada/pegada (`"88,50"`) para disparar `AVISO_COMA` en vez de devolver `"8,850"`; `formatCurrency(-0.001)` devuelve `"Q0.00"`; inventario/conteo ya no convierten `"2,5"` en `"25"`. |
+| **Precios/costos Q0.00** | `src/lib/precios.ts`, `productoSchema.ts`, `recepcion.ts` | Bloquean precio `Q0.00` en escalas/productos y costo `Q0.00` en líneas pagadas de recepción; `productoSchema` desactiva `controlaVencimiento` en servicios y rechaza `Infinity`/comas. |
+| **Pedidos y sabores** | `src/lib/pedidos.ts`, `mensajePedido.ts`, `recepcionPedido.ts`, `recepcion.ts`, `types/compras.ts` | Permite pedir varios sabores de la misma presentación; WhatsApp incluye el sabor (`nombreConSabor`); `lineaDelPedido` valida `varianteId` (evita `LINEA_PEDIDO_INVALIDA`). |
+| **Recepción de compras** | `src/hooks/useRecepcion.ts` | Preselecciona ubicación automáticamente si solo existe 1; reinicia `costosOk` si cambia algún costo después de confirmarlo. |
+| **Proveedores y Facturas** | `src/lib/proveedores.ts`, `comprasRegistradas.ts`, `FilaFactura.tsx`, `TablaCompras.tsx` | `limpiarNit` acepta `"C/F"`; error en español en `diasCredito`; `saldoDe` redondeado a centavos; corregido `"Recibo Recibo 101"`; buscador funciona en pestaña **Anuladas**. |
+| **Cuentas de dinero** | `src/lib/cuentasDinero.ts`, `ListaCuentas.tsx`, `TarjetaCuenta.tsx` | `ultimos4` solo se valida en cuentas bancarias; permite archivar «Efectivo aparte» (protege «Cajón»); retorno corregido a `← Caja`. |
+| **Catálogo, Etiquetas y Kardex** | `ColaEtiquetas.tsx`, `ListasPrecios.tsx`, `routes.ts`, `KardexProducto.tsx`, `movimiento/page.tsx`, `useMovimientoInventario.ts` | Backspace limpio en cantidad de etiquetas; «Nueva lista» visible sin pulsar Editar; `Ajuste/Merma/Traslado` desde Kardex pre-carga `?producto=` automáticamente. |
+
+---
+
+## 6. Pendientes conocidos para retomar (no tocados en esta sesión)
+
+1. **SQL en Supabase (pendiente de redactar/correr):**
+   - Escala por producto madre en `confirm_sale` (evitar falso `REQUIERE_AUTORIZACION: descuento` al mezclar sabores en presentación cerrada).
+   - Devolver `tax_regime` en `25_reporte_contador.sql` para no pintar «Sin IVA · Corregir» en Pequeño Contribuyente.
+   - Alinear `app.is_company_owner` en `33_combos.sql` (hoy revisa solo `user_profiles.is_owner`).
+   - Revisar RLS de `cash_sessions` / `payments` y `turno.total` para cierre a ciegas estricto.
+2. **Operación POS/Caja acordada post-Parte F:**
+   - **Hecho (Entrega 1A):** historial de turnos aprobados (`cuadrada`) y registro histórico de ventas/reimpresión en `/caja`.
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias con alertas de Gmail.
+3. **Pruebas y datos:** probar visualmente en `localhost:3000` (claro y oscuro, PC y celular) y registrar la factura de prueba de Señorial en Compras registradas.
+
+---
+
+## 7. Arreglos visuales (tareas de Claude)
+
+Cambios realizados siguiendo `docs/ANTIGRAVITY_TAREAS.md` y `AGENTS.md`, sin modificar `src/hooks/`, `src/services/`, `supabase/` ni lógica en `src/lib/`, y sin confirmar en git:
+
+1. **Grupo 1 — `/compras` en PC (`src/components/erp/compras/ListaCompras.tsx`):**
+   - La grilla de dos columnas pasa a `xl:grid-cols-[minmax(0,1fr)_20rem]` (con `min-w-0` en el contenedor de la tabla) y la tabla usa columnas proporcionadas desde `md:` con `tabular whitespace-nowrap` en totales y `whitespace-nowrap` en fecha para evitar traslapes a 1024 px.
+2. **Grupo 2 — Botones de al menos 44 px en celular y separación de `Anular`:**
+   - Altura mínima `min-h-11` / `h-11` (`44 px`) en móvil (conservando tamaño compacto en `md:`/`lg:`) en: `Button.tsx` (variante `md`), `Segmentado.tsx` (`whitespace-nowrap` sin salto a 2 líneas), `CabeceraPantalla.tsx` (`ACCION_CABECERA` / `Ir a vender`), `ModoEdicion.tsx` (`Editar` / `Terminar`), `PreciosProducto.tsx` (pestañas de listas y `Listas de precios`), `CodigosProducto.tsx` (`Agregar`, `Generar interno` e `Imprimir etiquetas`), `FiltrosProductos.tsx` (`Chip`), `MarcoErp.tsx` (`Salir` móvil), `BarraErp.tsx` (`Salir`), `BarraPestanasCaja.tsx`, `PanelVentasCaja.tsx`, `PanelArqueosCaja.tsx`, `ListaVentasTurno.tsx`, `ListaVentasHistorial.tsx`, `BarraClienteVenta.tsx`, `FichaProducto.tsx` (`← Productos`), `CostoProducto.tsx` (`Ver movimientos (Kardex)`), `FiltrosInventario.tsx`, `SelectorVista.tsx`, `GruposCategoria.tsx`, `FilaProducto.tsx`, `TarjetaProducto.tsx` y `PantallaVender.tsx` (`Ir a abrir la caja`).
+   - En `ListaVentasTurno.tsx` y `ListaVentasHistorial.tsx`, el botón `Anular` queda separado de `Ticket` (`ml-1.5`) con estilo dorado suave (`bg-gold-soft text-gold-ink ring-1 ring-gold-dark/25`) en lugar de rojo agresivo.
+3. **Grupo 3 — Fechas, nombres cortados, filtros y `ResumenTurno`:**
+   - Fechas y horas sin cortes en `ListaVentasTurno.tsx`, `ListaVentasHistorial.tsx`, `PanelArqueosCaja.tsx` (`FilaTurnoAprobado` apila en móvil con `sm:flex-row sm:justify-between` para evitar choque entre el badge y los montos) y `TurnosPorCuadrar.tsx` (`whitespace-nowrap`, `xl:grid-cols-2`).
+   - Nombres, presentaciones y filtros legibles sin traslape en `FilaProducto.tsx` (`line-clamp-2` y etiquetas/precios en `flex-wrap`), `ListaProductos.tsx` (grilla adaptable y barra superior `lg:flex-row`), `TarjetaProducto.tsx` (`<dt>`/`<dd>` completos), `FiltrosProductos.tsx` (`md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]`), `SelectorCategoria.tsx` (`min-w-0`) e `Input.tsx` (`min-w-0`).
+   - `CabeceraPantalla.tsx`: eliminado `truncate` en `n.texto` para que el subtítulo («vendido en el turno») no se corte en celular.
+   - `ResumenTurno.tsx`: `md:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))]` para que las tarjetas se repartan sin dejar una fila con una sola tarjeta suelta.
+4. **Grupo 4 — `LibroCompras.tsx` (`src/components/erp/reportes/LibroCompras.tsx`):**
+   - Muestra tarjetas en celular (`< md`, manteniendo `print:block` en tabla), aviso explícito `Deslizá de lado para ver Base, IVA y Total →` más gradiente lateral visible (`w-12 bg-gradient-to-l from-track/90 via-surface/75 to-transparent`) en tablet (`md:` a `< lg`) y las 8 columnas completas (incluido IVA) dentro del ancho en PC (`lg:min-w-0 px-2 text-xs xl:px-3 xl:text-sm`).
+5. **Grupo 5 — Voseo guatemalteco en Caja:**
+   - Actualizados únicamente textos de interfaz (sin tocar lógica) en `PantallaCaja.tsx`, `TurnosPorCuadrar.tsx`, `ListaVentasHistorial.tsx`, `HojaAbrirCaja.tsx`, `HojaCerrarCaja.tsx`, `HojaMovimientoCaja.tsx`, `PasosMovimiento.tsx`, `TarjetaCuenta.tsx`, `src/lib/movimientoCaja.ts`, `src/lib/movimientosDinero.ts` y `src/lib/ticketImpresion.ts`.
+6. **Grupo 6 — División de archivos y detalles menores:**
+   - Divididos `PantallaCaja.tsx` (168 líneas, extrayendo `src/components/erp/caja/turno/BarraPestanasCaja.tsx`, 54 líneas) y `PanelVentasCaja.tsx` (126 líneas, extrayendo `src/components/erp/caja/turno/ListaVentasHistorial.tsx`, 106 líneas).
+   - Distinguidas las etiquetas de filtro en `PanelVentasCaja.tsx`: `"Todo el tiempo"` (período) vs `"Todas las ventas"` (estado).
+   - En `/vender` (`PantallaVender.tsx`, `TicketVenta.tsx`, `BuscadorVenta.tsx`, `PanelTotal.tsx`, `MiniResumenVenta.tsx`, `CombosDisponibles.tsx`, `BandejaCombo.tsx`, `BarraClienteVenta.tsx`): diseño de dos columnas desde `lg:`, placeholder corto (`Escaneá o buscá · F2` con `text-sm xl:text-base`), `min-w-[12rem]` en el bloque del cliente para no truncar `"Consumidor final"` en móvil y textos de celular con tamaño mínimo `text-xs` (`12 px`).
+
+**Verificación realizada:**
+- `npm run lint`: verde (`0` warnings/errors) y `npx tsc --noEmit`: verde (`0` errores) tras la última edición de código.
+- Conteo de líneas verificado en todos los archivos creados o modificados (máximo `199` líneas en `ticketImpresion.ts`; archivos ajustados en la segunda pasada entre `41` y `181` líneas).
+- Inspección visual en vivo (solo lectura, sesión autenticada en `http://localhost:3000`, sin cobrar ni abrir/cerrar caja) a `375x812`, `768x900`, `1024x900` y `1280x900`:
+  - **`/compras`:** sin traslapes en los 4 tamaños; botones `Segmentado` (`Todas (8)`, `Faltan (0)`, `Registradas (8)`), `Salir`, `Recibir mercadería` y accesos `>= 44 px` en `375 px` en una sola línea.
+  - **`/caja`:** sin cortes en «vendido en el turno», fechas ni nombres; `ResumenTurno` en 4 columnas sin huecos en tablet/PC; `Anular` separado de `Ticket` en dorado suave; `Ir a vender`, `Gestión de efectivo`, `Cerrar caja`, pestañas, filtros, `Ticket`, `Anular` y `Ver arqueo` en `44 px` a `375 px`; tarjeta de arqueos aprobados sin choque de badges/montos en `375 px`; voseo consistente.
+  - **`/vender`:** placeholder `"Escaneá o buscá · F2"` completo sin corte en `375`, `768`, `1024` y `1280 px`; `"Consumidor final"` legible sin truncar a `375 px`; botones `>= 44 px` y tipografía móvil `>= 12 px`.
+  - **`/productos` y `/productos/[id]`:** sin traslape entre buscador y selector de categoría en `375`, `768`, `1024` y `1280 px`; franja de filtros a ancho completo en `375 px`; `Editar`, los 6 chips de tipo/archivados y, dentro de la ficha, `← Productos`, `Ver movimientos (Kardex)`, pestañas de lista (`Público · principal`, `Mayorista`) e `Imprimir etiquetas` todos `>= 44 px` en `375 px`.
+  - **`/inventario`:** sin traslapes y todos los controles/chips/vistas `>= 44 px` en `375 px`.
+  - **`/reportes-erp` (`LibroCompras`):** tarjetas sin desborde horizontal en `375 px`; aviso lateral y gradiente derecho visibles en `768 px`; las 8 columnas (incluyendo IVA) completas sin scroll horizontal en `1024` y `1280 px`.
+
+---
+
+## 8. Arreglos visuales — segunda ronda
+
+Cambios de los puntos 8 a 11 de `docs/ANTIGRAVITY_TAREAS.md`, sin tocar `src/hooks/`, `src/services/`, `supabase/`, `escribirMonto(e.target.value, d.monto)`, `autoFocus={tieneMouse()}` ni hacer `git commit`:
+
+- **Punto 8 — Archivar cuentas (`src/components/erp/caja/TarjetaCuenta.tsx`):**
+  - Regresada la condición de la línea 44 a `puedeEditar && c.tipo === 'banco'` para que solo las cuentas bancarias muestren el botón de archivar/recuperar.
+- **Punto 9 — Textos de caja con tono cercano y voseo:**
+  - `src/lib/movimientosDinero.ts`: restaurados los nombres y ayudas cercanos (`Gasto del negocio`, `Retiro del dueño`, `Aporte del dueño`, `Cargos del banco`, `Intereses del banco`, `Pasar a otra cuenta`, `Saldo al empezar`), `TEXTO_GRUPO` (`Sale dinero`, `Entra dinero`, `Otro`) y mensajes de `faltaEnMovimiento` en voseo cercano (sin «concepto», «propietario», «egresar» ni «excede el límite permitido»).
+  - `src/components/erp/caja/movimiento/PasosMovimiento.tsx`: restaurados `Sale dinero` / `Entra dinero` / `Otro` con sus ayudas, `¿Cuánto hay de verdad en…?`, `… queda en`, `¿A qué cuenta pasa?`, `No hay otra cuenta. Agregá una primero.`, `¿En qué fue?`, `Qué pasó` y `Pasa a` (manteniendo `escribirMonto(e.target.value, d.monto)`, pesos tipográficos y `tabular`).
+  - `src/components/erp/caja/TarjetaCuenta.tsx`: restaurado `Saldo según EVI`, `Efectivo de la caja registradora` / `Efectivo aparte` y aviso de saldo negativo.
+  - `src/components/erp/caja/turno/PantallaCaja.tsx`: actualizada la cabecera de comentario a `textos con voseo, como el resto de EVI` y cambiado «Pedile al propietario…» por «Pedile al dueño…».
+  - `src/components/erp/caja/turno/TurnosPorCuadrar.tsx`: cambiado «…el propietario.» por «…el dueño.».
+- **Punto 10 — Aviso de historial cortado:**
+  - `src/components/erp/caja/turno/PanelVentasCaja.tsx`: lee `cortado` y `limite` de `useHistorialVentas` y muestra aviso dorado (`bg-gold-soft text-gold-ink`) debajo de los KPIs cuando `cortado` es `true`.
+  - `src/components/erp/caja/turno/PanelArqueosCaja.tsx`: lee `cortado` y `limite` de `useHistorialTurnos` y muestra aviso dorado en `HistorialAprobados` cuando `cortado` es `true`.
+- **Punto 11 — Accesibilidad de pestañas y controles menores:**
+  - `src/components/erp/caja/turno/BarraPestanasCaja.tsx`: `<nav role="tablist">` cambiado a `<div role="tablist">`, agregados `id` (`tab-caja-*`), `aria-controls` (`panel-caja-*`), `tabIndex` dinámico (`0` / `-1`), `onFocus` y navegación con flechas usando `useFocoConFlechas`.
+  - `src/components/erp/caja/turno/PantallaCaja.tsx`: envuelto `CuerpoPestanas` en `<div role="tabpanel" id={idPanelCaja(pestana)} aria-labelledby={idTabCaja(pestana)}>`.
+  - `src/components/erp/reportes/LibroCompras.tsx`: botón «Sin IVA · Corregir» ajustado a `min-h-11 hover:bg-gold hover:text-carbon md:min-h-8`.
+  - `src/components/erp/vender/PanelTotal.tsx`: botones `Sí` y `No` de «¿Vaciar todo?» subidos a `min-h-11` en móvil (`md:min-h-8`), manteniendo `autoFocus={tieneMouse()}`.
+  - `src/components/erp/vender/BandejaProducto.tsx`: `text-[11px]` subido a `text-xs`.
+
+**Verificación de esta segunda ronda:**
+- `npm run lint`: verde (`0` warnings/errors) tras el último cambio de código.
+- `npx tsc --noEmit`: verde (`0` errores) tras el último cambio de código.
+- Conteo de líneas verificado en los 11 archivos editados (entre `59` y `170` líneas, todos `<= 200`).
+- Revisión en vivo (solo lectura en `http://localhost:3000/caja` a `1280x900` y `375x812`):
+  - Visto en pantalla: `<div role="tablist">` con `tab-caja-*`, `aria-controls`, `role="tabpanel"` con `aria-labelledby`, cambio con flechas `ArrowRight`/`ArrowLeft`, pestaña `Cuentas y bancos` con `Saldo según EVI`, `Efectivo de la caja registradora` y botón `Archivar` solo en cuenta bancaria, y paso 1 de `Movimiento` con `Sale dinero`, `Entra dinero`, `Otro` (cerrado con `Esc` sin enviar).
+  - No lo vi en pantalla: los avisos dorados de `cortado` (la empresa de prueba tiene 17 ventas y 2 arqueos aprobados, por debajo de los límites `150` y `60`), los botones `Sí`/`No` de «¿Vaciar todo?» en `PanelTotal.tsx`, el botón «Sin IVA · Corregir» en `LibroCompras.tsx` y el texto `text-xs` de `BandejaProducto.tsx`.
+
+---
+
+## 9. Diseño y celular — tercera ronda
+
+Cambios de los puntos 12 a 15 de `docs/ANTIGRAVITY_TAREAS.md` (diseño y responsivo en celular/PC, sin tocar `src/hooks/`, `src/services/`, `src/lib/`, `src/app/api/`, `src/types/`, `supabase/` ni hacer `git commit`).
+
+### Punto 12 — Montos y números en Outfit `tabular` (sin `font-mono`)
+
+Se reemplazó `font-mono` por Outfit con `tabular` en montos, contadores, números de comprobante, campos numéricos y atajos de teclado en **24 componentes** (`AsistenteMovimiento.tsx`, `BarraPestanasCaja.tsx`, `HojaAnularVenta.tsx`, `HojaCerrarCaja.tsx`, `HojaDetalleTurno.tsx`, `HojaDetalleVenta.tsx`, `ListaVentasHistorial.tsx`, `TarjetaDenominacion.tsx`, `TurnosPorCuadrar.tsx`, `SaboresProducto.tsx` [subido de `text-[10px]` a `text-xs`], `LibroCompras.tsx`, `BandejaProducto.tsx`, `BarraClienteVenta.tsx`, `BuscadorVenta.tsx`, `CobroListo.tsx`, `CobroMixto.tsx`, `CombosDisponibles.tsx`, `HojaResumenVenta.tsx`, `HojaVenderCombo.tsx`, `MiniResumenVenta.tsx`, `PanelTotal.tsx`, `PasoCantidadUnica.tsx`, `PasoPresentacion.tsx` [subido de `text-[11px]` a `text-xs`] y `TarjetaSabor.tsx`).
+
+**Excepciones conservadas en `font-mono` (verificadas con `git grep -n font-mono -- src`):**
+- `src/app/layout.tsx` (definición de `--font-mono`).
+- Ticket térmico 80 mm: `Ticket80mm.tsx`.
+- PINs del personal: `CampoPin.tsx`, `HojaAgregarMiembro.tsx`, `HojaCambiarPin.tsx`.
+- Códigos de barras y etiquetas: `ColaEtiquetas.tsx`, `ElegirProductos.tsx`, `Etiqueta.tsx`, `CodigosProducto.tsx`.
+- NITs (lectura dígito por dígito): `PanelInicio.tsx`, `HojaDetalleVenta.tsx`, `LibroCompras.tsx`, `BarraClienteVenta.tsx`, `HojaClienteVenta.tsx`.
+
+### Punto 13 — Scroll único y pie fijo en `Hoja`
+
+Se eliminó el scroll doble (`overflow-y-auto` con `max-h-*`) dentro de las hojas para conservar un único scroll del panel `Hoja`, se fijó el pie de acciones abajo (`sticky -bottom-6`) y se unificaron los subtítulos de sección de `HojaDetalleTurno.tsx` a `text-xs font-medium uppercase tracking-wide text-muted` y textos mínimos a `text-xs`:
+
+- `HojaDetalleTurno.tsx` (cuerpo con scroll único, pie fijo con `Cerrar`, títulos homogéneos, filas de venta con `flex-wrap` y botón `Ticket` `>= 44 px` en celular).
+- `HojaDetalleVenta.tsx` (lista de líneas sin `max-h-52 overflow-y-auto`, textos `text-xs`, pie fijo).
+- `HojaTicketVenta.tsx` (vista previa 80 mm sin `max-h-[54dvh] overflow-y-auto`, pie fijo).
+- `HojaResumenVenta.tsx`, `HojaClienteVenta.tsx`, `CombosDisponibles.tsx`, `HojaProducto.tsx`, `HojaVenderCombo.tsx` (`200` líneas), `BandejaProducto.tsx` y `BandejaCombo.tsx`.
+- `HojaAgregarMiembro.tsx` y `HojaPermisosExtra.tsx` (pie fijo para ver `Cancelar`/`Agregar` y `Listo` en `375 px` sin desplazarse hasta el final).
+
+### Punto 14 — Barrido en celular (`375 px`) y tablet (`768 px`)
+
+| Pantalla / hoja | Qué se perdía o fallaba | Archivo | Cómo quedó |
+|---|---|---|---|
+| `/caja` → Registro de ventas (`375` / `1280 px`) | Placeholder del buscador cortado (`…NIT o f`) | `src/components/erp/caja/turno/PanelVentasCaja.tsx` | Placeholder acortado a `«Número V-…, cliente, NIT o pago»`, visible completo en `375` y `1280 px` |
+| `/caja` → Registro de ventas (`375 px`) | Nombre del cliente truncado (`Con…`) junto a botones | `src/components/erp/caja/turno/ListaVentasHistorial.tsx` | Tarjetas apiladas en móvil (`flex-col sm:flex-row`) y sin `truncate` para mostrar `Consumidor final (CF) · Efectivo` completo |
+| `/caja` → Detalle de arqueo (`375 px`) | Montos en `font-mono`, scroll doble, textos `< 12 px` y `Ticket` de `28 px` | `src/components/erp/caja/turno/HojaDetalleTurno.tsx` | Outfit `tabular`, un solo scroll, pie `Cerrar` fijo, filas sin aprietos y `Ticket` de `>= 44 px` en celular |
+| `/caja` → Cuentas y bancos (`375 px`) | Botones `Movimiento` y de archivar cuenta en `36 px` | `src/components/erp/caja/TarjetaCuenta.tsx` | Alturas `min-h-11` / `size-11` (`44 px`) en celular (`md:h-9` / `md:size-9` en PC) |
+| `/miembros` → Agregar y Permisos (`375 px`) | Botones `Cancelar`/`Agregar` y `Listo` quedaban fuera de pantalla debajo de roles/permisos | `src/components/erp/miembros/HojaAgregarMiembro.tsx`, `HojaPermisosExtra.tsx` | Pie de acciones fijo abajo en ambos modales (`sticky -bottom-6`), siempre visible en `375 px` |
+| `/miembros` (`375 px`) | Botones `Quitar`/`Reactivar` y confirmación `Sí`/`No` en `36 px` | `src/components/erp/miembros/TarjetaMiembro.tsx` | Subidos a `min-h-11` (`44 px`) en celular (`md:min-h-9` en PC) |
+| `/productos/nuevo` (`375 px`) | `Cancelar`, `Atrás` y `Seguir a presentaciones` en `40 px` con salto apretado a 2 líneas | `src/components/erp/BarraAccionesPaso.tsx`, `src/components/erp/productos/AsistenteProducto.tsx` | Botones de `44 px` (`51 px` al envolver texto largo cómodamente con `py-2 leading-tight`) |
+| `/compras/facturas` (`375 px`) | Botones `Anular` y `Pagar` en `40 px` | `src/components/erp/compras/FilaFactura.tsx` | Subidos a `min-h-11` (`44 px`) en celular |
+| `/compras/recibir` y `/compras/facturas/nueva` (`375 px`) | Botones `Cancelar` / `Atrás` / `Seguir` en `40 px` | `src/components/erp/CancelarConAviso.tsx`, `ElegirRecepcion.tsx`, `RegistrarCompra.tsx` | Subidos a `min-h-11` (`44 px`) en celular |
+
+### Punto 15 — Pruebas y capturas (`docs/capturas/ronda3/`)
+
+1. **Capturas antes/después guardadas en `docs/capturas/ronda3/`:**
+   - `caja-detalle-arqueo-375-antes.png` / `caja-detalle-arqueo-375-despues.png`
+   - `caja-detalle-arqueo-1280-antes.png` / `caja-detalle-arqueo-1280-despues.png`
+   - `caja-registro-ventas-375-antes.png` / `caja-registro-ventas-375-despues.png`
+   - `miembros-agregar-375-antes.png` / `miembros-agregar-375-despues.png`
+   - `compras-facturas-375-antes.png` / `compras-facturas-375-despues.png`
+   - `productos-nuevo-375-antes.png` / `productos-nuevo-375-despues.png`
+   - Modo oscuro (`1280x900`, activado vía `/inicio` → `UserMenu`): `caja-detalle-arqueo-oscuro.png`, `caja-detalle-venta-oscuro.png`, `miembros-agregar-oscuro.png`.
+2. **Sin scroll horizontal a `375x812` (`scrollWidth <= innerWidth` = `true`):** verificado sin desborde (`0 px`) en `/panel`, `/vender`, `/caja` (4 pestañas), `/productos`, `/productos/nuevo`, `/inventario`, `/compras`, `/compras/facturas`, `/compras/facturas/nueva`, `/compras/recibir`, `/miembros` y `/reportes-erp`.
+3. **Teclado en PC (`1280x900`):** verificado `Tab` contenido dentro del diálogo y cierre con `Esc` en `HojaDetalleTurno`, `HojaDetalleVenta`, `HojaTicketVenta` (ya cierra con `Esc`), `HojaAgregarMiembro` y `HojaPermisosExtra`.
+4. **Modo oscuro:** verificado en `HojaDetalleTurno` (`Detalle de arqueo aprobado`), `HojaDetalleVenta` (`Detalle V-000021`) y `HojaAgregarMiembro` (`Agregar al equipo`); buen contraste de títulos, montos tabulares, etiquetas menta/doradas y pies fijos.
+5. **Checks técnicos:** `npm run lint` (0 errores/warnings en archivos tocados; solo aviso preexistente en `LoginForm.tsx`) y `npx tsc --noEmit` (0 errores) en verde tras la última edición de código; todos los archivos modificados `<= 200` líneas (`HojaVenderCombo.tsx`: `200`).
+
+### Pendientes para Claude
+
+- **Selector de tema oscuro dentro del ERP:** hoy `MenuTema.tsx` solo está montado en `UserMenu.tsx` (`/inicio`), no en `BarraErp` / `MarcoErp` dentro de las rutas `/panel`, `/caja`, `/vender`, etc.
+- **Ruta `/compras/nueva`:** da `404` si alguien entra manual (el flujo real usa `/compras/facturas/nueva`). Evaluar redirect o alias si se quiere soportar.
+- **Error de consola en dev sobre `MAX_DIAS_CREDITO` (`./src/lib/constants.ts:89`):** observado durante el barrido en desarrollo (`MAX_DIAS_CREDITO` en cliente/bundle); queda fuera de esta ronda visual.
+
+### No lo vi en pantalla
+
+- Las hojas de `/vender` cuando la caja está abierta (`HojaProducto`, `HojaVenderCombo`, `HojaResumenVenta`, `HojaClienteVenta`, `CobroMixto`, `CobroListo`, `CombosDisponibles`, `BandejaProducto`, `BandejaCombo`), `HojaAnularVenta` y `HojaCerrarCaja`, porque las pruebas fueron de solo lectura con la caja cerrada: **no lo vi en pantalla**. Tampoco vi en pantalla `HojaTicketVenta`, `HojaPermisosExtra` ni las hojas de `/vender` en modo oscuro.

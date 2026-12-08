@@ -13,37 +13,42 @@
  *            función y no una constante): compartirlo mezclaría las
  *            sesiones de dos usuarios distintos.
  *
- * DEPENDE DE: lib/supabaseEnv.ts, types/supabase.ts, next/headers
- * USADO EN:   (todavía ninguno — lo usarán auth y las rutas protegidas)
+ * DEPENDE DE: lib/supabaseEnv.ts, types/supabase.ts, types/supabaseErp.ts, next/headers
+ * USADO EN:   app/auth/confirm/route.ts, app/api/erp/personal/route.ts
  * ---------------------------------------------------------------
  */
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieMethodsServer } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/supabase';
+import type { ErpDatabase } from '@/types/supabaseErp';
 import { supabaseAnonKey, supabaseUrl } from './supabaseEnv';
 
-export function createSupabaseServerClient() {
+function cookiesDeLaPeticion(): CookieMethodsServer {
   const cookieStore = cookies();
-
-  return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        // Un Server Component no puede escribir cookies: Next.js lanza
-        // error. Se ignora a propósito porque el middleware de auth
-        // (pendiente) será quien refresque la sesión en cada petición.
-        try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
-        } catch {
-          // Llamado desde un Server Component: no hay nada que hacer.
-        }
-      },
+  return {
+    getAll() {
+      return cookieStore.getAll();
     },
-  });
+    setAll(cookiesToSet) {
+      // Un Server Component no puede escribir cookies: Next.js lanza
+      // error. Se ignora a propósito porque el middleware de auth
+      // refresca la sesión en cada petición.
+      try {
+        cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+      } catch {
+        // Llamado desde un Server Component: no hay nada que hacer.
+      }
+    },
+  };
+}
+
+export function createSupabaseServerClient() {
+  return createServerClient<Database>(supabaseUrl, supabaseAnonKey, { cookies: cookiesDeLaPeticion() });
+}
+
+// Mismo cliente con los tipos del ERP (ver lib/supabaseErp.ts).
+export function createSupabaseServerErpClient() {
+  return createServerClient<ErpDatabase>(supabaseUrl, supabaseAnonKey, { cookies: cookiesDeLaPeticion() });
 }
 
 export type ServerSupabaseClient = ReturnType<typeof createSupabaseServerClient>;

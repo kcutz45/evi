@@ -29,10 +29,11 @@ async function cargarKardex(companyId: string, productoId: string): Promise<Dato
   const producto = inv.productos.find((p) => p.id === productoId) ?? null;
   if (!producto) return { ...VACIO, ubicaciones: inv.ubicaciones };
   const existencia = inv.existencias.find((e) => e.producto.id === productoId) ?? null;
-  const movimientos = await listarKardex(companyId, producto.variantId);
+  const ids = new Set([producto.variantId, ...producto.sabores.map((s) => s.id)]);
+  const movimientos = await listarKardex(companyId, [...ids]);
   return {
     producto, existencia, ubicaciones: inv.ubicaciones,
-    lotes: inv.lotes.filter((l) => l.variantId === producto.variantId),
+    lotes: inv.lotes.filter((l) => ids.has(l.variantId)),
     filas: armarKardex(movimientos, new Set(inv.ubicaciones.map((u) => u.id)), existencia?.total ?? 0),
   };
 }

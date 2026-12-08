@@ -28,7 +28,7 @@ interface HoyPedidosProps {
   puedeRecibir: boolean;
 }
 
-const ACCION = 'inline-flex h-10 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-black transition';
+const ACCION = 'inline-flex h-10 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition';
 
 function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {
   if (e.tipo === 'llega') {
@@ -58,9 +58,9 @@ export function HoyPedidos(props: HoyPedidosProps) {
   const { eventos, abiertos, atrasados } = props;
   return (
     <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
-      <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-black"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
+      <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-semibold"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
       {eventos.length === 0 && (
-        <p className="rounded-tile bg-light px-4 py-6 text-center text-sm font-bold text-muted">
+        <p className="rounded-tile bg-light px-4 py-6 text-center text-sm font-medium text-muted">
           Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tenés <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
         </p>
       )}
@@ -75,9 +75,9 @@ export function HoyPedidos(props: HoyPedidosProps) {
                 <Icon size={20} aria-hidden />
               </span>
               <span className="min-w-[10rem] flex-1">
-                <span className="block text-xs font-black uppercase tracking-wide text-muted">{llega ? 'Llega' : e.forma === 'mercado' ? 'Ir a comprar' : 'Pedir'}</span>
-                <span className="block font-black leading-tight">{e.proveedor}</span>
-                <span className="block text-xs font-semibold text-muted">{detalle(e, abiertos)}</span>
+                <span className="block text-xs font-medium uppercase tracking-wide text-muted">{llega ? 'Llega' : e.forma === 'mercado' ? 'Ir a comprar' : 'Pedir'}</span>
+                <span className="block font-semibold leading-tight">{e.proveedor}</span>
+                <span className="block text-xs font-normal text-muted">{detalle(e, abiertos)}</span>
               </span>
               <Accion e={e} {...props} />
             </li>

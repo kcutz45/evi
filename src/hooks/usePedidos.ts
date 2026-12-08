@@ -20,6 +20,7 @@
 import { useState } from 'react';
 import { hoyGT } from '@/lib/dates';
 import { atrasado, estaAbierto } from '@/lib/pedidos';
+import { porSabor } from '@/lib/sabores';
 import { cerrarPedido, listarPedidos, obtenerPedido } from '@/services/erp/pedidoService';
 import { listarProductos } from '@/services/erp/productoService';
 import type { Producto } from '@/types/catalogo';
@@ -70,7 +71,7 @@ export function usePedidos(companyId: string | null, proveedores: Proveedor[]) {
     isLoading: carga.isLoading, error: carga.error, recargar: carga.recargar,
     data: pedidos,
     // Para nombrar cada línea: «100 fardo · Coca Jumbo».
-    porVariante: new Map(carga.data.productos.map((p) => [p.variantId, p])),
+    porVariante: porSabor(carga.data.productos),
     // Los que llegan antes (y los atrasados) primero.
     abiertos: pedidos.filter(estaAbierto).sort((a, b) => a.llega.localeCompare(b.llega)),
     anteriores: pedidos.filter((p) => !estaAbierto(p)),

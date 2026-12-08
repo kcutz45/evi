@@ -19,6 +19,7 @@ import type { FormaLineas } from '@/hooks/useRecepcion';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { llevaExistencia } from '@/lib/inventario';
 import { lotePendiente, presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
+import { nombreConSabor } from '@/lib/sabores';
 import { partesLinea, textoUnidades, totalesPorProducto } from '@/lib/unidadesRecepcion';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
@@ -39,8 +40,8 @@ export function Total({ forma }: { forma: FormaLineas }) {
   const n = forma.lineas.length;
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-tile bg-light px-4 py-3">
-      <span className="text-sm font-bold text-muted">{n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}</span>
-      <span className="text-xl font-black">{formatCurrency(forma.total)}</span>
+      <span className="text-sm font-medium text-muted">{n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}</span>
+      <span className="text-xl font-semibold">{formatCurrency(forma.total)}</span>
     </div>
   );
 }
@@ -51,12 +52,12 @@ export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-xl font-black tracking-tight">{pedir ? '¿Qué le pedís?' : '¿Qué llegó?'}</h2>
-        <p className="text-sm font-semibold text-muted">{pedir ? AYUDA_PEDIR : AYUDA_RECIBIR}</p>
+        <h2 className="text-xl font-semibold tracking-tight">{pedir ? '¿Qué le pedís?' : '¿Qué llegó?'}</h2>
+        <p className="text-sm font-normal text-muted">{pedir ? AYUDA_PEDIR : AYUDA_RECIBIR}</p>
       </div>
       <BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={forma.agregar} />
       {forma.lineas.length === 0 ? (
-        <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-bold text-muted">Buscá el primer producto o escaneá su código.</p>
+        <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">Buscá el primer producto o escaneá su código.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {forma.lineas.map((l) => {
@@ -66,7 +67,7 @@ export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
               falta={forma.marcar ? forma.faltas.get(l.clave) ?? null : null} avisos={forma.avisos.get(l.clave) ?? []}
               abierta={forma.abierta === l.clave} onAbrir={() => forma.abrir(l.clave)} onCerrar={() => forma.abrir(null)}
               onCambiar={(c) => forma.cambiar(l.clave, c)} onQuitar={() => forma.quitar(l.clave)}
-              onAgregarBonificacion={(p, pres) => forma.agregarBonificacion(l.clave, p, pres)}
+              onAgregarBonificacion={(p, pres, sabor) => forma.agregarBonificacion(l.clave, p, pres, sabor)}
               onCambiarBonificacion={(b, c) => forma.cambiarBonificacion(l.clave, b, c)} onQuitarBonificacion={(b) => forma.quitarBonificacion(l.clave, b)} />;
           })}
         </ul>
@@ -76,7 +77,7 @@ export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
   );
 }
 
-const PENDIENTE = <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-black text-gold-ink"><Clock size={12} aria-hidden /> Lote pendiente</span>;
+const PENDIENTE = <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-gold-ink"><Clock size={12} aria-hidden /> Lote pendiente</span>;
 
 // "100 fardo · Coca Jumbo   Q8,800.00" y debajo "+ 2 bandeja · Coca desechable  Bonificación".
 export function FilaResumen({ l, porId }: { l: LineaRecepcion; porId: Map<string, Producto> }) {
@@ -88,18 +89,18 @@ export function FilaResumen({ l, porId }: { l: LineaRecepcion; porId: Map<string
   return (
     <li className="flex flex-col gap-1 px-4 py-2.5 text-sm">
       <div className="flex items-center justify-between gap-3">
-        <span className="min-w-0 font-bold">{l.cantidad} {p && presentacionDe(l, p)?.nombre.toLowerCase()} · {p?.nombre}{!pedir && p && lotePendiente(l, p) && PENDIENTE}</span>
-        <span className="flex-none font-black">{formatCurrency(subtotalRecepcion(l))}</span>
+        <span className="min-w-0 font-medium">{l.cantidad} {p && presentacionDe(l, p)?.nombre.toLowerCase()} · {p ? nombreConSabor(p, l.varianteId) : ''}{!pedir && p && lotePendiente(l, p) && PENDIENTE}</span>
+        <span className="flex-none font-semibold">{formatCurrency(subtotalRecepcion(l))}</span>
       </div>
-      {unidades && <p className="text-xs font-black text-primary">{pedir ? 'Son' : 'Entran'} {unidades}</p>}
+      {unidades && <p className="text-xs font-medium text-primary">{pedir ? 'Son' : 'Entran'} {unidades}</p>}
       {l.bonificaciones.map((b) => {
         const pb = porId.get(b.productoId);
         return (
           <div key={b.clave} className="flex items-center justify-between gap-3 pl-4 text-xs">
-            <span className="inline-flex min-w-0 items-center gap-1.5 font-bold text-muted">
-              <Gift size={13} className="flex-none text-mint-dark" aria-hidden /> + {b.cantidad} {pb && presentacionDe(b, pb)?.nombre.toLowerCase()} · {pb?.nombre}{!pedir && pb && lotePendiente(b, pb) && PENDIENTE}
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-muted">
+              <Gift size={13} className="flex-none text-mint-dark" aria-hidden /> + {b.cantidad} {pb && presentacionDe(b, pb)?.nombre.toLowerCase()} · {pb ? nombreConSabor(pb, b.varianteId) : ''}{!pedir && pb && lotePendiente(b, pb) && PENDIENTE}
             </span>
-            <span className="flex-none font-black text-mint-dark">Bonificación</span>
+            <span className="flex-none font-semibold text-mint-dark">Bonificación</span>
           </div>
         );
       })}

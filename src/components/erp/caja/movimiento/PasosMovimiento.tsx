@@ -30,8 +30,8 @@ function Opcion({ Icon, titulo, ayuda, onClick, tono }: { Icon?: LucideIcon; tit
     <button type="button" onClick={onClick} className={OPCION}>
       {Icon && <span className={cn('grid size-10 flex-none place-items-center rounded-tile', tono)}><Icon size={20} aria-hidden /></span>}
       <span className="min-w-0 flex-1">
-        <span className="block font-black">{titulo}</span>
-        <span className="block text-sm font-semibold text-muted">{ayuda}</span>
+        <span className="block font-semibold">{titulo}</span>
+        <span className="block text-sm font-normal text-muted">{ayuda}</span>
       </span>
       <ChevronRight size={18} className="text-muted" aria-hidden />
     </button>
@@ -66,21 +66,21 @@ export function PasoMonto({ cuenta, destinos, d, cambiar }: PasoMontoProps) {
   const despues = saldoDespues(cuenta, d);
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor={id} className="text-sm font-bold text-muted">{d.motivo === 'cuadre_inicial' ? `¿Cuánto hay de verdad en ${cuenta.nombre}?` : 'Monto'}</label>
-      <div className="flex items-center gap-1 rounded-tile bg-surface px-4 py-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">
-        <span className="text-2xl font-black text-muted" aria-hidden>Q</span>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{d.motivo === 'cuadre_inicial' ? `¿Cuánto hay de verdad en ${cuenta.nombre}?` : 'Monto'}</label>
+      <div className="flex items-center gap-1 rounded-tile bg-surface px-4 py-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte">
+        <span className="text-2xl font-semibold tracking-tight text-muted" aria-hidden>Q</span>
         <input id={id} type="text" inputMode="decimal" autoComplete="off" autoFocus value={d.monto} placeholder="0.00"
-          onChange={(e) => cambiar({ monto: escribirMonto(e.target.value) })} className="tabular min-w-0 flex-1 bg-transparent text-3xl font-black outline-none placeholder:text-line" />
+          onChange={(e) => cambiar({ monto: escribirMonto(e.target.value, d.monto) })} className="tabular min-w-0 flex-1 bg-transparent text-3xl font-semibold tracking-tight outline-none placeholder:text-line" />
       </div>
-      {despues !== null && <p className={cn('text-sm font-bold', despues < 0 ? 'text-gold-ink' : 'text-muted')}>{cuenta.nombre} queda en {formatCurrency(despues)}</p>}
+      {despues !== null && <p className={cn('tabular text-sm font-medium', despues < 0 ? 'text-gold-ink' : 'text-muted')}>{cuenta.nombre} queda en {formatCurrency(despues)}</p>}
       {d.motivo === 'traslado' && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-bold text-muted">¿A qué cuenta pasa?</p>
-          {destinos.length === 0 && <p className="text-sm font-bold text-gold-ink">No hay otra cuenta. Agregá una primero.</p>}
+          <p className="text-sm font-medium text-muted">¿A qué cuenta pasa?</p>
+          {destinos.length === 0 && <p className="text-sm font-medium text-gold-ink">No hay otra cuenta. Agregá una primero.</p>}
           {destinos.map((c) => (
             <button key={c.id} type="button" aria-pressed={d.destinoId === c.id} onClick={() => cambiar({ destinoId: c.id })}
               className={cn('flex items-center justify-between rounded-tile p-3 text-left ring-1', d.destinoId === c.id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
-              <span className="font-black">{c.nombre}</span><span className="text-sm font-bold">{formatCurrency(c.saldo)}</span>
+              <span className="font-semibold">{c.nombre}</span><span className="tabular text-sm font-medium">{formatCurrency(c.saldo)}</span>
             </button>
           ))}
         </div>
@@ -94,8 +94,8 @@ export function PasoMonto({ cuenta, destinos, d, cambiar }: PasoMontoProps) {
 function Fila({ etiqueta, valor, fuerte }: { etiqueta: string; valor: string; fuerte?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
-      <dt className="text-sm font-bold text-muted">{etiqueta}</dt>
-      <dd className={cn('text-right font-black', fuerte && 'text-2xl tracking-tight')}>{valor}</dd>
+      <dt className="text-sm font-medium text-muted">{etiqueta}</dt>
+      <dd className={cn('text-right font-semibold', fuerte && 'text-2xl tracking-tight')}>{valor}</dd>
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function PasoConfirmar({ cuenta, destino, d }: { cuenta: CuentaConSaldo; 
   if (!d.motivo) return null;
   const despues = saldoDespues(cuenta, d);
   return (
-    <dl className="divide-y divide-line rounded-tile bg-light px-4 py-1">
+    <dl className="divide-y divide-line rounded-tile bg-light px-4 py-1 ring-1 ring-line">
       <Fila etiqueta="Qué pasó" valor={MOTIVOS[d.motivo].nombre} />
       {d.nota.trim() && <Fila etiqueta="Detalle" valor={d.nota.trim()} />}
       {destino && <Fila etiqueta="Pasa a" valor={destino.nombre} />}

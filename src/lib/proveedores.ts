@@ -28,7 +28,7 @@ export const FORMA_PROVEEDOR_VACIA: FormaProveedorDatos = {
 // Mismo patrón que suppliers.nit: CF o dígitos con verificador (número o K).
 const NIT = /^(CF|[0-9]{1,12}[0-9K])$/;
 
-export const limpiarNit = (nit: string) => nit.toUpperCase().replace(/[\s-]/g, '') || 'CF';
+export const limpiarNit = (nit: string) => nit.toUpperCase().replace(/[\s/-]/g, '') || 'CF';
 
 // Otro proveedor de la empresa con el mismo NIT (CF se repite sin problema).
 // La base lo rechaza (suppliers_nit_uidx); aquí se avisa mientras se escribe.
@@ -44,7 +44,8 @@ const esquema = z.object({
   telefono: z.string().trim(),
   contacto: z.string().trim(),
   documento: z.enum(['general', 'pequeno', 'sin_factura']),
-  diasCredito: z.coerce.number().int('Días enteros, ej. 15.').min(0, 'Desde 0 (de contado).').max(MAX_DIAS_CREDITO, `Hasta ${MAX_DIAS_CREDITO} días.`),
+  diasCredito: z.coerce.number({ invalid_type_error: 'Escribí un número entero, ej. 15.' })
+    .int('Días enteros, ej. 15.').min(0, 'Desde 0 (de contado).').max(MAX_DIAS_CREDITO, `Hasta ${MAX_DIAS_CREDITO} días.`),
   // 29_dias_pedido.sql. Sin días repetidos; al mercado se compra el mismo día.
   pedido: z.object({
     forma: z.enum(['preventista', 'mensaje', 'mercado']),

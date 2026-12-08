@@ -33,8 +33,8 @@ interface PapelesPendientesProps {
   onAnularEntrega: (r: Recepcion) => void;
 }
 
-const SECUNDARIA = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-bold text-muted ring-1 ring-line hover:bg-light hover:text-dark';
-const ACCION = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft';
+const SECUNDARIA = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-medium text-muted ring-1 ring-line hover:bg-light hover:text-dark';
+const ACCION = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft';
 
 interface PapelProps {
   Icon: LucideIcon;
@@ -50,9 +50,9 @@ function Papel({ Icon, que, detalle, nota, children }: PapelProps) {
       <Icon size={20} className="shrink-0 text-gold-dark" aria-hidden />
       {/* Ancho mínimo: si no caben los botones, bajan de línea en vez de cortar el texto. */}
       <div className="min-w-[14rem] flex-1">
-        <p className="font-black">{que}</p>
-        <p className="truncate text-sm font-semibold text-muted">{detalle}</p>
-        {nota && <p className="text-xs font-bold text-gold-ink">{nota}</p>}
+        <p className="font-semibold">{que}</p>
+        <p className="truncate text-sm font-normal text-muted">{detalle}</p>
+        {nota && <p className="text-xs font-medium text-gold-ink">{nota}</p>}
       </div>
       <div className="flex w-full flex-wrap gap-2 sm:w-auto">{children}</div>
     </li>
@@ -70,8 +70,8 @@ export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeA
       <div className="flex items-start gap-2 text-gold-ink">
         <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h2 id="papeles" className="scroll-mt-5 font-black">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
-          <p className="text-sm font-semibold">Anotalos cuando tengas el papel en la mano; si se deja para después, se olvida.</p>
+          <h2 id="papeles" className="scroll-mt-5 font-semibold">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
+          <p className="text-sm font-normal">Anotalos cuando tengas el papel en la mano; si se deja para después, se olvida.</p>
         </div>
       </div>
       <ul className="grid gap-2 xl:grid-cols-2">

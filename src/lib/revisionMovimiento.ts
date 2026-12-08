@@ -16,6 +16,7 @@
  */
 import { faltaConteo, resolverConteo } from '@/lib/conteoInventario';
 import { cantidadBase, faltaEnMovimiento, saleDeOrigen, valorLinea } from '@/lib/movimientoInventario';
+import { hayDeSabor, nombreConSabor } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { DatosInventario, LineaMovimiento, ModoAjuste, TipoMovimiento } from '@/types/inventario';
 
@@ -28,8 +29,8 @@ export interface ContextoRevision {
 }
 
 const redondear = (n: number, d = 1000) => Math.round(n * d) / d;
-const hayEn = (c: ContextoRevision, productoId: string, ubicacion: string) =>
-  c.datos.existencias.find((e) => e.producto.id === productoId)?.porUbicacion[ubicacion] ?? 0;
+const hayEn = (c: ContextoRevision, l: LineaMovimiento, ubicacion: string) =>
+  hayDeSabor(c.datos.existencias.find((e) => e.producto.id === l.productoId), l.varianteId, ubicacion);
 const costoDe = (c: ContextoRevision, productoId: string) => c.datos.existencias.find((e) => e.producto.id === productoId)?.costo ?? 0;
 
 // efectivas: las líneas como las guarda la base (el conteo ya es diferencia).
@@ -40,7 +41,7 @@ export function revisarMovimiento(lineas: LineaMovimiento[], c: ContextoRevision
   const faltas = new Map<string, string | null>();
   const efectivas = lineas.map((l) => {
     const p = porId.get(l.productoId);
-    const hay = hayEn(c, l.productoId, c.origen);
+    const hay = hayEn(c, l, c.origen);
     const previa = p && porConteo ? faltaConteo(l, p, hay) : null;
     const efectiva = p && porConteo ? resolverConteo(l, p, hay) : l;
     const existencia = c.datos.existencias.find((e) => e.producto.id === l.productoId);
@@ -53,6 +54,8 @@ export function revisarMovimiento(lineas: LineaMovimiento[], c: ContextoRevision
 
 export interface FilaResumen {
   clave: string;
+  // Con el sabor, si el producto tiene varios.
+  nombre: string;
   producto: Producto;
   antes: number;
   despues: number;
@@ -68,12 +71,12 @@ export interface FilaResumen {
 function filaResumen(l: LineaMovimiento, p: Producto, c: ContextoRevision): FilaResumen {
   const base = cantidadBase(l, p) ?? 0;
   const cambio = saleDeOrigen(c.tipo, l) ? -base : base;
-  const antes = hayEn(c, p.id, c.origen);
+  const antes = hayEn(c, l, c.origen);
   const traslado = c.tipo === 'traslado';
-  const destinoAntes = traslado ? hayEn(c, p.id, c.destino) : null;
+  const destinoAntes = traslado ? hayEn(c, l, c.destino) : null;
   const lote = l.loteId ? c.datos.lotes.find((x) => x.id === l.loteId)?.codigo ?? null : l.lote.trim() || null;
   return {
-    clave: l.clave, producto: p, antes, despues: redondear(antes + cambio), cambio, lote,
+    clave: l.clave, producto: p, nombre: nombreConSabor(p, l.varianteId), antes, despues: redondear(antes + cambio), cambio, lote,
     destinoAntes, destinoDespues: destinoAntes === null ? null : redondear(destinoAntes + base),
     valor: valorLinea(c.tipo, l, p, costoDe(c, p.id)),
   };

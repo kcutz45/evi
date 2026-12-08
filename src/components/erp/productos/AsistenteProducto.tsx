@@ -80,10 +80,10 @@ export function AsistenteProducto({ asistente: a, unidades, categorias, conPreci
     <div className="flex flex-col gap-5">
       <header ref={inicio} className="flex scroll-mt-5 items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">Productos</p>
-          <h1 className="text-2xl font-black tracking-tight">Nuevo producto</h1>
+          <p className="text-sm font-medium text-muted">Productos</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Nuevo producto</h1>
         </div>
-        <Link href={RUTA_PRODUCTOS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>

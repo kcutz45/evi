@@ -31,19 +31,22 @@ export const RUTA_METAS = '/metas';
 // Módulos del ERP.
 export const RUTA_VENDER = '/vender';
 export const RUTA_CAJA = '/caja';
+export const RUTA_MIEMBROS = '/miembros';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
 export const RUTA_LISTAS_PRECIOS = '/productos/listas';
 export const RUTA_CATEGORIAS = '/productos/categorias';
 export const RUTA_ETIQUETAS = '/productos/etiquetas';
+export const RUTA_COMBOS = '/productos/combos';
 export const rutaEtiquetasDe = (productoId: string) => `${RUTA_ETIQUETAS}?producto=${productoId}`;
 export const rutaProducto = (id: string) => `/productos/${id}`;
 export const RUTA_INVENTARIO = '/inventario';
 export const RUTA_INVENTARIO_INICIAL = '/inventario/inicial';
 export const RUTA_MOVIMIENTO = '/inventario/movimiento';
 export const RUTA_LOTES_PENDIENTES = '/inventario/lotes-pendientes';
-export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado') => `${RUTA_MOVIMIENTO}?tipo=${tipo}`;
+export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado', productoId?: string) =>
+  (productoId ? `${RUTA_MOVIMIENTO}?tipo=${tipo}&producto=${productoId}` : `${RUTA_MOVIMIENTO}?tipo=${tipo}`);
 export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${productoId}`;
 export const RUTA_COMPRAS = '/compras';
 export const RUTA_PROVEEDORES = '/compras/proveedores';
@@ -57,6 +60,7 @@ export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
 export const RUTA_CLIENTES = '/clientes';
 export const RUTA_PENDIENTES = '/pendientes';
+export const rutaCliente = (id: string) => `/clientes/${id}`;
 export const RUTA_REPORTES_ERP = '/reportes-erp';
 const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP];
 

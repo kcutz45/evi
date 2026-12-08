@@ -33,13 +33,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const hasMessage = Boolean(message);
 
   return (
-    <div className="flex flex-col gap-1.5">
-      {label && <label htmlFor={inputId} className="text-sm font-bold text-muted">{label}</label>}
+    <div className="flex min-w-0 flex-col gap-1.5">
+      {label && <label htmlFor={inputId} className="text-xs font-medium text-dark">{label}</label>}
       <div
         className={cn(
-          'flex items-center gap-2 rounded-tile bg-surface px-3.5 py-3 ring-1 ring-line',
-          'focus-within:ring-primary',
-          error && 'ring-gold',
+          'flex h-10 items-center gap-2 rounded-tile bg-surface px-3.5 ring-1 ring-line transition-shadow',
+          'focus-within:ring-2 focus-within:ring-fuerte',
+          error && 'ring-gold-dark focus-within:ring-gold-dark',
         )}
       >
         {icon && <span className="flex-none text-muted-faint">{icon}</span>}
@@ -49,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={Boolean(error)}
           aria-describedby={hasMessage ? messageId : undefined}
           className={cn(
-            'min-w-0 flex-1 bg-transparent text-sm font-bold text-dark outline-none',
+            'min-w-0 flex-1 bg-transparent text-sm font-normal text-dark outline-none',
             'placeholder:text-muted-faint',
             className,
           )}
@@ -66,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 function InputMessage({ id, message, isError }: { id: string; message?: string; isError: boolean }) {
   if (!message) return null;
   return (
-    <span id={id} className={cn('text-xs font-bold', isError ? 'text-gold-dark' : 'text-muted-soft')}>
+    <span id={id} className={cn('text-xs', isError ? 'font-medium text-gold-dark' : 'font-normal text-muted-soft')}>
       {message}
     </span>
   );

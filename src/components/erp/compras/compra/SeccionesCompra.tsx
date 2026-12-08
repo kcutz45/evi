@@ -31,14 +31,14 @@ const TIPOS = (Object.keys(TEXTO_TIPO) as TipoDocumento[]).map((t) => ({ valor: 
 function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 border-t border-line pt-5 first:border-0 first:pt-0">
-      <h2 className="text-base font-black tracking-tight">{titulo}</h2>
+      <h2 className="text-base font-semibold tracking-tight">{titulo}</h2>
       {children}
     </section>
   );
 }
 
 export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
-  const chip = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-extrabold ring-1';
+  const chip = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1';
   return (
     <Bloque titulo={forma.proveedor?.nombre ?? 'Proveedor'}>
       <div className="flex flex-wrap gap-2">
@@ -53,7 +53,7 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
           </button>
         ))}
       </div>
-      {forma.otras.length > 0 && <p className="text-xs font-bold text-muted-soft">Si una factura o recibo cubre varias entregas, tocá las otras para juntarlas.</p>}
+      {forma.otras.length > 0 && <p className="text-xs font-medium text-muted-soft">Si una factura o recibo cubre varias entregas, tocá las otras para juntarlas.</p>}
     </Bloque>
   );
 }
@@ -64,7 +64,7 @@ export function Documento({ forma }: { forma: FormaCompra }) {
     <Bloque titulo="¿Qué te dieron?">
       <Segmentado etiqueta="Documento" opciones={TIPOS} valor={datos.tipo} onCambiar={(tipo) => cambiar({ tipo })} />
       {datos.tipo === 'sin_documento' ? (
-        <p className="text-sm font-semibold text-muted">Queda registrada con el número de la recepción. No lleva IVA que descontar.</p>
+        <p className="text-sm font-normal text-muted">Queda registrada con el número de la recepción. No lleva IVA que descontar.</p>
       ) : (
         <div className={cn('grid gap-3', datos.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {datos.tipo === 'factura' && <Input label="Serie (opcional)" value={datos.serie} onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} autoComplete="off" />}
@@ -89,7 +89,7 @@ export function Monto({ forma }: { forma: FormaCompra }) {
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(datos.total)} />
       {datos.tipo === 'factura' && (descuento
         ? <Input label="Descuento que trae la factura" inputMode="decimal" value={datos.descuento} onChange={(e) => cambiar({ descuento: e.target.value })} hint="El total de arriba ya lo trae restado." />
-        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex w-fit items-center gap-1 text-xs font-black text-muted hover:text-dark"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}
+        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted hover:text-dark"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}
     </Bloque>
   );
 }

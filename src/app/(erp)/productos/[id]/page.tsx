@@ -41,6 +41,6 @@ export default function FichaProductoPage() {
     <FichaProducto ficha={ficha.data} listas={listas.data} categorias={categorias.data}
       puedeEditarPrecios={esDueno || activa.roles.includes('gerente')} onGuardar={ficha.guardarPrecios}
       puedeEditarCatalogo={esDueno || activa.roles.some((r) => EDITAN_CATALOGO.includes(r))} onCategoria={ficha.cambiarCategoria}
-      onNuevoCodigo={ficha.nuevoCodigo} onQuitarCodigo={ficha.sinCodigo} />
+      onNuevoCodigo={ficha.nuevoCodigo} onQuitarCodigo={ficha.sinCodigo} onSabores={ficha.nuevosSabores} />
   );
 }

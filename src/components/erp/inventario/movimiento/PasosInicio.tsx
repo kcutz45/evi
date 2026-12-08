@@ -28,8 +28,8 @@ const GRUPO = 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3';
 function Titulo({ titulo, ayuda }: { titulo: string; ayuda: string }) {
   return (
     <div className="mb-4">
-      <h2 className="text-xl font-black">{titulo}</h2>
-      <p className="text-sm font-semibold text-muted">{ayuda}</p>
+      <h2 className="text-xl font-semibold">{titulo}</h2>
+      <p className="text-sm font-normal text-muted">{ayuda}</p>
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function PasoPorQue({ forma }: { forma: FormaMovimiento }) {
         ))}
       </div>
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-bold">{otro ? 'Contá qué pasó' : 'Detalle (opcional)'}</span>
+        <span className="text-sm font-medium">{otro ? 'Contá qué pasó' : 'Detalle (opcional)'}</span>
         <input value={motivo.detalle} onChange={(e) => setMotivo({ ...motivo, detalle: e.target.value })} className={CAMPO}
           placeholder={otro ? 'Ej. se lo llevó el proveedor para cambio' : 'Ej. se mojaron con una gaseosa que se reventó'} />
       </label>
@@ -76,7 +76,7 @@ function Lugares({ etiqueta, forma, datos, elegida, excepto, onElegir }: {
   const conExistencia = (id: string) => datos.existencias.filter((e) => (e.porUbicacion[id] ?? 0) > 0).length;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-black">{etiqueta}</p>
+      <p className="text-sm font-semibold">{etiqueta}</p>
       <div role="radiogroup" aria-label={etiqueta} className={cn(GRUPO, forma.tipo === 'traslado' && 'sm:grid-cols-2')}>
         {datos.ubicaciones.map((u) => (
           <TarjetaOpcion key={u.id} Icon={u.vendible ? Store : Warehouse} titulo={u.nombre} elegida={elegida === u.id}

@@ -27,17 +27,17 @@ interface BarraAccionesPasoProps {
 
 export function BarraAccionesPaso({ textoSeguir, puedeVolver, enviando = false, nota, onAtras, onSeguir }: BarraAccionesPasoProps) {
   return (
-    <div className="sticky -bottom-5 -mx-5 lg:-bottom-8 mt-2 flex items-center gap-3 border-t border-line bg-surface/95 px-5 py-4 backdrop-blur md:-mx-6 md:px-6">
-      {nota && <p className="hidden flex-1 text-xs font-semibold text-muted md:block">{nota}</p>}
+    <div className="sticky -bottom-5 -mx-5 lg:-bottom-8 mt-2 flex items-center gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
+      {nota && <p className="hidden flex-1 text-xs font-normal text-muted md:block">{nota}</p>}
       <div className="ml-auto flex items-center gap-2">
         <button type="button" onClick={onAtras} disabled={!puedeVolver || enviando}
-          className="inline-flex h-11 items-center gap-1.5 rounded-tile px-4 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark disabled:opacity-40">
-          <ArrowLeft size={16} aria-hidden /> Atrás
+          className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-tile bg-surface px-4 text-sm font-medium text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-40 md:h-10 md:min-h-0">
+          <ArrowLeft size={15} aria-hidden /> Atrás
         </button>
         <button type="button" onClick={onSeguir} disabled={enviando} aria-busy={enviando}
-          className={cn('inline-flex h-11 min-w-[9rem] items-center justify-center gap-1.5 rounded-tile bg-fuerte px-5 text-sm font-black text-fuerte-ink',
+          className={cn('inline-flex min-h-11 min-w-[8rem] items-center justify-center gap-1.5 rounded-tile bg-fuerte px-3.5 py-2 text-center text-sm font-medium leading-tight text-fuerte-ink shadow-card transition-colors md:h-10 md:min-h-0 md:min-w-[9rem] md:px-5 md:py-0',
             'hover:bg-fuerte-soft disabled:cursor-wait')}>
-          {enviando ? <Loader2 size={18} className="motion-safe:animate-spin" aria-label="Guardando" /> : <>{textoSeguir} <ArrowRight size={16} aria-hidden /></>}
+          {enviando ? <Loader2 size={17} className="motion-safe:animate-spin" aria-label="Guardando" /> : <>{textoSeguir} <ArrowRight size={15} aria-hidden /></>}
         </button>
       </div>
     </div>

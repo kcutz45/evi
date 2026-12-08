@@ -1,17 +1,15 @@
 /**
  * AsistenteMovimiento.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Ventana emergente para registrar un movimiento en UNA cuenta,
- *            paso a paso: 1. ¿sale, entra u otro? 2. ¿por qué? 3. ¿cuánto?
- *            4. confirmar; y al final «Registraste … correctamente» en la
- *            misma ventana.
+ * PROPÓSITO: Ventana emergente paso a paso para registrar un movimiento
+ *            en una cuenta (tipo, concepto, monto, confirmación) con
+ *            comprobante final alineado a la izquierda por prioridad.
  *
- * POR QUÉ EXISTE: Arriba siempre se ve la cuenta y su saldo; cada paso
- *            hace una sola pregunta y lo ya elegido queda como migas para
- *            volver. Los errores (monto de más, falta la nota, servidor) se
- *            ven aquí mismo, sin perder lo escrito.
+ * POR QUÉ EXISTE: Cada paso hace una sola pregunta y al confirmar
+ *            muestra un comprobante estructurado (monto, origen/destino,
+ *            concepto y nuevo saldo) siguiendo la jerarquía visual del ERP.
  *
- * DEPENDE DE: lib/movimientosDinero.ts, ./PasosMovimiento.tsx
+ * DEPENDE DE: lib/movimientosDinero.ts, ./PasosMovimiento.tsx, MontoGrande
  * USADO EN:   components/erp/caja/ListaCuentas.tsx
  * ---------------------------------------------------------------
  */
@@ -21,8 +19,9 @@ import { CheckCircle2, ChevronLeft } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { MarcoHoja } from '@/components/ui/MarcoHoja';
-import { formatCurrency } from '@/lib/formatCurrency';
-import { faltaEnMovimiento, fraseListo, MOTIVOS, MOVIMIENTO_VACIO, TEXTO_GRUPO, type GrupoMotivo } from '@/lib/movimientosDinero';
+import { MontoGrande } from '@/components/ui/MontoGrande';
+import { formatCurrency, leerMonto } from '@/lib/formatCurrency';
+import { faltaEnMovimiento, MOTIVOS, MOVIMIENTO_VACIO, TEXTO_GRUPO, type GrupoMotivo } from '@/lib/movimientosDinero';
 import type { CuentaConSaldo, DatosMovimiento } from '@/types/facturas';
 import { PasoConfirmar, PasoMonto, PasoMotivo, PasoTipo } from './PasosMovimiento';
 
@@ -38,34 +37,30 @@ interface AsistenteMovimientoProps {
 type Paso = 'tipo' | 'motivo' | 'monto' | 'confirmar' | 'listo';
 
 const PREGUNTA: Record<Paso, string> = {
-  tipo: '¿Sale o entra dinero?', motivo: '¿Por qué?', monto: '¿Cuánto fue?', confirmar: 'Revisá y confirmá', listo: '¡Listo!',
+  tipo: 'Tipo de movimiento',
+  motivo: 'Concepto del movimiento',
+  monto: 'Monto y detalle',
+  confirmar: 'Confirmar movimiento',
+  listo: 'Movimiento registrado',
 };
 const NUMERO: Partial<Record<Paso, number>> = { tipo: 1, motivo: 2, monto: 3, confirmar: 4 };
-const MIGA = 'rounded-full bg-light px-3 py-1 text-xs font-black text-muted hover:text-dark';
-
+const MIGA = 'rounded-full bg-light px-3 py-1 text-xs font-medium text-muted hover:text-dark';
 const ATRAS: Partial<Record<Paso, Paso>> = { motivo: 'tipo', monto: 'motivo', confirmar: 'monto' };
 
-interface CabeceraProps {
-  cuenta: CuentaConSaldo;
-  paso: Paso;
-  grupo: GrupoMotivo | null;
-  d: DatosMovimiento;
-  ir: (p: Paso) => void;
-}
-
-// La cuenta y su saldo siempre arriba; lo ya elegido como migas para volver.
-function Cabecera({ cuenta, paso, grupo, d, ir }: CabeceraProps) {
+function Cabecera({ cuenta, paso, grupo, d, ir }: {
+  cuenta: CuentaConSaldo; paso: Paso; grupo: GrupoMotivo | null; d: DatosMovimiento; ir: (p: Paso) => void;
+}) {
   return (
     <>
       <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
         <div>
-          <p className="text-sm font-bold text-muted">{cuenta.nombre} · saldo según EVI</p>
-          <p className="text-2xl font-black tracking-tight">{formatCurrency(cuenta.saldo)}</p>
+          <p className="text-xs font-medium text-muted">{cuenta.nombre} · saldo actual</p>
+          <p className="tabular text-2xl font-semibold tracking-tight text-dark">{formatCurrency(cuenta.saldo)}</p>
         </div>
-        {NUMERO[paso] && <p className="rounded-full bg-light px-3 py-1 text-xs font-black text-muted">Paso {NUMERO[paso]} de 4</p>}
+        {NUMERO[paso] && <p className="rounded-full bg-light px-3 py-1 text-xs font-medium text-muted">Paso {NUMERO[paso]} de 4</p>}
       </div>
-      {paso !== 'listo' && grupo && paso !== 'tipo' && (
-        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Lo que elegiste">
+      {grupo && paso !== 'tipo' && (
+        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Selección previa">
           <button type="button" className={MIGA} onClick={() => ir('tipo')}>{TEXTO_GRUPO[grupo]}</button>
           {d.motivo && paso !== 'motivo' && <button type="button" className={MIGA} onClick={() => ir('motivo')}>{MOTIVOS[d.motivo].nombre}</button>}
         </div>
@@ -74,20 +69,52 @@ function Cabecera({ cuenta, paso, grupo, d, ir }: CabeceraProps) {
   );
 }
 
-interface PieProps {
-  paso: Paso;
-  enviando: boolean;
-  onAtras: () => void;
-  onOtro: () => void;
-  onCerrar: () => void;
+function ComprobanteListo({ cuenta, d, destino }: { cuenta: CuentaConSaldo; d: DatosMovimiento; destino?: CuentaConSaldo }) {
+  const monto = leerMonto(d.monto) ?? 0;
+  const concepto = d.motivo ? MOTIVOS[d.motivo].nombre : 'Movimiento';
+  const esTraslado = d.motivo === 'traslado';
+  return (
+    <div className="flex flex-col gap-3.5 text-left">
+      <div className="rounded-card bg-mint-soft px-4 py-3.5 text-mint-dark ring-1 ring-mint-dark/20">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider">
+          <CheckCircle2 size={15} strokeWidth={2} aria-hidden /> {concepto}
+        </span>
+        <MontoGrande monto={monto} className="mt-1 text-3xl" />
+      </div>
+      <dl className="divide-y divide-line rounded-tile bg-light px-3.5 py-1 text-sm ring-1 ring-line">
+        <div className="flex items-baseline justify-between gap-3 py-2">
+          <dt className="text-xs font-medium text-muted">{esTraslado ? 'Cuenta origen' : 'Cuenta'}</dt>
+          <dd className="truncate text-right text-xs font-semibold text-dark">{cuenta.nombre}</dd>
+        </div>
+        {esTraslado && destino && (
+          <div className="flex items-baseline justify-between gap-3 py-2">
+            <dt className="text-xs font-medium text-muted">Cuenta destino</dt>
+            <dd className="truncate text-right text-xs font-semibold text-dark">{destino.nombre}</dd>
+          </div>
+        )}
+        {d.nota.trim() && (
+          <div className="flex items-baseline justify-between gap-3 py-2">
+            <dt className="text-xs font-medium text-muted">Nota</dt>
+            <dd className="truncate text-right text-xs text-dark">{d.nota.trim()}</dd>
+          </div>
+        )}
+        <div className="flex items-baseline justify-between gap-3 py-2.5">
+          <dt className="text-xs font-medium text-muted">Nuevo saldo en {cuenta.nombre}</dt>
+          <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(cuenta.saldo)}</dd>
+        </div>
+      </dl>
+    </div>
+  );
 }
 
-function Pie({ paso, enviando, onAtras, onOtro, onCerrar }: PieProps) {
+function Pie({ paso, enviando, onAtras, onOtro, onCerrar }: {
+  paso: Paso; enviando: boolean; onAtras: () => void; onOtro: () => void; onCerrar: () => void;
+}) {
   return (
     <div className="mt-1 flex items-center gap-2">
       {ATRAS[paso] && (
         <button type="button" onClick={onAtras} disabled={enviando}
-          className="inline-flex h-12 items-center gap-1 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+          className="inline-flex h-11 items-center gap-1 rounded-tile px-3 text-sm font-medium text-muted ring-1 ring-line hover:text-dark">
           <ChevronLeft size={16} aria-hidden /> Atrás
         </button>
       )}
@@ -95,19 +122,10 @@ function Pie({ paso, enviando, onAtras, onOtro, onCerrar }: PieProps) {
       {paso === 'confirmar' && <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : 'Confirmar movimiento'}</Button>}
       {paso === 'listo' && (
         <>
-          <button type="button" onClick={onOtro} className="h-12 flex-none whitespace-nowrap rounded-tile px-4 text-sm font-extrabold text-dark ring-1 ring-line hover:bg-light">Registrar otro</button>
-          <Button type="button" size="lg" fullWidth onClick={onCerrar}>Listo</Button>
+          <Button type="button" variant="soft" size="lg" onClick={onOtro}>Registrar otro</Button>
+          <Button type="button" variant="primary" size="lg" fullWidth onClick={onCerrar} autoFocus>Listo</Button>
         </>
       )}
-    </div>
-  );
-}
-
-function Listo({ frase }: { frase: string }) {
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-tile bg-mint-soft px-4 py-6 text-center text-mint-ink dark:text-mint-dark">
-      <CheckCircle2 size={36} aria-hidden />
-      <p className="text-lg font-black">{frase}</p>
     </div>
   );
 }
@@ -136,21 +154,19 @@ export function AsistenteMovimiento({ cuenta, destinos, enviando, error, onGuard
 
   return (
     <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[88dvh]">
-      <Cabecera cuenta={cuenta} paso={paso} grupo={grupo} d={d} ir={ir} />
-
-      <h2 id={idTitulo} className="mt-3 text-xl font-black tracking-tight">{PREGUNTA[paso]}</h2>
-
-      <form onSubmit={(e) => void siguiente(e)} noValidate className="mt-3 flex flex-col gap-3">
+      {paso !== 'listo' && <Cabecera cuenta={cuenta} paso={paso} grupo={grupo} d={d} ir={ir} />}
+      <h2 id={idTitulo} className={paso === 'listo' ? 'text-lg font-semibold tracking-tight text-dark' : 'mt-3 text-lg font-semibold tracking-tight text-dark'}>
+        {PREGUNTA[paso]}
+      </h2>
+      <form onSubmit={(e) => void siguiente(e)} noValidate className="mt-3 flex flex-col gap-3.5">
         {paso === 'tipo' && <PasoTipo onElegir={(g) => { setGrupo(g); if (grupo !== g) cambiar({ motivo: null }); ir('motivo'); }} />}
         {paso === 'motivo' && grupo && <PasoMotivo cuenta={cuenta} grupo={grupo} onElegir={(motivo) => { cambiar({ motivo }); ir('monto'); }} />}
         {paso === 'monto' && <PasoMonto cuenta={cuenta} destinos={destinos} d={d} cambiar={cambiar} />}
         {paso === 'confirmar' && <PasoConfirmar cuenta={cuenta} destino={destino} d={d} />}
-        {paso === 'listo' && <Listo frase={fraseListo(cuenta, d, destino)} />}
-
+        {paso === 'listo' && <ComprobanteListo cuenta={cuenta} d={d} destino={destino} />}
         {(falta || (paso === 'confirmar' && error)) && (
-          <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">{falta ?? error}</p>
+          <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{falta ?? error}</p>
         )}
-
         <Pie paso={paso} enviando={enviando} onAtras={() => ir(ATRAS[paso] as Paso)} onOtro={otro} onCerrar={onCerrar} />
       </form>
     </MarcoHoja>

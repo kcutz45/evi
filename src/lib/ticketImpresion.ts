@@ -1,0 +1,199 @@
+/**
+ * ticketImpresion.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Lógica pura para anulación de ventas (permisos y motivo)
+ *            y armado de comprobantes térmicos de 80 mm tanto al cobrar
+ *            en /vender como al reimprimir desde /caja.
+ *
+ * POR QUÉ EXISTE: Separa el formateo, agrupación de sabores por bodega
+ *            y cálculo de vuelto/efectivo recibido en centavos de los
+ *            componentes visuales y consultas a Supabase.
+ *
+ * DEPENDE DE: lib/constants.ts, lib/clientesVenta.ts, lib/formasPago.ts,
+ *             lib/formatCurrency.ts, lib/lineasMadre.ts, lib/resumenVenta.ts
+ * USADO EN:   services/erp/ticketService.ts, HojaCobro.tsx,
+ *             HojaAnularVenta.tsx, HojaTicketVenta.tsx
+ * ---------------------------------------------------------------
+ */
+import { esConsumidorFinal } from '@/lib/clientesVenta';
+import { ANULAN_VENTAS, APP_TIME_ZONE, CENTAVOS, MOTIVO_MAXIMO, MOTIVO_MINIMO } from '@/lib/constants';
+import { nombreFormaPago } from '@/lib/formasPago';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { enPresentacion } from '@/lib/lineasMadre';
+import type { ResumenPedido } from '@/lib/resumenVenta';
+import type {
+  ClienteVenta, PagoVentaPayload, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
+} from '@/types/ventas';
+
+export interface EmpresaTicket {
+  nombre: string;
+  nit: string;
+}
+
+export interface LineaTicket80mm {
+  titulo: string;
+  detallePrecio?: string;
+  sabores: string[];
+  subtotal: number;
+}
+
+export interface PagoTicket80mm {
+  metodo: string;
+  monto: number;
+  referencia?: string | null;
+}
+
+export interface DatosTicket80mm {
+  empresa: EmpresaTicket;
+  numero: string;
+  fechaIso: string;
+  clienteNombre: string;
+  clienteNit: string;
+  estado: 'confirmada' | 'anulada';
+  motivoAnulacion?: string | null;
+  esReimpresion: boolean;
+  lineas: LineaTicket80mm[];
+  descuento: number;
+  total: number;
+  pagos: PagoTicket80mm[];
+  efectivoRecibido: number | null;
+  vuelto: number;
+}
+
+export const puedeAnularVenta = (esDueno: boolean, roles: string[]): boolean =>
+  esDueno || roles.some((r) => ANULAN_VENTAS.includes(r));
+
+export function validarMotivoAnulacionVenta(motivo: string): { ok: true; motivo: string } | { ok: false; error: string } {
+  const limpio = motivo.trim();
+  if (limpio.length < MOTIVO_MINIMO) {
+    return { ok: false, error: `Indicá el motivo de anulación (mínimo ${MOTIVO_MINIMO} caracteres).` };
+  }
+  if (limpio.length > MOTIVO_MAXIMO) {
+    return { ok: false, error: `El motivo no puede superar los ${MOTIVO_MAXIMO} caracteres.` };
+  }
+  return { ok: true, motivo: limpio };
+}
+
+const fechaHoraFormatoGT = new Intl.DateTimeFormat('es-GT', {
+  timeZone: APP_TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+});
+
+export const fechaHoraTicketGT = (fechaIso: string): string => fechaHoraFormatoGT.format(new Date(fechaIso));
+
+const detallePrecioTicket = (subtitulo: string): string | undefined => {
+  const limpio = subtitulo.replace(/^\d[\d,]*\s+u(?:\s*·\s*)?/i, '').trim();
+  return limpio || undefined;
+};
+
+export function armarTicketDesdeCobro(params: {
+  empresa: EmpresaTicket;
+  numero: string;
+  total: number;
+  pagos: PagoVentaPayload[];
+  vuelto: number;
+  cliente: ClienteVenta | null;
+  resumen: ResumenPedido;
+  fechaIso?: string;
+}): DatosTicket80mm {
+  const { empresa, numero, total, pagos, vuelto, cliente, resumen, fechaIso } = params;
+  const cf = !cliente || esConsumidorFinal(cliente);
+  const efecC = pagos.filter((p) => p.method === 'efectivo').reduce((a, p) => a + Math.round(p.amount * CENTAVOS), 0);
+  const vueltoC = Math.round(vuelto * CENTAVOS);
+  return {
+    empresa,
+    numero,
+    fechaIso: fechaIso ?? new Date().toISOString(),
+    clienteNombre: cf ? 'Consumidor final' : cliente.nombre,
+    clienteNit: cf ? 'CF' : cliente.nit,
+    estado: 'confirmada',
+    esReimpresion: false,
+    lineas: resumen.items.map((it) => ({
+      titulo: it.titulo,
+      detallePrecio: detallePrecioTicket(it.subtitulo),
+      sabores: it.detalles,
+      subtotal: it.monto ?? 0,
+    })),
+    descuento: 0,
+    total,
+    pagos: pagos.map((p) => ({ metodo: nombreFormaPago(p.method), monto: p.amount, referencia: p.reference ?? null })),
+    efectivoRecibido: efecC > 0 || vueltoC > 0 ? (efecC + vueltoC) / CENTAVOS : null,
+    vuelto: vueltoC / CENTAVOS,
+  };
+}
+
+function saboresDeLineaDetalle(
+  linea: SaleLineRow,
+  comps: SaleLineComponentRow[],
+  nombres: Map<string, string>,
+): string[] {
+  if (comps.length > 0) {
+    const porSabor = new Map<string, number>();
+    for (const c of comps) porSabor.set(c.variant_id, (porSabor.get(c.variant_id) ?? 0) + Number(c.base_qty));
+    const factor = Number(linea.factor) || 1;
+    return Array.from(porSabor.entries())
+      .sort(([, a], [, b]) => b - a)
+      .map(([vid, base]) => `${enPresentacion(base, factor)} ${nombres.get(vid) ?? 'Sabor'}`);
+  }
+  const sabor = linea.variant_id ? nombres.get(linea.variant_id) : undefined;
+  if (!sabor || sabor === 'Único' || sabor === 'Estándar' || linea.description.includes(sabor)) return [];
+  return [`${Number(linea.quantity)} ${sabor}`];
+}
+
+function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAllocationRow[], pagos: PaymentRow[]): PagoTicket80mm[] {
+  const mapaPagos = new Map(pagos.map((p) => [p.id, p]));
+  const esAnulada = venta.status === 'anulada';
+  const lista: PagoTicket80mm[] = [];
+  for (const a of asignaciones) {
+    const p = mapaPagos.get(a.payment_id);
+    if (!p || (!esAnulada && p.status === 'anulado')) continue;
+    lista.push({ metodo: nombreFormaPago(p.method), monto: Number(a.amount), referencia: p.reference });
+  }
+  return lista;
+}
+
+export type VentaParaTicket = Pick<
+  SaleRow,
+  'id' | 'company_id' | 'number' | 'status' | 'customer_nit' | 'customer_name' | 'subtotal' | 'discount' | 'total' | 'confirmed_at' | 'created_at' | 'void_reason'
+>;
+
+export function armarTicketDesdeDetalle(params: {
+  empresa: EmpresaTicket;
+  venta: VentaParaTicket;
+  lineas: SaleLineRow[];
+  componentes: SaleLineComponentRow[];
+  nombresVariantes: Map<string, string>;
+  asignaciones: PaymentAllocationRow[];
+  pagos: PaymentRow[];
+}): DatosTicket80mm {
+  const { empresa, venta, lineas, componentes, nombresVariantes, asignaciones, pagos } = params;
+  const compsPorLinea = new Map<string, SaleLineComponentRow[]>();
+  for (const c of componentes) compsPorLinea.set(c.sale_line_id, [...(compsPorLinea.get(c.sale_line_id) ?? []), c]);
+  const ordenadas = [...lineas].sort((a, b) => a.line_no - b.line_no);
+  return {
+    empresa,
+    numero: venta.number ?? 'Sin número',
+    fechaIso: venta.confirmed_at ?? venta.created_at,
+    clienteNombre: venta.customer_name,
+    clienteNit: venta.customer_nit,
+    estado: venta.status === 'anulada' ? 'anulada' : 'confirmada',
+    motivoAnulacion: venta.void_reason,
+    esReimpresion: true,
+    lineas: ordenadas.map((l) => ({
+      titulo: `${Number(l.quantity)} × ${l.description}`,
+      detallePrecio: Number(l.unit_price) === 0 && Number(l.line_total) === 0 ? 'Regalo de promoción' : `${formatCurrency(Number(l.unit_price))} c/u`,
+      sabores: saboresDeLineaDetalle(l, compsPorLinea.get(l.id) ?? [], nombresVariantes),
+      subtotal: Number(l.line_total),
+    })),
+    descuento: Number(venta.discount),
+    total: Number(venta.total),
+    pagos: pagosDeDetalle(venta, asignaciones, pagos),
+    efectivoRecibido: null,
+    vuelto: 0,
+  };
+}

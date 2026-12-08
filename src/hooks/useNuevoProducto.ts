@@ -27,6 +27,7 @@ import {
 } from '@/lib/productoSchema';
 import { crearProducto } from '@/services/erp/productoService';
 import { useFormaProducto } from './useFormaProducto';
+import { nuevoUuid } from '@/lib/uuid';
 
 export const TOTAL_PASOS = 4;
 
@@ -37,7 +38,7 @@ export function useNuevoProducto(companyId: string, conPrecios: boolean) {
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
-  const [clave] = useState(() => crypto.randomUUID());
+  const [clave] = useState(() => nuevoUuid());
 
   const erroresDelPaso = (n: number): Errores => {
     if (n === 0) return erroresQueEs(borrador.forma);

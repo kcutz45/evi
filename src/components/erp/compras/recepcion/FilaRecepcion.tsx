@@ -28,6 +28,7 @@ import { CAMPO } from '../../inventario/CampoFila';
 import { BonificacionesLinea } from './BonificacionesLinea';
 import { CamposLote } from './CamposLote';
 import { DesgloseUnidades } from './DesgloseUnidades';
+import { SelectorSabor } from './SelectorSabor';
 import { useAlPedir } from './modoLineas';
 import { TicketRecepcion } from './TicketRecepcion';
 
@@ -46,7 +47,7 @@ interface FilaRecepcionProps {
   onCerrar: () => void;
   onCambiar: (cambio: Partial<LineaRecepcion>) => void;
   onQuitar: () => void;
-  onAgregarBonificacion: (p: Producto, presentacionId?: string) => void;
+  onAgregarBonificacion: (p: Producto, presentacionId?: string, varianteId?: string) => void;
   onCambiarBonificacion: (claveB: string, cambio: Partial<Bonificacion>) => void;
   onQuitarBonificacion: (claveB: string) => void;
 }
@@ -55,7 +56,7 @@ interface FilaRecepcionProps {
 function Celda({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-muted">{etiqueta}</span>
+      <span className="text-[11px] font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
       {children}
     </label>
   );
@@ -82,9 +83,9 @@ function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea'
 function NotaPedido({ linea }: { linea: LineaRecepcion }) {
   if (!linea.pedido) return null;
   if (linea.pedido.presentacionId !== linea.presentacionId) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-ink">Cambiaste la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">Cambiaste la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
   }
-  return <p className="text-xs font-bold text-primary">Del pedido: pediste {linea.pedido.pedidas}.</p>;
+  return <p className="text-xs font-medium text-primary">Del pedido: pediste {linea.pedido.pedidas}.</p>;
 }
 
 // Lote (si vence) y bonificación, uno al lado del otro mientras están cerrados.
@@ -111,21 +112,22 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
     <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
       <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
         <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:h-11">
-          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-extrabold leading-tight hover:text-primary">
+          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary">
             <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
           </button>
           <span className="xl:hidden">{quitar}</span>
         </div>
         <Campos linea={linea} producto={producto} onCambiar={onCambiar} />
-        <p className="flex h-11 items-center justify-end text-lg font-black">{formatCurrency(subtotalRecepcion(linea))}</p>
+        <p className="flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalRecepcion(linea))}</p>
         <span className="hidden h-11 items-center xl:flex">{quitar}</span>
       </div>
-      {porBase && <p className="text-xs font-bold text-muted xl:text-right">{porBase}</p>}
+      <div className="xl:max-w-xs"><SelectorSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>
+      {porBase && <p className="text-xs font-medium text-muted xl:text-right">{porBase}</p>}
       <NotaPedido linea={linea} />
       <Extras {...props} />
       <DesgloseUnidades partes={partes} productoId={producto.id} />
-      {avisos.map((a) => <p key={a} className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-ink">{a}</p>)}
-      {falta && <p className="text-xs font-bold text-gold-dark">{falta}</p>}
+      {avisos.map((a) => <p key={a} className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">{a}</p>)}
+      {falta && <p className="text-xs font-medium text-gold-dark">{falta}</p>}
     </li>
   );
 }

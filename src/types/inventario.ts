@@ -35,6 +35,8 @@ export interface Existencia {
   // Todo en unidad base (unidades, libras…).
   total: number;
   porUbicacion: Record<string, number>;
+  // Lo mismo por sabor (variante → ubicación → cantidad): un traslado saca de un sabor.
+  porSabor: Record<string, Record<string, number>>;
   // Costo promedio por unidad base; 0 = todavía sin costo.
   costo: number;
   valor: number;
@@ -72,6 +74,8 @@ export interface LineaMovimiento {
   productoId: string;
   presentacionId: string;
   cantidad: string;
+  // Sabor elegido (solo si el producto tiene varios).
+  varianteId?: string;
   // Solo en ajustes: sobra (entrada) o falta (salida).
   direccion: 'entrada' | 'salida';
   // Entrada: costo por presentación ('' = el promedio actual).
@@ -89,6 +93,8 @@ export interface LineaInicial {
   clave: string;
   productoId: string;
   presentacionId: string;
+  // Sabor elegido (solo si el producto tiene varios).
+  varianteId?: string;
   cantidad: string;
   costo: string;
   lote: string;

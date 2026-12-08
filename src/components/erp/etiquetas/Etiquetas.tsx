@@ -35,16 +35,16 @@ export function Etiquetas({ productos, isLoading, onAgregar, onGenerar, onVaciar
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted hover:text-dark">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
           <ArrowLeft size={16} aria-hidden /> Productos
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-muted">Código de barras Code 128</p>
-            <h1 className="text-2xl font-black tracking-tight">Etiquetas</h1>
+            <p className="text-sm font-medium text-muted">Código de barras Code 128</p>
+            <h1 className="text-2xl font-semibold tracking-tight">Etiquetas</h1>
           </div>
           {cola.cola.length > 0 && (
-            <button type="button" onClick={onVaciar} className="h-10 rounded-tile px-3 text-sm font-extrabold text-muted hover:bg-line hover:text-dark">
+            <button type="button" onClick={onVaciar} className="h-10 rounded-tile px-3 text-sm font-semibold text-muted hover:bg-line hover:text-dark">
               Vaciar cola
             </button>
           )}

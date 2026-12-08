@@ -1,0 +1,27 @@
+/**
+ * erpErroresFiado.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Mensajes de los errores de clientes, fiado, abonos y
+ *            autorizaciones (38_fiado_clientes.sql).
+ *
+ * POR QUÉ EXISTE: erpErrores.ts llegó al tope de líneas; se suman aquí.
+ *            Van después de los generales: los que se repiten aquí
+ *            (crédito y autorización) reemplazan al texto viejo.
+ *
+ * USADO EN:   lib/erpErrores.ts
+ * ---------------------------------------------------------------
+ */
+export const MENSAJES_FIADO: Record<string, string> = {
+  CREDITO_SIN_CLIENTE: 'Para fiar elegí al cliente por su nombre (no se fía a Consumidor final).',
+  SIN_CREDITO: 'A este cliente no se le fía todavía: el Dueño le pone límite en Clientes.',
+  REQUIERE_AUTORIZACION: 'Esto pasa del límite de tu rol ({detalle}). Pedile al Dueño que lo haga él.',
+  CLIENTE_GENERICO: 'Consumidor final es el cliente de las ventas sin nombre: no se cambia ni se archiva.',
+  NIT_REPETIDO: 'Ya hay un cliente con el NIT {detalle}. Buscalo en la lista.',
+  ABRI_CAJA_PARA_COBRAR: 'Para recibir efectivo abrí tu caja primero.',
+  ABONO_MAYOR_A_LA_DEUDA: 'El abono pasa de lo que debe. Volvé a cargar la cuenta y revisá el monto.',
+  FALTA_REFERENCIA: 'Escribí el número de la boleta o de la transferencia.',
+  AUTORIZACION_NO_APROBADA: 'La autorización está {detalle} en Pendientes. Si la rechazaron, tocá de nuevo para pedir otra.',
+  AUTORIZACION_NO_PENDIENTE: 'Esa solicitud ya se decidió. Volvé a cargar la lista.',
+  AUTORIZACION_INVALIDA: 'Esa autorización no es de esta venta. Pedí una nueva.',
+  AUTORIZACION_INSUFICIENTE: 'Lo aprobado es menos de lo que se va a fiar. Pedí una autorización nueva.',
+};

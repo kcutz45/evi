@@ -40,10 +40,10 @@ function AlertaPapeles({ n }: { n: number }) {
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card bg-gold-soft p-4 text-gold-ink ring-1 ring-gold">
       <AlertTriangle size={20} className="shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1 font-black">
+      <p className="min-w-0 flex-1 font-semibold">
         {n === 1 ? 'Falta 1 papel de compras este mes' : `Faltan ${n} papeles de compras este mes`}
       </p>
-      <Link href={RUTA_FACTURAS} className="inline-flex h-10 items-center rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft print:hidden">
+      <Link href={RUTA_FACTURAS} className="inline-flex min-h-11 items-center rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0 print:hidden">
         Completarlos
       </Link>
     </div>
@@ -53,9 +53,9 @@ function AlertaPapeles({ n }: { n: number }) {
 function ErrorReporte({ onReintentar }: { onReintentar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-8 text-center ring-1 ring-line">
-      <p className="font-black">No pudimos cargar el reporte de este mes.</p>
-      <p className="text-sm font-semibold text-muted">Revisá el internet e intentá otra vez.</p>
-      <button type="button" onClick={onReintentar} className="inline-flex h-11 items-center rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+      <p className="font-semibold">No pudimos cargar el reporte de este mes.</p>
+      <p className="text-sm font-normal text-muted">Revisá el internet e intentá otra vez.</p>
+      <button type="button" onClick={onReintentar} className="inline-flex h-11 items-center rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
         Reintentar
       </button>
     </div>
@@ -82,7 +82,7 @@ export function ReporteContador({ companyId }: { companyId: string }) {
       {!rep.error && rep.isLoading && <EsqueletoLista />}
       {!rep.error && !rep.isLoading && r && (
         <>
-          <p className="-mt-3 text-xs font-semibold text-muted">Generado el {generadoEl(r.generado_en)}</p>
+          <p className="-mt-3 text-xs font-normal text-muted">Generado el {generadoEl(r.generado_en)}</p>
           {pendientes > 0 && <AlertaPapeles n={pendientes} />}
           <ResumenIva r={r} />
           <LibroCompras compras={r.compras} puedeCorregir={puedeCorregir} onCorregir={(c: CompraReporte) => setACorregir(c.id)} />

@@ -36,15 +36,15 @@ interface HojaMandarPedidoProps {
   onCerrar: () => void;
 }
 
-const BOTON = 'inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-tile px-4 text-sm font-black transition';
+const BOTON = 'inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-tile px-4 text-sm font-semibold transition';
 
 function Mensaje({ texto, onTexto }: { texto: string; onTexto: (t: string) => void }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-muted">Mensaje (podés cambiarlo)</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">Mensaje (podés cambiarlo)</label>
       <textarea id={id} value={texto} onChange={(e) => onTexto(e.target.value)} rows={10}
-        className="resize-y rounded-tile bg-light px-3.5 py-3 text-sm font-semibold leading-relaxed text-dark outline-none ring-1 ring-line focus:ring-primary" />
+        className="resize-y rounded-tile bg-light px-3.5 py-3 text-sm font-normal leading-relaxed text-dark outline-none ring-1 ring-line focus:ring-primary" />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function HojaMandarPedido({ pedido, proveedor, porVariante, empresa, nuev
       <Input label="WhatsApp del proveedor" inputMode="tel" placeholder="5555 5555" value={telefono} onChange={(e) => setTelefono(e.target.value)}
         hint={ayuda.mal ? undefined : ayuda.texto} error={ayuda.mal ? ayuda.texto : undefined} />
       <Mensaje texto={texto} onTexto={(t) => { setTexto(t); olvidar(); }} />
-      <p className="text-xs font-semibold text-muted">EVI no lo manda solo: se abre WhatsApp con el mensaje escrito y vos tocás enviar.</p>
+      <p className="text-xs font-normal text-muted">EVI no lo manda solo: se abre WhatsApp con el mensaje escrito y vos tocás enviar.</p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <button type="button" onClick={copiar} className={cn(BOTON, 'bg-surface text-dark ring-1 ring-line hover:ring-dark')}>
           {copiado ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />} {copiado ? 'Copiado' : 'Copiar'}

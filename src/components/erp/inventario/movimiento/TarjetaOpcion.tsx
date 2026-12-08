@@ -33,9 +33,9 @@ export function TarjetaOpcion({ titulo, ayuda, ejemplo, Icon, elegida, disabled,
         elegida ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
       {Icon && <Icon size={22} strokeWidth={1.9} className="mt-0.5 flex-none" aria-hidden />}
       <span className="min-w-0">
-        <span className="block font-extrabold">{titulo}</span>
-        <span className={cn('block text-sm font-semibold', elegida ? 'text-fuerte-ink/80' : 'text-muted')}>{ayuda}</span>
-        {ejemplo && <span className={cn('mt-1 block text-xs font-semibold italic', elegida ? 'text-fuerte-ink/70' : 'text-muted-soft')}>Ej.: {ejemplo}</span>}
+        <span className="block font-semibold">{titulo}</span>
+        <span className={cn('block text-sm font-normal', elegida ? 'text-fuerte-ink/80' : 'text-muted')}>{ayuda}</span>
+        {ejemplo && <span className={cn('mt-1 block text-xs font-normal italic', elegida ? 'text-fuerte-ink/70' : 'text-muted-soft')}>Ej.: {ejemplo}</span>}
       </span>
     </button>
   );

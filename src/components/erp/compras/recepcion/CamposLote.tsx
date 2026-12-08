@@ -22,7 +22,7 @@ import { cn } from '@/lib/cn';
 import { CAMPO } from '../../inventario/CampoFila';
 
 // Botón de acción de la línea: "+ Lote y vencimiento", "+ Bonificación".
-export const BOTON_CHIP = 'inline-flex h-9 w-fit items-center gap-1.5 rounded-full px-3.5 text-xs font-black ring-1 transition-colors';
+export const BOTON_CHIP = 'inline-flex h-9 w-fit items-center gap-1.5 rounded-full px-3.5 text-xs font-medium ring-1 transition-colors';
 
 interface CamposLoteProps {
   lote: string;

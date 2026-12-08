@@ -26,20 +26,20 @@ import { SeccionErp } from '../SeccionErp';
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
   return (
     <div className="rounded-tile bg-light p-3">
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-lg font-black">{valor}</p>
-      {detalle && <p className="text-xs font-semibold text-muted">{detalle}</p>}
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-lg font-semibold">{valor}</p>
+      {detalle && <p className="text-xs font-normal text-muted">{detalle}</p>}
     </div>
   );
 }
 
 function EstadoMargen({ m }: { m: Margen | null }) {
-  if (!m) return <span className="text-xs font-bold text-muted">—</span>;
+  if (!m) return <span className="text-xs font-medium text-muted">—</span>;
   if (m.estado === 'pierde') return <Badge tone="gold">Pierde {formatCurrency(-m.ganancia)}</Badge>;
   return (
     <span className="flex flex-col items-end">
-      <span className="text-sm font-black text-mint-dark">+{formatCurrency(m.ganancia)}</span>
-      {m.estado === 'bajo' ? <Badge tone="gold">Margen bajo {m.porcentaje}%</Badge> : <span className="text-xs font-bold text-muted">{m.porcentaje}%</span>}
+      <span className="text-sm font-semibold text-mint-dark">+{formatCurrency(m.ganancia)}</span>
+      {m.estado === 'bajo' ? <Badge tone="gold">Margen bajo {m.porcentaje}%</Badge> : <span className="text-xs font-medium text-muted">{m.porcentaje}%</span>}
     </span>
   );
 }
@@ -52,8 +52,8 @@ function Margenes({ ficha }: { ficha: FichaProducto }) {
         return (
           <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold">{p.nombre}</p>
-              <p className="text-xs font-semibold text-muted">
+              <p className="truncate text-sm font-semibold">{p.nombre}</p>
+              <p className="text-xs font-normal text-muted">
                 Cuesta {formatCurrency(costo)} · se vende en {p.precio !== null ? formatCurrency(p.precio) : 'sin precio'}
               </p>
             </div>
@@ -79,12 +79,14 @@ export function CostoProducto({ ficha }: { ficha: FichaProducto }) {
         <Cifra titulo="Vale lo que hay" valor={formatCurrency(Math.round(total * promedio * 100) / 100)} />
       </div>
       {promedio > 0 ? <Margenes ficha={ficha} /> : (
-        <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-bold text-gold-ink">
+        <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">
           Todavía no sabemos cuánto te cuesta. <Link href={RUTA_INVENTARIO_INICIAL} className="underline">Cargá el inventario inicial</Link> o una compra.
         </p>
       )}
-      {p.minimo > 0 && total < p.minimo && <p className="text-sm font-bold text-gold-dark">Hay menos del mínimo ({p.minimo} {base}): toca pedir.</p>}
-      <Link href={rutaKardex(p.id)} className="w-fit text-sm font-extrabold text-primary hover:underline">Ver movimientos (Kardex)</Link>
+      {p.minimo > 0 && total < p.minimo && <p className="text-sm font-medium text-gold-dark">Hay menos del mínimo ({p.minimo} {base}): toca pedir.</p>}
+      <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light md:min-h-9">
+        Ver movimientos (Kardex)
+      </Link>
     </SeccionErp>
   );
 }

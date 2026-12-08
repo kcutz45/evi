@@ -26,25 +26,25 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
     <div className="flex w-full flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-muted">Compras</p>
-          <h1 className="text-2xl font-black tracking-tight">¿De qué entrega es?</h1>
+          <p className="text-sm font-medium text-muted">Compras</p>
+          <h1 className="text-2xl font-semibold tracking-tight">¿De qué entrega es?</h1>
         </div>
-        <Link href={RUTA_COMPRAS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-extrabold text-muted ring-1 ring-line hover:text-dark">
+        <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>
       {pendientes.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-bold text-muted ring-1 ring-line">Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra.</p>
+        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {pendientes.map((r) => (
             <li key={r.id}>
               <Link href={`${RUTA_NUEVA_FACTURA}?recepcion=${r.id}`} className="flex items-center gap-3 rounded-card bg-surface p-4 ring-1 ring-line hover:ring-dark">
                 <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold">{r.proveedor}</span>
-                  <span className="block text-sm font-semibold text-muted">{fechaCorta(r.fecha)} · {r.numero} · {r.ubicacion} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</span>
+                  <span className="block font-semibold">{r.proveedor}</span>
+                  <span className="block text-sm font-normal text-muted">{fechaCorta(r.fecha)} · {r.numero} · {r.ubicacion} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</span>
                 </span>
-                <span className="font-black">{formatCurrency(r.valor)}</span>
+                <span className="font-semibold">{formatCurrency(r.valor)}</span>
                 <ChevronRight size={18} className="text-muted" aria-hidden />
               </Link>
             </li>

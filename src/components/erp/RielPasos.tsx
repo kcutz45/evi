@@ -44,11 +44,11 @@ function Anillo({ actual, total }: { actual: number; total: number }) {
 
 function Marca({ estado, n }: { estado: 'hecho' | 'actual' | 'pendiente'; n: number }) {
   return (
-    <span className={cn('grid h-7 w-7 flex-none place-items-center rounded-full text-xs font-black',
-      estado === 'hecho' && 'bg-mint text-mint-ink',
+    <span className={cn('tabular grid h-6 w-6 flex-none place-items-center rounded-full text-xs font-medium',
+      estado === 'hecho' && 'bg-mint-soft text-mint-dark ring-1 ring-mint-dark/20',
       estado === 'actual' && 'bg-fuerte text-fuerte-ink',
       estado === 'pendiente' && 'bg-light text-muted ring-1 ring-line')}>
-      {estado === 'hecho' ? <Check size={14} strokeWidth={3} aria-hidden /> : n + 1}
+      {estado === 'hecho' ? <Check size={13} strokeWidth={2.5} aria-hidden /> : n + 1}
     </span>
   );
 }
@@ -56,12 +56,12 @@ function Marca({ estado, n }: { estado: 'hecho' | 'actual' | 'pendiente'; n: num
 export function RielPasos({ pasos, actual, hecho, onIr }: RielPasosProps) {
   const estado = (i: number) => (i === actual ? 'actual' : i < hecho || i < actual ? 'hecho' : 'pendiente');
   return (
-    <nav aria-label="Pasos" className="flex flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line">
+    <nav aria-label="Pasos" className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-center gap-3">
         <Anillo actual={actual} total={pasos.length} />
         <div>
-          <p className="text-sm font-black">Paso {actual + 1} de {pasos.length}</p>
-          <p className="text-xs font-semibold text-muted">{pasos[actual]?.titulo}</p>
+          <p className="tabular text-sm font-semibold tracking-tight text-dark">Paso {actual + 1} de {pasos.length}</p>
+          <p className="text-xs font-normal text-muted">{pasos[actual]?.titulo}</p>
         </div>
       </div>
       <ol className="hidden flex-col gap-1 lg:flex">
@@ -69,11 +69,11 @@ export function RielPasos({ pasos, actual, hecho, onIr }: RielPasosProps) {
           <li key={p.titulo}>
             <button type="button" disabled={i > hecho} onClick={() => onIr(i)} aria-current={i === actual ? 'step' : undefined}
               className={cn('flex w-full items-center gap-3 rounded-tile p-2 text-left transition-colors',
-                i === actual ? 'bg-light' : 'hover:bg-light disabled:hover:bg-transparent')}>
+                i === actual ? 'bg-track' : 'hover:bg-light disabled:hover:bg-transparent')}>
               <Marca estado={estado(i)} n={i} />
               <span className="min-w-0">
-                <span className={cn('block text-sm font-extrabold', estado(i) === 'pendiente' && 'text-muted')}>{p.titulo}</span>
-                <span className="block truncate text-xs font-semibold text-muted">{p.ayuda}</span>
+                <span className={cn('block text-sm', estado(i) === 'actual' ? 'font-medium text-dark' : estado(i) === 'hecho' ? 'font-normal text-dark' : 'font-normal text-muted')}>{p.titulo}</span>
+                <span className="block truncate text-xs font-normal text-muted-soft">{p.ayuda}</span>
               </span>
             </button>
           </li>

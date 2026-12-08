@@ -31,11 +31,11 @@ export function AvisoErp({ texto, onCerrar }: AvisoErpProps) {
   }, [texto, onCerrar]);
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center lg:bottom-8">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center lg:bottom-8">
       {texto && (
-        <p className={`${CRECE} flex items-center gap-2 rounded-full bg-fuerte px-4 py-2.5 text-sm font-bold text-fuerte-ink shadow-float`}>
+        <p className={`${CRECE} flex items-center gap-2 rounded-full bg-fuerte px-4 py-2 text-sm font-medium text-fuerte-ink shadow-float`}>
           <span className={`${APARECE_CHECK} grid h-5 w-5 place-items-center rounded-full bg-mint text-mint-ink`}>
-            <Check size={13} strokeWidth={3} aria-hidden />
+            <Check size={12} strokeWidth={2.5} aria-hidden />
           </span>
           {texto}
         </p>

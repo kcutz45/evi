@@ -30,7 +30,7 @@ const MENSAJES: Record<string, string> = {
 };
 
 const MENSAJE_GENERICO = 'No pudimos completar la acción. Intentá de nuevo.';
-const MENSAJE_SIN_CONEXION = 'Sin conexión con el servidor. Revisá tu internet.';
+export const MENSAJE_SIN_CONEXION = 'Sin conexión con el servidor. Revisá tu internet.';
 
 export function traducirErrorAuth(error: unknown): string {
   if (isAuthRetryableFetchError(error)) return MENSAJE_SIN_CONEXION;

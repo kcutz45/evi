@@ -38,7 +38,7 @@ interface TablaComprasProps {
   onAnular: (f: Factura) => void;
 }
 
-const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-bold text-muted ring-1 ring-line';
+const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line';
 const TEXTO_VACIO: Record<FiltroCompras, string> = {
   todas: 'No hay compras con esa búsqueda.',
   debe: 'No le debés nada a ningún proveedor.',
@@ -54,7 +54,7 @@ function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: Filt
     <div className="flex flex-col gap-4">
       {grupos.map((g) => (
         <section key={g.mes || 'lista'} aria-label={g.mes || 'Compras'} className="flex flex-col gap-2">
-          {g.mes && <h3 className="px-1 text-xs font-black uppercase tracking-wide text-muted">{g.mes} · {g.facturas.length}</h3>}
+          {g.mes && <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-muted">{g.mes} · {g.facturas.length}</h3>}
           <ul className="flex flex-col gap-2">
             {g.facturas.map((f, i) => (
               <FilaFactura key={f.id} f={f} puedeEditar={acciones.puedeEditar} puedeAnular={acciones.puedeAnular} className={enCascada(i)}
@@ -70,6 +70,8 @@ function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: Filt
 export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones }: TablaComprasProps) {
   const [texto, setTexto] = useState('');
   const encontradas = buscarCompras(facturas, texto);
+  const q = texto.trim().toLowerCase();
+  const anuladasFiltradas = q ? anuladas.filter((a) => `${a.proveedor} ${a.numero}`.toLowerCase().includes(q)) : anuladas;
   const cuenta = (f: FiltroCompras) => filtrarCompras(encontradas, f).length;
   return (
     <section id="lista-compras" aria-label="Compras" className="flex scroll-mt-5 flex-col gap-3">
@@ -79,16 +81,16 @@ export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones
           { valor: 'debe', texto: `Por pagar (${cuenta('debe')})` },
           { valor: 'vencidas', texto: `Vencidas (${cuenta('vencidas')})` },
           { valor: 'pagadas', texto: `Pagadas (${cuenta('pagadas')})` },
-          { valor: 'anuladas', texto: `Anuladas (${anuladas.length})` },
+          { valor: 'anuladas', texto: `Anuladas (${anuladasFiltradas.length})` },
         ]} />
-        <label className="flex h-11 min-w-0 flex-none items-center xl:flex-1 gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">
+        <label className="flex h-11 min-w-0 flex-none items-center xl:flex-1 gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte">
           <Search size={16} className="flex-none text-muted" aria-hidden />
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscá por proveedor o número"
-            aria-label="Buscar compras por proveedor o número" className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" />
+            aria-label="Buscar compras por proveedor o número" className="min-w-0 flex-1 bg-transparent text-sm font-normal outline-none" />
         </label>
       </div>
       {filtro === 'anuladas'
-        ? <ListaAnuladas anuladas={anuladas} enCascada={enCascada} />
+        ? <ListaAnuladas anuladas={anuladasFiltradas} enCascada={enCascada} />
         : <Grupos lista={filtrarCompras(encontradas, filtro)} filtro={filtro} {...acciones} />}
     </section>
   );

@@ -1,17 +1,17 @@
 /**
  * CabeceraPantalla.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La cabecera violeta de una pantalla del ERP, en un solo
- *            bloque: volver, título, la frase del día, la acción
- *            principal y los números (que llevan a su sección o filtran).
+ * PROPÓSITO: Cabecera editorial estilo Apple/Vercel de una pantalla del
+ *            ERP: miga de pan arriba, título h1 protagonista, subtítulo,
+ *            acción principal y franja de indicadores tabulares.
  *
- * POR QUÉ EXISTE: Pedido del usuario (diciembre 2026): el título, la
- *            franja y los cuadros iban por separado y se comían media
- *            pantalla; lo de abajo (la semana) quedaba fuera de vista.
- *            Juntos ocupan la mitad. Solo pinta.
+ * POR QUÉ EXISTE: Agrupa navegación, título, CTA y KPIs en un bloque
+ *            compacto con jerarquía tipográfica clara (h1 siempre mayor
+ *            que el subtítulo y las etiquetas). Solo pinta.
  *
  * USADO EN:   components/erp/compras/pedidos/CalendarioPedidos.tsx,
- *             components/erp/compras/ListaFacturas.tsx
+ *             components/erp/compras/ListaFacturas.tsx,
+ *             components/erp/caja/turno/PantallaCaja.tsx
  * ---------------------------------------------------------------
  */
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
@@ -40,13 +40,16 @@ interface CabeceraPantallaProps {
 
 function Numero({ n }: { n: NumeroCabecera }) {
   return (
-    <button type="button" onClick={n.onClick} className={cn('flex min-w-0 flex-1 basis-[9rem] items-center gap-2.5 rounded-tile px-3 py-2 text-left transition',
-      'hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
-      n.alerta ? 'bg-gold text-carbon' : 'bg-white/15 text-white hover:bg-white/25')}>
-      <n.Icon size={18} className="flex-none opacity-90" aria-hidden />
+    <button type="button" onClick={n.onClick} className={cn(
+      'flex min-w-0 flex-1 basis-[9rem] items-center gap-2 rounded-tile px-3 sm:gap-3 sm:px-3.5 py-2.5 text-left ring-1 transition-colors',
+      n.alerta
+        ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
+        : 'bg-light text-dark ring-line hover:bg-track',
+    )}>
+      <n.Icon size={16} strokeWidth={1.75} className={cn('flex-none', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
       <span className="min-w-0">
-        <span className="block text-lg font-black leading-none">{n.valor}</span>
-        <span className="block truncate text-[11px] font-bold opacity-90">{n.texto}</span>
+        <span className="tabular block whitespace-nowrap text-base font-semibold leading-tight tracking-tight sm:text-xl">{n.valor}</span>
+        <span className={cn('block text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
     </button>
   );
@@ -54,25 +57,32 @@ function Numero({ n }: { n: NumeroCabecera }) {
 
 export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion, numeros }: CabeceraPantallaProps) {
   return (
-    <header className="flex flex-col gap-4 rounded-card bg-hero p-4 text-white shadow-glow-primary md:p-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="mr-auto min-w-[14rem]">
-          <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-            <Link href={volver.href} className="inline-flex items-center gap-1 opacity-80 hover:opacity-100"><ArrowLeft size={14} aria-hidden /> {volver.texto}</Link>
-            <span className="opacity-50" aria-hidden>/</span>
-            <span className="inline-flex items-center gap-1.5"><Icon size={16} aria-hidden /><h1 className="font-black">{titulo}</h1></span>
-            {detalle && <span className="opacity-70">· {detalle}</span>}
-          </div>
-          <p className="mt-1 text-xl font-black leading-tight md:text-2xl">{frase}</p>
+    <header className="flex flex-col gap-4 rounded-card bg-surface p-5 shadow-card ring-1 ring-line md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-[14rem] flex-1">
+          <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
+            <Link href={volver.href} className="inline-flex -my-2.5 min-h-11 items-center gap-1 transition-colors hover:text-dark md:my-0 md:min-h-0">
+              <ArrowLeft size={13} strokeWidth={2} aria-hidden /> {volver.texto}
+            </Link>
+            <span className="text-muted-faint" aria-hidden>/</span>
+            <span className="inline-flex items-center gap-1 text-dark">
+              <Icon size={13} strokeWidth={1.9} aria-hidden /> {titulo}
+            </span>
+            {detalle && <span className="text-muted-soft">· {detalle}</span>}
+          </nav>
+          <h1 className="mt-1.5 text-2xl font-semibold leading-tight tracking-tighter text-dark md:text-[28px]">{titulo}</h1>
+          <p className="mt-0.5 text-sm font-normal text-muted">{frase}</p>
         </div>
-        {accion}
+        {accion && <div className="flex-none">{accion}</div>}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {numeros.map((n) => <Numero key={n.texto} n={n} />)}
-      </div>
+      {numeros.length > 0 && (
+        <div className="flex flex-wrap gap-2.5 border-t border-line pt-4">
+          {numeros.map((n) => <Numero key={n.texto} n={n} />)}
+        </div>
+      )}
     </header>
   );
 }
 
-// El botón blanco de la acción principal, sobre el violeta.
-export const ACCION_CABECERA = 'inline-flex h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-black text-primary transition hover:scale-[1.02] motion-reduce:hover:scale-100';
+// Botón principal de la cabecera: negro puro en claro, blanco en oscuro (Vercel).
+export const ACCION_CABECERA = 'inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft md:h-10 md:min-h-0';

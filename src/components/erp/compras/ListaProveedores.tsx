@@ -40,17 +40,17 @@ const BOTON = 'grid h-9 w-9 place-items-center rounded-tile text-muted hover:bg-
 
 // Iniciales del proveedor ("Distribuidora Prueba" → "DP") para reconocerlo de un vistazo.
 const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-const CHIP = 'rounded-full px-2.5 py-1 text-xs font-bold';
+const CHIP = 'rounded-full px-2.5 py-1 text-xs font-medium';
 
 function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Proveedor; puedeEditar: boolean; className: string } &
   Pick<ListaProveedoresProps, 'onEditar' | 'onArchivar'>) {
   return (
     <li className={cn('flex flex-col rounded-card bg-surface ring-1 ring-line', p.archivado && 'opacity-60', className)}>
       <div className="flex items-start gap-3 p-4">
-        <span className="grid size-12 flex-none place-items-center rounded-tile bg-fuerte text-lg font-black text-fuerte-ink" aria-hidden>{iniciales(p.nombre) || <Truck size={20} />}</span>
+        <span className="grid size-12 flex-none place-items-center rounded-tile bg-fuerte text-lg font-semibold text-fuerte-ink" aria-hidden>{iniciales(p.nombre) || <Truck size={20} />}</span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-black leading-tight">{p.nombre}</p>
-          <p className="text-xs font-semibold text-muted">NIT {p.nit}</p>
+          <p className="truncate text-lg font-semibold leading-tight">{p.nombre}</p>
+          <p className="text-xs font-normal text-muted">NIT {p.nit}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className={cn(CHIP, p.diasCredito > 0 ? 'bg-gold-soft text-gold-ink' : 'bg-mint-soft text-mint-ink dark:text-mint-dark')}>{textoCredito(p.diasCredito)}</span>
             <span className={cn(CHIP, 'bg-light text-muted')}>{TEXTO_DOCUMENTO[p.documento].nombre}</span>
@@ -65,7 +65,7 @@ function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Prove
           </div>
         )}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm font-bold text-muted">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm font-medium text-muted">
         {p.contacto ? <span className="inline-flex items-center gap-1.5"><User size={14} aria-hidden />{p.contacto}</span> : <span>Sin contacto</span>}
         {p.telefono && <a href={`tel:${p.telefono}`} className="inline-flex items-center gap-1.5 hover:text-dark"><Phone size={14} aria-hidden />{p.telefono}</a>}
       </div>
@@ -75,13 +75,13 @@ function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Prove
 
 function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: boolean }) {
   if (props.isLoading && props.proveedores.length === 0) return <EsqueletoLista />;
-  if (props.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-extrabold text-gold-ink">{props.error}</p>;
+  if (props.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{props.error}</p>;
   const buscado = normalizar(props.texto.trim());
   const lista = props.proveedores.filter((p) => p.archivado === props.archivados &&
     (!buscado || normalizar(`${p.nombre} ${p.nit} ${p.contacto ?? ''}`).includes(buscado)));
   if (lista.length === 0) {
     return (
-      <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-bold text-muted ring-1 ring-line">
+      <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">
         {props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
       </p>
     );
@@ -101,11 +101,11 @@ export function ListaProveedores(props: ListaProveedoresProps) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-dark"><ArrowLeft size={16} aria-hidden /> Compras</Link>
-          <h1 className="text-2xl font-black tracking-tight">Proveedores <span className="text-base font-bold text-muted">{activos}</span></h1>
+          <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={16} aria-hidden /> Compras</Link>
+          <h1 className="text-2xl font-semibold tracking-tight">Proveedores <span className="text-base font-medium text-muted">{activos}</span></h1>
         </div>
         {props.puedeEditar && (
-          <button type="button" onClick={props.onNuevo} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-black text-fuerte-ink hover:bg-fuerte-soft">
+          <button type="button" onClick={props.onNuevo} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
             <Plus size={18} aria-hidden /> Nuevo proveedor
           </button>
         )}
@@ -115,7 +115,7 @@ export function ListaProveedores(props: ListaProveedoresProps) {
           <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre, NIT o contacto" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
         </div>
         <button type="button" aria-pressed={archivados} onClick={() => setArchivados(!archivados)}
-          className={cn('h-12 rounded-tile px-4 text-sm font-extrabold ring-1', archivados ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
+          className={cn('h-12 rounded-tile px-4 text-sm font-semibold ring-1', archivados ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
           Archivados
         </button>
       </div>

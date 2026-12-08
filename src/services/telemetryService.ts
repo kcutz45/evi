@@ -20,6 +20,7 @@
  */
 import { supabase } from '@/lib/supabase';
 import type { AnalyticsEvent, DeviceType } from '@/types/telemetry';
+import { nuevoUuid } from '@/lib/uuid';
 
 const SESSION_KEY = 'evi_session_id';
 const TABLET_MIN_WIDTH = 768;
@@ -33,11 +34,11 @@ function getSessionId(): string {
   try {
     const stored = window.sessionStorage.getItem(SESSION_KEY);
     if (stored) return stored;
-    const fresh = crypto.randomUUID();
+    const fresh = nuevoUuid();
     window.sessionStorage.setItem(SESSION_KEY, fresh);
     return fresh;
   } catch {
-    memorySessionId ??= crypto.randomUUID();
+    memorySessionId ??= nuevoUuid();
     return memorySessionId;
   }
 }

@@ -12,14 +12,16 @@
  * USADO EN:   lib/revisionMovimiento.ts, components/erp/inventario/movimiento/*
  * ---------------------------------------------------------------
  */
+import { AVISO_COMA, comaMalPuesta } from '@/lib/formatCurrency';
 import { conBase } from '@/lib/inventario';
 import type { Producto } from '@/types/catalogo';
 import type { LineaMovimiento } from '@/types/inventario';
 
 const redondear = (n: number) => Math.round(n * 1000) / 1000;
 
-// '' = sin escribir; 0 sí vale (no hay ninguna).
+// '' = sin escribir; 0 sí vale (no hay ninguna). Rechaza coma decimal ("1,5").
 function leer(texto: string): number | null {
+  if (comaMalPuesta(texto)) return null;
   const limpio = texto.replace(/,/g, '').trim();
   if (!limpio) return null;
   const n = Number(limpio);
@@ -35,6 +37,7 @@ export function diferenciaConteo(l: LineaMovimiento, p: Producto, hay: number): 
 }
 
 export function faltaConteo(l: LineaMovimiento, p: Producto, hay: number): string | null {
+  if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   const n = leer(l.cantidad);
   if (n === null) return 'Escribí cuántas contaste (0 si no hay ninguna).';
   if (p.tipo !== 'peso' && !Number.isInteger(n)) return 'Se cuentan enteras.';

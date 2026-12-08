@@ -13,6 +13,7 @@
 'use client';
 
 import { useId, type FormEvent, type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 import { MarcoHoja } from './MarcoHoja';
 
 interface HojaProps {
@@ -21,20 +22,25 @@ interface HojaProps {
   onCerrar: () => void;
   // Enter: si viene, el contenido es un formulario y su botón es type="submit".
   onEnviar?: () => void;
+  // Ancho en PC: normal (512px), medio (672px, conteo de caja) o amplia (1024px, 16 sabores).
+  tamano?: 'normal' | 'medio' | 'amplia';
+  amplia?: boolean;
   children: ReactNode;
 }
 
-export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, children }: HojaProps) {
+export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = false, children }: HojaProps) {
   const idTitulo = useId();
+  const ancho = tamano ?? (amplia ? 'amplia' : 'normal');
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     onEnviar?.();
   };
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[88dvh]">
-      <h2 id={idTitulo} className="text-xl font-black tracking-tight">{titulo}</h2>
-      {subtitulo && <p className="mt-0.5 text-[13px] font-semibold text-muted">{subtitulo}</p>}
-      <form onSubmit={enviar} noValidate className="mt-4 flex flex-col gap-3">{children}</form>
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo}
+      clasePanel={cn('max-h-[90dvh]', ancho === 'medio' && 'md:max-w-2xl', ancho === 'amplia' && 'md:max-w-5xl')}>
+      <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-dark">{titulo}</h2>
+      {subtitulo && <p className="mt-1 text-sm font-normal text-muted">{subtitulo}</p>}
+      <form onSubmit={enviar} noValidate className="mt-4 flex flex-col gap-4">{children}</form>
     </MarcoHoja>
   );
 }

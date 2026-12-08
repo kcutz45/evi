@@ -54,6 +54,7 @@ export function armarProductos(filas: FilasCatalogo): Producto[] {
   // La primera variante de cada producto (sin talla ni color hay una sola).
   const variantePorProducto = new Map<string, SinEmpresa<ProductVariantRow>>();
   filas.variantes.forEach((v) => { if (!variantePorProducto.has(v.product_id)) variantePorProducto.set(v.product_id, v); });
+  const saboresPorProducto = agrupar(filas.variantes.filter((v) => !v.archived), (v) => v.product_id);
 
   return filas.productos.map((p) => ({
     id: p.id,
@@ -64,6 +65,7 @@ export function armarProductos(filas: FilasCatalogo): Producto[] {
     unidad: p.base_unit,
     sku: variantePorProducto.get(p.id)?.sku ?? '',
     variantId: variantePorProducto.get(p.id)?.id ?? '',
+    sabores: (saboresPorProducto.get(p.id) ?? []).map((v) => ({ id: v.id, nombre: v.name, sku: v.sku })),
     minimo: Number(variantePorProducto.get(p.id)?.min_stock ?? 0),
     vence: p.controls_expiry,
     archivado: p.archived,

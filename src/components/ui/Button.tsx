@@ -10,22 +10,22 @@
  * USADO EN:   prácticamente todas las pantallas.
  * ---------------------------------------------------------------
  */
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 type ButtonVariant = 'primary' | 'mint' | 'soft' | 'ghost';
 type ButtonSize = 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white shadow-glow-primary hover:bg-primary-dark',
-  mint: 'bg-mint text-mint-ink shadow-glow-mint hover:brightness-95',
-  soft: 'bg-primary-soft text-primary hover:bg-line',
-  ghost: 'bg-transparent text-muted hover:bg-line hover:text-closed-ink',
+  primary: 'bg-fuerte text-fuerte-ink shadow-card hover:bg-fuerte-soft',
+  mint: 'bg-mint text-mint-ink shadow-card hover:brightness-95',
+  soft: 'bg-surface text-dark ring-1 ring-line hover:bg-track',
+  ghost: 'bg-transparent text-muted hover:bg-track hover:text-dark',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  md: 'h-12 rounded-tile px-4 text-sm',
-  lg: 'min-h-[58px] rounded-card px-6 text-base',
+  md: 'min-h-11 rounded-tile px-4 text-sm md:h-10 md:min-h-0',
+  lg: 'min-h-[48px] rounded-tile px-5 text-sm',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -35,21 +35,25 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
 }
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  fullWidth = false,
-  icon,
-  className,
-  children,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = 'primary',
+    size = 'md',
+    fullWidth = false,
+    icon,
+    className,
+    children,
+    type = 'button',
+    ...rest
+  },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-black tracking-tight transition',
+        'inline-flex items-center justify-center gap-2 font-medium tracking-normal transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
         VARIANTS[variant],
         SIZES[size],
@@ -62,4 +66,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

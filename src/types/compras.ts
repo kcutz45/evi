@@ -126,6 +126,7 @@ export interface Recepcion {
 export interface EnlacePedido {
   lineaId: string;
   presentacionId: string;
+  varianteId?: string;
   pedidas: number;
 }
 
@@ -133,6 +134,8 @@ export interface Bonificacion {
   clave: string;
   productoId: string;
   presentacionId: string;
+  // Sabor elegido (solo si el producto tiene varios).
+  varianteId?: string;
   cantidad: string;
   lote: string;
   vence: string;

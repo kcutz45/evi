@@ -25,6 +25,7 @@ import { conBase, nombreBase } from '@/lib/inventario';
 import { saleDeOrigen } from '@/lib/movimientoInventario';
 import type { Producto } from '@/types/catalogo';
 import type { LineaMovimiento, LoteExistencia, TipoMovimiento } from '@/types/inventario';
+import { CampoSabor } from '../../compras/recepcion/SelectorSabor';
 import { CAMPO, Campo } from '../CampoFila';
 
 interface FilaMovimientoProps {
@@ -51,7 +52,7 @@ function Direccion({ linea, onCambiar }: Cambio) {
     <div className="flex gap-2" role="group" aria-label="Sobra o falta">
       {opciones.map(([valor, texto]) => (
         <button key={valor} type="button" aria-pressed={linea.direccion === valor} onClick={() => onCambiar({ direccion: valor })}
-          className={cn('h-9 rounded-tile px-3 text-xs font-black ring-1',
+          className={cn('h-9 rounded-tile px-3 text-xs font-medium ring-1',
             linea.direccion === valor ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
           {texto}
         </button>
@@ -101,7 +102,7 @@ function Diferencia({ linea, producto, hay }: { linea: LineaMovimiento; producto
   const n = Math.abs(dif);
   const unidad = enPlural(n, nombreBase(producto).toLowerCase());
   return (
-    <p className={cn('text-sm font-black', dif > 0 ? 'text-mint-dark' : 'text-gold-dark')}>
+    <p className={cn('text-sm font-semibold', dif > 0 ? 'text-mint-dark' : 'text-gold-dark')}>
       {dif > 0 ? `${n === 1 ? 'Sobra' : 'Sobran'} ${n} ${unidad}: ${n === 1 ? 'entra' : 'entran'} al inventario.`
         : `${n === 1 ? 'Falta' : 'Faltan'} ${n} ${unidad}: ${n === 1 ? 'sale' : 'salen'} del inventario.`}
     </p>
@@ -116,8 +117,8 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
     <li className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-extrabold">{producto.nombre}</p>
-          <p className="text-xs font-bold text-muted">{conteo ? 'EVI dice que en' : 'En'} {props.nombreOrigen} hay {conBase(props.hay, producto)}</p>
+          <p className="font-semibold">{producto.nombre}</p>
+          <p className="text-xs font-medium text-muted">{conteo ? 'EVI dice que en' : 'En'} {props.nombreOrigen} hay {conBase(props.hay, producto)}</p>
         </div>
         <button type="button" onClick={props.onQuitar} aria-label={`Quitar ${producto.nombre}`}
           className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark"><X size={18} aria-hidden /></button>
@@ -129,6 +130,7 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
             {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
           </select>
         </Campo>
+        <CampoSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} />
         <Campo etiqueta={conteo ? 'Cuántas contaste' : sale ? 'Cuántas salen' : 'Cuántas entran'}>
           <input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} />
         </Campo>
@@ -136,7 +138,7 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
         {!sale && (!conteo || contado) && <DatosEntrada linea={linea} onCambiar={onCambiar} producto={producto} presentacionId={props.efectiva.presentacionId} />}
       </div>
       {conteo && <Diferencia linea={linea} producto={producto} hay={props.hay} />}
-      {props.falta && <p className="text-xs font-bold text-gold-dark">{props.falta}</p>}
+      {props.falta && <p className="text-xs font-medium text-gold-dark">{props.falta}</p>}
     </li>
   );
 }

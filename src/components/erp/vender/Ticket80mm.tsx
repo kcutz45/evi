@@ -1,0 +1,129 @@
+/**
+ * Ticket80mm.tsx
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Comprobante térmico de 80 mm (no fiscal) para vista previa
+ *            en /caja y zona de impresión en <body> al cobrar o reimprimir.
+ *
+ * POR QUÉ EXISTE: Reutiliza un solo diseño de ticket tanto en «Cobro listo»
+ *            (/vender) como al reimprimir desde /caja, mostrando bandas claras
+ *            cuando es reimpresión o venta anulada y forzando tinta negra
+ *            sobre papel blanco incluso en modo oscuro.
+ *
+ * DEPENDE DE: lib/ticketImpresion.ts, lib/formatCurrency.ts
+ * USADO EN:   components/erp/vender/CobroListo.tsx,
+ *             components/erp/caja/turno/HojaTicketVenta.tsx
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { fechaHoraTicketGT, type DatosTicket80mm, type LineaTicket80mm } from '@/lib/ticketImpresion';
+
+function CabeceraTicket({ ticket }: { ticket: DatosTicket80mm }) {
+  return (
+    <header className="border-b border-dashed border-black/40 pb-2 text-center">
+      <p className="text-sm font-bold uppercase tracking-tight">{ticket.empresa.nombre}</p>
+      <p>NIT: {ticket.empresa.nit}</p>
+      <p className="mt-1">Comprobante: {ticket.numero}</p>
+      <p>{fechaHoraTicketGT(ticket.fechaIso)}</p>
+      {ticket.estado === 'anulada' && (
+        <div className="mt-1.5 border border-black px-2 py-1 font-bold uppercase">
+          *** Venta anulada ***
+          {ticket.motivoAnulacion && <p className="mt-0.5 text-[10px] font-normal normal-case">Motivo: {ticket.motivoAnulacion}</p>}
+        </div>
+      )}
+      {ticket.esReimpresion && <p className="mt-1 font-bold uppercase">*** Reimpresión ***</p>}
+    </header>
+  );
+}
+
+function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
+  return (
+    <ul className="flex flex-col gap-1.5 border-b border-dashed border-black/40 py-2">
+      {lineas.map((l, idx) => (
+        <li key={`${l.titulo}-${idx}`} className="flex flex-col gap-0.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{l.titulo}</span>
+            <span className="tabular shrink-0 font-semibold">{formatCurrency(l.subtotal)}</span>
+          </div>
+          {l.detallePrecio && <p className="text-[10px] opacity-75">{l.detallePrecio}</p>}
+          {l.sabores.map((s, sIdx) => (
+            <p key={`${s}-${sIdx}`} className="pl-2 text-[10px]">· {s}</p>
+          ))}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
+  return (
+    <section className="flex flex-col gap-1 border-b border-dashed border-black/40 py-2">
+      {ticket.descuento > 0 && (
+        <div className="flex justify-between">
+          <span>Descuento</span>
+          <span className="tabular">-{formatCurrency(ticket.descuento)}</span>
+        </div>
+      )}
+      <div className="flex justify-between text-sm font-bold">
+        <span>TOTAL</span>
+        <span className="tabular">{formatCurrency(ticket.total)}</span>
+      </div>
+      {ticket.pagos.map((p, i) => (
+        <div key={`${p.metodo}-${i}`} className="flex justify-between text-[10px]">
+          <span>{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
+          <span className="tabular">{formatCurrency(p.monto)}</span>
+        </div>
+      ))}
+      {ticket.efectivoRecibido !== null && (
+        <>
+          <div className="mt-0.5 flex justify-between text-[10px]">
+            <span>Efectivo recibido</span>
+            <span className="tabular">{formatCurrency(ticket.efectivoRecibido)}</span>
+          </div>
+          {ticket.vuelto > 0 && (
+            <div className="flex justify-between font-semibold">
+              <span>Vuelto entregado</span>
+              <span className="tabular">{formatCurrency(ticket.vuelto)}</span>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export function VistaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
+  return (
+    <article className="bg-white p-3 font-mono text-[11px] leading-snug text-black">
+      <CabeceraTicket ticket={ticket} />
+      <div className="border-b border-dashed border-black/40 py-1.5 text-left">
+        <p className="truncate"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
+        <p><span className="font-semibold">NIT:</span> {ticket.clienteNit}</p>
+      </div>
+      <FilasTicket lineas={ticket.lineas} />
+      <TotalesTicket ticket={ticket} />
+      <footer className="pt-2 text-center text-[10px]">
+        <p>Comprobante interno de venta</p>
+        <p>No sustituye factura (FEL)</p>
+        <p className="mt-1 font-semibold">Gracias por su compra</p>
+      </footer>
+    </article>
+  );
+}
+
+export function ZonaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
+  if (!montado) return null;
+  return createPortal(
+    <div className="zona-impresion" aria-hidden>
+      <div className="pagina-ticket-80">
+        <VistaTicket80mm ticket={ticket} />
+      </div>
+    </div>,
+    document.body,
+  );
+}

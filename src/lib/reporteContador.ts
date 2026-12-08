@@ -26,6 +26,8 @@ const compra = z.object({
   id: z.string(), fecha: z.string(), tipo: z.enum(['factura', 'recibo', 'sin_documento']), serie: z.string().nullable(),
   numero: z.string().nullable(), nit: z.string().nullable(), proveedor: z.string(),
   base: monto, iva: monto, total: monto, pago: z.string(), pendiente_papel: z.boolean(),
+  // Régimen del proveedor (34_correcciones_venta.sql); sin él, se asume general.
+  regimen: z.enum(['general', 'pequeno', 'sin_factura']).nullish(),
 });
 
 export const reporteMesSchema = z.object({
@@ -68,7 +70,9 @@ export function papelesPendientes(compras: CompraReporte[]): number {
 }
 
 // La factura quedó sin IVA aunque es factura: no da crédito fiscal (ver 26_corregir_iva_compra.sql).
-export const facturaSinIva = (c: CompraReporte) => c.tipo === 'factura' && c.iva === 0 && c.total > 0;
+// Solo régimen general separa IVA: Pequeño Contribuyente factura sin IVA y está bien.
+export const facturaSinIva = (c: CompraReporte) =>
+  c.tipo === 'factura' && c.iva === 0 && c.total > 0 && (c.regimen ?? 'general') === 'general';
 
 // Cómo queda si se separa el IVA incluido en el total (igual que la base).
 export function ivaSeparado(c: CompraReporte): { base: number; iva: number } {

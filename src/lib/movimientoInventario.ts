@@ -16,12 +16,14 @@
  */
 import { AJUSTAN_INVENTARIO, TRASLADAN_INVENTARIO } from '@/lib/constants';
 import { hoyGT } from '@/lib/dates';
-import { leerMonto } from '@/lib/formatCurrency';
+import { AVISO_COMA, comaMalPuesta, leerMonto, leerNumero } from '@/lib/formatCurrency';
 import { enPlural } from '@/lib/catalogo';
 import { conBase, nombreBase } from '@/lib/inventario';
+import { conSabores, hayDeSabor, varianteDe } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { Existencia, LineaMovimiento, LoteExistencia, TipoMovimiento } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
+import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que el rol puede hacer (el Dueño todo). Un bodeguero solo traslada.
 export function tiposPermitidos(esDueno: boolean, roles: string[]): TipoMovimiento[] {
@@ -41,7 +43,7 @@ export function motivoCompleto(motivo: string, detalle: string): string | null {
 
 export function lineaMovimiento(producto: Producto, presentacionId?: string): LineaMovimiento {
   const chica = [...producto.presentaciones].sort((a, b) => a.factor - b.factor)[0];
-  return { clave: crypto.randomUUID(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '',
+  return { clave: nuevoUuid(), productoId: producto.id, presentacionId: presentacionId ?? chica?.id ?? '',
     cantidad: '', direccion: 'salida', costo: '', loteId: '', lote: '', vence: '' };
 }
 
@@ -50,16 +52,17 @@ export const saleDeOrigen = (tipo: TipoMovimiento, l: LineaMovimiento) => tipo !
 const factorDe = (l: LineaMovimiento, p: Producto) => p.presentaciones.find((x) => x.id === l.presentacionId)?.factor ?? 1;
 
 export function cantidadBase(l: LineaMovimiento, p: Producto): number | null {
-  const n = Number(l.cantidad.replace(/,/g, ''));
-  return Number.isFinite(n) && n > 0 ? Math.round(n * factorDe(l, p) * 1000) / 1000 : null;
+  const n = leerNumero(l.cantidad);
+  return n !== null ? Math.round(n * factorDe(l, p) * 1000) / 1000 : null;
 }
 
 // Lo que se puede sacar del origen. Sin lote elegido, la base toma los
 // vigentes (ni vencidos ni bloqueados): eso es lo disponible.
 export function disponible(l: LineaMovimiento, p: Producto, origen: string, existencia: Existencia | undefined, lotes: LoteExistencia[]): number {
-  const propios = lotes.filter((x) => x.variantId === p.variantId && x.ubicacionId === origen);
+  const v = varianteDe(p, l.varianteId);
+  const propios = lotes.filter((x) => x.variantId === v && x.ubicacionId === origen);
   if (l.loteId) return propios.find((x) => x.id === l.loteId)?.cantidad ?? 0;
-  if (!p.vence) return existencia?.porUbicacion[origen] ?? 0;
+  if (!p.vence) return hayDeSabor(existencia, l.varianteId, origen);
   const hoy = hoyGT();
   return propios.filter((x) => !x.bloqueado && (!x.vence || x.vence >= hoy)).reduce((t, x) => t + x.cantidad, 0);
 }
@@ -76,14 +79,16 @@ function faltaEntrada(l: LineaMovimiento, p: Producto): string | null {
 // Qué le falta a la línea (no deja confirmar); null = lista.
 export function faltaEnMovimiento(l: LineaMovimiento, p: Producto | undefined, c: Contexto): string | null {
   if (!p) return 'Ese producto ya no existe.';
+  if (conSabores(p) && !p.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
+  if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   const base = cantidadBase(l, p);
   if (base === null) return 'Escribí la cantidad.';
-  if (p.tipo !== 'peso' && !Number.isInteger(Number(l.cantidad.replace(/,/g, '')))) return 'Se cuentan enteras.';
+  if (p.tipo !== 'peso' && !Number.isInteger(leerNumero(l.cantidad))) return 'Se cuentan enteras.';
   if (!saleDeOrigen(c.tipo, l)) return faltaEntrada(l, p);
   const hay = disponible(l, p, c.origen, c.existencia, c.lotes);
   if (base > hay) {
     const hoy = hoyGT();
-    const hayVencidos = !l.loteId && c.lotes.some((x) => x.variantId === p.variantId && x.ubicacionId === c.origen
+    const hayVencidos = !l.loteId && c.lotes.some((x) => x.variantId === varianteDe(p, l.varianteId) && x.ubicacionId === c.origen
       && (x.bloqueado || (!!x.vence && x.vence < hoy)));
     const vencidos = hayVencidos ? ' sin contar lo vencido (para sacarlo, elegí su lote)' : '';
     return `Querés sacar ${base} ${enPlural(base, nombreBase(p).toLowerCase())}, pero en ${c.nombreOrigen} hay ${hay > 0 ? conBase(hay, p) : 'nada'}${vencidos}.`;
@@ -96,7 +101,7 @@ function lineaPayload(tipo: TipoMovimiento, l: LineaMovimiento, p: Producto | un
   const sale = saleDeOrigen(tipo, l);
   const costo = leerMonto(l.costo);
   return {
-    variant_id: p.variantId,
+    variant_id: varianteDe(p, l.varianteId),
     quantity: cantidadBase(l, p) ?? 0,
     direction: tipo === 'ajuste' ? l.direccion : null,
     unit_cost: !sale && costo !== null ? Math.round((costo / factorDe(l, p)) * 10000) / 10000 : null,
@@ -130,7 +135,7 @@ export function valorLinea(tipo: TipoMovimiento, l: LineaMovimiento, p: Producto
 // todo lo que queda de él (se puede cambiar).
 export function sugerirVencido(l: LineaMovimiento, p: Producto, origen: string, lotes: LoteExistencia[]): LineaMovimiento {
   const hoy = hoyGT();
-  const lote = lotes.find((x) => x.variantId === p.variantId && x.ubicacionId === origen && x.cantidad > 0 && !!x.vence && x.vence < hoy);
+  const lote = lotes.find((x) => x.variantId === varianteDe(p, l.varianteId) && x.ubicacionId === origen && x.cantidad > 0 && !!x.vence && x.vence < hoy);
   if (!lote) return l;
   return { ...l, loteId: lote.id, cantidad: String(Math.round((lote.cantidad / factorDe(l, p)) * 1000) / 1000) };
 }

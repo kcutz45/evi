@@ -12,63 +12,66 @@
 
 @layer base {
   :root {
-    --c-fondo: 245 242 255;        /* #F5F2FF */
+    /* Superficies neutras estilo Apple / Vercel: blanco puro, lienzo gris
+       casi imperceptible y bordes hairline de 1px sin tintes morados. */
+    --c-fondo: 250 250 250;        /* #FAFAFA */
     --c-superficie: 255 255 255;   /* #FFFFFF */
-    /* Textos en grises cálidos (guía de marca "Mayúsculas con estilo"). */
-    --c-ink: 20 20 19;             /* #141413 */
-    --c-muted: 74 69 65;           /* #4A4541 */
-    --c-muted-soft: 107 101 96;    /* #6B6560 */
-    --c-muted-faint: 163 157 152;  /* #A39D98 */
-    --c-line: 235 229 252;         /* #EBE5FC */
-    --c-track: 242 238 255;        /* #F2EEFF */
-    --c-primary-soft: 239 233 255; /* #EFE9FF */
-    --c-mint-soft: 225 251 241;    /* #E1FBF1 */
-    --c-mint-dark: 14 143 99;      /* #0E8F63 */
-    --c-gold-soft: 255 243 216;    /* #FFF3D8 */
-    --c-gold-dark: 138 98 7;       /* #8A6207 */
-    --c-gold-ink: 91 71 18;        /* #5B4712 */
-    --c-closed: 239 235 250;       /* #EFEBFA */
-    --c-closed-ink: 75 67 112;     /* #4B4370 */
-    --c-closed-badge: 220 213 240; /* #DCD5F0 */
-    /* "Fuerte" del ERP: botón principal y opción elegida. */
-    --c-fuerte: 24 24 27;          /* #18181B */
-    --c-fuerte-soft: 39 39 42;     /* #27272A */
+    --c-ink: 23 23 23;             /* #171717 */
+    --c-muted: 82 82 91;           /* #52525B */
+    --c-muted-soft: 113 113 122;   /* #71717A */
+    --c-muted-faint: 161 161 170;  /* #A1A1AA */
+    --c-line: 234 234 234;         /* #EAEAEA */
+    --c-track: 244 244 245;        /* #F4F4F5 */
+    --c-primary-soft: 243 240 255; /* #F3F0FF */
+    --c-mint-soft: 236 253 245;    /* #ECFDF5 */
+    --c-mint-dark: 5 122 85;       /* #057A55 */
+    --c-gold-soft: 254 249 235;    /* #FEF9EB */
+    --c-gold-dark: 146 64 14;      /* #92400E */
+    --c-gold-ink: 120 53 15;       /* #78350F */
+    --c-closed: 244 244 245;       /* #F4F4F5 */
+    --c-closed-ink: 63 63 70;      /* #3F3F46 */
+    --c-closed-badge: 228 228 231; /* #E4E4E7 */
+    /* "Fuerte" del ERP: negro puro en claro, blanco en oscuro (Vercel). */
+    --c-fuerte: 10 10 10;          /* #0A0A0A */
+    --c-fuerte-soft: 38 38 38;     /* #262626 */
     --c-fuerte-ink: 255 255 255;
     color-scheme: light;
   }
 
   .dark {
-    --c-fondo: 18 11 36;           /* #120B24 */
-    --c-superficie: 36 26 77;      /* #241A4D */
-    --c-ink: 245 242 255;          /* #F5F2FF */
-    --c-muted: 167 158 208;        /* #A79ED0 */
-    --c-muted-soft: 154 146 189;   /* #9A92BD */
-    --c-muted-faint: 126 118 166;  /* #7E76A6 */
-    --c-line: 56 42 102;           /* #382A66 */
-    --c-track: 49 36 95;           /* #31245F */
-    --c-primary-soft: 49 36 95;    /* #31245F */
-    --c-mint-soft: 22 62 64;       /* menta sobre noche */
-    --c-mint-dark: 46 230 168;     /* #2EE6A8: legible sobre oscuro */
-    --c-gold-soft: 62 50 40;
-    --c-gold-dark: 255 209 102;    /* #FFD166 */
-    --c-gold-ink: 255 226 156;
-    --c-closed: 31 20 64;          /* #1F1440 */
-    --c-closed-ink: 196 174 255;   /* #C4AEFF */
-    --c-closed-badge: 46 34 88;    /* #2E2258 */
-    /* En oscuro se invierte: claro con texto oscuro (el negro se perdía). */
-    --c-fuerte: 245 242 255;       /* #F5F2FF */
-    --c-fuerte-soft: 220 213 240;  /* #DCD5F0 */
-    --c-fuerte-ink: 18 11 36;      /* #120B24 */
+    /* Modo oscuro neutro estilo Apple / Vercel (sin tinte morado). */
+    --c-fondo: 10 10 10;           /* #0A0A0A */
+    --c-superficie: 18 18 20;      /* #121214 */
+    --c-ink: 250 250 250;          /* #FAFAFA */
+    --c-muted: 161 161 170;        /* #A1A1AA */
+    --c-muted-soft: 130 130 140;   /* #82828C */
+    --c-muted-faint: 98 98 108;    /* #62626C */
+    --c-line: 38 38 42;            /* #26262A */
+    --c-track: 28 28 32;           /* #1C1C20 */
+    --c-primary-soft: 36 28 64;    /* acento suave sobre carbón */
+    --c-mint-soft: 12 42 32;       /* esmeralda sutil sobre negro */
+    --c-mint-dark: 52 211 153;     /* #34D399: legible sobre oscuro */
+    --c-gold-soft: 46 34 16;
+    --c-gold-dark: 251 191 36;     /* #FBBF24 */
+    --c-gold-ink: 253 230 138;     /* #FDE68A */
+    --c-closed: 24 24 27;          /* #18181B */
+    --c-closed-ink: 212 212 216;   /* #D4D4D8 */
+    --c-closed-badge: 39 39 42;    /* #27272A */
+    --c-fuerte: 250 250 250;       /* #FAFAFA */
+    --c-fuerte-soft: 228 228 231;  /* #E4E4E7 */
+    --c-fuerte-ink: 10 10 10;      /* #0A0A0A */
     color-scheme: dark;
   }
 
   body {
-    @apply bg-light text-dark antialiased transition-colors duration-300;
+    @apply bg-light text-dark antialiased transition-colors duration-200;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
   }
 
   /* Con teclado siempre se ve dónde está el foco (con mouse o dedo no). */
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-primary;
+    @apply outline outline-2 outline-offset-2 outline-fuerte;
   }
 
   /* Los montos se alinean por dígito en listas y tarjetas. */
@@ -79,13 +82,13 @@
 
 @layer components {
   /* Hojas: suben desde abajo en el celular; desde tablet son una ventana
-     centrada (una hoja pegada abajo se ve perdida en pantalla grande). */
+     centrada estilo Apple con borde hairline y sombra limpia. */
   .hoja-marco {
     @apply fixed inset-0 z-50 flex flex-col justify-end md:items-center md:justify-center md:p-6;
   }
 
   .hoja-panel {
-    @apply relative mx-auto w-full max-w-md animate-sheet-in rounded-t-sheet bg-light shadow-float motion-reduce:animate-none md:mx-0 md:rounded-sheet;
+    @apply relative mx-auto w-full max-w-md animate-sheet-in rounded-t-sheet bg-surface shadow-float ring-1 ring-line motion-reduce:animate-none md:mx-0 md:rounded-sheet;
   }
 }
 
@@ -122,7 +125,9 @@
 }
 
 @media print {
-  body > *:not(.zona-impresion) {
+  /* Solo oculta el resto cuando hay etiquetas (.zona-impresion) montadas;
+     así /reportes-erp imprime completo y limpio. */
+  body:has(.zona-impresion) > *:not(.zona-impresion) {
     display: none !important;
   }
 
@@ -141,6 +146,11 @@
   margin: 8mm;
 }
 
+@page ticket80 {
+  size: 80mm auto;
+  margin: 2mm;
+}
+
 .pagina-termica {
   page: termica;
   break-after: page;
@@ -148,4 +158,12 @@
 
 .pagina-hoja {
   page: hoja;
+}
+
+.pagina-ticket-80 {
+  page: ticket80;
+  width: 76mm;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
 }

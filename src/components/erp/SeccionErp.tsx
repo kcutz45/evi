@@ -17,9 +17,9 @@ import { cn } from '@/lib/cn';
 type Tono = 'primary' | 'mint' | 'gold';
 
 const TONOS: Record<Tono, string> = {
-  primary: 'bg-primary-soft text-primary',
-  mint: 'bg-mint-soft text-mint-dark',
-  gold: 'bg-gold-soft text-gold-ink',
+  primary: 'bg-track text-dark ring-1 ring-line',
+  mint: 'bg-mint-soft text-mint-dark ring-1 ring-mint-dark/15',
+  gold: 'bg-gold-soft text-gold-ink ring-1 ring-gold-dark/20',
 };
 
 interface SeccionErpProps {
@@ -36,11 +36,11 @@ export function SeccionErp({ Icon, titulo, ayuda, tono = 'primary', children, cl
     <section className={cn('flex flex-col gap-4', className)}>
       <header className="flex items-start gap-3">
         <span className={cn('grid h-9 w-9 flex-none place-items-center rounded-tile', TONOS[tono])}>
-          <Icon size={18} strokeWidth={2} aria-hidden />
+          <Icon size={17} strokeWidth={1.75} aria-hidden />
         </span>
         <div>
-          <h2 className="font-extrabold leading-tight">{titulo}</h2>
-          {ayuda && <p className="text-xs font-semibold text-muted">{ayuda}</p>}
+          <h2 className="text-base font-semibold leading-snug tracking-tight text-dark">{titulo}</h2>
+          {ayuda && <p className="mt-0.5 text-xs font-normal text-muted">{ayuda}</p>}
         </div>
       </header>
       {children}

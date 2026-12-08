@@ -27,17 +27,17 @@ const FECHA = new Intl.DateTimeFormat('es-GT', {
 });
 
 function Cantidad({ fila }: { fila: Fila }) {
-  if (fila.traslado) return <p className="text-lg font-black text-muted">{fila.cantidad} movidas</p>;
-  if (fila.entrada > 0) return <p className="text-lg font-black text-mint-dark">+{fila.entrada}</p>;
-  if (fila.salida > 0) return <p className="text-lg font-black text-gold-dark">−{fila.salida}</p>;
-  return <p className="text-lg font-black text-muted">{fila.cantidad}</p>;
+  if (fila.traslado) return <p className="text-lg font-semibold text-muted">{fila.cantidad} movidas</p>;
+  if (fila.entrada > 0) return <p className="text-lg font-semibold text-mint-dark">+{fila.entrada}</p>;
+  if (fila.salida > 0) return <p className="text-lg font-semibold text-gold-dark">−{fila.salida}</p>;
+  return <p className="text-lg font-semibold text-muted">{fila.cantidad}</p>;
 }
 
 // Celda con título pequeño: en PC hace de encabezado de columna.
 function Celda({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
       {children}
     </div>
   );
@@ -46,7 +46,7 @@ function Celda({ titulo, children, className }: { titulo: string; children: Reac
 // Encabezado de las columnas (solo en PC; en el celular cada celda trae el suyo).
 export function EncabezadoKardex() {
   return (
-    <div className={cn(COLUMNAS, 'hidden px-4 text-[11px] font-bold uppercase tracking-wide text-muted lg:grid')}>
+    <div className={cn(COLUMNAS, 'hidden px-4 text-[11px] font-medium uppercase tracking-wide text-muted lg:grid')}>
       <span>Documento</span><span>De → a</span><span>Motivo</span><span className="text-right">Cantidad</span>
       <span className="text-right">Quedan</span><span className="text-right">Costo c/u</span>
     </div>
@@ -57,24 +57,24 @@ export function FilaKardex({ fila, base }: { fila: Fila; base: string }) {
   return (
     <li className={cn(COLUMNAS, 'grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-card bg-surface p-4 ring-1 ring-line')}>
       <div className="col-span-2 min-w-0 lg:col-span-1">
-        <p className="font-extrabold">{fila.documento}</p>
-        <p className="text-xs font-bold text-muted">{FECHA.format(new Date(fila.fecha))}</p>
+        <p className="font-semibold">{fila.documento}</p>
+        <p className="text-xs font-medium text-muted">{FECHA.format(new Date(fila.fecha))}</p>
       </div>
       <Celda titulo="De → a">
-        <p className="inline-flex flex-wrap items-center gap-1 text-sm font-semibold">
+        <p className="inline-flex flex-wrap items-center gap-1 text-sm font-normal">
           {fila.de} <ArrowRight size={12} aria-label="a" /> {fila.a}
         </p>
-        {fila.lote && <p className="text-xs font-bold text-muted">Lote {nombreLote(fila.lote)}</p>}
+        {fila.lote && <p className="text-xs font-medium text-muted">Lote {nombreLote(fila.lote)}</p>}
       </Celda>
       <Celda titulo="Motivo">
-        <p className={cn('text-sm font-semibold', fila.nota ? 'italic' : 'text-muted')}>{fila.nota ? `“${fila.nota}”` : '—'}</p>
+        <p className={cn('text-sm font-normal', fila.nota ? 'italic' : 'text-muted')}>{fila.nota ? `“${fila.nota}”` : '—'}</p>
       </Celda>
       <Celda titulo="Cantidad" className="lg:text-right"><Cantidad fila={fila} /></Celda>
       <Celda titulo="Quedan" className="lg:text-right">
-        <p className={cn('font-black', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-bold text-muted">{base}</span></p>
+        <p className={cn('font-semibold', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-medium text-muted">{base}</span></p>
       </Celda>
       <Celda titulo="Costo c/u" className="lg:text-right">
-        <p className="text-sm font-bold">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
+        <p className="text-sm font-medium">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
       </Celda>
     </li>
   );

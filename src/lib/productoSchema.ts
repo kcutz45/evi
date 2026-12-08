@@ -13,7 +13,7 @@
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
-import { leerMonto } from './formatCurrency';
+import { AVISO_COMA, comaMalPuesta, leerMonto } from './formatCurrency';
 import { TIPOS_PRODUCTO, type NuevoProducto, type TipoProducto } from '@/types/catalogo';
 
 export interface FormaProducto {
@@ -44,7 +44,11 @@ export interface FilaPresentacion {
 
 export type Errores = Record<string, string>;
 
-const numero = (texto: string) => Number(texto.replace(/,/g, '').trim());
+const numero = (texto: string) => {
+  if (comaMalPuesta(texto)) return NaN;
+  const n = Number(texto.replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : NaN;
+};
 
 const queEsSchema = z.object({
   tipo: z.enum(TIPOS_PRODUCTO, { errorMap: () => ({ message: 'Elegí cómo se vende.' }) }),
@@ -95,7 +99,9 @@ export function erroresPresentaciones(filas: FilaPresentacion[]): Errores {
 export function erroresPrecios(filas: FilaPresentacion[]): Errores {
   const salida: Errores = {};
   filas.forEach((f) => {
-    if (f.precio.trim() !== '' && leerMonto(f.precio) === null) salida[`${f.clave}.precio`] = 'Monto no válido.';
+    if (!f.precio.trim()) return;
+    if (comaMalPuesta(f.precio)) salida[`${f.clave}.precio`] = AVISO_COMA;
+    else if ((leerMonto(f.precio) ?? 0) <= 0) salida[`${f.clave}.precio`] = 'Escribí un precio mayor a Q0.00.';
   });
   return salida;
 }
@@ -123,7 +129,7 @@ export function aNuevoProducto(forma: FormaProducto, filas: FilaPresentacion[], 
     unidad: forma.unidad,
     sku: opcional(forma.sku)?.toUpperCase(),
     minimo: forma.minimo.trim() === '' ? 0 : numero(forma.minimo),
-    controlaVencimiento: forma.tipo === 'medicamento' || forma.vence,
+    controlaVencimiento: forma.tipo === 'servicio' ? false : forma.tipo === 'medicamento' || forma.vence,
     farmacia: farmaciaDe(forma),
     presentaciones: filas.map((f) => ({
       nombre: f.nombre.trim(),

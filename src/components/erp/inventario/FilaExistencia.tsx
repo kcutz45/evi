@@ -48,8 +48,8 @@ export function AvisosExistencia({ e }: { e: Existencia }) {
 function Celda({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{titulo}</p>
-      <div className="text-sm font-bold">{children}</div>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <div className="text-sm font-medium">{children}</div>
     </div>
   );
 }
@@ -60,28 +60,32 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
   return (
     <li className={className}>
       <Link href={rutaKardex(e.producto.id)} aria-label={`${e.producto.nombre}: ver movimientos`}
-        className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 ring-1 ring-line hover:ring-primary lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_9.5rem]">
         <div className="col-span-2 flex min-w-0 flex-col gap-1 lg:col-span-1">
-          <p className="truncate font-extrabold">{e.producto.nombre}</p>
-          <p className={cn('text-sm font-bold', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
-            {e.total} {enPlural(e.total, base)}{e.total > 0 && <span className="font-semibold text-muted"> · {enPresentaciones(e.total, e.producto)}</span>}
+          <p className="truncate font-semibold tracking-tight text-dark">{e.producto.nombre}</p>
+          <p className={cn('tabular text-sm font-medium', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
+            {e.total.toLocaleString('en-US')} {enPlural(e.total, base)}{e.total > 0 && <span className="font-normal text-muted"> · {enPresentaciones(e.total, e.producto)}</span>}
           </p>
           <AvisosExistencia e={e} />
         </div>
-        <Celda titulo="Dónde">
-          {ubicaciones.map((u) => <span key={u.id} className="mr-3 inline-block">{u.nombre} <b className="font-black">{e.porUbicacion[u.id] ?? 0}</b></span>)}
+        <Celda titulo="Dónde" className="tabular">
+          {ubicaciones.map((u) => (
+            <span key={u.id} className="mr-3 inline-block whitespace-nowrap">
+              {u.nombre} <b className="font-semibold text-dark">{(e.porUbicacion[u.id] ?? 0).toLocaleString('en-US')}</b>
+            </span>
+          ))}
         </Celda>
         <Celda titulo={e.producto.minimo > 0 ? `Mínimo ${e.producto.minimo}` : 'Sin mínimo'}>
           <BarraExistencia e={e} />
         </Celda>
-        <Celda titulo={`Costo / ${base}`}>{e.costo > 0 ? formatCurrency(e.costo) : <span className="text-muted">Sin costo</span>}</Celda>
-        <Celda titulo={`Precio / ${base}`}>{precio !== null ? formatCurrency(precio) : <span className="text-muted">Sin precio</span>}</Celda>
+        <Celda titulo={`Costo / ${base}`} className="tabular">{e.costo > 0 ? formatCurrency(e.costo) : <span className="text-muted">Sin costo</span>}</Celda>
+        <Celda titulo={`Precio / ${base}`} className="tabular">{precio !== null ? formatCurrency(precio) : <span className="text-muted">Sin precio</span>}</Celda>
         <div className="flex items-center justify-end gap-2 text-right">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Vale</p>
-            <p className="text-lg font-black">{formatCurrency(e.valor)}</p>
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Vale</p>
+            <p className="tabular text-lg font-semibold tracking-tight text-dark">{formatCurrency(e.valor)}</p>
           </div>
-          <ChevronRight size={18} className="text-muted" aria-hidden />
+          <ChevronRight size={17} className="flex-none text-muted-soft" aria-hidden />
         </div>
       </Link>
     </li>

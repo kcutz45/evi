@@ -24,13 +24,13 @@ const OPCIONES: { valor: Vista; texto: string; Icon: LucideIcon }[] = [
 
 export function SelectorVista({ vista, onCambiar }: { vista: Vista; onCambiar: (v: Vista) => void }) {
   return (
-    <div role="radiogroup" aria-label="Cómo ver" className="inline-flex flex-none gap-1 rounded-tile bg-surface p-1 ring-1 ring-line">
+    <div role="radiogroup" aria-label="Cómo ver" className="inline-flex flex-none gap-1 rounded-tile bg-track p-1 ring-1 ring-line">
       {OPCIONES.map(({ valor, texto, Icon }) => (
         <button key={valor} type="button" role="radio" aria-checked={vista === valor} onClick={() => onCambiar(valor)}
           title={texto}
-          className={cn('inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition',
-            vista === valor ? 'bg-fuerte text-fuerte-ink' : 'text-muted hover:text-dark')}>
-          <Icon size={16} aria-hidden /> <span className="hidden sm:inline">{texto}</span>
+          className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-3 text-xs transition-colors md:min-h-8',
+            vista === valor ? 'bg-surface font-medium text-dark shadow-card ring-1 ring-line' : 'font-normal text-muted hover:text-dark')}>
+          <Icon size={15} strokeWidth={1.75} aria-hidden /> <span className="hidden sm:inline">{texto}</span>
         </button>
       ))}
     </div>

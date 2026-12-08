@@ -17,7 +17,7 @@
  */
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { faltaDelPaso, motivoTraslado, pasosDe } from '@/lib/guiaMovimiento';
 import { aPayloadMovimiento, lineaMovimiento, motivoCompleto, sugerirVencido } from '@/lib/movimientoInventario';
 import { revisarMovimiento } from '@/lib/revisionMovimiento';
@@ -71,10 +71,25 @@ function useCampos(datos: DatosInventario, tipoInicial: TipoMovimiento) {
 
 export type FormaMovimiento = ReturnType<typeof useMovimientoInventario>;
 
+// Si vino ?producto= desde el Kardex, agrega ese producto una vez al cargar.
+function useProductoInicial(productoId: string | null, productos: Producto[], sumar: (l: LineaMovimiento) => void) {
+  const cargado = useRef(false);
+  useEffect(() => {
+    if (!productoId || cargado.current) return;
+    const p = productos.find((x) => x.id === productoId);
+    if (!p) return;
+    cargado.current = true;
+    sumar(lineaMovimiento(p));
+  }, [productoId, productos, sumar]);
+}
+
 // yaElegido: se entró con ?tipo= (botón "Merma"): se arranca en el paso 2.
-export function useMovimientoInventario(companyId: string | null, datos: DatosInventario, tipoInicial: TipoMovimiento, yaElegido = false) {
+export function useMovimientoInventario(
+  companyId: string | null, datos: DatosInventario, tipoInicial: TipoMovimiento, yaElegido = false, productoId: string | null = null,
+) {
   const f = useCampos(datos, tipoInicial);
   const l = useLineas();
+  useProductoInicial(productoId, datos.productos, l.sumar);
   const nav = usePasos(yaElegido ? 1 : 0);
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);

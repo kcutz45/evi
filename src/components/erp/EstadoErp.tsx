@@ -43,8 +43,8 @@ export function EstadoErp({ tipo, titulo, mensaje }: EstadoErpProps) {
       <div className="grid h-16 w-16 place-items-center rounded-card bg-surface text-muted ring-1 ring-line">
         <Icon size={30} strokeWidth={1.7} aria-hidden className={tipo === 'cargando' ? 'animate-spin' : undefined} />
       </div>
-      <h2 className="text-lg font-black tracking-tight">{titulo ?? tituloBase}</h2>
-      {(mensaje ?? texto) && <p className="max-w-md text-sm font-semibold leading-relaxed text-muted">{mensaje ?? texto}</p>}
+      <h2 className="text-lg font-semibold tracking-tight">{titulo ?? tituloBase}</h2>
+      {(mensaje ?? texto) && <p className="max-w-md text-sm font-normal leading-relaxed text-muted">{mensaje ?? texto}</p>}
     </div>
   );
 }

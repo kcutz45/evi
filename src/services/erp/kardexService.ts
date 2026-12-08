@@ -48,10 +48,11 @@ async function nombres(companyId: string, movs: StockMoveRow[]) {
 }
 
 // Del más nuevo al más viejo, hasta MAX_KARDEX.
-export async function listarKardex(companyId: string, variantId: string): Promise<MovimientoKardex[]> {
+// Todos los sabores (variantes) del producto juntos.
+export async function listarKardex(companyId: string, variantIds: string[]): Promise<MovimientoKardex[]> {
   const { data, error } = await supabaseErp.from('stock_moves')
     .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, unit_cost, document_type, document_id, moved_at, note')
-    .eq('company_id', companyId).eq('variant_id', variantId).order('id', { ascending: false }).limit(MAX_KARDEX);
+    .eq('company_id', companyId).in('variant_id', variantIds).order('id', { ascending: false }).limit(MAX_KARDEX);
   if (error) falla(error);
   const movs = data ?? [];
   if (movs.length === 0) return [];

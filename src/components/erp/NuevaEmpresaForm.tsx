@@ -36,14 +36,14 @@ interface CampoRubroProps {
 
 function CampoRubro({ value, error, onChange, onBlur }: CampoRubroProps) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-bold text-muted">
+    <label className="flex flex-col gap-1.5 text-sm font-medium text-muted">
       Rubro
       <select value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-        className="rounded-tile bg-surface px-3.5 py-3 text-base font-semibold text-dark ring-1 ring-line">
+        className="rounded-tile bg-surface px-3.5 py-3 text-base font-normal text-dark ring-1 ring-line">
         <option value="">Elegí…</option>
         {RUBROS.map((r) => <option key={r} value={r}>{NOMBRE_RUBRO[r]}</option>)}
       </select>
-      {error && <span className="text-xs font-bold text-gold-dark">{error}</span>}
+      {error && <span className="text-xs font-medium text-gold-dark">{error}</span>}
     </label>
   );
 }
@@ -83,8 +83,8 @@ export function NuevaEmpresaForm({ onCrear, primera = false }: NuevaEmpresaFormP
 
   return (
     <Card className="mx-auto mt-6 max-w-lg p-6">
-      <h1 className="text-xl font-black tracking-tight">{primera ? 'Creá tu primera empresa' : 'Nueva empresa'}</h1>
-      <p className="mb-5 mt-1 text-sm font-semibold text-muted">
+      <h1 className="text-xl font-semibold tracking-tight">{primera ? 'Creá tu primera empresa' : 'Nueva empresa'}</h1>
+      <p className="mb-5 mt-1 text-sm font-normal text-muted">
         Queda lista para vender: tienda, bodega, cajón, lista de precios y los límites del Gerente.
       </p>
       <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-4" noValidate>
@@ -95,7 +95,7 @@ export function NuevaEmpresaForm({ onCrear, primera = false }: NuevaEmpresaFormP
         </div>
         <CampoRubro value={form.valores.rubro} error={form.errores.rubro}
           onChange={(v) => form.cambiar('rubro', v)} onBlur={() => form.salir('rubro')} />
-        {error && <p role="alert" className="text-sm font-bold text-gold-dark">{error}</p>}
+        {error && <p role="alert" className="text-sm font-medium text-gold-dark">{error}</p>}
         <Button type="submit" disabled={enviando} fullWidth>{enviando ? 'Creando…' : 'Crear empresa'}</Button>
       </form>
     </Card>

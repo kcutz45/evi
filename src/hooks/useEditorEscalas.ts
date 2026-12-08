@@ -18,6 +18,7 @@ import { useRef, useState } from 'react';
 import { MAX_ESCALAS } from '@/lib/constants';
 import { aEscalas, erroresEscalas, type ErroresEscalas } from '@/lib/precios';
 import type { Escala, FilaEscala } from '@/types/precios';
+import { nuevoUuid } from '@/lib/uuid';
 
 type Guardar = (clave: string, escalas: Escala[]) => Promise<void>;
 
@@ -30,12 +31,12 @@ export function useEditorEscalas(inicial: Escala[], principal: boolean, onGuarda
   const [errores, setErrores] = useState<ErroresEscalas>({});
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const clave = useRef(crypto.randomUUID());
+  const clave = useRef(nuevoUuid());
 
   const tocar = (cambio: (f: FilaEscala[]) => FilaEscala[]) => {
     setFilas(cambio);
     setErrorServidor(null);
-    clave.current = crypto.randomUUID();
+    clave.current = nuevoUuid();
   };
   const cambiar = (c: string, campo: 'minimo' | 'precio', valor: string) =>
     tocar((fs) => fs.map((f) => (f.clave === c ? { ...f, [campo]: valor } : f)));

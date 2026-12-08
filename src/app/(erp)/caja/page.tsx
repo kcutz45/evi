@@ -1,30 +1,89 @@
 /**
  * page.tsx (/caja)
  * ---------------------------------------------------------------
- * PROPÓSITO: Módulo Caja del ERP. Arriba, el acceso a Cuentas de dinero
- *            (ya funciona); abajo, qué hará la caja registradora y en qué
- *            fase llega (docs/ERP_APP.md).
- * USADO EN:   ruta /caja
+ * PROPÓSITO: Módulo de Caja de la empresa activa: turno actual (abrir,
+ *            gestión de efectivo, cerrar a ciegas, ventas), pestaña de
+ *            turnos y arqueos, y pestaña de cuentas y bancos por permiso.
+ *
+ * POR QUÉ EXISTE: Une la empresa activa y hooks/useCaja.ts con
+ *            PantallaCaja (docs/ERP_VENTAS.md, partes B y E).
+ *
+ * USADO EN:   ruta /caja (RUTA_CAJA)
  * ---------------------------------------------------------------
  */
-import { ChevronRight, Landmark } from 'lucide-react';
-import Link from 'next/link';
-import { ModuloEnConstruccion } from '@/components/erp/ModuloEnConstruccion';
-import { RUTA_CAJA, RUTA_CUENTAS_DINERO } from '@/lib/routes';
+'use client';
 
-// La caja registradora viene después; las cuentas de dinero ya funcionan.
-export default function CajaPage() {
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { AvisoErp } from '@/components/erp/AvisoErp';
+import { PantallaCaja } from '@/components/erp/caja/turno/PantallaCaja';
+import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useCaja } from '@/hooks/useCaja';
+import { totalConteo } from '@/lib/conteoCaja';
+import { editaCuentas } from '@/lib/cuentasDinero';
+import { formatCurrency } from '@/lib/formatCurrency';
+import type { MovimientoCajaValido } from '@/lib/movimientoCaja';
+import { RUTA_VENDER } from '@/lib/routes';
+import { puedeAnularVenta, type EmpresaTicket } from '@/lib/ticketImpresion';
+import type { Conteo } from '@/types/ventas';
+
+interface CajaProps {
+  companyId: string;
+  empresa: EmpresaTicket;
+  verCuentas: boolean;
+  verTurnos: boolean;
+  puedeAnular: boolean;
+  esDueno: boolean;
+}
+
+function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, esDueno }: CajaProps) {
+  const caja = useCaja(companyId);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const router = useRouter();
+
+  const abrir = async (conteo: Conteo) => {
+    const ok = await caja.abrir(conteo);
+    if (ok) {
+      setAviso(`Caja abierta con fondo inicial de ${formatCurrency(totalConteo(conteo))}.`);
+      router.push(RUTA_VENDER);
+    }
+    return ok;
+  };
+  const mover = async (mov: MovimientoCajaValido) => {
+    const ok = await caja.moverEfectivo(mov);
+    if (ok) setAviso(`Movimiento registrado por ${formatCurrency(mov.amount)}.`);
+    return ok;
+  };
+  const cuadrar = async (turnoId: string) => {
+    const ok = await caja.cuadrar(turnoId);
+    if (ok) setAviso('Cuadre aprobado y registrado en el libro contable.');
+    return ok;
+  };
+  const anular = async (ventaId: string, motivo: string) => {
+    const ok = await caja.anular(ventaId, motivo);
+    if (ok) setAviso('Venta anulada. Inventario y pagos revertidos.');
+    return ok;
+  };
+
   return (
-    <div className="flex flex-col gap-5">
-      <Link href={RUTA_CUENTAS_DINERO} className="flex items-center gap-3 rounded-card bg-surface p-4 ring-1 ring-line hover:ring-dark">
-        <span className="grid size-12 place-items-center rounded-tile bg-fuerte text-fuerte-ink"><Landmark size={22} aria-hidden /></span>
-        <span className="flex-1">
-          <span className="block text-lg font-black">Cuentas de dinero</span>
-          <span className="block text-sm font-semibold text-muted">Cajón, bancos y caja chica con su saldo</span>
-        </span>
-        <ChevronRight size={20} className="text-muted" aria-hidden />
-      </Link>
-      <ModuloEnConstruccion ruta={RUTA_CAJA} />
-    </div>
+    <>
+      <PantallaCaja companyId={companyId} empresa={empresa} resumen={caja.data} isLoading={caja.isLoading} error={caja.error} onReintentar={caja.recargar}
+        ocupado={caja.ocupado} errorAccion={caja.errorAccion} onLimpiarError={caja.cerrarError}
+        onAbrir={abrir} onMoverEfectivo={mover} onCerrarCaja={caja.cerrar} onCuadrar={cuadrar} onAnularVenta={anular}
+        verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} esDueno={esDueno} />
+      <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
+    </>
+  );
+}
+
+export default function CajaPage() {
+  const { activa, esDueno } = useEmpresaActual();
+  if (!activa) return null;
+  const verCuentas = editaCuentas(esDueno, activa.roles);
+  const verTurnos = verCuentas || activa.roles.some((r) => r === 'gerente' || r === 'contador');
+  const puedeAnular = puedeAnularVenta(esDueno, activa.roles);
+  return (
+    <Caja key={activa.id} companyId={activa.id} empresa={{ nombre: activa.nombre, nit: activa.nit }}
+      verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} esDueno={esDueno} />
   );
 }

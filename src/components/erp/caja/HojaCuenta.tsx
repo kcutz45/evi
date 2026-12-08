@@ -56,7 +56,7 @@ export function HojaCuenta({ enviando, onGuardar, onCerrar }: HojaCuentaProps) {
         value={d.nombre} error={errores.nombre} onChange={(e) => cambiar({ nombre: e.target.value })} autoComplete="off" autoFocus={!banco} />
       <Input label="¿Cuánto tiene hoy? (opcional)" inputMode="decimal" placeholder="0.00" value={d.saldoInicial} error={errores.saldoInicial}
         onChange={(e) => cambiar({ saldoInicial: e.target.value })} autoComplete="off" />
-      <p className="text-xs font-semibold text-muted">El saldo de hoy entra como dinero que ya tenía el negocio; de aquí en adelante, EVI le suma y le resta lo que pagás o cobrás con esta cuenta.</p>
+      <p className="text-xs font-normal text-muted">El saldo de hoy entra como dinero que ya tenía el negocio; de aquí en adelante, EVI le suma y le resta lo que pagás o cobrás con esta cuenta.</p>
       <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar cuenta'}</Button>
     </Hoja>
   );

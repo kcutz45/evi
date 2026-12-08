@@ -1,142 +1,302 @@
 # Progreso del ERP — bitácora para retomar
 
-Para leer al empezar una sesión nueva (después de `/clear`). Dice qué está hecho, cómo se usa cada
-pantalla, qué errores ya cometimos para no repetirlos, las líneas de diseño y el paso a paso de lo que falta.
+Para leer al empezar una sesión nueva (después de `/clear`). Dice dónde estamos, qué está hecho, cómo se
+usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamos y **cuál es el siguiente paso**.
 
-- Empresa de prueba: **Deposito Kandy** (abarrotería, régimen general).
-- Rama: `erp/base`. Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`.
-- SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 30.** El 30 cambió después (bonificaciones en el pedido, índices y anular por lotes): **volver a correr 30 completo** (es re-ejecutable).
-- Última actualización: 3 de diciembre de 2026.
+- Empresa de prueba: **Deposito Kandy** (abarrotería, régimen general). Proveedor de prueba:
+  **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
+  hasta que el usuario lo corrija).
+- **Rama de trabajo: `erp/punto-venta`** (salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`. Pedidos: `docs/ERP_PEDIDOS.md`.
+  Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
+- SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en
+  su versión final con bonificaciones; es re-ejecutable).
+- Última actualización: 6 de diciembre de 2026.
+- **Cambios recientes (5–6 dic 2026 — rediseño Apple/Vercel, POS dual, Fase 4 Partes D–E y pruebas de estrés):** ver detalle completo en `docs/ERP_CAMBIOS_SESION.md` antes de continuar o revisar la rama `erp/punto-venta`.
 
 ---
+
+## 0. Dónde quedamos (leer primero)
+
+> **Último estado (7-dic-2026, noche) — leer esto antes que la lista de abajo, que es histórica.**
+>
+> - Rama `erp/punto-venta`, subida; PR abierto [kcutz45/evi#9](https://github.com/kcutz45/evi/pull/9) a `main` (verificación en verde). `gh` ya tiene sesión. Commits: punto de venta y caja → cierre a ciegas y Miembros →
+>   personal con PIN → **Fase 5 fiado + tercera ronda de Antigravity** (este commit).
+> - SQL corridos en Supabase (`sqqkxdhxusbjtcamzlrs`): del 31 al **38** (el 38 en su versión final).
+> - **Fiado probado en vivo** en Deposito Kandy con «Cliente de prueba EVI» (límite Q500; queda debiendo Q534 de
+>   prueba): V-000022 fiada, abono de Q4, V-000024 pasó el límite → aprobada en Pendientes → guardada.
+>   En Pendientes quedó esperando una solicitud vieja de «Julia Prueba» (Q130).
+>   **Tercera ronda de Antigravity revisada** (Sonnet código + Haiku pantallas): sin cambios de lógica, pantallas OK;
+>   Claude corrigió detalles (pie fijo `scroll-pb-24`, botones de 44 px, textos de 12 px, monto de cabecera) en un
+>   commit aparte.
+> - **Cuarta ronda asignada a Antigravity** (puntos 16–21 de `docs/ANTIGRAVITY_TAREAS.md`): ticket impreso de venta
+>   fiada, «Cobrar abono» desde Caja, tema oscuro dentro del ERP, `/compras/nueva`, y lo que no se vio en pantalla
+>   (modo oscuro, pestañas de Caja, bandeja de sabores). Esta vez **sí puede tocar hooks/lib/types** (no SQL ni RPC
+>   nuevas). Informe esperado en `docs/ERP_CAMBIOS_SESION.md` §10.
+> - **Siguiente paso de Claude:** revisar la cuarta ronda (Sonnet código + Haiku pantallas), commit, y que el dueño
+>   fusione el PR #9 (merge commit). Después: fiado con descuento o bajo costo, reimpresión de ticket fiado desde
+>   Caja (necesita dato de la base), Entrega 1B (`39_confirmacion_transferencias.sql`) y cuentas por pagar.
+
+1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
+   fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
+2. Estamos en la rama nueva `erp/punto-venta`, sin cambios, todavía **sin subir** a GitHub.
+3. **Fase 4, punto de venta y caja**: diseño listo en `docs/ERP_VENTAS.md` con las decisiones del dueño
+   (el dueño puede cuadrar su caja, sin existencia se bloquea, una sola caja).
+4. **Parte A hecha, sin commit**: `supabase/erp/31_punto_venta.sql` (revisado por `database-reviewer` y
+   corregido), `services/erp/ventaService.ts`, `services/erp/cajaService.ts`, `lib/ventaSchemas.ts`,
+   `types/ventas.ts`. SQL 31 **corrido** en Supabase (3 de diciembre de 2026).
+5. **Parte B hecha, sin commit**: `/caja` abre la caja contando billetes y monedas (con confirmación) y muestra
+   el turno: ventas, total, anuladas, lo cobrado por forma de pago (solo si la base lo manda: cierre a ciegas)
+   y la lista de ventas. Archivos: `hooks/useCaja.ts`, `hooks/useConteo.ts`, `lib/conteoCaja.ts`,
+   `lib/formasPago.ts`, `components/erp/caja/turno/*`. El conteo es una ventana ancha con tarjetas
+   (`Hoja amplia`); sin moneda de 1 centavo. Al abrir, lleva a `/vender`.
+6. **Parte C hecha, sin commit**: `/vender` con buscador (lector o texto, ↑ ↓ Enter, F2), ticket (suma si se
+   repite, −/+/escribir, quitar con confirmación, precio por escala), avisos dorados sin precio o sin
+   existencia (bloquea «Cobrar» y ofrece «Ajustar existencia» a quien puede) y cobro en efectivo con vuelto
+   (F9, Exacto/Q50/Q100/Q200, resultado «Venta V-…»). Archivos: `lib/ticketVenta.ts`, `hooks/useVender.ts`,
+   `useTicket.ts`, `useBuscadorVenta.ts`, `useCobroVenta.ts`, `useAtajosVenta.ts`, `components/erp/vender/*`.
+   Probado en PC, tablet y celular **sin cobrar**: ningún producto tiene existencia en la Tienda todavía, así
+   que una venta real queda pendiente (con permiso del dueño; se anula hasta la parte F).
+7. **Rediseño: vender por producto madre (programado, sin commit; SQL 32 corrido y probado en navegador el
+   4 de diciembre de 2026 sin cobrar)**: búsqueda, ventana, pregunta con teclas, repetir, F4/F6/Supr, forma A,
+   pasar/quitar por línea y celular, con Bom Bom (13 bolsas en Tienda). Pendiente: la Bodega todavía no es
+   vendible (Coca sale «Sin existencia») y una venta real con permiso.
+   **Simplificado el mismo día** (estudio §14): «qué y cuántas» como en papel (`3d`, `5u`, `2f`), escala por
+   madre y forma A solo si conviene al cliente; se quitaron pregunta, F4, F6, Supr y repetir (se borraron
+   `useEscaneo`, `useAvisoEscaneo`, `PreguntaPresentacion`, `BarraEscaneo`, `lib/escaneoMadre.ts`; nuevo
+   `lib/entradaVenta.ts`). Probado en PC y celular sin cobrar; la Bodega ya es vendible.
+   **Combos programados** (estudio §15, «Cómo quedó»; `33_combos.sql` **corrido** y probado en navegador el 4 de diciembre de 2026
+   sin cobrar: combo de prueba con Bom Bom, extra suelto aparte, tope y combo incompleto; el combo de prueba quedó terminado).
+   **Primera venta real: V-000001, Q20.00 en efectivo** (combo «Combo prueba Bom Bom 2»: 2 bolsas pagadas + 1 de
+   regalo; el cupo bajó a 0, el combo dejó de salir en Vender y quedó terminado): combo con
+   regalo y cupo («Pagá 6, llevá 1») y combo de precio fijo para liquidar («3 por Q25»), con topes. Se
+   administran en `/productos/combos`; activar y sumar regalos solo lo hace el Dueño. En `/vender` salen
+   como botones bajo el buscador. Nuevos: `lib/ticketCombo.ts`, `lib/cobroTicket.ts` (el total y el payload
+   salieron de `lineasMadre.ts`), `lib/comboSchemas.ts`, `lib/comboBorrador.ts`, `services/erp/comboService.ts`,
+   `hooks/useCombos.ts`, `hooks/useCombosVenta.ts`, `components/erp/combos/*`, `HojaVenderCombo`,
+   `ComboEnTicket`, `CombosDisponibles`.
+   **Sabores y primera factura real (4 de diciembre de 2026, sin SQL nuevo)**: la ficha del producto tiene
+   «Sabores» (se escriben separados por coma; el primero le pone nombre a la variante con que nació; se
+   insertan directo en `product_variants`, que RLS deja con `catalogo.editar`). La recepción, los pedidos y
+   las bonificaciones, el inventario inicial y los ajustes, mermas y traslados piden el sabor por línea
+   («Lo mismo» hereda el de la línea; lo disponible es el del sabor). Inventario, Kardex y la ficha
+   suman todos los sabores y pesan el costo por existencia. Pendiente menor: líneas de pedido de un sabor
+   archivado no se pueden recibir (no se avisa por nombre). Nuevos: `lib/sabores.ts`,
+   `services/erp/saborService.ts`, `SaboresProducto`, `SelectorSabor`. Datos reales: producto
+   «Golosina Señorial Q1» (P-000007, Unidad Q1, Docena Q12, 16 sabores), proveedor «Señorial» (NIT CF,
+   factura) y la recepción de su factura: 1,000 docenas pagadas a Q10.30 + 150 docenas de Chich BBQ
+   bonificadas = 1,150 docenas en Bodega, Q10,300.00 con IVA (Q9,196.77 sin IVA; la docena sale a Q8.00).
+   **«Combo Señorial» activo**: pagá 6 docenas de cualquier sabor + 1 docena de regalo de cualquier sabor,
+   cupo 75 (la mitad de la bonificación). **Venta real V-000002, Q72.00 en efectivo**: 2 Chbx BBQ + 2 Chich BBQ +
+   2 Maní Jap pagadas y 1 Tortllama de regalo; el cupo quedó en 74 y la Bodega en 1,143 docenas.
+   Falta registrar la factura de Señorial en Compras registradas. Siguiente: el SQL de escala por madre en `confirm_sale`. Estudio y
+   simulación en `docs/ERP_PUNTO_VENTA_ESTUDIO.md` y `docs/simulacion_pos/` (`python docs/simulacion_pos/pruebas.py`; en Windows con `PYTHONIOENCODING=utf-8`).
+   Madre (fija el precio) → sabores (costo, existencia, código propio) → presentaciones (factor) → precios.
+   Lector: forma habitual del catálogo o pregunta «¿unidad o docena?» (teclas 1, 2, 3; «repetir en esta venta»;
+   «siempre así» para quien edita catálogo); aviso «+1 docena» con «Era unidad» (F6) y «Deshacer» (Supr);
+   F4 = próxima es unidad (dos veces = fija). Por nombre: ventana con presentación y cuántas de cada sabor.
+   Forma A: 14 sueltas de Q1 = 1 docena Q10 + 2 unidades. Vende de todas las bodegas en orden de recorrido.
+   Archivos: `lib/ticketMadre.ts`, `lineasMadre.ts`, `escaneoMadre.ts`, `madreSchemas.ts`;
+   `hooks/useTicketMadre.ts`, `useEscaneo.ts`, `useAvisoEscaneo.ts`, `useVentanaProducto.ts`, `useVender.ts`;
+   `components/erp/vender/HojaProducto`, `PreguntaPresentacion`, `BarraEscaneo`, `LineaMadre`, `TicketVenta`,
+   `PantallaVender`. Se borraron `useTicket.ts` y `LineaTicket.tsx`. Falta
+   marcar la docena de golosinas como surtida, las bodegas como vendibles con su `pick_order`, y probar.
+8. **Rediseño Apple/Vercel + POS dual (5 dic 2026, sin commit):** tipografía `Inter` + `JetBrains Mono`,
+   paleta neutra claro/oscuro y alineación de tablas; `/vender` suma cantidad bidireccional (`5 coca` / `coca 5`),
+   `F6` Promos en ventana amplia, bandeja multi-presentación/multi-sabor con `Tab` continuo, cambio/borrado
+   rápido en ticket y `F7` Resumen agrupado por producto madre con copia para WhatsApp.
+9. **Fase 4 — Parte D (hecha, sin commit):** cobro multi-pago (**Efectivo, Tarjeta, Transferencia, Mixto**)
+   en centavos, vuelto exclusivo en efectivo, cuentas bancarias desde `/caja/cuentas`, cliente por NIT (`F8`,
+   barra superior destacada y solicitud única al agregar el 1.er ítem) y recibo «Cobro listo» alineado por prioridad.
+10. **Fase 4 — Parte E + pruebas de estrés (5–6 dic 2026, sin commit):** `/caja` unificado en 3 pestañas por
+    permiso (**Turno actual · Turnos y arqueos · Cuentas y bancos**), cierre a ciegas en 3 pasos, `Q1` movido
+    a Monedas (sin `Q0.01`), **Gestión de efectivo** y tono formal en Caja/Cuentas. Se corrieron 21 pruebas
+    adversarias y se corrigieron 5 fallos reales (carrera `Enter` en `F8`, carga asíncrona de bancos en Mixto,
+    aviso de faltante al cambiar presentación masiva, tono visual de `ListaVentasTurno` y códigos con espacios).
+11. **Fase 4 — Parte F (6 dic 2026, sin commit):** anulación de venta con motivo obligatorio desde `/caja`
+    (`void_sale` vía `HojaAnularVenta`) e impresión/reimpresión de comprobante térmico **80 mm** desde «Cobro
+    listo» (`/vender`, sin equivalencia en unidades base) y desde `ListaVentasTurno` (`/caja`) con `Ticket80mm`.
+12. **Historial de ventas y arqueos aprobados — Entrega 1A (6 dic 2026, sin commit):** `/caja` suma la pestaña
+    **Registro de ventas** (`PanelVentasCaja`, `HojaDetalleVenta`, filtros por período/estado/NIT/número, KPIs,
+    reimpresión 80 mm y anulación si pertenece al turno abierto) e incorpora en **Turnos y arqueos** el
+    **Historial de arqueos aprobados** (`PanelArqueosCaja`, `HojaDetalleTurno` con conteos por denominación,
+    movimientos de efectivo y ventas). 6/6 pruebas adversarias (`stress_test_historial.cjs`), 7/7 Parte F y
+    21/21 Fase 4 en verde.
 
 ## 1. Qué está hecho
 
 | Módulo | Pantallas | SQL |
 |---|---|---|
 | Marco y empresas | Barra lateral, selector de empresa, panel, crear empresa | 01, 13 |
-| Catálogo | Productos, nuevo producto en pasos, ficha, listas de precios, categorías, códigos y etiquetas | 14–18 |
+| Catálogo | Productos, nuevo producto en pasos, ficha, listas de precios, categorías, códigos y etiquetas, combos | 14–18, 33 |
 | Inventario | Existencias, inventario inicial, ajustes/mermas/traslados, Kardex, lotes pendientes | 03, 11, 19 |
-| Compras | Proveedores (con régimen), recibir mercadería, registrar compra en dos columnas, compras registradas con papeles pendientes, anular compra | 06, 11, 20, 21, 27 |
-| Cuentas de dinero | `/caja/cuentas`: Cajón y bancos con saldo, agregar cuenta, archivar, movimiento con motivo en ventana emergente | 22, 24 (23 quedó reemplazada) |
+| Compras | Proveedores (con régimen y días de pedido), recibir mercadería paso a paso (con bonificaciones y desglose de unidades), registrar compra, facturas, papeles pendientes, anular compra y anular entrega | 06, 11, 20, 21, 27, 28 |
+| Pedidos a proveedores | Calendario semanal, nuevo pedido paso a paso, «Por llegar», recibir contra el pedido, cerrar/anular, mandar por WhatsApp | 29, 30 |
+| Punto de venta (`/vender`, sin commit) | Buscador PC/táctil, bandeja multi-sabor/presentación, combos (`F6`), resumen (`F7`), cliente NIT (`F8`) y cobro multi-pago (`F9`) | 31, 32, 33 |
+| Caja y cuentas (`/caja`, `/caja/cuentas`, sin commit) | Turno actual, apertura/cierre a ciegas, registro histórico de ventas/tickets, historial de arqueos aprobados, gestión de efectivo y cuentas por permisos | 10, 22, 24, 31 |
 | Reporte del contador | `/reportes-erp`: IVA del mes, libro de compras, movimientos, pagos, saldos al cierre, CSV, imprimir, corregir IVA de una factura | 25, 26 |
 
-Pendiente de las fases 4 a 8 de `ERP_APP.md`: punto de venta y caja, clientes y cobros, pendientes del
-dueño y cierre de mes, el resto de reportes y la limpieza de EVI personal.
-
-## 2. Cómo se usa cada pantalla nueva
+## 2. Cómo se usa cada pantalla
 
 ### Compras (`/compras`)
-1. **Recibir mercadería**: bodega anota lo que llegó (recepción).
-2. **Registrar compra**: se elige la recepción y se anota el papel (factura, recibo o sin documento) con
-   el total que dice el papel. Si el proveedor es **régimen general** y es factura, EVI separa el 12 % de
-   IVA solo. Sin número todavía → queda `PEND-…` para anotarlo después.
-3. **Compras registradas**: arriba avisa «Te faltan N papeles por anotar»; desde ahí se completan.
-4. **Anular** (dueño o gerente, botón en cada fila): ventana que pide el motivo y pregunta **qué pasa con
-   la mercadería**:
-   - *Se queda en bodega* (la compra se registró mal): la entrega vuelve a «Papeles que faltan» con la nota
-     «Su compra se anuló el …: registrala de nuevo».
-   - *No llegó o se anotó por error*: también se anula la entrega y la mercadería sale del inventario
-     (no se puede si ya se vendió o se trasladó parte).
-   En los dos casos sus pagos se anulan (el dinero vuelve a su cuenta) y los ajustes de IVA se revierten.
-   No se puede si el mes (o el de un pago) está cerrado, si un pago cubrió otras compras o era anticipo,
-   si salió de una caja ya cerrada o si tiene notas de crédito.
-5. **Anular entrega** (en «Papeles que faltan»): para una entrega que no llegó; ya no pide papel.
-6. Pestaña **Anuladas**: las compras anuladas en gris, con motivo, fecha y quién (el nombre solo lo ve el
-   Dueño o quien la anuló). Las demás pestañas muestran solo las vigentes.
+1. **Recibir mercadería** (`/compras/recibir`), en 4 pasos: ¿Quién la trajo? → ¿Dónde la guardás? (tienda o
+   bodega) → ¿Qué llegó? (presentación, cantidad, costo, lote; «Agregar bonificación» en el mismo ticket) →
+   **Revisar y guardar**: tarjeta grande «Entra a Tienda/Bodega», unidades que entran por producto, total,
+   aviso si hoy ya se recibió del mismo proveedor y casilla «Sí, los revisé» si algún costo se ve raro.
+   Quitar una bonificación pide confirmación. Cada línea muestra «Vas a recibir: … = 612 bolsas».
+2. **Registrar compra**: se elige la recepción y se anota el papel con el total que dice. Si es régimen general
+   y factura, EVI separa el 12 % de IVA. Compara con lo recibido en bodega y antes de guardar abre «¿Todo
+   bien?» con de qué cuenta sale el dinero. Sin número → `PEND-…` para después.
+3. **Facturas / compras registradas**: cabecera con números (deben, vencidas…), filtro por pestañas, buscador
+   y grupos por mes. «Te faltan N papeles por anotar» lleva a completarlos.
+4. **Anular compra** (dueño o gerente): pide motivo y qué pasa con la mercadería (se queda o sale). Sus pagos
+   se anulan y el IVA se revierte. No se puede con mes cerrado, pagos compartidos, caja cerrada o notas de crédito.
+5. **Anular entrega** (en «Papeles que faltan»): para una entrega que no llegó.
+6. **Proveedores**: al escribir un NIT que ya existe avisa «Ese NIT ya es de «…»» con «Abrir ese» (en la
+   recepción, «Elegir ese»), y no deja guardar el duplicado.
+
+### Pedidos (`/compras/pedidos`)
+- Cabecera compacta con números (toca pedir hoy, llegan hoy, por llegar, atrasados), semana, «Para hoy» y
+  «Por llegar». Los días de cada proveedor se ponen en su ficha («¿Cómo le pedís?»).
+- **Nuevo pedido** (`/compras/pedidos/nuevo`): proveedor → cuándo llega → qué le pedís (con bonificaciones) →
+  revisar. Avisa si ya hay un pedido abierto con ese proveedor. Números `PE-000001…`.
+- Al guardar se abre **«Pedido guardado: mandalo»**: mensaje escrito y editable, WhatsApp del proveedor (8
+  dígitos → se le pone 502), «Abrir WhatsApp» (`wa.me`) o «Copiar». EVI nunca envía solo. «Mandar» en cada
+  tarjeta lo vuelve a abrir; si ya llegó una parte, pide solo lo que falta.
+- **Recibir** desde la tarjeta trae lo que falta del pedido. **Cerrar lo que falta / Anular pedido** pide motivo.
+- «Cancelar» en los asistentes pregunta «¿Salir sin guardar?» si ya se anotó algo.
 
 ### Cuentas de dinero (`/caja/cuentas`)
-- **Agregar cuenta**: banco (con últimos 4 dígitos) o efectivo, con saldo inicial.
-- **Movimiento** (botón en cada tarjeta) abre una ventana solo de esa cuenta, en 4 pasos:
-  1. ¿Sale, entra u otro? 2. ¿Por qué? (motivo) 3. ¿Cuánto? (con comas de miles y cómo queda el saldo)
-  4. Revisá y confirmá → «Registraste … correctamente» en la misma ventana.
-- Motivos: cargos del banco, gasto del negocio (pide nota), retiro del dueño, faltante, aporte del dueño,
-  intereses, sobrante, pasar a otra cuenta, saldo al empezar (una sola vez).
+- **Agregar cuenta**: banco (últimos 4 dígitos) o efectivo, con saldo inicial.
+- **Movimiento** (en cada tarjeta): ventana de esa cuenta en 4 pasos (¿sale o entra? → motivo → cuánto → confirmar).
 - Ningún saldo se corrige «porque sí»: todo cambio lleva motivo y queda en el libro.
 
 ### Reporte para el contador (`/reportes-erp`)
-- Elegí el mes con ‹ ›. Arriba: **IVA a pagar** (o remanente de crédito), compras y ventas del mes.
-- Aviso dorado si faltan papeles de compras, con botón para completarlos.
-- **Libro de compras** con totales. Marcas: «Falta papel» (número `PEND-…`) y «Sin IVA».
-- **Sin IVA · Corregir** (dueño o gerente): separa el IVA de una factura que se guardó sin él; pide
-  motivo, el total no cambia y deja un asiento de ajuste. Solo si el proveedor está como régimen general.
-- **Descargar libro de compras** (CSV para Excel) e **Imprimir**.
+- Mes con ‹ ›. Arriba IVA a pagar, compras y ventas. Aviso si faltan papeles. Libro de compras con «Falta
+  papel» y «Sin IVA · Corregir» (SQL 26). CSV e Imprimir.
 
 ## 3. Errores que cometimos (no repetir)
 
 | Error | Qué pasó | Regla desde ahora |
 |---|---|---|
 | Corregir saldo sin motivo (SQL 23) | El contador no sabe qué pasó con el dinero | Todo cambio de dinero lleva motivo (SQL 24) |
-| Convertir la ventana de movimiento en una pantalla aparte | Se perdía el contexto de la cuenta y mostraba otras cuentas | Acciones cortas = ventana emergente, centrada en lo que se eligió |
-| Montos sin comas | No se distinguía 3000 de 3,000 | Campos de monto usan `escribirMonto` (comas al escribir) |
-| Jerarquía débil | El saldo y lo importante se perdían | Una pregunta por paso, el dato clave grande arriba |
-| `text-mint-ink` sobre `bg-mint-soft` | Ilegible en modo oscuro (el ink es fijo) | Usar `text-mint-ink dark:text-mint-dark` |
-| Usar solo una parte del ancho | Pantallas angostas en PC | El contenido llena la pantalla (`ERP_DISENO.md`) |
-| Factura guardada con IVA Q0 | Se perdían Q1,925.86 de crédito | El reporte marca «Sin IVA»; se corrige con SQL 26, nunca editando tablas |
-| Tipos viejos en `.next/types` | tsc falla tras borrar una ruta | Borrar la carpeta de esa ruta en `.next/types` |
-| Clases de Tailwind inexistentes (`min-w-208`) | No aplican y no dan error | Usar la escala o valores `[52rem]` |
+| Ventana de movimiento como pantalla aparte | Se perdía el contexto de la cuenta | Acciones cortas = ventana emergente |
+| Montos sin comas | No se distinguía 3000 de 3,000 | Campos de monto usan `escribirMonto` |
+| `88,50` se leía como 8850 | Coma decimal tomada como de miles | `leerMonto`/`leerNumero` la rechazan con `AVISO_COMA` (`lib/formatCurrency.ts`). Nunca `Number()` directo |
+| Jerarquía débil | Lo importante se perdía | Una pregunta por paso, el dato clave grande arriba |
+| `text-mint-ink` sobre `bg-mint-soft` | Ilegible en modo oscuro | `text-mint-ink dark:text-mint-dark` |
+| Pantallas angostas en PC | Se desperdiciaba espacio arriba y a los lados | Contenido a todo lo ancho; cabecera compacta `CabeceraPantalla` con los números |
+| Columnas `lg:` dentro del panel del asistente | A 1024 px el panel mide poco y todo se desborda | Dentro de asistentes usar `xl:` para varias columnas |
+| `flex-1` dentro de un `flex-col` | El buscador quedó de 20 px de alto | `flex-none xl:flex-1` |
+| `<h1>` dentro de `<p>` | HTML inválido, error de hidratación | Contenedor `div` |
+| Factura guardada con IVA Q0 | Se perdían Q1,925.86 de crédito | Se corrige con SQL 26, nunca editando tablas |
+| Tipos viejos en `.next/types` | tsc falla tras borrar una ruta | Borrar esa carpeta en `.next/types` |
+| Clases Tailwind inexistentes (`min-w-208`) | No aplican y no dan error | Escala o valores `[52rem]` |
+| Quitar bonificación con un toque | Se borraba sin querer | Lo que borra algo pide confirmación en el mismo lugar |
+| Cancelar a medio llenar | Se perdía todo sin preguntar | `CancelarConAviso` (falta: la barra lateral no pregunta) |
+| Fusionar el PR con «squash» | `main` no reconoce los commits de la rama: el siguiente PR desde ella mostraría todo otra vez | Fusionar con **«Create a merge commit»**, o rama nueva desde `main` después de cada fusión |
+| Teléfono de 9 dígitos tomado como válido | `wa.me` abría un número malo | `numeroWhatsApp`: 8 dígitos (+502) o 10 o más; si no, aviso |
+| Informes de Codex sin revisar | Dijo que faltaba índice único de NIT (sí existía) y otras falsas alarmas | Verificar cada hallazgo de Codex en el código antes de actuar |
 
 ## 4. Líneas de diseño (resumen)
 
-- **Paleta**: violeta `primary`, menta `mint` = dinero/positivo, dorado `gold` = avisos suaves (nunca
-  rojo), `fuerte` en vez de negro para botones principales. Solo tokens, nunca hex.
-- **Jerarquía**: lo importante grande y arriba (saldo, IVA, total). Una pregunta por paso. Lo ya elegido
-  queda como etiquetas para volver.
-- **Ventanas emergentes** para acciones cortas, con confirmación y resultado en la misma ventana.
-- **Pantallas anchas** en PC (dos columnas cuando ayuda); una columna en celular.
-- **Siempre** estado de carga, vacío y error. Errores en la misma ventana, sin perder lo escrito.
-- **Textos** en voseo de Guatemala, moneda `Q1,250.00`. Todo usable con teclado.
-- **Revisar en modo oscuro**: el usuario trabaja en oscuro.
+- **Paleta**: violeta `primary`, menta `mint` = dinero/positivo, dorado `gold` = avisos suaves (nunca rojo),
+  `fuerte` para botones principales. Solo tokens, nunca hex.
+- **Paso a paso** para formularios (al usuario le gusta): `RielPasos` + `BarraAccionesPaso`, una pregunta por
+  paso, el último paso es «Revisar y guardar» con lo importante grande.
+- **Avisos que no bloquean** (dorados) para lo que parece raro o repetido; **bloquear** solo lo que la base
+  rechazaría (NIT duplicado, coma decimal, cantidades vacías).
+- **Ventanas emergentes** (`Hoja`) para acciones cortas, con confirmación y resultado en la misma ventana.
+- **Pantallas anchas** en PC; una columna en celular. Probar a 1024 px y a 1600 px, y en celular.
+- **Siempre** estado de carga, vacío y error (con «Reintentar»). Errores sin perder lo escrito.
+- **Textos** en voseo de Guatemala, moneda `Q1,250.00`. Todo usable con teclado. Revisar en modo oscuro.
 
 ## 5. Cómo trabajamos
 
-- **Reparto por modelo** (para ahorrar tokens):
-  - Haiku: buscar en el código, mapear datos, correr comprobaciones.
-  - Sonnet: armar pantallas con un patrón claro; agentes `database-reviewer` y `typescript-reviewer`.
-  - Opus: diseño, SQL contable, decisiones e integración final.
-- Cada SQL nuevo pasa por `database-reviewer` antes de correrlo.
-- Antes de terminar: `npx tsc --noEmit` y `npm run lint` en verde, y probar en el navegador sin guardar
-  datos reales.
-- El usuario corre los SQL en el SQL Editor de Supabase y prueba en su navegador.
+- **Git**: el usuario pide los commits y el push (no hacerlos sin que lo pida, aunque AGENTS.md diga que no
+  se hagan: su pedido manda). Una rama por fase (`erp/punto-venta` ahora). Mensajes en español estilo
+  `feat(erp): …`. `gh` **no** tiene sesión en la computadora: el PR lo crea el usuario en su navegador, o
+  que corra `gh auth login`. Al fusionar: «Create a merge commit».
+- **Modelos** (para ahorrar tokens): Haiku lo mecánico, Sonnet componentes simples y revisores
+  (`database-reviewer`, `typescript-reviewer`), Opus diseño, SQL contable e integración. Codex para pruebas de
+  usuario y búsqueda de errores (ver memoria `codex-delegation`).
+- Cada SQL nuevo pasa por `database-reviewer` antes de que el usuario lo corra en el SQL Editor de Supabase.
+- **Editar archivos con tildes**: scripts de Python en el scratchpad (no heredoc por stdin) con
+  `assert old in s` antes de reemplazar.
+- Reglas del código: archivos ≤ 200 líneas, funciones ≤ 40, sin estilos en línea, sin hex, sin `any`,
+  constantes en `lib/constants.ts`, cabecera PROPÓSITO / POR QUÉ EXISTE / DEPENDE DE / USADO EN.
+  Arquitectura: services → hooks → lib (puras) → components (solo props).
+- Antes de terminar: `npx tsc --noEmit` y `npm run lint` en verde, y probar en el navegador de la app
+  (`localhost:3000`). **Crear datos de prueba solo con permiso** del usuario y anularlos después.
+- Al final de cada tarea: resumen en español de qué archivos cambiaron y por qué.
 
 ## 6. Lo que falta, paso a paso
 
-### Ahora (cerrar compras y dinero)
+### Pendientes chicos de compras y dinero
 1. Probar **Descargar libro de compras** e **Imprimir** con el contador.
-2. ~~Anular una compra~~ hecho y probado (SQL 27): se anuló ADASD-351351 pagada; el Cajón subió Q17,974.70,
-   el reporte la quitó y la entrega volvió a papeles pendientes.
-3. **Notas de crédito de proveedores** y restarlas del IVA en el reporte (hoy es bruto).
-4. Aviso si «Saldo al empezar» ya se usó en una cuenta.
-5. Mensaje claro en el reporte cuando falla por permisos o falta un SQL (hoy dice «Revisá el internet»).
+2. **Notas de crédito de proveedores** y restarlas del IVA en el reporte (hoy es bruto).
+3. Aviso si «Saldo al empezar» ya se usó en una cuenta.
+4. Mensaje claro en el reporte cuando falla por permisos o falta un SQL (hoy dice «Revisá el internet»).
+5. Pedidos: imprimir o PDF; guardar en el proveedor el número corregido en «Mandar»; preguntar antes de salir
+   por la barra lateral con un asistente a medio llenar.
+6. Pedidos B: **sugerencia de qué pedir** (mínimo + lo vendido): después del punto de venta.
 
-### Pedidos a proveedores (diseño en `docs/ERP_PEDIDOS.md`)
-- ~~A. Días de cada proveedor y calendario~~ hecho (SQL 29, `/compras/pedidos`, «¿Cómo le pedís?» en la
-  ficha del proveedor).
-- ~~D. Recibir contra el pedido~~ hecho (SQL 30): «Nuevo pedido» (`/compras/pedidos/nuevo`, PE-000001),
-  «Por llegar» con atrasados, «Recibir» desde el pedido (`/compras/recibir?pedido=…` trae lo que falta) y
-  «Cerrar» con motivo. El estado del pedido lo cambia la base al recibir y al anular entregas.
-- ~~C. Mandar el pedido~~ hecho (sin SQL): al guardar un pedido se abre «Pedido guardado: mandalo» con el
-  mensaje escrito (se puede cambiar), el WhatsApp del proveedor y «Abrir WhatsApp» (`wa.me`, 502 + 8
-  dígitos) o «Copiar». También «Mandar» en cada pedido por llegar; si ya llegó una parte, pide solo lo que
-  falta. EVI no envía nada solo. Falta: imprimir o PDF, y guardar en el proveedor el número corregido ahí.
-- Sigue: B. Sugerencia de qué pedir (mejor después del punto de venta: necesita ventas).
-
-### Fase 4 — Punto de venta y caja
-6. Abrir caja con fondo, vender con lector, cobrar (efectivo, tarjeta, transferencia).
-7. Cierre a ciegas y cuadre; faltante/sobrante va a `money_movements`.
-8. Anulación de venta con motivo (ya existe `void_sale`).
+### Fase 4 — Punto de venta y caja (completa sin commit)
+7. **Hecho (sin commit):** abrir caja con conteo, vender con lector/teclado/táctil, cobro multi-pago (efectivo, tarjeta, transferencia, mixto) y cliente por NIT.
+8. **Hecho (sin commit):** cierre a ciegas en 3 pasos, cuadre, gestión de efectivo y pestañas por permisos en `/caja`.
+9. **Hecho (sin commit):** anulación de venta con motivo desde `/caja` (`void_sale`) e impresión/reimpresión de ticket térmico 80 mm.
 
 ### Fase 5 — Clientes y cobros
-9. Clientes con crédito, abonos y estado de cuenta.
-10. Pagos a proveedores desde la pantalla de compras (cuentas por pagar).
+10. Clientes con crédito, abonos y estado de cuenta.
+11. Pagos a proveedores desde compras (cuentas por pagar).
 
 ### Fase 6 — Dueño
-11. Pendientes del dueño (autorizaciones), límites por rol, miembros.
-12. **Cierre de mes** (`close_period`): después de cerrar, el reporte de ese mes ya no cambia.
+12. Pendientes del dueño (autorizaciones), límites por rol, miembros.
+13. **Cierre de mes** (`close_period`): después de cerrar, el reporte de ese mes ya no cambia.
 
 ### Fase 7 — Reportes
-13. Ventas del día, Kardex, existencias bajas, por vencer, cuentas por cobrar y pagar.
-14. Libro de ventas para el contador cuando haya ventas con FEL.
+14. Ventas del día, Kardex, existencias bajas, por vencer, cuentas por cobrar y pagar.
+15. Libro de ventas para el contador cuando haya ventas con FEL.
 
 ### Fase 8 — Limpieza
-15. Borrar pantallas, servicios y tipos de EVI personal.
+16. Borrar pantallas, servicios y tipos de EVI personal.
+
+## 7. Siguiente paso concreto: pruebas visuales + mejoras operativas POS/Caja y Fase 5
+
+Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y pruebas unitarias adversarias (pendiente de prueba visual/impresión en navegador `localhost:3000` y de commit):
+
+1. **Mejoras operativas acordadas sobre Ventas y Caja:**
+   - **Hecho (sin commit, Entrega 1A):** historial visible de arqueos aprobados (`cuadrada`) y registro histórico de ventas y tickets en `/caja` (ver detalle, movimientos y reimprimir 80 mm).
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `39_confirmacion_transferencias.sql`: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
+   - **Miembros (7-dic-2026):** pantalla /miembros con `36_miembros.sql`. La persona se registra en /registro y confirma su correo; el Dueño la agrega por correo con un rol y puede quitar o devolver roles. Pendiente: probar la vista del cajero (cierre a ciegas) con un usuario cajero.
+   - **Personal con teléfono y PIN (7-dic-2026):** `37_personal_pin.sql` + ruta `/api/erp/personal` (llave de servicio `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`, solo servidor). El Dueño crea al cajero en Miembros (nombre, teléfono, PIN de 6, rol) y le da permisos extra sueltos; el cajero entra en /login con «Soy personal de tienda». Correo interno `502XXXXXXXX@personal.evi.invalid` (lib/personal.ts). Reglas: la cuenta es de la empresa que la creó (`evi_company`); nadie cambia el PIN de un Dueño ni el propio; dar «Cuadrar caja» o «Ver reportes» como extra le abre los totales (anula el cierre a ciegas para esa persona). Riesgo aceptado: 10^6 PIN, frena el límite de intentos de Supabase Auth por IP. Pendiente: personal en varias empresas (hoy solo en la que lo creó); probar en vivo con la llave puesta.
+   - **Cierre a ciegas (7-dic-2026, decidido con el dueño):** el cajero al cerrar ve solo «Caja cerrada» y lo que contó; en el Registro de ventas ve solo su turno abierto y sin totales; cerrado en la base con `35_cierre_a_ciegas.sql` (RLS + `sale_payment_methods` + `sale_ticket_payments`). Límite conocido: pidiendo los tickets uno por uno podría rearmar el efectivo; el control es que no sea inmediato ni se vea en pantalla. Ver turnos cerrados o reimprimir tickets de turnos cerrados queda para gerente, contador o dueño.
+   - **`34_correcciones_venta.sql` (revisado por `database-reviewer`; corrido en Supabase el 6-dic-2026 y probado sin crear ventas: 2+1 bolsas de Bom Bom toman la escala de 3, `scale_qty` del cliente se ignora, el reporte trae `regimen`. Falta probar la activación de combos con un Dueño de empresa que no sea dueño general):** combos los activa el Dueño de la empresa (`app.require_company_owner`); escala por producto madre en `confirm_sale` (`scale_qty` lo calcula el servidor; rechaza NaN/Infinity); `regimen` del proveedor en el reporte del contador (`lib/reporteContador.ts` ya no marca «Sin IVA · Corregir» en Pequeño Contribuyente).
+   - **Revisión de las pantallas de Antigravity (7-dic-2026, Haiku pantallas + Sonnet código):** arreglados los 3 ALTO de cobro: (1) el buscador y los combos usan la lista de precios del cliente, y un cliente con otra lista solo se elige con el ticket vacío (`useVender`); (2) la hoja de cobro no se cierra mientras cobra y la clave de idempotencia no depende de los pagos (`CLAVE_REUTILIZADA` → «ya se guardó»); (3) `ticketService` e `historialCajaService` muestran error en vez de datos incompletos. Después (7-dic): «Agua 500» ya no es cantidad (`MAX_CANTIDAD_SUFIJO` = 99 sin «x»); la clave del cobro se reinicia al vaciar el ticket (riesgo conocido: si se pierde la respuesta de una venta guardada, el cajero vacía y arma un ticket idéntico, sale otra venta; se ve en el Registro); `useCaja.ejecutar` ignora el doble toque; quitar línea, vaciar, «Resto» y quitar pago se alcanzan con Tab; `useHistorialVentas`/`useHistorialTurnos` devuelven `cortado`. Lo visual quedó para Antigravity en `docs/ANTIGRAVITY_TAREAS.md` (7 puntos, incluido el aviso de historial cortado). Revisión de su entrega (7-dic, Haiku en pantalla + Sonnet en código): lo visual quedó bien en los 4 tamaños; pero cambió la regla de archivar cuentas (`TarjetaCuenta`), pasó los textos de caja a tono contable y no hizo el punto 7. Devuelto como «Segunda ronda» (puntos 8–11) en el mismo archivo. Pendiente mío: revisar en carga limpia el error de consola «Should have a queue».
+   - **Cierre a ciegas estricto (sin hacer, decisión del dueño):** cualquier miembro puede leer `payments`, `cash_movements` y `sales` del turno abierto (RLS por `is_member`) y `cash_session_summary` le da al cajero el total vendido y la lista. Cerrarlo exige limitar esa lectura y cambiar `historialCajaService` y `ticketService`.
+2. **Fase 5 — Fiado a clientes (7-dic-2026, en curso, sin commit):**
+   - **Decidido con el dueño:**
+     - se fía solo a clientes con límite (límite 0 o bloqueado = `SIN_CREDITO`, no se puede autorizar);
+     - si la venta pasa el límite, el Dueño la autoriza en Pendientes;
+     - los abonos se cobran en Caja o en Clientes y pagan primero la venta más vieja;
+     - en efectivo entran al turno abierto de quien cobra (si no hay turno, `ABRI_CAJA_PARA_COBRAR`);
+     - transferencia y depósito piden número de boleta;
+     - clientes **sin NIT**: con solo el nombre, se completan después (NIT, teléfono, dirección); se les puede fiar; nunca al «Consumidor final» genérico.
+   - **`38_fiado_clientes.sql`:** revisado por `database-reviewer` (dos rondas). Corrido en Supabase el 7-dic (versión final, con fecha fija del genérico, nombre genérico en `save_customer` y revoke de `try_uuid`). Si da *deadlock*, cerrar las pestañas de la app y repetir.
+     - Redefine `confirm_sale` (copia de 34 con los chequeos «38»). Si alguien vuelve a correr 34, hay que correr 38 otra vez.
+     - El genérico es «el CF más viejo sin archivar»: el trigger impide archivarlo, cambiarle el NIT o insertar un CF con fecha vieja.
+     - Límite, plazo y bloqueo: solo el Dueño (trigger y `set_customer_credit`).
+     - El cajero ve los abonos sin montos (cierre a ciegas).
+   - **App (hecho y probado en vivo el 7-dic en Deposito Kandy con «Cliente de prueba EVI»: V-000022 fiada Q10, abono Q4 en efectivo, V-000024 de Q528 pasó el límite → aprobada en Pendientes → «Ya aprobó» la guardó):**
+     - `/clientes`: lista con deudores primero, búsqueda y alta sin NIT;
+     - `/clientes/[id]`: debe, vencido, fiado disponible, ventas pendientes, abonos, Abonar, Datos y Fiado (solo el Dueño);
+     - `/pendientes`: aprobar o rechazar con nota;
+     - Vender: el alta rápida acepta clientes sin NIT (`save_customer`); `esConsumidorFinal` ahora significa «el genérico».
+     - Vender al fiado: «Fiar a …» en la hoja de cobro (`HojaFiado`); si pasa el límite pide permiso y guarda la autorización en `useCobroVenta` (cerrar la hoja no la pierde); la hoja final muestra «Queda fiado».
+   - **Pendiente:**
+     - El ticket impreso no dice «fiado» ni el saldo.
+     - Atajo «Cobrar abono» en Caja.
+     - Fiado + descuento o bajo costo: esas autorizaciones no se piden solas.
+     - `decide_approval` no deja que el Dueño de empresa apruebe lo que él mismo pidió (solo el dueño general): si el Dueño vende al fiado de más, conviene que suba el límite.
+     - Devoluciones sobre ventas fiadas (cuando existan) deben bajar `amount_paid` o `total`; si no, la deuda por ventas y `customer_balance` se separan.
+     - Cuentas por pagar a proveedores.

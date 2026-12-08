@@ -29,26 +29,26 @@ export function TarjetaProducto({ producto, categoria, nuevo, puedeEditar, class
             <Icon size={20} strokeWidth={1.9} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 font-extrabold leading-tight">{producto.nombre}</p>
-            <p className="truncate text-xs font-semibold text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]}</p>
+            <p className="line-clamp-2 font-semibold leading-tight">{producto.nombre}</p>
+            <p className="truncate text-xs font-normal text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]}</p>
           </div>
           {!puedeEditar && <ChevronRight size={18} className="flex-none text-muted" aria-hidden />}
         </div>
-        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-tile bg-light px-3 py-2 text-xs">
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 rounded-tile bg-light px-3 py-2 text-xs">
           {producto.presentaciones.map((p) => (
             <div key={p.id} className="contents">
-              <dt className="truncate font-bold text-muted">{p.nombre}</dt>
-              <dd className="text-right font-black">{p.precio !== null ? formatCurrency(p.precio) : '—'}</dd>
+              <dt className="font-medium text-muted">{p.nombre}</dt>
+              <dd className="tabular whitespace-nowrap text-right font-semibold">{p.precio !== null ? formatCurrency(p.precio) : '—'}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-auto truncate text-[11px] font-bold text-muted-soft">{categoria ?? 'Sin categoría'} · {producto.sku}</p>
+        <p className="mt-auto truncate text-[11px] font-medium text-muted-soft">{categoria ?? 'Sin categoría'} · {producto.sku}</p>
         <div className="flex flex-wrap gap-1.5 empty:hidden"><Faltantes producto={producto} /></div>
       </Link>
       {puedeEditar && (
         <button type="button" onClick={() => onArchivar(!producto.archivado)}
           aria-label={producto.archivado ? `Recuperar ${producto.nombre}` : `Archivar ${producto.nombre}`}
-          className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-tile bg-surface text-muted hover:bg-light hover:text-dark">
+          className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-tile bg-surface text-muted hover:bg-light hover:text-dark md:h-9 md:w-9">
           {producto.archivado ? <ArchiveRestore size={18} aria-hidden /> : <Archive size={18} aria-hidden />}
         </button>
       )}

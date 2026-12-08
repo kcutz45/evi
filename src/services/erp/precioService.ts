@@ -15,6 +15,7 @@
  */
 import { armarProductos } from '@/lib/armarProductos';
 import { mensajeErp } from '@/lib/erpErrores';
+import { costoDeSabores } from '@/lib/sabores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { LocationRow, StockLevelRow } from '@/types/inventario';
 import type { Escala, FichaProducto, ListaPrecios } from '@/types/precios';
@@ -51,7 +52,7 @@ function existenciaPorUbicacion(niveles: StockLevelRow[], ubicaciones: LocationR
 export async function obtenerFicha(companyId: string, productoId: string): Promise<FichaProducto | null> {
   const [producto, variantes, presentaciones] = await Promise.all([
     supabaseErp.from('products').select('*').eq('company_id', companyId).eq('id', productoId).maybeSingle(),
-    supabaseErp.from('product_variants').select('id, product_id, sku, min_stock, archived').eq('product_id', productoId),
+    supabaseErp.from('product_variants').select('id, product_id, sku, name, min_stock, archived').eq('product_id', productoId).order('created_at'),
     supabaseErp.from('presentations').select('id, product_id, name, factor, sellable, valid_to')
       .eq('product_id', productoId).is('valid_to', null).order('factor'),
   ]);
@@ -83,7 +84,8 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
   return {
     producto: armado,
     precios: vigentes.map((p) => ({ ...p, min_qty: Number(p.min_qty), price: Number(p.price) })),
-    costo: { promedio: Number(costos.data?.[0]?.avg_cost ?? 0), ultimo: Number(costos.data?.[0]?.last_cost ?? 0) },
+    // Solo lo que hay en tienda y bodega pesa en el costo (no las ubicaciones virtuales).
+    costo: costoDeSabores(costos.data ?? [], (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id))),
     existencia: existenciaPorUbicacion(niveles.data ?? [], ubicaciones.data ?? []),
   };
 }
