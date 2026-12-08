@@ -69,7 +69,7 @@ function PasoSabores({ p, pres, visibles, bandeja, filtro, disponible, primerInp
         <BuscadorSabores valor={filtro} etiqueta="Filtrar sabor" hayResultados={visibles.length > 0}
           onCambiar={onFiltro} onEnterResultado={onEnterFiltro} />
       )}
-      <ul className="grid max-h-[42dvh] grid-cols-2 gap-2 overflow-y-auto p-0.5 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2 p-0.5 sm:grid-cols-3 lg:grid-cols-4">
         {visibles.map((v, idx) => {
           const clave = claveBandeja(pres?.id ?? '', v.id);
           const libreUnid = Math.max(0, disponible(v.id) - unidadesEnOtrasPres(p, bandeja, v.id, pres?.id ?? ''));
@@ -91,7 +91,7 @@ function PieAccion({ textoBoton, nota, deshabilitado, onCerrar }: {
   textoBoton: string; nota: string; deshabilitado: boolean; onCerrar: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+    <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
       <span className="tabular text-xs font-medium text-muted">{nota}</span>
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>

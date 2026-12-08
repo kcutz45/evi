@@ -42,13 +42,13 @@ function FormularioRapido({ forma, guardando, onForma, onVolver }: {
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <Input label="NIT (sin guiones)" placeholder="Ej. 12345678 o 123456K" value={forma.nit} autoFocus={tieneMouse()}
+      <Input label="NIT (opcional, sin guiones)" placeholder="Vacío = CF" value={forma.nit} autoFocus={tieneMouse()}
         onChange={(e) => onForma({ ...forma, nit: e.target.value })} />
       <Input label="Nombre o razón social" placeholder="Ej. Juan Pérez" value={forma.nombre}
         onChange={(e) => onForma({ ...forma, nombre: e.target.value })} />
       <Input label="Teléfono (opcional)" placeholder="Ej. 5512-3456" value={forma.telefono}
         onChange={(e) => onForma({ ...forma, telefono: e.target.value })} />
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-between gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <Button variant="ghost" onClick={onVolver} disabled={guardando}>Volver a buscar</Button>
         <Button type="submit" variant="primary" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar y usar cliente'}</Button>
       </div>
@@ -84,7 +84,8 @@ function VistaBuscar({ texto, buscando, lista, actual, onTexto, onEnterCampo, on
   onTexto: (t: string) => void; onEnterCampo: () => void;
   onElegir: (c: ClienteVenta | null) => void; onNuevo: () => void; onCerrar: () => void;
 }) {
-  const sinCf = lista.filter((c) => c.nit.toUpperCase() !== 'CF');
+  // Fuera solo el «Consumidor final» genérico: los clientes sin NIT sí se eligen (fiado, 38).
+  const sinCf = lista.filter((c) => !esConsumidorFinal(c));
   const alTeclear = (e: KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); onEnterCampo(); } };
   return (
     <>
@@ -98,11 +99,11 @@ function VistaBuscar({ texto, buscando, lista, actual, onTexto, onEnterCampo, on
             className="grid size-6 place-items-center rounded text-muted hover:bg-track hover:text-dark"><X size={14} aria-hidden /></button>
         )}
       </label>
-      <ul className="flex max-h-60 flex-col gap-1.5 overflow-y-auto p-0.5">
+      <ul className="flex flex-col gap-1.5 p-0.5">
         <OpcionCliente titulo="Consumidor final (Enter)" subtitulo="NIT CF · seguir sin datos" activo={esConsumidorFinal(actual)}
           icono={<Users size={16} aria-hidden />} onClick={() => onElegir(null)} />
         {sinCf.map((c) => (
-          <OpcionCliente key={c.id} titulo={c.nombre} subtitulo={`NIT ${c.nit}${c.telefono ? ` · ${c.telefono}` : ''}`}
+          <OpcionCliente key={c.id} titulo={c.nombre} subtitulo={`${c.nit.toUpperCase() === 'CF' ? 'Sin NIT' : `NIT ${c.nit}`}${c.telefono ? ` · ${c.telefono}` : ''}`}
             activo={actual?.id === c.id} onClick={() => onElegir(c)} />
         ))}
         {!buscando && sinCf.length === 0 && texto.trim().length > 0 && (
@@ -112,8 +113,8 @@ function VistaBuscar({ texto, buscando, lista, actual, onTexto, onEnterCampo, on
           </li>
         )}
       </ul>
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
-        <Button variant="soft" icon={<UserPlus size={15} aria-hidden />} onClick={onNuevo}>Nuevo cliente con NIT</Button>
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-between gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
+        <Button variant="soft" icon={<UserPlus size={15} aria-hidden />} onClick={onNuevo}>Nuevo cliente</Button>
         <Button variant="ghost" onClick={onCerrar}>Cerrar</Button>
       </div>
     </>
@@ -125,7 +126,7 @@ function resolverEnterCliente(
   elegir: (cliente: ClienteVenta | null) => void,
   abrirNuevo: () => void,
 ) {
-  const sinCf = lista.filter((x) => x.nit.toUpperCase() !== 'CF');
+  const sinCf = lista.filter((x) => !esConsumidorFinal(x));
   if (sinCf.length === 1 && sinCf[0]) { elegir(sinCf[0]); return; }
   if (sinCf.length === 0) abrirNuevo();
 }
@@ -144,8 +145,8 @@ export function HojaClienteVenta({ companyId, actual, empezarCreando = false, es
     if (fuente) resolverEnterCliente(fuente, elegir, abrirNuevo);
   };
   const cerrarConfirmando = () => { if (esSolicitudInicial) onElegir(actual); onCerrar(); };
-  const titulo = creando ? 'Nuevo cliente con NIT' : esSolicitudInicial ? '¿A nombre de quién va esta venta?' : 'Cliente de la venta';
-  const subtitulo = creando ? 'Solo NIT y nombre; queda guardado para futuras ventas.' : 'Buscá por NIT o nombre, o presioná Enter para seguir como Consumidor final.';
+  const titulo = creando ? 'Nuevo cliente' : esSolicitudInicial ? '¿A nombre de quién va esta venta?' : 'Cliente de la venta';
+  const subtitulo = creando ? 'Nombre y, si lo da, su NIT; queda guardado para futuras ventas.' : 'Buscá por NIT o nombre, o presioná Enter para seguir como Consumidor final.';
 
   return (
     <Hoja titulo={titulo} subtitulo={subtitulo} onCerrar={cerrarConfirmando} onEnviar={creando ? () => void guardarNuevo() : undefined}>

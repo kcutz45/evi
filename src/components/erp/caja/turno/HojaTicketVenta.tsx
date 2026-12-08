@@ -49,10 +49,10 @@ export function HojaTicketVenta({ companyId, venta, empresa, onCerrar }: HojaTic
       {!isLoading && !error && ticket && (
         <>
           <ZonaTicket80mm ticket={ticket} />
-          <div className="mx-auto w-full max-w-[320px] max-h-[54dvh] overflow-y-auto rounded-tile border border-line bg-white shadow-card">
+          <div className="mx-auto w-full max-w-[320px] rounded-tile border border-line bg-white shadow-card">
             <VistaTicket80mm ticket={ticket} />
           </div>
-          <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
+          <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-end gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
             <Button variant="ghost" onClick={onCerrar}>Cerrar</Button>
             <Button variant="primary" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()} autoFocus>
               Imprimir ticket

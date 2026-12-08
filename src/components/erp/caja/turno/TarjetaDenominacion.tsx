@@ -57,7 +57,7 @@ export function TarjetaDenominacion({ d, piezas, subtotal, onPoner, onSumar }: T
         <input inputMode="numeric" aria-label={`Cuántos de ${nombre}`} placeholder="0" value={hay ? String(piezas) : ''}
           onChange={(e) => onPoner(d, Number(e.target.value.replace(/\D/g, '')))} onKeyDown={flechas}
           onFocus={(e) => e.currentTarget.select()}
-          className="tabular h-8 min-w-0 flex-1 rounded-[8px] bg-surface text-center font-mono text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte" />
+          className="tabular h-8 min-w-0 flex-1 rounded-[8px] bg-surface text-center text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte" />
         <button type="button" tabIndex={-1} aria-label={`Sumar un ${nombre}`} onClick={() => onSumar(d, 1)} className={BOTON}>
           <Plus size={14} aria-hidden />
         </button>

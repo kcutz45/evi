@@ -50,7 +50,7 @@ function BotonPres({ producto, pres, idx, activa, asignarRef, onClick, onKeyDown
         'inline-flex min-h-[44px] items-center gap-2 rounded-tile px-3.5 text-sm ring-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-fuerte focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-dark ring-line hover:bg-track',
       )}>
-      <kbd className={cn('hidden size-5 place-items-center rounded font-mono text-[11px] font-medium lg:inline-grid',
+      <kbd className={cn('hidden size-5 place-items-center rounded text-xs font-medium lg:inline-grid',
         activa ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-track text-muted')}>{idx + 1}</kbd>
       <span className="font-medium">{pres.nombre}</span>
       <span className="tabular text-xs font-semibold opacity-80">

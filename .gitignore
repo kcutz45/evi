@@ -13,3 +13,6 @@ next-env.d.ts
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Python (simulaciones en docs/)
+__pycache__/

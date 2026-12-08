@@ -93,18 +93,18 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
 
 function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
         <FolderTree size={18} aria-hidden /> Categorías
       </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
         <Tags size={18} aria-hidden /> Etiquetas
       </Link>
-      <Link href={RUTA_COMBOS} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
+      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
         <Gift size={18} aria-hidden /> Combos
       </Link>
-      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
+      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
         <PackagePlus size={18} aria-hidden /> Nuevo producto
       </Link>
     </div>
@@ -123,7 +123,7 @@ export function ListaProductos(props: ListaProductosProps) {
         {props.puedeEditar && <Acciones editando={editando} onEditar={setEditando} />}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-2">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:gap-2">
         <div className="min-w-0 flex-1"><FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro} /></div>
         <div className="flex flex-none items-center justify-end gap-2">
           {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}

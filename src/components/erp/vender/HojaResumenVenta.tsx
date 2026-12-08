@@ -52,7 +52,7 @@ function FilaChequeo({ item, marcado, onAlternar }: { item: ItemResumen; marcado
             <span key={i} className="mt-0.5 block text-xs text-muted">{d}</span>
           ))}
         </span>
-        <span className="tabular flex-none font-mono text-sm font-semibold text-dark">
+        <span className="tabular flex-none text-sm font-semibold text-dark">
           {item.monto !== null ? formatCurrency(item.monto) : 'Sin precio'}
         </span>
       </button>
@@ -78,17 +78,17 @@ export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onCerr
   return (
     <Hoja amplia titulo="Resumen del pedido para el cliente"
       subtitulo="Tocá cada línea conforme la confirmás con el cliente (no modifica el ticket)." onCerrar={onCerrar}>
-      <ul className="flex max-h-[52dvh] flex-col gap-2 overflow-y-auto p-0.5">
+      <ul className="flex flex-col gap-2 p-0.5">
         {resumen.items.map((it) => (
           <FilaChequeo key={it.id} item={it} marcado={Boolean(marcados[it.id])} onAlternar={() => alternar(it.id)} />
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <div>
           <p className="tabular text-xs text-muted">
             {resumen.items.length} {resumen.items.length === 1 ? 'línea' : 'líneas'} · {resumen.totalUnidades.toLocaleString('en-US')} unidades · {revisados}/{resumen.items.length} revisadas
           </p>
-          <p className="tabular mt-0.5 font-mono text-xl font-semibold text-dark">Total {formatCurrency(total)}</p>
+          <p className="tabular mt-0.5 text-xl font-semibold text-dark">Total {formatCurrency(total)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="soft" icon={copiado ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} onClick={() => void copiar()}>

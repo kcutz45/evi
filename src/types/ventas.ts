@@ -61,6 +61,10 @@ export type VentaPayload = {
   expected_total: number;
   lines: LineaVentaPayload[];
   payments: PagoVentaPayload[];
+  // Fiado (38): lo que no se paga queda debiendo el cliente.
+  is_credit?: boolean;
+  // Autorización del Dueño cuando el fiado pasa el límite del cliente.
+  approvals?: { credito?: string };
 };
 
 export type TipoMovimientoCaja = 'entrada' | 'salida' | 'retiro_boveda';

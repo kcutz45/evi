@@ -6,16 +6,18 @@
  * POR QUÉ EXISTE: supabaseErp.ts llegó al tope de 200 líneas; las
  *            funciones crecen con cada SQL nuevo y viven aparte.
  *
- * DEPENDE DE: types/supabaseErp.ts (Json), types/erp.ts, types/supabaseErpEquipo.ts
+ * DEPENDE DE: types/supabaseErp.ts (Json), types/erp.ts, types/supabaseErpEquipo.ts,
+ *             types/supabaseErpFiado.ts
  * USADO EN:   types/supabaseErp.ts
  * ---------------------------------------------------------------
  */
 import type { Rubro } from './erp';
 import type { FuncionesEquipo } from './supabaseErpEquipo';
+import type { FuncionesFiado } from './supabaseErpFiado';
 import type { Json } from './supabaseErp';
 
-// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts.
-export type FuncionesErp = FuncionesEquipo & {
+// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts; las del fiado (38), en supabaseErpFiado.ts.
+export type FuncionesErp = FuncionesEquipo & FuncionesFiado & {
   // 13_arranque.sql: empresa lista para vender (solo el Dueño).
   create_company: {
     Args: { p_code: string; p_name: string; p_nit: string; p_business_line: Rubro; p_legal_name?: string };

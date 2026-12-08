@@ -13,6 +13,7 @@
  * ---------------------------------------------------------------
  */
 import { MENSAJES_EQUIPO } from './erpErroresEquipo';
+import { MENSAJES_FIADO } from './erpErroresFiado';
 
 const MENSAJES: Record<string, string> = {
   SIN_SESION: 'Tu sesión venció. Volvé a entrar.',
@@ -141,6 +142,7 @@ const MENSAJES: Record<string, string> = {
   COMBO_NO_EDITABLE: 'Pausá el combo antes de cambiarlo.',
   COMBO_ESTADO_INVALIDO: 'El combo no puede pasar a ese estado.',
   COMBO_CUPO_INVALIDO: 'El cupo de regalos no puede quedar en negativo.',
+  ...MENSAJES_FIADO,
 };
 
 const GENERAL = 'No se pudo completar. Intentá de nuevo.';
@@ -161,6 +163,11 @@ function textoDe(err: unknown): string {
 
 export function codigoErp(err: unknown): string | null {
   return CODIGO.exec(textoDe(err))?.[1] ?? null;
+}
+
+// Lo que viene después del código: «REQUIERE_AUTORIZACION: credito» → 'credito'.
+export function detalleErp(err: unknown): string | null {
+  return CODIGO.exec(textoDe(err))?.[2]?.trim() || null;
 }
 
 // PGRST202: la app llama a una función que la base todavía no tiene

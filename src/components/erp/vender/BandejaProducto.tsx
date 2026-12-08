@@ -35,7 +35,7 @@ function ChipItem({ it, onQuitar }: { it: ItemBandeja; onQuitar: () => void }) {
       <span className="tabular font-semibold text-dark">{it.cantidad}×</span>
       <span className="text-muted">{it.presentacion.nombre}</span>
       <span className="font-medium text-dark">· {it.variante.nombre}</span>
-      {it.subtotal !== null && <span className="tabular font-mono font-medium text-muted">{formatCurrency(it.subtotal)}</span>}
+      {it.subtotal !== null && <span className="tabular font-medium text-muted">{formatCurrency(it.subtotal)}</span>}
       <button type="button" aria-label={`Quitar ${it.variante.nombre} (${it.presentacion.nombre})`}
         onClick={onQuitar} className="grid size-5 place-items-center rounded text-muted transition-colors hover:bg-track hover:text-dark">
         <X size={12} aria-hidden />
@@ -65,7 +65,7 @@ export function BandejaProducto({ items, presentaciones, onCambiarTodoA, onQuita
           <button type="button" tabIndex={-1} onClick={onLimpiar} className="text-muted underline hover:text-dark">Limpiar</button>
         </div>
       </div>
-      <ul className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+      <ul className="flex flex-wrap gap-1.5">
         {items.map((it) => <ChipItem key={it.clave} it={it} onQuitar={() => onQuitar(it.clave)} />)}
       </ul>
     </section>

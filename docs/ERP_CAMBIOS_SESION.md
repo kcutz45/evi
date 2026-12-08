@@ -240,3 +240,69 @@ Cambios de los puntos 8 a 11 de `docs/ANTIGRAVITY_TAREAS.md`, sin tocar `src/hoo
 - Revisión en vivo (solo lectura en `http://localhost:3000/caja` a `1280x900` y `375x812`):
   - Visto en pantalla: `<div role="tablist">` con `tab-caja-*`, `aria-controls`, `role="tabpanel"` con `aria-labelledby`, cambio con flechas `ArrowRight`/`ArrowLeft`, pestaña `Cuentas y bancos` con `Saldo según EVI`, `Efectivo de la caja registradora` y botón `Archivar` solo en cuenta bancaria, y paso 1 de `Movimiento` con `Sale dinero`, `Entra dinero`, `Otro` (cerrado con `Esc` sin enviar).
   - No lo vi en pantalla: los avisos dorados de `cortado` (la empresa de prueba tiene 17 ventas y 2 arqueos aprobados, por debajo de los límites `150` y `60`), los botones `Sí`/`No` de «¿Vaciar todo?» en `PanelTotal.tsx`, el botón «Sin IVA · Corregir» en `LibroCompras.tsx` y el texto `text-xs` de `BandejaProducto.tsx`.
+
+---
+
+## 9. Diseño y celular — tercera ronda
+
+Cambios de los puntos 12 a 15 de `docs/ANTIGRAVITY_TAREAS.md` (diseño y responsivo en celular/PC, sin tocar `src/hooks/`, `src/services/`, `src/lib/`, `src/app/api/`, `src/types/`, `supabase/` ni hacer `git commit`).
+
+### Punto 12 — Montos y números en Outfit `tabular` (sin `font-mono`)
+
+Se reemplazó `font-mono` por Outfit con `tabular` en montos, contadores, números de comprobante, campos numéricos y atajos de teclado en **24 componentes** (`AsistenteMovimiento.tsx`, `BarraPestanasCaja.tsx`, `HojaAnularVenta.tsx`, `HojaCerrarCaja.tsx`, `HojaDetalleTurno.tsx`, `HojaDetalleVenta.tsx`, `ListaVentasHistorial.tsx`, `TarjetaDenominacion.tsx`, `TurnosPorCuadrar.tsx`, `SaboresProducto.tsx` [subido de `text-[10px]` a `text-xs`], `LibroCompras.tsx`, `BandejaProducto.tsx`, `BarraClienteVenta.tsx`, `BuscadorVenta.tsx`, `CobroListo.tsx`, `CobroMixto.tsx`, `CombosDisponibles.tsx`, `HojaResumenVenta.tsx`, `HojaVenderCombo.tsx`, `MiniResumenVenta.tsx`, `PanelTotal.tsx`, `PasoCantidadUnica.tsx`, `PasoPresentacion.tsx` [subido de `text-[11px]` a `text-xs`] y `TarjetaSabor.tsx`).
+
+**Excepciones conservadas en `font-mono` (verificadas con `git grep -n font-mono -- src`):**
+- `src/app/layout.tsx` (definición de `--font-mono`).
+- Ticket térmico 80 mm: `Ticket80mm.tsx`.
+- PINs del personal: `CampoPin.tsx`, `HojaAgregarMiembro.tsx`, `HojaCambiarPin.tsx`.
+- Códigos de barras y etiquetas: `ColaEtiquetas.tsx`, `ElegirProductos.tsx`, `Etiqueta.tsx`, `CodigosProducto.tsx`.
+- NITs (lectura dígito por dígito): `PanelInicio.tsx`, `HojaDetalleVenta.tsx`, `LibroCompras.tsx`, `BarraClienteVenta.tsx`, `HojaClienteVenta.tsx`.
+
+### Punto 13 — Scroll único y pie fijo en `Hoja`
+
+Se eliminó el scroll doble (`overflow-y-auto` con `max-h-*`) dentro de las hojas para conservar un único scroll del panel `Hoja`, se fijó el pie de acciones abajo (`sticky -bottom-6`) y se unificaron los subtítulos de sección de `HojaDetalleTurno.tsx` a `text-xs font-medium uppercase tracking-wide text-muted` y textos mínimos a `text-xs`:
+
+- `HojaDetalleTurno.tsx` (cuerpo con scroll único, pie fijo con `Cerrar`, títulos homogéneos, filas de venta con `flex-wrap` y botón `Ticket` `>= 44 px` en celular).
+- `HojaDetalleVenta.tsx` (lista de líneas sin `max-h-52 overflow-y-auto`, textos `text-xs`, pie fijo).
+- `HojaTicketVenta.tsx` (vista previa 80 mm sin `max-h-[54dvh] overflow-y-auto`, pie fijo).
+- `HojaResumenVenta.tsx`, `HojaClienteVenta.tsx`, `CombosDisponibles.tsx`, `HojaProducto.tsx`, `HojaVenderCombo.tsx` (`200` líneas), `BandejaProducto.tsx` y `BandejaCombo.tsx`.
+- `HojaAgregarMiembro.tsx` y `HojaPermisosExtra.tsx` (pie fijo para ver `Cancelar`/`Agregar` y `Listo` en `375 px` sin desplazarse hasta el final).
+
+### Punto 14 — Barrido en celular (`375 px`) y tablet (`768 px`)
+
+| Pantalla / hoja | Qué se perdía o fallaba | Archivo | Cómo quedó |
+|---|---|---|---|
+| `/caja` → Registro de ventas (`375` / `1280 px`) | Placeholder del buscador cortado (`…NIT o f`) | `src/components/erp/caja/turno/PanelVentasCaja.tsx` | Placeholder acortado a `«Número V-…, cliente, NIT o pago»`, visible completo en `375` y `1280 px` |
+| `/caja` → Registro de ventas (`375 px`) | Nombre del cliente truncado (`Con…`) junto a botones | `src/components/erp/caja/turno/ListaVentasHistorial.tsx` | Tarjetas apiladas en móvil (`flex-col sm:flex-row`) y sin `truncate` para mostrar `Consumidor final (CF) · Efectivo` completo |
+| `/caja` → Detalle de arqueo (`375 px`) | Montos en `font-mono`, scroll doble, textos `< 12 px` y `Ticket` de `28 px` | `src/components/erp/caja/turno/HojaDetalleTurno.tsx` | Outfit `tabular`, un solo scroll, pie `Cerrar` fijo, filas sin aprietos y `Ticket` de `>= 44 px` en celular |
+| `/caja` → Cuentas y bancos (`375 px`) | Botones `Movimiento` y de archivar cuenta en `36 px` | `src/components/erp/caja/TarjetaCuenta.tsx` | Alturas `min-h-11` / `size-11` (`44 px`) en celular (`md:h-9` / `md:size-9` en PC) |
+| `/miembros` → Agregar y Permisos (`375 px`) | Botones `Cancelar`/`Agregar` y `Listo` quedaban fuera de pantalla debajo de roles/permisos | `src/components/erp/miembros/HojaAgregarMiembro.tsx`, `HojaPermisosExtra.tsx` | Pie de acciones fijo abajo en ambos modales (`sticky -bottom-6`), siempre visible en `375 px` |
+| `/miembros` (`375 px`) | Botones `Quitar`/`Reactivar` y confirmación `Sí`/`No` en `36 px` | `src/components/erp/miembros/TarjetaMiembro.tsx` | Subidos a `min-h-11` (`44 px`) en celular (`md:min-h-9` en PC) |
+| `/productos/nuevo` (`375 px`) | `Cancelar`, `Atrás` y `Seguir a presentaciones` en `40 px` con salto apretado a 2 líneas | `src/components/erp/BarraAccionesPaso.tsx`, `src/components/erp/productos/AsistenteProducto.tsx` | Botones de `44 px` (`51 px` al envolver texto largo cómodamente con `py-2 leading-tight`) |
+| `/compras/facturas` (`375 px`) | Botones `Anular` y `Pagar` en `40 px` | `src/components/erp/compras/FilaFactura.tsx` | Subidos a `min-h-11` (`44 px`) en celular |
+| `/compras/recibir` y `/compras/facturas/nueva` (`375 px`) | Botones `Cancelar` / `Atrás` / `Seguir` en `40 px` | `src/components/erp/CancelarConAviso.tsx`, `ElegirRecepcion.tsx`, `RegistrarCompra.tsx` | Subidos a `min-h-11` (`44 px`) en celular |
+
+### Punto 15 — Pruebas y capturas (`docs/capturas/ronda3/`)
+
+1. **Capturas antes/después guardadas en `docs/capturas/ronda3/`:**
+   - `caja-detalle-arqueo-375-antes.png` / `caja-detalle-arqueo-375-despues.png`
+   - `caja-detalle-arqueo-1280-antes.png` / `caja-detalle-arqueo-1280-despues.png`
+   - `caja-registro-ventas-375-antes.png` / `caja-registro-ventas-375-despues.png`
+   - `miembros-agregar-375-antes.png` / `miembros-agregar-375-despues.png`
+   - `compras-facturas-375-antes.png` / `compras-facturas-375-despues.png`
+   - `productos-nuevo-375-antes.png` / `productos-nuevo-375-despues.png`
+   - Modo oscuro (`1280x900`, activado vía `/inicio` → `UserMenu`): `caja-detalle-arqueo-oscuro.png`, `caja-detalle-venta-oscuro.png`, `miembros-agregar-oscuro.png`.
+2. **Sin scroll horizontal a `375x812` (`scrollWidth <= innerWidth` = `true`):** verificado sin desborde (`0 px`) en `/panel`, `/vender`, `/caja` (4 pestañas), `/productos`, `/productos/nuevo`, `/inventario`, `/compras`, `/compras/facturas`, `/compras/facturas/nueva`, `/compras/recibir`, `/miembros` y `/reportes-erp`.
+3. **Teclado en PC (`1280x900`):** verificado `Tab` contenido dentro del diálogo y cierre con `Esc` en `HojaDetalleTurno`, `HojaDetalleVenta`, `HojaTicketVenta` (ya cierra con `Esc`), `HojaAgregarMiembro` y `HojaPermisosExtra`.
+4. **Modo oscuro:** verificado en `HojaDetalleTurno` (`Detalle de arqueo aprobado`), `HojaDetalleVenta` (`Detalle V-000021`) y `HojaAgregarMiembro` (`Agregar al equipo`); buen contraste de títulos, montos tabulares, etiquetas menta/doradas y pies fijos.
+5. **Checks técnicos:** `npm run lint` (0 errores/warnings en archivos tocados; solo aviso preexistente en `LoginForm.tsx`) y `npx tsc --noEmit` (0 errores) en verde tras la última edición de código; todos los archivos modificados `<= 200` líneas (`HojaVenderCombo.tsx`: `200`).
+
+### Pendientes para Claude
+
+- **Selector de tema oscuro dentro del ERP:** hoy `MenuTema.tsx` solo está montado en `UserMenu.tsx` (`/inicio`), no en `BarraErp` / `MarcoErp` dentro de las rutas `/panel`, `/caja`, `/vender`, etc.
+- **Ruta `/compras/nueva`:** da `404` si alguien entra manual (el flujo real usa `/compras/facturas/nueva`). Evaluar redirect o alias si se quiere soportar.
+- **Error de consola en dev sobre `MAX_DIAS_CREDITO` (`./src/lib/constants.ts:89`):** observado durante el barrido en desarrollo (`MAX_DIAS_CREDITO` en cliente/bundle); queda fuera de esta ronda visual.
+
+### No lo vi en pantalla
+
+- Las hojas de `/vender` cuando la caja está abierta (`HojaProducto`, `HojaVenderCombo`, `HojaResumenVenta`, `HojaClienteVenta`, `CobroMixto`, `CobroListo`, `CombosDisponibles`, `BandejaProducto`, `BandejaCombo`), `HojaAnularVenta` y `HojaCerrarCaja`, porque las pruebas fueron de solo lectura con la caja cerrada: **no lo vi en pantalla**. Tampoco vi en pantalla `HojaTicketVenta`, `HojaPermisosExtra` ni las hojas de `/vender` en modo oscuro.

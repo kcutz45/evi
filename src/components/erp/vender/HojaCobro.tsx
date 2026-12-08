@@ -9,9 +9,10 @@
  * POR QUÉ EXISTE: Parte D (docs/ERP_VENTAS.md §3 y decisión 4).
  *            Protege contra cobros fantasmas con doble Enter en efectivo
  *            exacto y bloquea tarjeta/transferencia si no hay banco.
+ *            Con un cliente con nombre ofrece «Fiar» (HojaFiado.tsx, Fase 5).
  *
- * DEPENDE DE: Hoja, CampoMonto, CobroBanco, CobroMixto, lib/pagosVenta.ts
- * USADO EN:   components/erp/vender/PantallaVender.tsx
+ * DEPENDE DE: Hoja, CampoMonto, CobroBanco, CobroMixto, BotonFiar, lib/pagosVenta.ts
+ * USADO EN:   components/erp/vender/HojaFiado.tsx (HojaCobroConFiado)
  * ---------------------------------------------------------------
  */
 'use client';
@@ -34,6 +35,7 @@ import { CobroBanco } from './CobroBanco';
 import { CobroEfectivo } from './CobroEfectivo';
 import { CobroListo } from './CobroListo';
 import { CobroMixto } from './CobroMixto';
+import { BotonFiar } from './BotonFiar';
 
 interface HojaCobroProps {
   total: number;
@@ -44,6 +46,8 @@ interface HojaCobroProps {
   cobrando: boolean;
   error: string | null;
   onCobrar: (pagos: PagoVentaPayload[]) => Promise<VentaHecha | null>;
+  // Con un cliente con nombre (no el genérico) se ofrece fiar (HojaCobroConFiado).
+  onAbrirFiado: (() => void) | null;
   onTerminar: () => void;
   onCerrar: () => void;
 }
@@ -128,7 +132,7 @@ const conResultado = (venta: VentaHecha, vuelto: number, empresa: EmpresaTicket,
   ticket: armarTicketDesdeCobro({ empresa, numero: venta.numero ?? 'Guardada', total: venta.total, pagos: venta.pagos, vuelto, cliente, resumen }),
 });
 
-export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar }: HojaCobroProps) {
+export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado }: HojaCobroProps) {
   const [modo, setModo] = useState<ModoCobro>('efectivo');
   const [texto, setTexto] = useState('');
   const [exactoListo, setExactoListo] = useState(false);
@@ -157,6 +161,7 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
         <MontoGrande monto={total} className="text-3xl text-dark" />
       </div>
       <SelectorModo modo={modo} hayBancos={bancos.length > 0} onModo={(m) => { setModo(m); setExactoListo(false); }} />
+      {onAbrirFiado && cliente && <BotonFiar nombre={cliente.nombre} onClick={onAbrirFiado} />}
       <CuerpoModo modo={modo} total={total} bancos={bancos} texto={texto} exactoListo={exactoListo}
         vuelto={evalCobro.ok ? evalCobro.vuelto : null} cuentaId={cuentaActiva} referencia={referencia} mixtas={mixtasEfectivas}
         onTexto={(t) => { setExactoListo(false); setTexto(escribirMonto(t, texto)); }} onExacto={marcarExacto}

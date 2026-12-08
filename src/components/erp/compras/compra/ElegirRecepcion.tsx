@@ -29,7 +29,7 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
           <p className="text-sm font-medium text-muted">Compras</p>
           <h1 className="text-2xl font-semibold tracking-tight">¿De qué entrega es?</h1>
         </div>
-        <Link href={RUTA_COMPRAS} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
+        <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>

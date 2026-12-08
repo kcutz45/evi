@@ -39,19 +39,19 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
   const etiqueta = v.numero ?? 'venta';
   const formas = v.formas.length > 0 ? v.formas.map(nombreFormaPago).join(', ') : 'Sin pago registrado';
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2.5 rounded-tile bg-surface px-4 py-3 ring-1 ring-line">
+    <li className="flex flex-col gap-2.5 rounded-tile bg-surface px-4 py-3 ring-1 ring-line sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
-          <span className={cn('font-mono', anulada && 'line-through opacity-60')}>{v.numero ?? 'Sin número'}</span>
+          <span className={cn('tabular', anulada && 'line-through opacity-60')}>{v.numero ?? 'Sin número'}</span>
           <span className="whitespace-nowrap font-normal text-muted">{diaDeMarcaGT(v.hora)} · {horaGT(v.hora)}</span>
           {anulada && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
         </p>
-        <p className="truncate text-xs text-muted">
+        <p className="text-xs text-muted">
           {v.clienteNombre}{v.clienteNit !== 'CF' ? ` (NIT ${v.clienteNit})` : ' (CF)'} · {formas}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={cn('mr-1 font-mono text-base font-semibold tabular', anulada && 'line-through opacity-60')}>
+        <span className={cn('mr-1 text-base font-semibold tabular', anulada && 'line-through opacity-60')}>
           {formatCurrency(v.total)}
         </span>
         <button type="button" className={BTN_FILA} aria-label={`Ver detalle de ${etiqueta}`} onClick={onVerDetalle}>

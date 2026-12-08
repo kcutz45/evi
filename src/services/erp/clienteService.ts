@@ -2,7 +2,7 @@
  * clienteService.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Buscar clientes por NIT o nombre y registrar un cliente
- *            rápido desde el punto de venta (/vender, F8).
+ *            rápido (con o sin NIT) desde el punto de venta (/vender, F8).
  *
  * POR QUÉ EXISTE: Única capa que habla con public.customers en Supabase.
  *            Las pantallas y hooks nunca consultan la tabla directo.
@@ -37,20 +37,14 @@ export async function buscarClientesVenta(companyId: string, consulta: string): 
   return (data ?? []).map(mapear);
 }
 
-// Alta rápida desde caja: requiere permiso clientes.editar (RLS).
+// Alta rápida desde caja, con o sin NIT (save_customer, 38: clientes.editar
+// o Dueño; NIT repetido → NIT_REPETIDO).
 export async function crearClienteRapido(companyId: string, datos: ClienteRapidoValido): Promise<ClienteVenta> {
-  const { data, error } = await supabaseErp.from('customers')
-    .insert({
-      company_id: companyId,
-      nit: datos.nit,
-      name: datos.nombre,
-      phone: datos.telefono || null,
-    })
-    .select(COLUMNAS)
-    .single();
-  if (error) {
-    const dup = 'code' in error && error.code === '23505';
-    throw new Error(dup ? `Ya existe un cliente con el NIT ${datos.nit}. Buscalo arriba.` : mensajeErp(error, 'No pudimos guardar el cliente.'), { cause: error });
-  }
-  return mapear(data);
+  const nit = datos.nit === 'CF' ? '' : datos.nit;
+  const { data, error } = await supabaseErp.rpc('save_customer', {
+    p_company: companyId, p_customer: null,
+    p_payload: { nombre: datos.nombre, nit, telefono: datos.telefono, direccion: '' },
+  });
+  if (error) throw new Error(mensajeErp(error, 'No pudimos guardar el cliente.'), { cause: error });
+  return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: null };
 }

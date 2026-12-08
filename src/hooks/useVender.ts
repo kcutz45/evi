@@ -20,7 +20,9 @@ import { useState } from 'react';
 import { useBancosVenta } from '@/hooks/useBancosVenta';
 import { useBuscadorVenta } from '@/hooks/useBuscadorVenta';
 import { useCaja } from '@/hooks/useCaja';
-import { useCobroVenta } from '@/hooks/useCobroVenta';
+import { useCobroVenta, type ResultadoFiado } from '@/hooks/useCobroVenta';
+import type { DatosFiado } from '@/lib/fiadoVenta';
+import type { Ticket } from '@/lib/ticketMadre';
 import { useCombosVenta } from '@/hooks/useCombosVenta';
 import { useTicketMadre } from '@/hooks/useTicketMadre';
 import { useVentanaProducto } from '@/hooks/useVentanaProducto';
@@ -63,6 +65,11 @@ async function resolverEnter(
 const otraLista = (lista: string | null, c: ClienteVenta | null) => (c?.listaPrecioId ?? null) !== lista;
 const AVISO_OTRA_LISTA = 'Este cliente tiene otros precios. Vaciá el ticket, elegí primero al cliente y volvé a agregar los productos.';
 
+// Al fiado (38): hace falta turno abierto y un cliente elegido.
+const fiarCon = (fiar: (d: DatosFiado) => Promise<ResultadoFiado | null>, turnoId: string | undefined, t: Ticket,
+  clienteId: string | undefined, lista: string | null) => (inicial: number) =>
+  (turnoId && clienteId ? fiar({ turnoId, ticket: t, inicial, clienteId, listaPrecioId: lista }) : Promise.resolve(null));
+
 export function useVender(companyId: string) {
   const caja = useCaja(companyId);
   const { caja: datosCaja, turno } = caja.data;
@@ -98,7 +105,7 @@ export function useVender(companyId: string) {
   };
   return {
     companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, clienteConfirmado,
-    seleccionarCliente, alEnter, elegir, elegirPresentacion,
+    seleccionarCliente, alEnter, elegir, elegirPresentacion, fiar: fiarCon(cobro.fiar, turno?.id, ticket.ticket, cliente?.id, lista),
     aviso, cerrarAviso: () => setAviso(null), abierta: ventana.abierta, cerrarVentana: ventana.cerrar, agregarDesdeVentana: ventana.agregar,
     cobrar: (pagos: PagoVentaPayload[]) => (turno ? cobro.cobrar(turno.id, ticket.ticket, pagos, cliente?.id, lista) : Promise.resolve(null)),
     terminarVenta: () => { ticket.vaciar(); setCliente(null); setClienteConfirmado(false); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); },

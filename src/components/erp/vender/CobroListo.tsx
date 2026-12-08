@@ -33,16 +33,24 @@ interface CobroListoProps {
   vuelto: number;
   cliente: ClienteVenta | null;
   ticket: DatosTicket80mm;
+  // Al fiado: lo que quedó en la cuenta del cliente (no se cobró).
+  fiado?: number;
   onTerminar: () => void;
 }
 
-function DetalleCobro({ venta, cliente }: { venta: VentaHecha; cliente: ClienteVenta | null }) {
+function DetalleCobro({ venta, cliente, fiado }: { venta: VentaHecha; cliente: ClienteVenta | null; fiado?: number }) {
   return (
     <dl className="divide-y divide-line rounded-tile bg-light px-3.5 py-1 text-sm ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3 py-2.5">
-        <dt className="text-xs font-medium text-muted">Total cobrado</dt>
-        <dd className="tabular font-mono text-lg font-semibold text-dark">{formatCurrency(venta.total)}</dd>
+        <dt className="text-xs font-medium text-muted">{fiado === undefined ? 'Total cobrado' : 'Total de la venta'}</dt>
+        <dd className="tabular text-lg font-semibold text-dark">{formatCurrency(venta.total)}</dd>
       </div>
+      {fiado !== undefined && (
+        <div className="flex items-baseline justify-between gap-3 py-2">
+          <dt className="text-xs font-medium text-muted">Queda fiado (en su cuenta)</dt>
+          <dd className="tabular text-sm font-semibold text-gold-ink">{formatCurrency(fiado)}</dd>
+        </div>
+      )}
       <div className="flex items-baseline justify-between gap-3 py-2">
         <dt className="text-xs font-medium text-muted">Cliente</dt>
         <dd className="truncate text-right text-xs font-medium text-dark">{etiquetaCliente(cliente)}</dd>
@@ -50,14 +58,14 @@ function DetalleCobro({ venta, cliente }: { venta: VentaHecha; cliente: ClienteV
       {venta.pagos.map((p, i) => (
         <div key={`${p.method}-${i}`} className="flex items-baseline justify-between gap-3 py-2">
           <dt className="text-xs font-medium text-muted">{nombreFormaPago(p.method)}{p.reference ? ` · Ref. ${p.reference}` : ''}</dt>
-          <dd className="tabular font-mono text-xs font-semibold text-dark">{formatCurrency(p.amount)}</dd>
+          <dd className="tabular text-xs font-semibold text-dark">{formatCurrency(p.amount)}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export function CobroListo({ venta, vuelto, cliente, ticket, onTerminar }: CobroListoProps) {
+export function CobroListo({ venta, vuelto, cliente, ticket, fiado, onTerminar }: CobroListoProps) {
   return (
     <div className="flex flex-col gap-4 text-left">
       <ZonaTicket80mm ticket={ticket} />
@@ -65,7 +73,7 @@ export function CobroListo({ venta, vuelto, cliente, ticket, onTerminar }: Cobro
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-mint-dark">
           <CheckCircle2 size={18} strokeWidth={2} aria-hidden /> Venta confirmada
         </span>
-        <span className="rounded-tile bg-light px-2.5 py-1 font-mono text-xs font-medium text-muted ring-1 ring-line">
+        <span className="tabular rounded-tile bg-light px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-line">
           {venta.numero ?? 'Guardada'}
         </span>
       </div>
@@ -75,7 +83,7 @@ export function CobroListo({ venta, vuelto, cliente, ticket, onTerminar }: Cobro
           <MontoGrande monto={vuelto} className="mt-1 text-4xl" />
         </div>
       )}
-      <DetalleCobro venta={venta} cliente={cliente} />
+      <DetalleCobro venta={venta} cliente={cliente} fiado={fiado} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button variant="soft" size="lg" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>
           Imprimir ticket

@@ -35,7 +35,7 @@ function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
         <li key={it.id} className="py-1.5 text-xs">
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate font-semibold text-dark">{it.titulo}</span>
-            <span className="tabular flex-none font-mono font-semibold text-dark">
+            <span className="tabular flex-none font-semibold text-dark">
               {it.monto !== null ? formatCurrency(it.monto) : '—'}
             </span>
           </div>
@@ -84,7 +84,7 @@ export function MiniResumenVenta({ resumen, total, onAmpliar }: MiniResumenVenta
           <button type="button" tabIndex={-1} onClick={onAmpliar} title="Ampliar resumen para cliente (F7)"
             className="inline-flex h-8 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark">
             <Maximize2 size={11} aria-hidden />
-            <kbd className="font-mono text-xs">F7</kbd>
+            <kbd className="text-xs">F7</kbd>
           </button>
         </div>
       </div>

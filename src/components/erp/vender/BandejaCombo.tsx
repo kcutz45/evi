@@ -43,7 +43,7 @@ export function BandejaCombo({ renglones, cant, onQuitar, onLimpiar }: BandejaCo
           Limpiar
         </button>
       </div>
-      <ul className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
+      <ul className="flex flex-wrap gap-1.5">
         {elegidos.map((r) => (
           <li key={r.clave} className={cn(
             'inline-flex items-center gap-1.5 rounded-tile py-1 pl-2.5 pr-1.5 text-xs ring-1',

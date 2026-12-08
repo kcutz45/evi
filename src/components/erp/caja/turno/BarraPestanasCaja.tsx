@@ -43,7 +43,7 @@ export function BarraPestanasCaja({ activa, verTurnos, verCuentas, pendientes, o
       <Icon size={15} aria-hidden />
       <span>{texto}</span>
       {badge !== undefined && badge > 0 && (
-        <span className={cn('tabular rounded-full px-1.5 py-0.5 font-mono text-xs font-medium',
+        <span className={cn('tabular rounded-full px-1.5 py-0.5 text-xs font-medium',
           activa === id ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-gold-soft text-gold-ink')}>{badge}</span>
       )}
     </button>

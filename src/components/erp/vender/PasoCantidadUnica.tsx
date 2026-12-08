@@ -82,7 +82,7 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
             value={cantidad === 0 ? '' : String(cantidad)} placeholder="0" aria-label="Cantidad"
             onFocus={(e) => e.target.select()} onKeyDown={alTeclear}
             onChange={(e) => onCambiar(limitar(Number(e.target.value.replace(/\D/g, '')) || 0))}
-            className="tabular h-11 w-24 rounded-tile bg-light text-center font-mono text-lg font-semibold text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte" />
+            className="tabular h-11 w-24 rounded-tile bg-light text-center text-lg font-semibold text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte" />
           <button type="button" tabIndex={-1} aria-label="Sumar uno" disabled={cantidad >= maximo}
             onClick={() => onCambiar(limitar(cantidad + 1))} className={STEP}><Plus size={16} aria-hidden /></button>
         </div>
@@ -90,7 +90,7 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
           {RAPIDOS.map((r) => (
             <button key={r} type="button" tabIndex={-1} disabled={cantidad + r > maximo}
               onClick={() => onCambiar(limitar(cantidad + r))}
-              className="tabular h-9 rounded-tile bg-light px-2.5 font-mono text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-35">
+              className="tabular h-9 rounded-tile bg-light px-2.5 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-35">
               +{r}
             </button>
           ))}

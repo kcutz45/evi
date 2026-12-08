@@ -151,7 +151,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
       <label className="flex h-[52px] items-center gap-2 rounded-card bg-surface px-3 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (
-          <span className="tabular flex-none rounded-full bg-fuerte px-2 py-0.5 font-mono text-xs font-medium text-fuerte-ink">×{props.cantidad}</span>
+          <span className="tabular flex-none rounded-full bg-fuerte px-2 py-0.5 text-xs font-medium text-fuerte-ink">×{props.cantidad}</span>
         )}
         <input ref={asignarCampo} value={props.texto} onChange={(e) => props.onTexto(e.target.value)}
           onFocus={() => nav.setActivo(-1)} onKeyDown={nav.teclasCampo}

@@ -26,7 +26,7 @@ interface CancelarConAvisoProps {
   sucio: boolean;
 }
 
-const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1';
+const BOTON = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1 md:h-10 md:min-h-0';
 
 export function CancelarConAviso({ href, sucio }: CancelarConAvisoProps) {
   const router = useRouter();

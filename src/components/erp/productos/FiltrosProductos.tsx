@@ -51,10 +51,10 @@ function Chip({ activo, texto, onClick }: { activo: boolean; texto: string; onCl
 export function FiltrosProductos({ filtro, categorias, onCambiar }: FiltrosProductosProps) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,15rem)]">
         <Input
           aria-label="Buscar producto"
-          placeholder="Buscá por nombre, marca, SKU o escaneá el código"
+          placeholder="Nombre, marca, SKU o código"
           icon={<Search size={18} aria-hidden />}
           value={filtro.texto}
           onChange={(e) => onCambiar({ texto: e.target.value })}

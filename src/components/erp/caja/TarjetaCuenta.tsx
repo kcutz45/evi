@@ -43,7 +43,7 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
         </div>
         {puedeEditar && c.tipo === 'banco' && (
           <button type="button" onClick={onArchivar} aria-label={c.archivada ? `Recuperar ${c.nombre}` : `Archivar ${c.nombre}`}
-            className="grid size-9 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark">
+            className="grid size-11 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark md:size-9">
             {c.archivada ? <ArchiveRestore size={16} aria-hidden /> : <Archive size={16} aria-hidden />}
           </button>
         )}
@@ -55,7 +55,7 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
         </div>
         {puedeEditar && !c.archivada && (
           <button type="button" onClick={onMover}
-            className={cn('inline-flex h-9 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1', c.saldo < 0 ? 'bg-gold text-carbon ring-gold' : 'text-muted ring-line hover:text-dark')}>
+            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1 md:h-9 md:min-h-0', c.saldo < 0 ? 'bg-gold text-carbon ring-gold' : 'text-muted ring-line hover:text-dark')}>
             <ArrowLeftRight size={15} aria-hidden /> Movimiento
           </button>
         )}

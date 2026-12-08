@@ -55,9 +55,9 @@ function ResumenArqueo({ turno }: { turno: TurnoAprobado }) {
         </span>
       </div>
       <dl className="grid grid-cols-3 gap-2 border-t border-line pt-2 text-xs">
-        <div><dt className="text-muted">Fondo inicial</dt><dd className="tabular font-mono font-semibold text-dark">{formatCurrency(turno.fondoInicial)}</dd></div>
-        <div><dt className="text-muted">Esperado</dt><dd className="tabular font-mono font-semibold text-dark">{formatCurrency(turno.esperado)}</dd></div>
-        <div><dt className="text-muted">Contado</dt><dd className="tabular font-mono font-semibold text-dark">{formatCurrency(turno.contado)}</dd></div>
+        <div><dt className="text-muted">Fondo inicial</dt><dd className="tabular font-semibold text-dark">{formatCurrency(turno.fondoInicial)}</dd></div>
+        <div><dt className="text-muted">Esperado</dt><dd className="tabular font-semibold text-dark">{formatCurrency(turno.esperado)}</dd></div>
+        <div><dt className="text-muted">Contado</dt><dd className="tabular font-semibold text-dark">{formatCurrency(turno.contado)}</dd></div>
       </dl>
     </div>
   );
@@ -66,17 +66,17 @@ function ResumenArqueo({ turno }: { turno: TurnoAprobado }) {
 function BloqueConteos({ conteos }: { conteos: ConteoTurnoDetalle[] }) {
   return (
     <section className="flex flex-col gap-2 text-left">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Conteos registrados</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Conteos registrados</h3>
       {conteos.map((c) => {
         const filas = filasConteoTurno(c.denominaciones);
         return (
           <div key={c.id} className="rounded-tile bg-light p-3 ring-1 ring-line">
             <div className="flex items-baseline justify-between gap-2 text-xs font-semibold text-dark">
               <span>{TIPO_CONTEO[c.tipo]} · {horaGT(c.contadoEn)}</span>
-              <span className="tabular font-mono">{formatCurrency(c.total)}</span>
+              <span className="tabular">{formatCurrency(c.total)}</span>
             </div>
             {filas.length > 0 && (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+              <p className="mt-1.5 text-xs leading-relaxed text-muted">
                 {filas.map((f) => `${f.piezas}× ${f.etiqueta}`).join(' · ')}
               </p>
             )}
@@ -90,7 +90,7 @@ function BloqueConteos({ conteos }: { conteos: ConteoTurnoDetalle[] }) {
 function BloqueMovimientos({ movimientos }: { movimientos: MovimientoTurnoDetalle[] }) {
   return (
     <section className="flex flex-col gap-1.5 text-left">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Gestión de efectivo</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Gestión de efectivo</h3>
       {movimientos.length === 0 ? (
         <p className="rounded-tile bg-light px-3 py-2 text-xs text-muted ring-1 ring-line">Sin movimientos manuales en este turno.</p>
       ) : (
@@ -101,7 +101,7 @@ function BloqueMovimientos({ movimientos }: { movimientos: MovimientoTurnoDetall
                 <span className="font-semibold text-dark">{etiquetaMovimientoCaja(m.tipo)}</span>
                 <span className="text-muted"> · {m.motivo}</span>
               </span>
-              <span className="tabular shrink-0 font-mono font-semibold text-dark">{formatCurrency(m.monto)}</span>
+              <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(m.monto)}</span>
             </li>
           ))}
         </ul>
@@ -113,26 +113,26 @@ function BloqueMovimientos({ movimientos }: { movimientos: MovimientoTurnoDetall
 function BloqueVentas({ ventas, onVerTicket }: { ventas: VentaHistorial[]; onVerTicket: (v: VentaTurno) => void }) {
   return (
     <section className="flex flex-col gap-1.5 text-left">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Ventas del turno ({ventas.length})</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Ventas del turno ({ventas.length})</h3>
       {ventas.length === 0 ? (
         <p className="rounded-tile bg-light px-3 py-2 text-xs text-muted ring-1 ring-line">No hubo ventas en este turno.</p>
       ) : (
         <ul className="divide-y divide-line rounded-tile bg-light px-3 text-xs ring-1 ring-line">
           {ventas.map((v) => (
-            <li key={v.id} className="flex items-center justify-between gap-2 py-2">
+            <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <div className="min-w-0">
-                <span className={cn('font-mono font-semibold text-dark', v.estado === 'anulada' && 'line-through opacity-60')}>
+                <span className={cn('tabular font-semibold text-dark', v.estado === 'anulada' && 'line-through opacity-60')}>
                   {v.numero ?? 'Sin número'}
                 </span>
                 <span className="ml-2 text-muted">{v.clienteNombre}</span>
-                {v.estado === 'anulada' && <span className="ml-2 rounded-full bg-gold-soft px-1.5 py-0.5 text-[10px] text-gold-ink">Anulada</span>}
+                {v.estado === 'anulada' && <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs text-gold-ink">Anulada</span>}
               </div>
               <div className="flex items-center gap-2">
-                <span className={cn('tabular font-mono font-semibold text-dark', v.estado === 'anulada' && 'line-through opacity-60')}>
+                <span className={cn('tabular font-semibold text-dark', v.estado === 'anulada' && 'line-through opacity-60')}>
                   {formatCurrency(v.total)}
                 </span>
                 <button type="button" onClick={() => onVerTicket(aVentaTurno(v))}
-                  className="inline-flex h-7 items-center gap-1 rounded-tile bg-surface px-2 text-[11px] font-medium text-dark ring-1 ring-line hover:bg-track">
+                  className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line hover:bg-track md:min-h-8 md:px-2">
                   <Printer size={12} aria-hidden /> Ticket
                 </button>
               </div>
@@ -162,14 +162,14 @@ export function HojaDetalleTurno({ companyId, turno, onVerTicket, onCerrar }: Ho
         </div>
       )}
       {!isLoading && !error && data && (
-        <div className="flex max-h-[60dvh] flex-col gap-3.5 overflow-y-auto pr-1">
+        <div className="flex flex-col gap-3.5">
           <ResumenArqueo turno={data.turno} />
           <BloqueConteos conteos={data.conteos} />
           <BloqueMovimientos movimientos={data.movimientos} />
           <BloqueVentas ventas={data.ventas} onVerTicket={onVerTicket} />
         </div>
       )}
-      <div className="flex justify-end border-t border-line pt-3">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex justify-end border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <Button variant="primary" onClick={onCerrar} autoFocus>Cerrar</Button>
       </div>
     </Hoja>

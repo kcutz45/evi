@@ -62,7 +62,7 @@ export function HojaPermisosExtra({ miembro, roles, permisos, onCambiar, onCerra
         })}
       </ul>
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
-      <div className="flex justify-end"><Button type="button" variant="primary" onClick={onCerrar}>Listo</Button></div>
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex justify-end border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6"><Button type="button" variant="primary" onClick={onCerrar}>Listo</Button></div>
     </Hoja>
   );
 }

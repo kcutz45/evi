@@ -69,7 +69,7 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
                   {fechaCorta(c.fecha)} · {TEXTO_DOCUMENTO[c.tipo]} {[c.serie, c.numero].filter(Boolean).join(' ') || '—'}
                 </p>
               </div>
-              <span className="tabular whitespace-nowrap font-mono text-sm font-semibold text-dark">{formatCurrency(c.total)}</span>
+              <span className="tabular whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(c.total)}</span>
             </div>
             {(c.pendiente_papel || facturaSinIva(c)) && (
               <div className="flex flex-wrap gap-1.5">
@@ -79,16 +79,16 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
             )}
             <dl className="grid grid-cols-3 gap-2 border-t border-line pt-2 text-xs">
               <div><dt className="text-muted">NIT</dt><dd className="truncate font-mono text-dark">{c.nit ?? '—'}</dd></div>
-              <div><dt className="text-muted">Base</dt><dd className="tabular font-mono text-dark">{formatCurrency(c.base)}</dd></div>
-              <div><dt className="text-muted">IVA</dt><dd className="tabular font-mono text-dark">{formatCurrency(c.iva)}</dd></div>
+              <div><dt className="text-muted">Base</dt><dd className="tabular text-dark">{formatCurrency(c.base)}</dd></div>
+              <div><dt className="text-muted">IVA</dt><dd className="tabular text-dark">{formatCurrency(c.iva)}</dd></div>
             </dl>
           </li>
         ))}
       </ul>
       <div className="grid grid-cols-3 gap-2 rounded-card bg-light p-3.5 text-xs font-semibold ring-1 ring-line">
-        <div><p className="text-muted">Base total</p><p className="tabular font-mono text-dark">{formatCurrency(totales.base)}</p></div>
-        <div><p className="text-muted">IVA total</p><p className="tabular font-mono text-dark">{formatCurrency(totales.iva)}</p></div>
-        <div className="text-right"><p className="text-muted">Total</p><p className="tabular font-mono text-dark">{formatCurrency(totales.total)}</p></div>
+        <div><p className="text-muted">Base total</p><p className="tabular text-dark">{formatCurrency(totales.base)}</p></div>
+        <div><p className="text-muted">IVA total</p><p className="tabular text-dark">{formatCurrency(totales.iva)}</p></div>
+        <div className="text-right"><p className="text-muted">Total</p><p className="tabular text-dark">{formatCurrency(totales.total)}</p></div>
       </div>
     </div>
   );

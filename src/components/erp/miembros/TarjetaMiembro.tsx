@@ -59,8 +59,8 @@ function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre
     return (
       <span className={cn(CHIP, 'bg-gold-soft text-gold-ink ring-gold-dark/25')}>
         ¿Quitar {nombre}?
-        <button type="button" onClick={() => { setSeguro(false); onCambiar(false); }} className="min-h-9 rounded-full bg-gold px-3 font-semibold text-carbon">Sí</button>
-        <button type="button" autoFocus onClick={() => setSeguro(false)} className="min-h-9 px-2 text-gold-ink">No</button>
+        <button type="button" onClick={() => { setSeguro(false); onCambiar(false); }} className="min-h-11 rounded-full bg-gold px-3 font-semibold text-carbon md:min-h-9">Sí</button>
+        <button type="button" autoFocus onClick={() => setSeguro(false)} className="min-h-11 px-2 text-gold-ink md:min-h-9">No</button>
       </span>
     );
   }
@@ -69,7 +69,7 @@ function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre
       {nombre}{!activo && ' · sin acceso'}
       {!fijo && (
         <button type="button" onClick={() => (activo ? setSeguro(true) : onCambiar(true))}
-          className="min-h-9 rounded-full px-2 text-xs font-semibold underline-offset-2 hover:underline">
+          className="min-h-11 rounded-full px-2 text-xs font-semibold underline-offset-2 hover:underline md:min-h-9">
           {activo ? 'Quitar' : 'Reactivar'}
         </button>
       )}

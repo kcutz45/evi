@@ -105,7 +105,7 @@ function BarraPasos({ combo, veces, maxVeces, falta, paso, onVeces, onPaso }: {
           {combo.modo === 'regalo' && tab('regalo', `2. Regalo (${regMeta - falta.regalo}/${regMeta})`, falta.regalo === 0)}
         </div>
       </div>
-      <span className="hidden text-[11px] text-muted-soft lg:inline">Tab recorre sabores · Enter agrega al completar</span>
+      <span className="hidden text-xs text-muted-soft lg:inline">Tab recorre sabores · Enter agrega al completar</span>
     </div>
   );
 }
@@ -117,7 +117,7 @@ function GrillaCombo({ visibles, cant, faltaPaso, disponible, primerInput, onCam
 }) {
   if (visibles.length === 0) return <p className="py-4 text-center text-xs text-muted">Ningún sabor coincide con tu búsqueda.</p>;
   return (
-    <ul className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto p-0.5 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-2 p-0.5 sm:grid-cols-3 lg:grid-cols-4">
       {visibles.map((r, idx) => {
         const actual = cant[r.clave] ?? 0;
         const libre = Math.floor(disponible(r.producto, r.varianteId) / r.presentacion.factor);
@@ -139,10 +139,10 @@ function PieCombo({ completo, faltaPaso, paso, maxVeces, estimado, onCerrar }: {
   const texto = completo ? 'Combo completo · Enter agrega al ticket' : faltaPaso > 0 ? `Faltan ${faltaPaso} en ${paso === 'paga' ? 'pagadas' : 'regalo'}` : `Sobran ${-faltaPaso}`;
   const precioTexto = estimado !== null && estimado > 0 ? ` · ${formatCurrency(estimado)}` : '';
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+    <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className={cn('font-medium', completo ? 'text-mint-dark' : 'text-gold-ink')}>{texto}</span>
-        {estimado !== null && estimado > 0 && <span className="tabular font-mono font-semibold text-dark">Estimado {formatCurrency(estimado)}</span>}
+        {estimado !== null && estimado > 0 && <span className="tabular font-semibold text-dark">Estimado {formatCurrency(estimado)}</span>}
       </div>
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>

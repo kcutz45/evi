@@ -112,7 +112,7 @@ export function TurnosPorCuadrar({ turnos, esDueno, ocupado, error, onCuadrar }:
           <h2 className="text-base font-semibold tracking-tight text-dark">Turnos cerrados pendientes de cuadre</h2>
           <p className="text-xs text-muted">Revisá el arqueo; al aprobar el cuadre, cualquier diferencia se registra en Diferencias de caja.</p>
         </div>
-        <span className="tabular rounded-full bg-gold-soft px-2.5 py-0.5 font-mono text-xs font-medium text-gold-ink">{turnos.length}</span>
+        <span className="tabular rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold-ink">{turnos.length}</span>
       </div>
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
       <ul className="flex flex-col gap-2">

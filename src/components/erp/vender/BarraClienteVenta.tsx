@@ -36,7 +36,7 @@ function AccionesCliente({ tieneNombre, onBuscar, onNuevo, onLimpiar }: {
       <button type="button" tabIndex={-1} onClick={onBuscar}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-light px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track md:min-h-9">
         <span>{tieneNombre ? 'Cambiar' : 'Elegir cliente'}</span>
-        <kbd className="hidden rounded bg-surface px-1 py-0.5 font-mono text-xs text-muted ring-1 ring-line lg:inline">F8</kbd>
+        <kbd className="hidden rounded bg-surface px-1 py-0.5 text-xs text-muted ring-1 ring-line lg:inline">F8</kbd>
       </button>
       {tieneNombre ? (
         <button type="button" tabIndex={-1} aria-label="Volver a Consumidor final" onClick={onLimpiar}
@@ -63,7 +63,7 @@ export function BarraClienteVenta({ cliente, confirmado, onBuscar, onNuevo, onLi
         'flex flex-wrap items-center justify-between gap-2.5 rounded-card bg-surface px-4 py-2.5 shadow-card ring-1 transition-colors',
         tieneNombre ? 'ring-fuerte/35' : 'ring-fuerte/20',
       )}>
-      <button type="button" tabIndex={-1} onClick={onBuscar} className="flex min-w-[12rem] flex-1 items-center gap-3 text-left">
+      <button type="button" tabIndex={-1} onClick={onBuscar} className="flex min-h-11 min-w-[12rem] flex-1 items-center gap-3 text-left md:min-h-0">
         <span className={cn('grid size-9 flex-none place-items-center rounded-tile ring-1',
           tieneNombre ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-dark ring-line')}>
           <UserRound size={17} strokeWidth={1.85} aria-hidden />

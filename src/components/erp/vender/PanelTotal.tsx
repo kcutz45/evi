@@ -64,7 +64,7 @@ export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
           </Button>
         )}
         <Button variant="mint" size="lg" fullWidth icon={<Banknote size={19} strokeWidth={1.75} aria-hidden />} disabled={!puedeCobrar} onClick={onCobrar}>
-          Cobrar <kbd className="hidden rounded bg-black/10 px-1.5 py-0.5 font-mono text-xs font-medium lg:inline">F9</kbd>
+          Cobrar <kbd className="hidden rounded bg-black/10 px-1.5 py-0.5 text-xs font-medium lg:inline">F9</kbd>
         </Button>
       </div>
       {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revisá las líneas marcadas antes de cobrar.</p>}

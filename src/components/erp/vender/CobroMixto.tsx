@@ -75,7 +75,7 @@ function FilaMixta({ linea, bancos, resto, puedeQuitar, onActualizar, onQuitar }
           <input type="text" inputMode="decimal" autoComplete="off" value={linea.monto} placeholder="0.00"
             aria-label={`Monto en ${linea.metodo}`} onFocus={(e) => e.target.select()}
             onChange={(e) => onActualizar({ monto: escribirMonto(e.target.value, linea.monto) })}
-            className="tabular h-10 min-w-0 flex-1 bg-transparent font-mono text-sm font-semibold text-dark outline-none" />
+            className="tabular h-10 min-w-0 flex-1 bg-transparent text-sm font-semibold text-dark outline-none" />
         </div>
         {resto > 0 && (
           <button type="button" onClick={() => onActualizar({ monto: resto.toFixed(2) })}

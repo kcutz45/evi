@@ -1,8 +1,8 @@
 /**
  * clientesVenta.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Reglas puras para buscar y crear rápido un cliente con NIT
- *            desde el punto de venta (/vender, F8).
+ * PROPÓSITO: Reglas puras para buscar y crear rápido un cliente (con o
+ *            sin NIT) desde el punto de venta (/vender, F8).
  *
  * POR QUÉ EXISTE: Valida el NIT de Guatemala (dígitos + verificador K o
  *            CF) y el nombre antes de enviar a Supabase, evitando errores
@@ -16,16 +16,23 @@
 import { z } from 'zod';
 import type { ClienteVenta } from '@/types/ventas';
 
-const PATRON_NIT = /^(CF|[0-9]{1,12}[0-9K])$/;
+export const PATRON_NIT = /^(CF|[0-9]{1,12}[0-9K])$/;
 
 export const limpiarNitCliente = (nit: string): string =>
   nit.toUpperCase().replace(/[\s/-]/g, '') || 'CF';
 
-export const esConsumidorFinal = (c: ClienteVenta | null): boolean =>
-  !c || limpiarNitCliente(c.nit) === 'CF';
+// El «Consumidor final» genérico (la venta sin cliente). Un cliente con
+// nombre y sin NIT también factura a CF, pero NO es el genérico: se le
+// puede fiar y tiene cuenta (38_fiado_clientes.sql).
+export const NOMBRE_GENERICO = 'consumidor final';
 
-export const etiquetaCliente = (c: ClienteVenta | null): string =>
-  esConsumidorFinal(c) || !c ? 'Consumidor final (CF)' : `${c.nombre} · NIT ${c.nit}`;
+export const esConsumidorFinal = (c: ClienteVenta | null): boolean =>
+  !c || (limpiarNitCliente(c.nit) === 'CF' && c.nombre.trim().toLowerCase() === NOMBRE_GENERICO);
+
+export function etiquetaCliente(c: ClienteVenta | null): string {
+  if (!c || esConsumidorFinal(c)) return 'Consumidor final (CF)';
+  return limpiarNitCliente(c.nit) === 'CF' ? `${c.nombre} · sin NIT (CF)` : `${c.nombre} · NIT ${c.nit}`;
+}
 
 export interface FormaClienteRapido {
   nit: string;
@@ -34,11 +41,12 @@ export interface FormaClienteRapido {
 }
 
 const esquemaCliente = z.object({
+  // Vacío = CF: el cliente frecuente da su NIT después (se completa en Clientes).
   nit: z.string()
     .transform(limpiarNitCliente)
-    .refine((n) => n !== 'CF', 'Para Consumidor final no necesitás crear cliente; escribí un NIT real.')
-    .refine((n) => PATRON_NIT.test(n), 'Revisá el NIT: solo números y la K final (sin guiones).'),
-  nombre: z.string().trim().min(1, 'Escribí el nombre del cliente.').max(120, 'Usá un nombre más corto.'),
+    .refine((n) => PATRON_NIT.test(n), 'Revisá el NIT: solo números y la K final (sin guiones), o dejalo vacío.'),
+  nombre: z.string().trim().min(1, 'Escribí el nombre del cliente.').max(120, 'Usá un nombre más corto.')
+    .refine((n) => n.toLowerCase() !== NOMBRE_GENERICO, 'Ese nombre es el de las ventas sin cliente. Usá el nombre de la persona.'),
   telefono: z.string().trim().max(30, 'Teléfono demasiado largo.'),
 });
 

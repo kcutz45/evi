@@ -85,7 +85,7 @@ export const MOVIMIENTOS_RECIENTES = 30;
 export const MONTO_MAXIMO_MOVIMIENTO = 10_000_000;
 // IVA de Guatemala: las facturas traen el total con IVA incluido.
 export const TASA_IVA = 0.12;
-// Días de crédito que acepta suppliers.credit_days.
+// Días de crédito que aceptan suppliers.credit_days y customers (38).
 export const MAX_DIAS_CREDITO = 180;
 // Si el costo nuevo se aleja más que esto del promedio, se avisa (0.25 = 25 %).
 export const CAMBIO_COSTO_AVISO = 0.25;
@@ -145,3 +145,9 @@ export const DOMINIO_CORREO_PERSONAL = 'personal.evi.invalid';
 export const MAX_LARGO_NOMBRE_PERSONAL = 80;
 // Tope del código de un rol que llega a /api/erp/personal (los de la base son cortos: «cajero»).
 export const MAX_LARGO_CODIGO_ROL = 30;
+
+// Fiado y clientes (38_fiado_clientes.sql: mismos topes que la base).
+export const MAX_LARGO_NOMBRE_CLIENTE = 120;
+export const MAX_LARGO_TELEFONO_CLIENTE = 30;
+export const MAX_LARGO_DIRECCION_CLIENTE = 200;
+export const MAX_LIMITE_CREDITO = 9999999;

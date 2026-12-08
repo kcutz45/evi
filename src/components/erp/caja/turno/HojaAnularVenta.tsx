@@ -42,7 +42,7 @@ function ResumenVentaAnular({ venta }: { venta: VentaTurno }) {
     <dl className="divide-y divide-line rounded-tile bg-light px-3.5 py-1 text-left text-sm ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3 py-2">
         <dt className="text-xs font-medium text-muted">Comprobante</dt>
-        <dd className="font-mono text-xs font-semibold text-dark">
+        <dd className="tabular text-xs font-semibold text-dark">
           {venta.numero ?? 'Sin número'}{venta.hora ? ` · ${horaGT(venta.hora)}` : ''}
         </dd>
       </div>
@@ -52,7 +52,7 @@ function ResumenVentaAnular({ venta }: { venta: VentaTurno }) {
       </div>
       <div className="flex items-baseline justify-between gap-3 py-2">
         <dt className="text-xs font-medium text-muted">Total · {venta.formas.map(nombreFormaPago).join(', ')}</dt>
-        <dd className="tabular font-mono text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
+        <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
       </div>
     </dl>
   );
@@ -67,11 +67,11 @@ function AnulacionLista({ venta, motivo, onCerrar }: { venta: VentaTurno; motivo
       <dl className="divide-y divide-line rounded-tile bg-light px-3.5 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between gap-3 py-2.5">
           <dt className="text-xs font-medium text-muted">Venta anulada</dt>
-          <dd className="font-mono text-sm font-semibold text-dark">{venta.numero ?? 'Sin número'}</dd>
+          <dd className="tabular text-sm font-semibold text-dark">{venta.numero ?? 'Sin número'}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 py-2">
           <dt className="text-xs font-medium text-muted">Monto revertido</dt>
-          <dd className="tabular font-mono text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
+          <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
         </div>
         <div className="py-2">
           <dt className="text-xs font-medium text-muted">Motivo registrado</dt>

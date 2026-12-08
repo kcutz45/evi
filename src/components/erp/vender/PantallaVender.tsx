@@ -34,7 +34,7 @@ import { BarraClienteVenta } from './BarraClienteVenta';
 import { BuscadorVenta } from './BuscadorVenta';
 import { CombosDisponibles } from './CombosDisponibles';
 import { HojaClienteVenta } from './HojaClienteVenta';
-import { HojaCobro } from './HojaCobro';
+import { HojaCobroConFiado } from './HojaFiado';
 import { HojaProducto } from './HojaProducto';
 import { HojaResumenVenta } from './HojaResumenVenta';
 import { HojaVenderCombo } from './HojaVenderCombo';
@@ -90,9 +90,9 @@ function Ventanas({ v, empresa, modal, resumen, onAbrirCobro, alCerrar, onTermin
           onCobrar={onAbrirCobro} onCerrar={alCerrar} />
       )}
       {modal === 'cobro' && (
-        <HojaCobro total={ticket.total} empresa={empresa} resumen={resumen} cliente={v.cliente} bancos={v.bancos.bancos}
+        <HojaCobroConFiado total={ticket.total} empresa={empresa} resumen={resumen} cliente={v.cliente} bancos={v.bancos.bancos}
           cobrando={v.cobro.cobrando} error={v.cobro.error}
-          onCobrar={v.cobrar} onTerminar={onTerminar} onCerrar={alCerrar} />
+          onCobrar={v.cobrar} onFiar={v.fiar} sigueEnEspera={v.cobro.sigueEnEspera} onTerminar={onTerminar} onCerrar={alCerrar} />
       )}
     </>
   );

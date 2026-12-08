@@ -18,6 +18,22 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+> **Último estado (7-dic-2026, noche) — leer esto antes que la lista de abajo, que es histórica.**
+>
+> - Rama `erp/punto-venta`, **sin subir** a GitHub. Commits: punto de venta y caja → cierre a ciegas y Miembros →
+>   personal con PIN → **Fase 5 fiado + tercera ronda de Antigravity** (este commit).
+> - SQL corridos en Supabase (`sqqkxdhxusbjtcamzlrs`): del 31 al **38** (el 38 en su versión final).
+> - **Fiado probado en vivo** en Deposito Kandy con «Cliente de prueba EVI» (límite Q500; queda debiendo Q534 de
+>   prueba): V-000022 fiada, abono de Q4, V-000024 pasó el límite → aprobada en Pendientes → guardada.
+>   En Pendientes quedó esperando una solicitud vieja de «Julia Prueba» (Q130).
+> - **Antigravity terminó la tercera ronda** (diseño y celular, puntos 12–15 de `docs/ANTIGRAVITY_TAREAS.md`;
+>   informe en `docs/ERP_CAMBIOS_SESION.md` §9, capturas en `docs/capturas/ronda3/`). **Falta revisarla**
+>   (Haiku en pantallas + Sonnet en código). Su aviso de `MAX_DIAS_CREDITO` duplicado ya estaba corregido.
+>   Sus pendientes para Claude: selector de tema oscuro dentro del ERP; `/compras/nueva` da 404.
+> - **Siguiente paso sugerido:** revisar la tercera ronda; después, del fiado: ticket impreso con «fiado» y saldo,
+>   atajo «Cobrar abono» en Caja, fiado con descuento o bajo costo; luego Entrega 1B (`39_confirmacion_transferencias.sql`)
+>   y cuentas por pagar a proveedores.
+
 1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
    fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
 2. Estamos en la rama nueva `erp/punto-venta`, sin cambios, todavía **sin subir** a GitHub.
@@ -248,11 +264,36 @@ Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y prueb
 
 1. **Mejoras operativas acordadas sobre Ventas y Caja:**
    - **Hecho (sin commit, Entrega 1A):** historial visible de arqueos aprobados (`cuadrada`) y registro histórico de ventas y tickets en `/caja` (ver detalle, movimientos y reimprimir 80 mm).
-   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `38_confirmacion_transferencias.sql`: el 35 es el cierre a ciegas, el 36 los miembros y el 37 el personal con PIN).
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `39_confirmacion_transferencias.sql`: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
    - **Miembros (7-dic-2026):** pantalla /miembros con `36_miembros.sql`. La persona se registra en /registro y confirma su correo; el Dueño la agrega por correo con un rol y puede quitar o devolver roles. Pendiente: probar la vista del cajero (cierre a ciegas) con un usuario cajero.
    - **Personal con teléfono y PIN (7-dic-2026):** `37_personal_pin.sql` + ruta `/api/erp/personal` (llave de servicio `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`, solo servidor). El Dueño crea al cajero en Miembros (nombre, teléfono, PIN de 6, rol) y le da permisos extra sueltos; el cajero entra en /login con «Soy personal de tienda». Correo interno `502XXXXXXXX@personal.evi.invalid` (lib/personal.ts). Reglas: la cuenta es de la empresa que la creó (`evi_company`); nadie cambia el PIN de un Dueño ni el propio; dar «Cuadrar caja» o «Ver reportes» como extra le abre los totales (anula el cierre a ciegas para esa persona). Riesgo aceptado: 10^6 PIN, frena el límite de intentos de Supabase Auth por IP. Pendiente: personal en varias empresas (hoy solo en la que lo creó); probar en vivo con la llave puesta.
    - **Cierre a ciegas (7-dic-2026, decidido con el dueño):** el cajero al cerrar ve solo «Caja cerrada» y lo que contó; en el Registro de ventas ve solo su turno abierto y sin totales; cerrado en la base con `35_cierre_a_ciegas.sql` (RLS + `sale_payment_methods` + `sale_ticket_payments`). Límite conocido: pidiendo los tickets uno por uno podría rearmar el efectivo; el control es que no sea inmediato ni se vea en pantalla. Ver turnos cerrados o reimprimir tickets de turnos cerrados queda para gerente, contador o dueño.
    - **`34_correcciones_venta.sql` (revisado por `database-reviewer`; corrido en Supabase el 6-dic-2026 y probado sin crear ventas: 2+1 bolsas de Bom Bom toman la escala de 3, `scale_qty` del cliente se ignora, el reporte trae `regimen`. Falta probar la activación de combos con un Dueño de empresa que no sea dueño general):** combos los activa el Dueño de la empresa (`app.require_company_owner`); escala por producto madre en `confirm_sale` (`scale_qty` lo calcula el servidor; rechaza NaN/Infinity); `regimen` del proveedor en el reporte del contador (`lib/reporteContador.ts` ya no marca «Sin IVA · Corregir» en Pequeño Contribuyente).
    - **Revisión de las pantallas de Antigravity (7-dic-2026, Haiku pantallas + Sonnet código):** arreglados los 3 ALTO de cobro: (1) el buscador y los combos usan la lista de precios del cliente, y un cliente con otra lista solo se elige con el ticket vacío (`useVender`); (2) la hoja de cobro no se cierra mientras cobra y la clave de idempotencia no depende de los pagos (`CLAVE_REUTILIZADA` → «ya se guardó»); (3) `ticketService` e `historialCajaService` muestran error en vez de datos incompletos. Después (7-dic): «Agua 500» ya no es cantidad (`MAX_CANTIDAD_SUFIJO` = 99 sin «x»); la clave del cobro se reinicia al vaciar el ticket (riesgo conocido: si se pierde la respuesta de una venta guardada, el cajero vacía y arma un ticket idéntico, sale otra venta; se ve en el Registro); `useCaja.ejecutar` ignora el doble toque; quitar línea, vaciar, «Resto» y quitar pago se alcanzan con Tab; `useHistorialVentas`/`useHistorialTurnos` devuelven `cortado`. Lo visual quedó para Antigravity en `docs/ANTIGRAVITY_TAREAS.md` (7 puntos, incluido el aviso de historial cortado). Revisión de su entrega (7-dic, Haiku en pantalla + Sonnet en código): lo visual quedó bien en los 4 tamaños; pero cambió la regla de archivar cuentas (`TarjetaCuenta`), pasó los textos de caja a tono contable y no hizo el punto 7. Devuelto como «Segunda ronda» (puntos 8–11) en el mismo archivo. Pendiente mío: revisar en carga limpia el error de consola «Should have a queue».
    - **Cierre a ciegas estricto (sin hacer, decisión del dueño):** cualquier miembro puede leer `payments`, `cash_movements` y `sales` del turno abierto (RLS por `is_member`) y `cash_session_summary` le da al cajero el total vendido y la lista. Cerrarlo exige limitar esa lectura y cambiar `historialCajaService` y `ticketService`.
-2. **Luego, según hoja de ruta (`docs/ERP_APP.md`):** **Fase 5 — Clientes con crédito (abonos y estado de cuenta) y cuentas por pagar a proveedores**.
+2. **Fase 5 — Fiado a clientes (7-dic-2026, en curso, sin commit):**
+   - **Decidido con el dueño:**
+     - se fía solo a clientes con límite (límite 0 o bloqueado = `SIN_CREDITO`, no se puede autorizar);
+     - si la venta pasa el límite, el Dueño la autoriza en Pendientes;
+     - los abonos se cobran en Caja o en Clientes y pagan primero la venta más vieja;
+     - en efectivo entran al turno abierto de quien cobra (si no hay turno, `ABRI_CAJA_PARA_COBRAR`);
+     - transferencia y depósito piden número de boleta;
+     - clientes **sin NIT**: con solo el nombre, se completan después (NIT, teléfono, dirección); se les puede fiar; nunca al «Consumidor final» genérico.
+   - **`38_fiado_clientes.sql`:** revisado por `database-reviewer` (dos rondas). Corrido en Supabase el 7-dic (versión final, con fecha fija del genérico, nombre genérico en `save_customer` y revoke de `try_uuid`). Si da *deadlock*, cerrar las pestañas de la app y repetir.
+     - Redefine `confirm_sale` (copia de 34 con los chequeos «38»). Si alguien vuelve a correr 34, hay que correr 38 otra vez.
+     - El genérico es «el CF más viejo sin archivar»: el trigger impide archivarlo, cambiarle el NIT o insertar un CF con fecha vieja.
+     - Límite, plazo y bloqueo: solo el Dueño (trigger y `set_customer_credit`).
+     - El cajero ve los abonos sin montos (cierre a ciegas).
+   - **App (hecho y probado en vivo el 7-dic en Deposito Kandy con «Cliente de prueba EVI»: V-000022 fiada Q10, abono Q4 en efectivo, V-000024 de Q528 pasó el límite → aprobada en Pendientes → «Ya aprobó» la guardó):**
+     - `/clientes`: lista con deudores primero, búsqueda y alta sin NIT;
+     - `/clientes/[id]`: debe, vencido, fiado disponible, ventas pendientes, abonos, Abonar, Datos y Fiado (solo el Dueño);
+     - `/pendientes`: aprobar o rechazar con nota;
+     - Vender: el alta rápida acepta clientes sin NIT (`save_customer`); `esConsumidorFinal` ahora significa «el genérico».
+     - Vender al fiado: «Fiar a …» en la hoja de cobro (`HojaFiado`); si pasa el límite pide permiso y guarda la autorización en `useCobroVenta` (cerrar la hoja no la pierde); la hoja final muestra «Queda fiado».
+   - **Pendiente:**
+     - El ticket impreso no dice «fiado» ni el saldo.
+     - Atajo «Cobrar abono» en Caja.
+     - Fiado + descuento o bajo costo: esas autorizaciones no se piden solas.
+     - `decide_approval` no deja que el Dueño de empresa apruebe lo que él mismo pidió (solo el dueño general): si el Dueño vende al fiado de más, conviene que suba el límite.
+     - Devoluciones sobre ventas fiadas (cuando existan) deben bajar `amount_paid` o `total`; si no, la deuda por ventas y `customer_balance` se separan.
+     - Cuentas por pagar a proveedores.

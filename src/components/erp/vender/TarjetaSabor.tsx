@@ -67,7 +67,7 @@ export function TarjetaSabor({ id, nombre, detalle, cantidad, maximo, sinStock, 
           onFocus={(e) => e.target.select()} onKeyDown={(e) => tecladoNumero(e, cantidad, maximo, onCambiar)}
           onChange={(e) => cambiarTexto(e.target.value)}
           className={cn(
-            'tabular h-8 w-11 rounded-[8px] text-center font-mono outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte disabled:cursor-not-allowed',
+            'tabular h-8 w-11 rounded-[8px] text-center outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte disabled:cursor-not-allowed',
             activa ? 'bg-light text-sm font-semibold text-dark' : 'bg-surface text-xs font-medium text-muted focus:bg-light focus:text-dark',
           )} />
         {activa ? (

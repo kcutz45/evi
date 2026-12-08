@@ -41,7 +41,7 @@ function CabeceraDetalle({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <div className="flex flex-col gap-2 rounded-tile bg-light p-3.5 text-left ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-sm font-semibold text-dark">{ticket.numero}</span>
+        <span className="tabular text-sm font-semibold text-dark">{ticket.numero}</span>
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium',
           anulada ? 'bg-gold-soft text-gold-ink' : 'bg-mint-soft text-mint-dark')}>
           {anulada ? 'Anulada' : 'Confirmada'}
@@ -62,15 +62,15 @@ function CabeceraDetalle({ ticket }: { ticket: DatosTicket80mm }) {
 
 function LineasDetalle({ ticket }: { ticket: DatosTicket80mm }) {
   return (
-    <ul className="max-h-52 divide-y divide-line overflow-y-auto rounded-tile bg-light px-3.5 text-left text-xs ring-1 ring-line">
+    <ul className="divide-y divide-line rounded-tile bg-light px-3.5 text-left text-xs ring-1 ring-line">
       {ticket.lineas.map((l, i) => (
         <li key={`${l.titulo}-${i}`} className="py-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-semibold text-dark">{l.titulo}</span>
-            <span className="tabular shrink-0 font-mono font-semibold text-dark">{formatCurrency(l.subtotal)}</span>
+            <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(l.subtotal)}</span>
           </div>
-          {l.detallePrecio && <p className="mt-0.5 text-[11px] text-muted">{l.detallePrecio}</p>}
-          {l.sabores.map((s, si) => <p key={`${s}-${si}`} className="mt-0.5 pl-2 text-[11px] text-muted">· {s}</p>)}
+          {l.detallePrecio && <p className="mt-0.5 text-xs text-muted">{l.detallePrecio}</p>}
+          {l.sabores.map((s, si) => <p key={`${s}-${si}`} className="mt-0.5 pl-2 text-xs text-muted">· {s}</p>)}
         </li>
       ))}
     </ul>
@@ -84,7 +84,7 @@ function PagosDetalle({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.descuento > 0 && (
         <div className="flex justify-between py-2 text-muted">
           <dt>Descuento aplicado</dt>
-          <dd className="tabular font-mono">-{formatCurrency(ticket.descuento)}</dd>
+          <dd className="tabular">-{formatCurrency(ticket.descuento)}</dd>
         </div>
       )}
       {ticket.pagos.map((p, i) => (
@@ -92,12 +92,12 @@ function PagosDetalle({ ticket }: { ticket: DatosTicket80mm }) {
           <dt className="text-muted">
             {p.metodo}{p.referencia ? ` · Ref. ${p.referencia}` : ''}{anulada ? ' (anulado)' : ''}
           </dt>
-          <dd className="tabular font-mono font-medium text-dark">{formatCurrency(p.monto)}</dd>
+          <dd className="tabular font-medium text-dark">{formatCurrency(p.monto)}</dd>
         </div>
       ))}
       <div className="flex justify-between py-2.5 text-sm font-semibold text-dark">
         <dt>Total del comprobante</dt>
-        <dd className="tabular font-mono">{formatCurrency(ticket.total)}</dd>
+        <dd className="tabular">{formatCurrency(ticket.total)}</dd>
       </div>
     </dl>
   );
@@ -125,10 +125,10 @@ export function HojaDetalleVenta(props: HojaDetalleVentaProps) {
           <CabeceraDetalle ticket={ticket} />
           <LineasDetalle ticket={ticket} />
           <PagosDetalle ticket={ticket} />
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             Las ventas confirmadas no se editan. Solo las ventas del turno abierto pueden anularse; en turnos cerrados corresponde devolución.
           </p>
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
+          <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
             <Button variant="ghost" onClick={props.onCerrar}>Cerrar</Button>
             {props.puedeAnularAhora && ticket.estado !== 'anulada' && (
               <Button variant="soft" icon={<Ban size={15} aria-hidden />} onClick={props.onAnular}>Anular venta</Button>

@@ -70,7 +70,7 @@ export function SaboresProducto({ producto, puedeEditar, onAgregar }: SaboresPro
         <ul className="flex flex-wrap gap-1.5">
           {producto.sabores.map((s) => (
             <li key={s.id} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-light px-3 text-xs font-medium ring-1 ring-line">
-              {s.nombre} <span className="font-mono text-[10px] text-muted">{s.sku}</span>
+              {s.nombre} <span className="tabular text-xs text-muted">{s.sku}</span>
             </li>
           ))}
         </ul>

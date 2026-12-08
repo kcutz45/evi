@@ -95,7 +95,7 @@ function HojaPromos({ combos, enTicket, maxVeces, error, onAbrir, onReintentar, 
           )}
         </label>
       )}
-      <ul className="grid max-h-[55dvh] grid-cols-1 gap-3 overflow-y-auto p-0.5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 p-0.5 sm:grid-cols-2 lg:grid-cols-3">
         {visibles.map((c) => (
           <TarjetaPromo key={c.id} combo={c} agotado={maxVeces(c) === 0}
             quedan={c.modo === 'regalo' ? Math.max(0, (c.cupoRegalos ?? 0) - enTicket(c) * c.regalo) : null}
@@ -103,7 +103,7 @@ function HojaPromos({ combos, enTicket, maxVeces, error, onAbrir, onReintentar, 
         ))}
       </ul>
       {visibles.length === 0 && <p className="py-6 text-center text-sm text-muted">Ninguna promoción coincide con «{filtro}».</p>}
-      <div className="flex justify-end border-t border-line pt-3"><Button variant="ghost" onClick={onCerrar}>Cerrar (Esc)</Button></div>
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex justify-end border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6"><Button variant="ghost" onClick={onCerrar}>Cerrar (Esc)</Button></div>
     </Hoja>
   );
 }
@@ -121,11 +121,11 @@ export function CombosDisponibles(props: CombosDisponiblesProps) {
         )}>
         <Gift size={16} strokeWidth={1.75} aria-hidden />
         <span>Promos</span>
-        <span className={cn('tabular rounded-full px-1.5 py-0.5 font-mono text-xs font-medium',
+        <span className={cn('tabular rounded-full px-1.5 py-0.5 text-xs font-medium',
           abierto ? 'bg-fuerte-ink/15 text-fuerte-ink' : error ? 'bg-gold-soft text-gold-ink' : 'bg-track text-dark')}>
           {error ? '!' : activos}
         </span>
-        <kbd className={cn('hidden rounded px-1 py-0.5 font-mono text-xs lg:inline',
+        <kbd className={cn('hidden rounded px-1 py-0.5 text-xs lg:inline',
           abierto ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line')}>F6</kbd>
       </button>
       {abierto && (

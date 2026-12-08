@@ -98,7 +98,7 @@ export function HojaAgregarMiembro({ roles, enviando, onAgregar, onAgregarPerson
       )}
       <SelectorRol roles={rolesDeForma} valor={rol} onCambiar={setRol} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex justify-end gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <Button type="button" variant="ghost" onClick={onCerrar}>Cancelar</Button>
         <Button type="submit" variant="primary" disabled={enviando}>{enviando ? 'Agregando…' : 'Agregar'}</Button>
       </div>

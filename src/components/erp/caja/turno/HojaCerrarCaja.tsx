@@ -78,7 +78,7 @@ function ResultadoCiego({ contado, onListo }: { contado: number; onListo: () => 
       <dl className="rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Efectivo contado</dt>
-          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(contado)}</dd>
+          <dd className="tabular font-semibold text-dark">{formatCurrency(contado)}</dd>
         </div>
       </dl>
       <div className="flex justify-end">
@@ -107,15 +107,15 @@ function PasoResultado({ resultado, onListo }: { resultado: CierreCaja; onListo:
       <dl className="divide-y divide-line rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Saldo esperado</dt>
-          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(comparativo.esperado)}</dd>
+          <dd className="tabular font-semibold text-dark">{formatCurrency(comparativo.esperado)}</dd>
         </div>
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Efectivo contado</dt>
-          <dd className="tabular font-mono font-semibold text-dark">{formatCurrency(resultado.contado)}</dd>
+          <dd className="tabular font-semibold text-dark">{formatCurrency(resultado.contado)}</dd>
         </div>
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="font-medium text-dark">Diferencia</dt>
-          <dd className={cn('tabular font-mono text-base font-semibold', estado.tono === 'mint' ? 'text-mint-dark' : 'text-gold-ink')}>
+          <dd className={cn('tabular text-base font-semibold', estado.tono === 'mint' ? 'text-mint-dark' : 'text-gold-ink')}>
             {comparativo.diferencia > 0 ? `+${formatCurrency(comparativo.diferencia)}` : formatCurrency(comparativo.diferencia)}
           </dd>
         </div>

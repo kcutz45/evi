@@ -61,7 +61,7 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-[14rem] flex-1">
           <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
-            <Link href={volver.href} className="inline-flex items-center gap-1 transition-colors hover:text-dark">
+            <Link href={volver.href} className="inline-flex -my-2.5 min-h-11 items-center gap-1 transition-colors hover:text-dark md:my-0 md:min-h-0">
               <ArrowLeft size={13} strokeWidth={2} aria-hidden /> {volver.texto}
             </Link>
             <span className="text-muted-faint" aria-hidden>/</span>

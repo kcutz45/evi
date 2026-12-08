@@ -100,7 +100,7 @@ function ComprobanteListo({ cuenta, d, destino }: { cuenta: CuentaConSaldo; d: D
         )}
         <div className="flex items-baseline justify-between gap-3 py-2.5">
           <dt className="text-xs font-medium text-muted">Nuevo saldo en {cuenta.nombre}</dt>
-          <dd className="tabular font-mono text-sm font-semibold text-dark">{formatCurrency(cuenta.saldo)}</dd>
+          <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(cuenta.saldo)}</dd>
         </div>
       </dl>
     </div>

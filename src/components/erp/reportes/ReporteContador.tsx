@@ -43,7 +43,7 @@ function AlertaPapeles({ n }: { n: number }) {
       <p className="min-w-0 flex-1 font-semibold">
         {n === 1 ? 'Falta 1 papel de compras este mes' : `Faltan ${n} papeles de compras este mes`}
       </p>
-      <Link href={RUTA_FACTURAS} className="inline-flex h-10 items-center rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft print:hidden">
+      <Link href={RUTA_FACTURAS} className="inline-flex min-h-11 items-center rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0 print:hidden">
         Completarlos
       </Link>
     </div>
