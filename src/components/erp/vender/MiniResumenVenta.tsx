@@ -77,12 +77,12 @@ export function MiniResumenVenta({ resumen, total, onAmpliar }: MiniResumenVenta
         </button>
         <div className="flex items-center gap-1">
           <button type="button" tabIndex={-1} onClick={() => void copiar()} title="Copiar resumen"
-            className="inline-flex h-8 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark">
+            className="inline-flex h-11 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark md:h-8">
             {copiado ? <Check size={12} className="text-mint-dark" aria-hidden /> : <Copy size={12} aria-hidden />}
             <span>{copiado ? 'Copiado' : 'Copiar'}</span>
           </button>
           <button type="button" tabIndex={-1} onClick={onAmpliar} title="Ampliar resumen para cliente (F7)"
-            className="inline-flex h-8 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark">
+            className="inline-flex h-11 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark md:h-8">
             <Maximize2 size={11} aria-hidden />
             <kbd className="text-xs">F7</kbd>
           </button>

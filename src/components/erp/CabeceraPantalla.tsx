@@ -41,14 +41,14 @@ interface CabeceraPantallaProps {
 function Numero({ n }: { n: NumeroCabecera }) {
   return (
     <button type="button" onClick={n.onClick} className={cn(
-      'flex min-w-0 flex-1 basis-[9rem] items-center gap-3 rounded-tile px-3.5 py-2.5 text-left ring-1 transition-colors',
+      'flex min-w-0 flex-1 basis-[9rem] items-center gap-2 rounded-tile px-3 sm:gap-3 sm:px-3.5 py-2.5 text-left ring-1 transition-colors',
       n.alerta
         ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
         : 'bg-light text-dark ring-line hover:bg-track',
     )}>
       <n.Icon size={16} strokeWidth={1.75} className={cn('flex-none', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
       <span className="min-w-0">
-        <span className="tabular block text-xl font-semibold leading-tight tracking-tight">{n.valor}</span>
+        <span className="tabular block whitespace-nowrap text-base font-semibold leading-tight tracking-tight sm:text-xl">{n.valor}</span>
         <span className={cn('block text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
     </button>

@@ -17,7 +17,7 @@ import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { facturaSinIva, TEXTO_DOCUMENTO, totalesCompras, type CompraReporte } from '@/lib/reporteContador';
 
-const TH = 'px-2 py-2 text-[11px] font-medium uppercase tracking-wide text-muted xl:px-3 xl:text-xs';
+const TH = 'px-2 py-2 text-xs font-medium uppercase tracking-wide text-muted xl:px-3';
 const CEL = 'px-2 py-2.5 xl:px-3';
 const NUM = `${CEL} whitespace-nowrap text-right tabular-nums`;
 const COLUMNAS = ['Fecha', 'Documento', 'Serie y número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'];

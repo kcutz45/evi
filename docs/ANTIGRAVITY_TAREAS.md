@@ -309,3 +309,100 @@ No basta con que compile. Por cada punto 12 a 14:
   - «Pendientes para Claude» (lo que necesita lógica);
   - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
 - No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Cuarta ronda — terminar el fiado y pendientes de pantalla
+
+Fecha: 7-dic-2026 (noche). Claude revisó tu tercera ronda: **quedó bien** (sin cambios de lógica,
+pantallas OK a 375 y 1280 px). Claude ya hizo unos ajustes chicos encima (pie fijo con
+`scroll-pb-24` en `MarcoHoja`, botones de 44 px en conteo de billetes / F7 / quitar sabor, textos
+de 12 px, monto de la cabecera en una línea): **no los deshagas**.
+
+Esta ronda **sí incluye lógica de pantalla**, porque Claude no va a estar disponible un rato.
+Después Claude revisa y el dueño aprueba.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **Podés tocar** `src/components/`, `src/app/(erp)/`, `src/hooks/`, `src/lib/` y `src/types/`
+  para los puntos de abajo.
+- **No toques** `supabase/` ni `src/app/api/`, y **no inventes RPC nuevas** en `src/services/`:
+  usá las que ya existen (`fiadoService.ts`, `ventaService.ts`, `ticketService.ts`…). Si algo
+  necesita SQL o un dato que la base no manda, **pará ese punto** y anotalo en «Pendientes para
+  Claude».
+- Capas (EVI_SPEC §2.1): `services` → `hooks` (`{ data, isLoading, error }`) → `lib` (funciones
+  puras) → `components` (solo props). Un componente no llama a Supabase.
+- Cabecera obligatoria en todo archivo nuevo (PROPÓSITO, POR QUÉ EXISTE, DEPENDE DE, USADO EN).
+- Nunca leas ni copies `.env.local`. No hagas `git commit`, no cambies de rama, no instales nada.
+- **Datos de prueba:** solo en «Deposito Kandy» y solo con **«Cliente de prueba EVI»**, montos
+  chicos (Q10–Q20). No apruebes ni rechaces la solicitud de «Julia Prueba» en Pendientes. Anotá
+  en el informe cada venta (V-…) y abono que hagas.
+
+## 16. Ticket impreso de una venta fiada (ALTO)
+
+- Hoy el ticket de 80 mm de una venta fiada sale como si se hubiera cobrado todo.
+- **Qué hacer:**
+  - `src/lib/ticketImpresion.ts`: agregá a `DatosTicket80mm` un campo opcional `fiado?: number`
+    y que `armarTicketDesdeCobro` lo reciba.
+  - `src/components/erp/vender/Ticket80mm.tsx`: si hay `fiado`, imprimí abajo del total
+    «Fiado (queda en su cuenta)» con el monto, y si dio algo en efectivo, «Pagó» con ese monto.
+  - `src/components/erp/vender/HojaFiado.tsx`: pasale `fiado: debe` al armar el ticket (ya le pasa
+    `fiado={debe}` a `CobroListo`).
+- **No** cambies la reimpresión desde Caja (`armarTicketDesdeDetalle`): el detalle de la venta no
+  trae si fue fiada. Anotalo en «Pendientes para Claude».
+- **Listo cuando** la vista previa del ticket de una venta fiada de prueba muestra «Fiado».
+
+## 17. «Cobrar abono» desde Caja (ALTO)
+
+- El dueño decidió que los abonos se cobran **en Caja y en Clientes**. Hoy solo se puede desde
+  `/clientes/[id]` → «Abonar».
+- **Qué hacer:**
+  - En `/caja`, con turno abierto, un botón **«Cobrar abono»** (al lado de las acciones del turno,
+    con el mismo estilo).
+  - Abre una hoja «¿Quién abona?» con buscador (reusá `hooks/useClientes.ts`, que ya trae a los
+    que deben primero) y muestra solo clientes con `debe > 0`: nombre, NIT o «Sin NIT», cuánto debe.
+  - Al elegir uno, llevá a `rutaCliente(id)` con `?abonar=1` y que `PantallaCuentaCliente.tsx`
+    abra la hoja `HojaAbono` sola cuando venga ese parámetro (leelo en la página
+    `app/(erp)/clientes/[id]/page.tsx` con `useSearchParams` y pasalo como prop).
+  - Estados: cargando, «Nadie debe ahora» (vacío) y error con «Reintentar».
+  - Teclado en PC: escribir filtra, ↑ ↓ mueve, Enter elige, Esc cierra (mirá `HojaClienteVenta.tsx`
+    y `useFocoConFlechas`).
+- **Listo cuando** desde Caja llegás a abonar Q1–Q2 a «Cliente de prueba EVI» y el abono en
+  efectivo aparece en su cuenta.
+
+## 18. Tema oscuro dentro del ERP (MEDIO)
+
+- Tu pendiente de la ronda 3: `MenuTema` (`src/components/layout/MenuTema.tsx`) solo está en
+  `UserMenu` (`/inicio`).
+- Ponelo en el ERP: en PC en `BarraErp.tsx` (abajo, cerca de «Salir»); en celular donde se alcance
+  sin tapar la navegación de abajo (por ejemplo, junto al selector de empresa en la cabecera).
+- **Listo cuando** se puede cambiar a oscuro desde `/panel` en 375 y 1280 px.
+
+## 19. `/compras/nueva` da 404 (BAJO)
+
+- Creá `src/app/(erp)/compras/nueva/page.tsx` que redirija a la ruta real de registrar compra
+  (usá la constante de `src/lib/routes.ts`; si no existe, agregala ahí, no escribas la ruta suelta).
+
+## 20. Lo que no se vio en pantalla (MEDIO)
+
+Revisá y arreglá si hace falta (solo diseño):
+
+- Modo oscuro de `/clientes`, `/clientes/[id]` (con sus hojas Abonar, Datos y Fiado),
+  `/pendientes`, y en `/vender` las hojas «Fiar a …» y «Fiado listo».
+- `/caja`, pestañas «Turno actual» y «Cuentas y bancos», a 375 y 1280 px.
+- `/vender`, producto con muchos sabores (si hay uno con 10 o más; si no, decilo): la bandeja ya no
+  tiene scroll propio; que no empuje la grilla fuera de vista. Si pasa, devolvele un tope
+  (`max-h-28 overflow-y-auto`) solo a la bandeja.
+
+## 21. Pruebas e informe (obligatorio)
+
+- Capturas antes/después de lo que cambies en `docs/capturas/ronda4/` (375 y 1280 px; oscuro donde
+  aplique).
+- A 375 px: `document.documentElement.scrollWidth <= window.innerWidth` da `true` en cada pantalla
+  que tocaste.
+- `npm run lint` y `npx tsc --noEmit` en verde; ningún archivo pasa de 200 líneas.
+- Informe en `docs/ERP_CAMBIOS_SESION.md`, sección **«10. Fiado y pendientes — cuarta ronda»**:
+  - por punto: archivos, qué hiciste y cómo lo probaste;
+  - ventas y abonos de prueba que hiciste (número y monto);
+  - «Pendientes para Claude»;
+  - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».

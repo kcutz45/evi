@@ -40,7 +40,7 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
   const formas = v.formas.length > 0 ? v.formas.map(nombreFormaPago).join(', ') : 'Sin pago registrado';
   return (
     <li className="flex flex-col gap-2.5 rounded-tile bg-surface px-4 py-3 ring-1 ring-line sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
           <span className={cn('tabular', anulada && 'line-through opacity-60')}>{v.numero ?? 'Sin número'}</span>
           <span className="whitespace-nowrap font-normal text-muted">{diaDeMarcaGT(v.hora)} · {horaGT(v.hora)}</span>

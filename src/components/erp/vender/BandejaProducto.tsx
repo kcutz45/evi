@@ -37,7 +37,7 @@ function ChipItem({ it, onQuitar }: { it: ItemBandeja; onQuitar: () => void }) {
       <span className="font-medium text-dark">· {it.variante.nombre}</span>
       {it.subtotal !== null && <span className="tabular font-medium text-muted">{formatCurrency(it.subtotal)}</span>}
       <button type="button" aria-label={`Quitar ${it.variante.nombre} (${it.presentacion.nombre})`}
-        onClick={onQuitar} className="grid size-5 place-items-center rounded text-muted transition-colors hover:bg-track hover:text-dark">
+        onClick={onQuitar} className="relative grid size-5 place-items-center rounded after:absolute after:-inset-3 text-muted transition-colors after:content-[''] md:after:hidden hover:bg-track hover:text-dark">
         <X size={12} aria-hidden />
       </button>
     </li>

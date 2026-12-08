@@ -31,7 +31,7 @@ interface TarjetaDenominacionProps {
   onSumar: (d: Denominacion, cambio: number) => void;
 }
 
-const BOTON = 'grid size-8 flex-none place-items-center rounded-[8px] bg-light text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-30';
+const BOTON = 'grid size-11 flex-none md:size-8 place-items-center rounded-[8px] bg-light text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-30';
 const FLECHAS: Record<string, number> = { ArrowUp: 1, ArrowDown: -1 };
 
 export function TarjetaDenominacion({ d, piezas, subtotal, onPoner, onSumar }: TarjetaDenominacionProps) {
@@ -57,7 +57,7 @@ export function TarjetaDenominacion({ d, piezas, subtotal, onPoner, onSumar }: T
         <input inputMode="numeric" aria-label={`Cuántos de ${nombre}`} placeholder="0" value={hay ? String(piezas) : ''}
           onChange={(e) => onPoner(d, Number(e.target.value.replace(/\D/g, '')))} onKeyDown={flechas}
           onFocus={(e) => e.currentTarget.select()}
-          className="tabular h-8 min-w-0 flex-1 rounded-[8px] bg-surface text-center text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte" />
+          className="tabular h-11 min-w-0 flex-1 md:h-8 rounded-[8px] bg-surface text-center text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte" />
         <button type="button" tabIndex={-1} aria-label={`Sumar un ${nombre}`} onClick={() => onSumar(d, 1)} className={BOTON}>
           <Plus size={14} aria-hidden />
         </button>

@@ -81,7 +81,7 @@ export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMar
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted">1. Elegí la presentación</p>
-        <span className="hidden text-[11px] text-muted-soft lg:inline">Tab mueve · Enter o 1–{lista.length} elige · ← → cambia</span>
+        <span className="hidden text-xs text-muted-soft lg:inline">Tab mueve · Enter o 1–{lista.length} elige · ← → cambia</span>
       </div>
       <div role="radiogroup" aria-label="Presentación" className="flex flex-wrap gap-2">
         {lista.map((x, idx) => (

@@ -72,7 +72,7 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor="cantidad-unica-pos" className="text-xs font-medium text-muted">{titulo}</label>
-        <span className="hidden text-[11px] text-muted-soft lg:inline">Escribí el número o ↑ ↓ · Enter agrega</span>
+        <span className="hidden text-xs text-muted-soft lg:inline">Escribí el número o ↑ ↓ · Enter agrega</span>
       </div>
       <div className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-3.5 ring-1 ring-line">
         <div className="flex items-center gap-2">

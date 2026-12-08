@@ -37,7 +37,7 @@ function Chips({ p, puedeEditar, onQuitar }: { p: PresentacionProducto } & Pick<
       {p.codigosDetalle.map((c) => (
         <li key={c.id} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-light pl-3 pr-1 font-mono text-xs font-medium ring-1 ring-line">
           {c.codigo}
-          {c.interno && <span className="rounded-full bg-primary-soft px-1.5 font-sans text-[10px] font-medium text-primary">interno</span>}
+          {c.interno && <span className="rounded-full bg-primary-soft px-1.5 font-sans text-xs font-medium text-primary">interno</span>}
           {puedeEditar ? (
             <button type="button" onClick={() => void onQuitar(c.id)} aria-label={`Quitar código ${c.codigo}`}
               className="grid h-6 w-6 place-items-center rounded-full text-muted hover:bg-line hover:text-dark"><X size={13} aria-hidden /></button>

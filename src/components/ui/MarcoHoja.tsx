@@ -40,7 +40,7 @@ export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqu
       <button type="button" tabIndex={-1} aria-label={etiquetaCerrar} onClick={onCerrar}
         className="absolute inset-0 bg-black/45 backdrop-blur-sm" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-label={etiqueta}
-        className={cn('hoja-panel overflow-y-auto px-5 pb-6 pt-3 outline-none md:p-6', clasePanel)}>
+        className={cn('hoja-panel scroll-pb-24 overflow-y-auto px-5 pb-6 pt-3 outline-none md:p-6', clasePanel)}>
         <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line md:hidden" />
         {children}
       </div>

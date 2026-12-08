@@ -81,7 +81,7 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte md:min-h-10">
         <Search size={15} className="text-muted" aria-hidden />
         <input value={consulta} onChange={(e) => onConsulta(e.target.value)}
-          placeholder="Número V-…, cliente, NIT o pago"
+          placeholder="Buscá V-…, cliente, NIT o pago"
           aria-label="Buscar en registro de ventas"
           className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
         {consulta && (

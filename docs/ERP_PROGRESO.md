@@ -20,19 +20,22 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 > **Último estado (7-dic-2026, noche) — leer esto antes que la lista de abajo, que es histórica.**
 >
-> - Rama `erp/punto-venta`, **sin subir** a GitHub. Commits: punto de venta y caja → cierre a ciegas y Miembros →
+> - Rama `erp/punto-venta`, subida; PR abierto [kcutz45/evi#9](https://github.com/kcutz45/evi/pull/9) a `main` (verificación en verde). `gh` ya tiene sesión. Commits: punto de venta y caja → cierre a ciegas y Miembros →
 >   personal con PIN → **Fase 5 fiado + tercera ronda de Antigravity** (este commit).
 > - SQL corridos en Supabase (`sqqkxdhxusbjtcamzlrs`): del 31 al **38** (el 38 en su versión final).
 > - **Fiado probado en vivo** en Deposito Kandy con «Cliente de prueba EVI» (límite Q500; queda debiendo Q534 de
 >   prueba): V-000022 fiada, abono de Q4, V-000024 pasó el límite → aprobada en Pendientes → guardada.
 >   En Pendientes quedó esperando una solicitud vieja de «Julia Prueba» (Q130).
-> - **Antigravity terminó la tercera ronda** (diseño y celular, puntos 12–15 de `docs/ANTIGRAVITY_TAREAS.md`;
->   informe en `docs/ERP_CAMBIOS_SESION.md` §9, capturas en `docs/capturas/ronda3/`). **Falta revisarla**
->   (Haiku en pantallas + Sonnet en código). Su aviso de `MAX_DIAS_CREDITO` duplicado ya estaba corregido.
->   Sus pendientes para Claude: selector de tema oscuro dentro del ERP; `/compras/nueva` da 404.
-> - **Siguiente paso sugerido:** revisar la tercera ronda; después, del fiado: ticket impreso con «fiado» y saldo,
->   atajo «Cobrar abono» en Caja, fiado con descuento o bajo costo; luego Entrega 1B (`39_confirmacion_transferencias.sql`)
->   y cuentas por pagar a proveedores.
+>   **Tercera ronda de Antigravity revisada** (Sonnet código + Haiku pantallas): sin cambios de lógica, pantallas OK;
+>   Claude corrigió detalles (pie fijo `scroll-pb-24`, botones de 44 px, textos de 12 px, monto de cabecera) en un
+>   commit aparte.
+> - **Cuarta ronda asignada a Antigravity** (puntos 16–21 de `docs/ANTIGRAVITY_TAREAS.md`): ticket impreso de venta
+>   fiada, «Cobrar abono» desde Caja, tema oscuro dentro del ERP, `/compras/nueva`, y lo que no se vio en pantalla
+>   (modo oscuro, pestañas de Caja, bandeja de sabores). Esta vez **sí puede tocar hooks/lib/types** (no SQL ni RPC
+>   nuevas). Informe esperado en `docs/ERP_CAMBIOS_SESION.md` §10.
+> - **Siguiente paso de Claude:** revisar la cuarta ronda (Sonnet código + Haiku pantallas), commit, y que el dueño
+>   fusione el PR #9 (merge commit). Después: fiado con descuento o bajo costo, reimpresión de ticket fiado desde
+>   Caja (necesita dato de la base), Entrega 1B (`39_confirmacion_transferencias.sql`) y cuentas por pagar.
 
 1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
    fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
