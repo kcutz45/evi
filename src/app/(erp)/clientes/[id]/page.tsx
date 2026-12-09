@@ -12,13 +12,16 @@
  */
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { PantallaCuentaCliente } from '@/components/erp/clientes/PantallaCuentaCliente';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCuentaCliente } from '@/hooks/useCuentaCliente';
 
-function Cuenta({ companyId, clienteId, esDueno }: { companyId: string; clienteId: string; esDueno: boolean }) {
+function Cuenta({ companyId, clienteId, esDueno, abrirAbono }: {
+  companyId: string; clienteId: string; esDueno: boolean; abrirAbono: boolean;
+}) {
   const c = useCuentaCliente(companyId, clienteId);
   // Solo la primera carga muestra «Cargando…»; al abonar se recarga sin parpadeo.
   if (c.isLoading && !c.data) return <EstadoErp tipo="cargando" />;
@@ -26,9 +29,14 @@ function Cuenta({ companyId, clienteId, esDueno }: { companyId: string; clienteI
   if (!c.data) return <EstadoErp tipo="error" titulo="No encontramos ese cliente" mensaje="Volvé a Clientes y buscalo de nuevo." />;
   return (
     <PantallaCuentaCliente estado={c.data} debe={c.debe} cuentas={c.cuentasDinero} errorCuentas={c.errorCuentas}
-      enviando={c.enviando} esDueno={esDueno}
+      enviando={c.enviando} esDueno={esDueno} abrirAbono={abrirAbono}
       onAbonar={c.abonar} onGuardarDatos={c.guardarDatos} onCambiarCredito={c.cambiarCredito} />
   );
+}
+
+function CuentaConParametros({ companyId, clienteId, esDueno }: { companyId: string; clienteId: string; esDueno: boolean }) {
+  const params = useSearchParams();
+  return <Cuenta companyId={companyId} clienteId={clienteId} esDueno={esDueno} abrirAbono={params.get('abonar') === '1'} />;
 }
 
 export default function CuentaClientePage() {
@@ -37,5 +45,9 @@ export default function CuentaClientePage() {
   if (!activa) return null;
   // Límite y bloqueo: Dueño de la empresa (la base también lo exige).
   const dueno = esDueno || activa.roles.includes('dueno');
-  return <Cuenta key={`${activa.id}|${id}`} companyId={activa.id} clienteId={id} esDueno={dueno} />;
+  return (
+    <Suspense fallback={<EstadoErp tipo="cargando" />}>
+      <CuentaConParametros key={`${activa.id}|${id}`} companyId={activa.id} clienteId={id} esDueno={dueno} />
+    </Suspense>
+  );
 }

@@ -21,6 +21,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
+import { BotonTemaErp } from './BotonTemaErp';
 import { EstadoErp } from './EstadoErp';
 import { NavInferiorErp } from './NavInferiorErp';
 import { NuevaEmpresaForm } from './NuevaEmpresaForm';
@@ -39,6 +40,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
     <>
       <div className="mb-4 flex items-center gap-2 lg:hidden print:hidden">
         <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
+        <BotonTemaErp />
         <button type="button" onClick={onSalir} aria-label="Salir" title="Salir"
           className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
           <LogOut size={16} aria-hidden />

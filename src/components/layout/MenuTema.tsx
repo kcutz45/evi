@@ -30,7 +30,7 @@ export function MenuTema() {
       <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-1 rounded-xl bg-light p-1">
         {MODOS.map(({ modo, etiqueta, Icono }) => (
           <button key={modo} type="button" role="radio" aria-checked={pref.modo === modo} onClick={() => cambiar({ modo })}
-            className={cn('flex flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11.5px] font-extrabold transition',
+            className={cn('flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-xs font-semibold transition md:min-h-0',
               pref.modo === modo ? 'bg-surface text-primary shadow-card' : 'text-muted hover:text-dark')}>
             <Icono size={16} aria-hidden /> {etiqueta}
           </button>
@@ -42,7 +42,7 @@ export function MenuTema() {
             <Hora etiqueta="Oscuro desde" valor={pref.desde} onCambiar={(desde) => cambiar({ desde })} />
             <Hora etiqueta="hasta" valor={pref.hasta} onCambiar={(hasta) => cambiar({ hasta })} />
           </div>
-          <span className="text-[11.5px] font-bold text-muted-soft">Ahora: {oscuroAhora ? 'oscuro 🌙' : 'claro ☀️'}</span>
+          <span className="text-xs font-semibold text-muted-soft">Ahora: {oscuroAhora ? 'oscuro 🌙' : 'claro ☀️'}</span>
         </div>
       )}
     </div>
@@ -52,7 +52,7 @@ export function MenuTema() {
 function Hora({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: string; onCambiar: (hora: string) => void }) {
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-bold text-muted">{etiqueta}</span>
+      <span className="text-xs font-semibold text-muted">{etiqueta}</span>
       <input type="time" value={valor} required onChange={(e) => e.target.value && onCambiar(e.target.value)}
         className="tabular rounded-lg bg-light px-2 py-1.5 text-sm font-extrabold text-dark outline-none focus:ring-2 focus:ring-primary" />
     </label>

@@ -19,8 +19,9 @@
  */
 'use client';
 
-import { ArrowLeftRight, Ban, Lock, LockOpen, Receipt, ShoppingCart, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Ban, HandCoins, Lock, LockOpen, Receipt, ShoppingCart, Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { ACCION_CABECERA, CabeceraPantalla, type NumeroCabecera } from '@/components/erp/CabeceraPantalla';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
@@ -29,7 +30,7 @@ import { Button } from '@/components/ui/Button';
 import { diaDeMarcaGT, horaGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { MovimientoCajaValido } from '@/lib/movimientoCaja';
-import { RUTA_INICIO, RUTA_VENDER } from '@/lib/routes';
+import { rutaAbonarCliente, RUTA_INICIO, RUTA_VENDER } from '@/lib/routes';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CierreCaja, ResumenCaja, TurnoCaja } from '@/lib/ventaSchemas';
 import type { Conteo } from '@/types/ventas';
@@ -90,6 +91,9 @@ function ContenidoTurno({ turno, listaRef, puedeAnular, onHoja }: {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
+        <Button variant="soft" icon={<HandCoins size={16} aria-hidden />} onClick={() => onHoja({ tipo: 'abono' })}>
+          Cobrar abono
+        </Button>
         <Button variant="soft" icon={<ArrowLeftRight size={16} aria-hidden />} onClick={() => onHoja({ tipo: 'movimiento' })}>
           Gestión de efectivo
         </Button>
@@ -128,7 +132,16 @@ function CuerpoPestanas({ props, pestana, turno, verTurnos, verVentas, verArqueo
   return null;
 }
 
+function ErrorCaja({ error, onReintentar }: { error: string; onReintentar: () => void }) {
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
+      <p className="font-semibold">{error}</p><Button variant="soft" onClick={onReintentar}>Reintentar</Button>
+    </div>
+  );
+}
+
 export function PantallaCaja(props: PantallaCajaProps) {
+  const router = useRouter();
   const [hoja, setHoja] = useState<HojaCaja>(null);
   const [pestana, setPestana] = useState<PestanaCaja>('turno');
   const [verVentas, setVerVentas] = useState(0);
@@ -141,11 +154,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
   const anular = async (id: string, m: string) => { const ok = await props.onAnularVenta(id, m); if (ok) setVerVentas((v) => v + 1); return ok; };
 
   if (isLoading && !resumen.caja) return <EsqueletoLista />;
-  if (error) return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
-      <p className="font-semibold">{error}</p><Button variant="soft" onClick={onReintentar}>Reintentar</Button>
-    </div>
-  );
+  if (error) return <ErrorCaja error={error} onReintentar={onReintentar} />;
   const { caja, turno } = resumen;
   if (!caja) return <EstadoErp tipo="sin-empresa" titulo="Esta empresa no tiene caja configurada" mensaje="Pedile al dueño que configure la caja." />;
   const irALista = () => { setPestana('turno'); window.setTimeout(() => listaRef.current?.scrollIntoView({ behavior: 'smooth' })); };
@@ -164,7 +173,8 @@ export function PantallaCaja(props: PantallaCajaProps) {
       </div>
       <ModalesCaja hoja={hoja} companyId={props.companyId} nombreCaja={caja.nombre} empresa={props.empresa} turno={turno}
         puedeAnular={props.puedeAnular} ocupado={props.ocupado} errorAccion={props.errorAccion} onAbrir={props.onAbrir}
-        onMoverEfectivo={props.onMoverEfectivo} onCerrarCaja={props.onCerrarCaja} onAnularVenta={anular} onCambiarHoja={abrirHoja} onCerrarHoja={cerrarHoja} />
+        onMoverEfectivo={props.onMoverEfectivo} onCerrarCaja={props.onCerrarCaja} onAnularVenta={anular}
+        onElegirAbono={(id) => router.push(rutaAbonarCliente(id))} onCambiarHoja={abrirHoja} onCerrarHoja={cerrarHoja} />
     </div>
   );
 }

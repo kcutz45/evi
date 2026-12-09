@@ -74,7 +74,7 @@ export function HojaFiado(p: HojaFiadoProps) {
   };
   if (hecha) {
     const ticket = armarTicketDesdeCobro({ empresa: p.empresa, numero: hecha.numero ?? 'Guardada', total: hecha.total,
-      pagos: hecha.pagos, vuelto: 0, cliente: p.cliente, resumen: p.resumen });
+      pagos: hecha.pagos, vuelto: 0, fiado: debe, cliente: p.cliente, resumen: p.resumen });
     return <Hoja titulo="Fiado listo" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} /></Hoja>;
   }
   return (

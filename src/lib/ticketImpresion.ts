@@ -58,6 +58,7 @@ export interface DatosTicket80mm {
   pagos: PagoTicket80mm[];
   efectivoRecibido: number | null;
   vuelto: number;
+  fiado?: number;
 }
 
 export const puedeAnularVenta = (esDueno: boolean, roles: string[]): boolean =>
@@ -75,13 +76,7 @@ export function validarMotivoAnulacionVenta(motivo: string): { ok: true; motivo:
 }
 
 const fechaHoraFormatoGT = new Intl.DateTimeFormat('es-GT', {
-  timeZone: APP_TIME_ZONE,
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: true,
+  timeZone: APP_TIME_ZONE, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
 });
 
 export const fechaHoraTicketGT = (fechaIso: string): string => fechaHoraFormatoGT.format(new Date(fechaIso));
@@ -97,11 +92,12 @@ export function armarTicketDesdeCobro(params: {
   total: number;
   pagos: PagoVentaPayload[];
   vuelto: number;
+  fiado?: number;
   cliente: ClienteVenta | null;
   resumen: ResumenPedido;
   fechaIso?: string;
 }): DatosTicket80mm {
-  const { empresa, numero, total, pagos, vuelto, cliente, resumen, fechaIso } = params;
+  const { empresa, numero, total, pagos, vuelto, fiado, cliente, resumen, fechaIso } = params;
   const cf = !cliente || esConsumidorFinal(cliente);
   const efecC = pagos.filter((p) => p.method === 'efectivo').reduce((a, p) => a + Math.round(p.amount * CENTAVOS), 0);
   const vueltoC = Math.round(vuelto * CENTAVOS);
@@ -124,6 +120,7 @@ export function armarTicketDesdeCobro(params: {
     pagos: pagos.map((p) => ({ metodo: nombreFormaPago(p.method), monto: p.amount, referencia: p.reference ?? null })),
     efectivoRecibido: efecC > 0 || vueltoC > 0 ? (efecC + vueltoC) / CENTAVOS : null,
     vuelto: vueltoC / CENTAVOS,
+    ...(fiado !== undefined && fiado > 0 ? { fiado } : {}),
   };
 }
 
@@ -157,10 +154,8 @@ function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAll
   return lista;
 }
 
-export type VentaParaTicket = Pick<
-  SaleRow,
-  'id' | 'company_id' | 'number' | 'status' | 'customer_nit' | 'customer_name' | 'subtotal' | 'discount' | 'total' | 'confirmed_at' | 'created_at' | 'void_reason'
->;
+export type VentaParaTicket = Pick<SaleRow,
+  'id' | 'company_id' | 'number' | 'status' | 'customer_nit' | 'customer_name' | 'subtotal' | 'discount' | 'total' | 'confirmed_at' | 'created_at' | 'void_reason'>;
 
 export function armarTicketDesdeDetalle(params: {
   empresa: EmpresaTicket;

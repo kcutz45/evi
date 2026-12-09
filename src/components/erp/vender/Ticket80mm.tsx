@@ -58,19 +58,27 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
   );
 }
 
-function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
+function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
   return (
-    <section className="flex flex-col gap-1 border-b border-dashed border-black/40 py-2">
-      {ticket.descuento > 0 && (
-        <div className="flex justify-between">
-          <span>Descuento</span>
-          <span className="tabular">-{formatCurrency(ticket.descuento)}</span>
-        </div>
-      )}
-      <div className="flex justify-between text-sm font-bold">
-        <span>TOTAL</span>
-        <span className="tabular">{formatCurrency(ticket.total)}</span>
+    <>
+      <div className="flex justify-between font-bold">
+        <span>Fiado (queda en su cuenta)</span>
+        <span className="tabular">{formatCurrency(ticket.fiado ?? 0)}</span>
       </div>
+      {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (
+        <div key={`${p.metodo}-${i}`} className="flex justify-between text-[10px]">
+          <span>{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
+          <span className="tabular">{formatCurrency(p.monto)}</span>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function PagosTicket({ ticket }: { ticket: DatosTicket80mm }) {
+  if (ticket.fiado !== undefined && ticket.fiado > 0) return <PagosFiado ticket={ticket} />;
+  return (
+    <>
       {ticket.pagos.map((p, i) => (
         <div key={`${p.metodo}-${i}`} className="flex justify-between text-[10px]">
           <span>{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
@@ -91,6 +99,24 @@ function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
           )}
         </>
       )}
+    </>
+  );
+}
+
+function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
+  return (
+    <section className="flex flex-col gap-1 border-b border-dashed border-black/40 py-2">
+      {ticket.descuento > 0 && (
+        <div className="flex justify-between">
+          <span>Descuento</span>
+          <span className="tabular">-{formatCurrency(ticket.descuento)}</span>
+        </div>
+      )}
+      <div className="flex justify-between text-sm font-bold">
+        <span>TOTAL</span>
+        <span className="tabular">{formatCurrency(ticket.total)}</span>
+      </div>
+      <PagosTicket ticket={ticket} />
     </section>
   );
 }

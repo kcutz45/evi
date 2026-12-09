@@ -33,9 +33,24 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   fiada, «Cobrar abono» desde Caja, tema oscuro dentro del ERP, `/compras/nueva`, y lo que no se vio en pantalla
 >   (modo oscuro, pestañas de Caja, bandeja de sabores). Esta vez **sí puede tocar hooks/lib/types** (no SQL ni RPC
 >   nuevas). Informe esperado en `docs/ERP_CAMBIOS_SESION.md` §10.
+> - **PR #9 fusionado en `main` con merge commit `53b69ce` (7-dic, noche).** La rama `erp/punto-venta` sigue viva: lo que venga va en un PR nuevo.
+> - **Antigravity terminó la cuarta ronda (7-dic, noche), sin commit.**
 > - **Siguiente paso de Claude:** revisar la cuarta ronda (Sonnet código + Haiku pantallas), commit, y que el dueño
 >   fusione el PR #9 (merge commit). Después: fiado con descuento o bajo costo, reimpresión de ticket fiado desde
 >   Caja (necesita dato de la base), Entrega 1B (`39_confirmacion_transferencias.sql`) y cuentas por pagar.
+> - **Cuentas por pagar (7-dic, diseño listo y decidido con el dueño):** `docs/ERP_CUENTAS_POR_PAGAR.md`. Hallado un
+>   error de dinero: el pago a proveedor en efectivo no se liga al turno y el cuadre sale faltante.
+>   **`39_cuentas_por_pagar.sql` escrito (Entrega A), revisado por `database-reviewer` y corregido (columna
+>   `requested_at`, bloqueo del turno contra el cierre, huella de la autorización sin reparto ni turno, orden de
+>   bloqueos al anular, solo bancos para transferencia/depósito/cheque). Corrido en Supabase el 7-dic.**
+>   Probado en lectura: `supplier_payables` (Distribuidora Prueba Q2,200 vence el 11-dic; Señorial Q10,299.97) y
+>   `supplier_statement`. **`pay_supplier` probado con permiso del dueño:** 6 rechazos correctos (más de la deuda,
+>   efectivo de banco, sin boleta, reparto que no cuadra, documento ajeno, monto con coma); pago real de Q1 en
+>   efectivo a Distribuidora Prueba (R-000011 en abono, asiento cuadrado, ligado al turno abierto de Caja 1, la
+>   misma clave devuelve el mismo pago) y **anulado** con `void_supplier_payment` (pide motivo, no anula dos
+>   veces, la deuda volvió a Q2,200 y el libro neto en cero). Sin probar: permiso del gerente y `CAJA_DE_OTRO`; después la Entrega B (pantallas) y cerrar `register_payment`
+>   para pagos a proveedores. Ojo: el cajero con el permiso extra «pago.registrar» tiene límite 0 (no hay fila
+>   en `role_limits`): cada pago suyo pide permiso al Dueño. La confirmación de transferencias pasa a ser el **40**.
 
 1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
    fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
@@ -248,7 +263,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ### Fase 5 — Clientes y cobros
 10. Clientes con crédito, abonos y estado de cuenta.
-11. Pagos a proveedores desde compras (cuentas por pagar).
+11. Pagos a proveedores (cuentas por pagar): diseño en `docs/ERP_CUENTAS_POR_PAGAR.md`.
 
 ### Fase 6 — Dueño
 12. Pendientes del dueño (autorizaciones), límites por rol, miembros.
@@ -267,7 +282,7 @@ Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y prueb
 
 1. **Mejoras operativas acordadas sobre Ventas y Caja:**
    - **Hecho (sin commit, Entrega 1A):** historial visible de arqueos aprobados (`cuadrada`) y registro histórico de ventas y tickets en `/caja` (ver detalle, movimientos y reimprimir 80 mm).
-   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `39_confirmacion_transferencias.sql`: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `40_confirmacion_transferencias.sql`; el 39 es cuentas por pagar: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
    - **Miembros (7-dic-2026):** pantalla /miembros con `36_miembros.sql`. La persona se registra en /registro y confirma su correo; el Dueño la agrega por correo con un rol y puede quitar o devolver roles. Pendiente: probar la vista del cajero (cierre a ciegas) con un usuario cajero.
    - **Personal con teléfono y PIN (7-dic-2026):** `37_personal_pin.sql` + ruta `/api/erp/personal` (llave de servicio `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`, solo servidor). El Dueño crea al cajero en Miembros (nombre, teléfono, PIN de 6, rol) y le da permisos extra sueltos; el cajero entra en /login con «Soy personal de tienda». Correo interno `502XXXXXXXX@personal.evi.invalid` (lib/personal.ts). Reglas: la cuenta es de la empresa que la creó (`evi_company`); nadie cambia el PIN de un Dueño ni el propio; dar «Cuadrar caja» o «Ver reportes» como extra le abre los totales (anula el cierre a ciegas para esa persona). Riesgo aceptado: 10^6 PIN, frena el límite de intentos de Supabase Auth por IP. Pendiente: personal en varias empresas (hoy solo en la que lo creó); probar en vivo con la llave puesta.
    - **Cierre a ciegas (7-dic-2026, decidido con el dueño):** el cajero al cerrar ve solo «Caja cerrada» y lo que contó; en el Registro de ventas ve solo su turno abierto y sin totales; cerrado en la base con `35_cierre_a_ciegas.sql` (RLS + `sale_payment_methods` + `sale_ticket_payments`). Límite conocido: pidiendo los tickets uno por uno podría rearmar el efectivo; el control es que no sea inmediato ni se vea en pantalla. Ver turnos cerrados o reimprimir tickets de turnos cerrados queda para gerente, contador o dueño.

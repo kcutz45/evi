@@ -73,7 +73,7 @@ export function HojaAbono({ nombre, debe, cuentas, errorCuentas, enviando, onAbo
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <CampoMonto etiqueta="¿Cuánto abona?" valor={f.monto} autoFocus onCambiar={(t) => cambiar({ monto: escribirMonto(t, f.monto) })} />
       <button type="button" onClick={() => cambiar({ monto: escribirMonto(debe.toFixed(2)) })}
-        className="-mt-2 self-start text-sm font-medium text-primary underline-offset-2 hover:underline">
+        className="-mt-2 flex min-h-11 items-center self-start text-sm font-medium md:min-h-0 text-primary underline-offset-2 hover:underline">
         Paga todo ({formatCurrency(debe)})
       </button>
       <Segmentado<FormaPago> etiqueta="¿Cómo pagó?" opciones={FORMAS_PAGO} valor={f.forma} onCambiar={(forma) => cambiar({ forma })} />

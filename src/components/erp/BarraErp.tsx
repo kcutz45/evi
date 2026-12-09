@@ -20,6 +20,7 @@ import { useBarraCompacta } from '@/hooks/useBarraCompacta';
 import { cn } from '@/lib/cn';
 import type { Empresa } from '@/types/erp';
 import { MODULOS, PANEL } from './navegacionErp';
+import { BotonTemaErp } from './BotonTemaErp';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
 interface BarraErpProps {
@@ -57,10 +58,13 @@ export function BarraErp({ empresas, activa, onElegir, onSalir }: BarraErpProps)
             </Link>
           );
         })}
-        <button type="button" onClick={onSalir} aria-label={compacta ? 'Salir' : undefined} title={compacta ? 'Salir' : undefined}
-          className={cn('mt-auto flex min-h-11 items-center gap-2.5 rounded-tile text-sm font-normal text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white lg:h-10 lg:min-h-10', compacta ? 'justify-center' : 'px-3')}>
-          <LogOut size={17} strokeWidth={1.65} aria-hidden /> {!compacta && 'Salir'}
-        </button>
+        <div className="mt-auto flex flex-col gap-1">
+          <BotonTemaErp compacto={compacta} oscuro />
+          <button type="button" onClick={onSalir} aria-label={compacta ? 'Salir' : undefined} title={compacta ? 'Salir' : undefined}
+            className={cn('flex min-h-11 items-center gap-2.5 rounded-tile text-sm font-normal text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white lg:h-10 lg:min-h-10', compacta ? 'justify-center' : 'px-3')}>
+            <LogOut size={17} strokeWidth={1.65} aria-hidden /> {!compacta && 'Salir'}
+          </button>
+        </div>
       </nav>
     </aside>
   );

@@ -306,3 +306,59 @@ Se eliminó el scroll doble (`overflow-y-auto` con `max-h-*`) dentro de las hoja
 ### No lo vi en pantalla
 
 - Las hojas de `/vender` cuando la caja está abierta (`HojaProducto`, `HojaVenderCombo`, `HojaResumenVenta`, `HojaClienteVenta`, `CobroMixto`, `CobroListo`, `CombosDisponibles`, `BandejaProducto`, `BandejaCombo`), `HojaAnularVenta` y `HojaCerrarCaja`, porque las pruebas fueron de solo lectura con la caja cerrada: **no lo vi en pantalla**. Tampoco vi en pantalla `HojaTicketVenta`, `HojaPermisosExtra` ni las hojas de `/vender` en modo oscuro.
+
+---
+
+## 10. Fiado y pendientes — cuarta ronda
+
+Rama de trabajo: `erp/punto-venta` (sin commit ni cambios en `supabase/`, `src/app/api/` ni RPCs en `src/services/`).
+
+### Punto 16 — Ticket 80 mm al fiado
+
+- **`src/lib/ticketImpresion.ts` (`194` líneas):** agrega `fiado?: number` a `DatosTicket80mm` y `armarTicketDesdeCobro`. `armarTicketDesdeDetalle` se dejó intacto (reimpresión desde `/caja`).
+- **`src/components/erp/vender/Ticket80mm.tsx` (`155` líneas):** extrae `PagosFiado` y `PagosTicket`; debajo de `TOTAL` muestra `Fiado (queda en su cuenta)` con `ticket.fiado`, y si hubo pago inicial (`monto > 0`) muestra `Pagó` / `Pagó (<metodo>)` en lugar de `Efectivo recibido` / `Vuelto entregado`.
+- **`src/components/erp/vender/HojaFiado.tsx` (`114` líneas):** pasa `fiado: debe` al construir el ticket con `armarTicketDesdeCobro`.
+- **Prueba en vivo (Deposito Kandy · Cliente de prueba EVI):** venta de `1 Bolsa` de `Bom Bom Colombina` (`Q10.00`) con `Q2.00` en efectivo y `Q8.00` al fiado (`Queda debiendo`). Al superar su límite de `Q500.00` (`Debe Q534.00`), se aprobó en `/pendientes` en otra pestaña solo la nueva solicitud de `Q10.00` / `Se fía: Q8.00` (sin tocar `Julia Prueba`), se volvió a `/vender` y con `Ya aprobó: guardar venta` quedó confirmada la venta **`V-000025`** (`Fiado listo`: Total `Q10.00`, Queda fiado `Q8.00`, Efectivo `Q2.00`).
+
+### Punto 17 — «Cobrar abono» desde Caja
+
+- **`src/lib/routes.ts` (`86` líneas):** agrega `rutaAbonarCliente(id)` (`/clientes/<id>?abonar=1`).
+- **`src/components/erp/caja/turno/HojaElegirAbono.tsx` (`143` líneas, cabecera obligatoria):** modal `¿Quién abona?` con `useClientes`, filtro por nombre o NIT, solo clientes con `debe > 0`, navegación con teclado (`ArrowDown`/`ArrowUp`/`Enter`/`Esc` vía `useFocoConFlechas`), estados de carga, vacío (`Nadie debe ahora.`), error + `Reintentar` y pie fijo con `Cerrar`.
+- **`src/components/erp/caja/turno/ModalesCaja.tsx` (`96` líneas) y `src/components/erp/caja/turno/PantallaCaja.tsx` (`176` líneas):** agregan botón `Cobrar abono` en `ContenidoTurno` (`44 px` de alto en `375 px`, `40 px` en `1280 px` junto a `Gestión de efectivo` y `Cerrar caja`) que abre `HojaElegirAbono` y redirige a `rutaAbonarCliente(id)`.
+- **`src/app/(erp)/clientes/[id]/page.tsx` (`53` líneas) y `src/components/erp/clientes/PantallaCuentaCliente.tsx` (`110` líneas):** leen `?abonar=1` con `Suspense` y abren `HojaAbono` automáticamente al entrar si `debe > 0`.
+- **Prueba en vivo (`375x812`):** clic en `Cobrar abono` en `/caja` → filtro `prueba` → `ArrowDown` + `Enter` sobre `Cliente de prueba EVI` (`Q542.00`) → redirección a `/clientes/c371c862-1df3-470c-a9ec-6e157f57fc5a?abonar=1` con `HojaAbono` abierta sin clic extra → registro de abono de **`Q2.00`** en `Efectivo` → `Debe` bajó de `Q542.00` a `Q540.00`, apareció `7 dic 2026 · Efectivo · A la venta V-000022 · Q2.00` en `Abonos` (`V-000022` pasó de `Q6.00` a `Q4.00` pendiente) y `scrollWidth <= innerWidth` = `true`.
+
+### Punto 18 — Selector de tema claro/oscuro dentro del ERP
+
+- **`src/components/layout/MenuTema.tsx` (`60` líneas):** botones radio con `min-h-11 md:min-h-0` (`>= 44 px` en celular) y textos `text-xs`.
+- **`src/components/erp/BotonTemaErp.tsx` (`69` líneas, cabecera obligatoria):** botón `Tema` (barra lateral) o icono sol/luna de `44×44 px` (barra móvil) con popover `Apariencia`, cierre con `Esc` (`useTeclaEsc`) y clic fuera.
+- **`src/components/erp/BarraErp.tsx` (`71` líneas) y `src/components/erp/MarcoErp.tsx` (`88` líneas):** montan `BotonTemaErp` arriba de `Salir` en PC y entre `SelectorEmpresa` y `Salir` en celular.
+- **Prueba en vivo:** cambio `Claro` → `Oscuro` → `Claro` en `/panel` (`375x812` y `1280x900`), cierre con `Esc` y `scrollWidth <= innerWidth` = `true`.
+
+### Punto 19 — Ruta `/compras/nueva`
+
+- **`src/app/(erp)/compras/nueva/page.tsx` (`19` líneas):** redirige con `redirect(RUTA_NUEVA_FACTURA)` a `/compras/facturas/nueva`. Verificado en vivo (`HTTP 200`, `scrollWidth <= innerWidth` = `true` en `375x812`).
+
+### Puntos 20 y 21 — Verificación en modo oscuro, capturas y checks
+
+- **Modo oscuro y flujos pendientes:** verificado contraste y ajuste horizontal (`scrollWidth <= innerWidth` = `true` en `375x812`) en `/panel`, `/pendientes`, `/clientes`, `/clientes/[id]` (hojas `Datos`, `Fiado` y `Abonar`, cierre con `Esc`), `/caja` (`Turno actual` y `Cuentas y bancos`) y `/vender` (`HojaProducto` con `Golosina Señorial Q1` de 16 sabores y 8 elegidos en `BandejaProducto` sin ocultar la grilla ni el pie en `1280x900`, `Fiar a Cliente de prueba EVI` y `Fiado listo`). Por ello no hizo falta tocar `BandejaProducto.tsx`.
+- **Capturas guardadas en `docs/capturas/ronda4/`:**
+  - `panel-tema-375-antes.png` / `panel-tema-375-despues.png`
+  - `panel-tema-1280-antes.png` / `panel-tema-1280-despues.png`
+  - `caja-turno-375-antes.png` / `caja-turno-375-despues.png`
+  - `caja-turno-1280-antes.png` / `caja-turno-1280-despues.png`
+  - `clientes-oscuro-1280.png`, `vender-fiar-oscuro.png`, `vender-fiado-listo-oscuro.png`, `clientes-abono-375-despues.png`.
+- **Checks técnicos:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (`0` errores) tras los últimos cambios. Todos los archivos modificados/creados quedaron `<= 200` líneas (máximo: `src/lib/ticketImpresion.ts`, `194` líneas). Sin commit.
+- **Ajustes finos tras pre-revisión (4 resoluciones + estrés):**
+  - `src/components/erp/BotonTemaErp.tsx`: el popover `Apariencia` en PC ahora se posiciona encima del botón `Tema` (`bottom-28 left-2 w-56`, y `bottom-14 left-20` con la barra colapsada) para no taparlo ni invadir `main` a `1024 px`.
+  - `src/components/erp/caja/turno/PantallaCaja.tsx`: se extrajo `ErrorCaja` para bajar `PantallaCaja` a `<= 38` líneas (regla de `40` líneas en `AGENTS.md`).
+  - `src/components/erp/clientes/PantallaCuentaCliente.tsx`: al cerrar `HojaAbono` se limpia `?abonar=1` de la URL con `router.replace(..., { scroll: false })` para que recargar no vuelva a abrir el modal.
+
+### Pendientes para Claude
+
+- `armarTicketDesdeDetalle` en `src/lib/ticketImpresion.ts` quedó sin cambios para reimpresiones desde el historial de `/caja`; si también se requiere mostrar `Fiado (queda en su cuenta)` / `Pagó` al reimprimir desde detalle, hace falta exponer/pasar el monto fiado desde el detalle de venta.
+
+### No lo vi en pantalla
+
+- El HTML impreso dentro de `.zona-impresion .pagina-ticket-80` en vista previa física o PDF: en `"Fiado listo"` de `V-000025` se confirmó que `.zona-impresion` y `.pagina-ticket-80` (`31` nodos hijos bajo `body`) estaban montadas en el DOM, pero el navegador automatizado devolvió cadenas vacías para nodos `@media print` ocultos y no se abrió el diálogo de impresión del sistema.
+- El estado vacío `"Nadie debe ahora."` en `HojaElegirAbono` (había clientes con saldo pendiente), el comportamiento de `HojaVenderCombo` / `BandejaCombo` en modo oscuro con caja abierta y la opción `Sistema` del selector de tema ante un cambio automático del sistema operativo.

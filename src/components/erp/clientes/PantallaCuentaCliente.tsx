@@ -17,13 +17,14 @@
 'use client';
 
 import { AlertTriangle, HandCoins, PencilLine, ShieldCheck, UserRound, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import {
   datosQueFaltan, disponible, esSinNit, estaVencida, sumarMontos, formaDesdeCliente, formaDesdeCredito, type FormaAbono, type FormaCredito,
 } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_CLIENTES } from '@/lib/routes';
+import { RUTA_CLIENTES, rutaCliente } from '@/lib/routes';
 import type { EstadoCuenta, FormaCliente } from '@/types/clientes';
 import type { CuentaDinero } from '@/types/facturas';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
@@ -39,6 +40,7 @@ export interface PantallaCuentaClienteProps {
   errorCuentas: string | null;
   enviando: boolean;
   esDueno: boolean;
+  abrirAbono?: boolean;
   onAbonar: (f: FormaAbono) => Promise<string | null>;
   onGuardarDatos: (f: FormaCliente) => Promise<string | null>;
   onCambiarCredito: (f: FormaCredito) => Promise<string | null>;
@@ -91,9 +93,14 @@ function Hojas({ p, hoja, cerrar }: { p: PantallaCuentaClienteProps; hoja: HojaA
 }
 
 export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
-  const [hoja, setHoja] = useState<HojaAbierta>(null);
+  const router = useRouter();
+  const [hoja, setHoja] = useState<HojaAbierta>(() => (p.abrirAbono && p.debe > 0 ? 'abono' : null));
   // Sin deuda no hay abono que registrar (la base lo rechazaría).
   const abrir = (h: HojaAbierta) => setHoja(h === 'abono' && p.debe <= 0 ? null : h);
+  const cerrar = () => {
+    setHoja(null);
+    if (p.abrirAbono) router.replace(rutaCliente(p.estado.cliente.id), { scroll: false });
+  };
   return (
     <div className="flex flex-col gap-5">
       <CabeceraPantalla volver={{ href: RUTA_CLIENTES, texto: 'Clientes' }} Icon={UserRound} titulo={p.estado.cliente.nombre}
@@ -103,7 +110,7 @@ export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
         <VentasPendientes ventas={p.estado.pendientes} />
         <ListaAbonos abonos={p.estado.abonos} veMontos={p.estado.veMontos} />
       </div>
-      <Hojas p={p} hoja={hoja} cerrar={() => setHoja(null)} />
+      <Hojas p={p} hoja={hoja} cerrar={cerrar} />
     </div>
   );
 }
