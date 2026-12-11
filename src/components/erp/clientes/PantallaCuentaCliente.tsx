@@ -53,18 +53,19 @@ function numeros({ estado, debe, esDueno }: PantallaCuentaClienteProps, abrir: (
   const vencido = sumarMontos(estado.pendientes.filter((v) => estaVencida(v.vence)).map((v) => v.pendiente));
   const lista: NumeroCabecera[] = [{ Icon: Wallet, valor: formatCurrency(debe), texto: 'Debe', onClick: () => abrir('abono') }];
   if (vencido > 0) lista.push({ Icon: AlertTriangle, valor: formatCurrency(vencido), texto: 'Vencido', alerta: true, onClick: () => abrir('abono') });
-  const fiado = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(disponible({ ...c, debe })) : 'Sin fiado';
-  const texto = c.limite > 0 && !c.bloqueado ? `Le queda de ${formatCurrency(c.limite)}` : 'Fiado';
-  // El número del fiado abre su hoja: solo el Dueño la tiene; los demás lo ven sin tocar.
-  lista.push({ Icon: ShieldCheck, valor: fiado, texto, alerta: c.bloqueado, onClick: () => abrir(esDueno ? 'credito' : 'abono') });
+  const credito = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(disponible({ ...c, debe })) : 'Sin crédito';
+  // «Disponible de Q500» se leía como si Q500 fuera lo disponible (y se cortaba en celular).
+  const texto = c.limite > 0 && !c.bloqueado ? 'Crédito disponible' : 'Crédito';
+  // El número del crédito abre su hoja: solo el Dueño la tiene; los demás lo ven sin tocar.
+  lista.push({ Icon: ShieldCheck, valor: credito, texto, alerta: c.bloqueado, onClick: () => abrir(esDueno ? 'credito' : 'abono') });
   return lista;
 }
 
 function frase(e: EstadoCuenta): string {
   const c = e.cliente;
   const faltan = datosQueFaltan(c);
-  const base = [esSinNit(c.nit) ? 'Sin NIT (factura a CF)' : `NIT ${c.nit}`, c.telefono ? `Tel. ${c.telefono}` : null].filter(Boolean).join(' · ');
-  return faltan.length ? `${base} · Le falta: ${faltan.join(', ')}` : base;
+  const base = [esSinNit(c.nit) ? 'Sin NIT (CF)' : `NIT ${c.nit}`, c.telefono ? `Tel. ${c.telefono}` : null].filter(Boolean).join(' · ');
+  return faltan.length ? `${base} · Falta: ${faltan.join(', ')}` : base;
 }
 
 function Acciones({ p, abrir }: { p: PantallaCuentaClienteProps; abrir: (h: HojaAbierta) => void }) {
@@ -72,7 +73,7 @@ function Acciones({ p, abrir }: { p: PantallaCuentaClienteProps; abrir: (h: Hoja
     <div className="flex flex-wrap gap-2">
       <Button variant="mint" icon={<HandCoins size={16} aria-hidden />} disabled={p.debe <= 0} onClick={() => abrir('abono')}>Abonar</Button>
       <Button variant="soft" icon={<PencilLine size={16} aria-hidden />} onClick={() => abrir('datos')}>Datos</Button>
-      {p.esDueno && <Button variant="soft" icon={<ShieldCheck size={16} aria-hidden />} onClick={() => abrir('credito')}>Fiado</Button>}
+      {p.esDueno && <Button variant="soft" icon={<ShieldCheck size={16} aria-hidden />} onClick={() => abrir('credito')}>Crédito</Button>}
     </div>
   );
 }

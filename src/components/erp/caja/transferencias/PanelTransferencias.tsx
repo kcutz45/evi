@@ -2,26 +2,30 @@
  * PanelTransferencias.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Pestaña «Transferencias» de /caja: lo que falta confirmar
- *            contra el banco (con el total) y lo revisado en 60 días.
+ *            contra el banco (con el total) y lo revisado en 60 días,
+ *            abriendo HojaRevisionTransferencia al tocar una fila.
  *
- * POR QUÉ EXISTE: Entrega 1B, cola manual (decidido con el dueño el
- *            11-dic-2026): el cajero anota la transferencia al cobrar y el
- *            Dueño o el gerente la confirman al ver la alerta del banco.
- *            Ni «llegó» ni «no llegó» mueven dinero; es una revisión.
+ * POR QUÉ EXISTE: Entrega 1B, cola manual: el cajero anota la
+ *            transferencia y quien supervisa confirma desde una ventana
+ *            emergente ordenada para no llenar la pantalla de botones.
  *
  * DEPENDE DE: components/erp/EsqueletoLista.tsx, components/ui/Button.tsx,
- *             lib/transferencias.ts, lib/formatCurrency.ts, FilaTransferencia.tsx
+ *             lib/transferencias.ts, lib/formatCurrency.ts,
+ *             FilaTransferencia.tsx, HojaRevisionTransferencia.tsx
  * USADO EN:   components/erp/caja/turno/PantallaCaja.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
+import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { SIN_PERMISO_TRANSFERENCIAS, type ColaSeparada } from '@/lib/transferencias';
-import type { ResultadoRevision } from '@/types/transferencias';
+import type { ResultadoRevision, TransferenciaEntrante } from '@/types/transferencias';
 import { FilaTransferencia } from './FilaTransferencia';
+import { HojaRevisionTransferencia } from './HojaRevisionTransferencia';
 
 export interface PanelTransferenciasProps {
   cola: ColaSeparada;
@@ -36,13 +40,13 @@ function Resumen({ cola }: { cola: ColaSeparada }) {
   const n = cola.porConfirmar.length;
   return (
     <div className="flex flex-col gap-1 rounded-card bg-surface px-4 py-3 shadow-card ring-1 ring-line">
-      <p className="text-sm font-semibold text-dark">
-        {n === 0 ? 'No hay transferencias por confirmar.'
-          : <><span className="tabular">{formatCurrency(cola.totalPorConfirmar)}</span> por confirmar · {n} {n === 1 ? 'transferencia' : 'transferencias'}</>}
-      </p>
-      <p className="text-xs text-muted">
-        Abrí la alerta del banco en tu correo o en la app del banco y marcá si llegó. Confirmar no mueve dinero: solo deja dicho quién lo revisó.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-dark">
+          {n === 0 ? 'No hay transferencias por confirmar.' : <><span className="tabular">{formatCurrency(cola.totalPorConfirmar)}</span> por confirmar</>}
+        </p>
+        {n > 0 && <Badge tone="gold">{n} {n === 1 ? 'pendiente' : 'pendientes'}</Badge>}
+      </div>
+      <p className="text-xs text-muted">Tocá una transferencia para revisar en el banco si ya entró (no mueve dinero).</p>
       {cola.noLlegaron > 0 && (
         <p className="text-xs font-medium text-gold-ink">
           {cola.noLlegaron === 1 ? '1 quedó como «no llegó»' : `${cola.noLlegaron} quedaron como «no llegó»`}: decidí si anulás la venta o le cobrás al cliente.
@@ -53,6 +57,7 @@ function Resumen({ cola }: { cola: ColaSeparada }) {
 }
 
 export function PanelTransferencias({ cola, isLoading, error, guardando, onReintentar, onRevisar }: PanelTransferenciasProps) {
+  const [revisando, setRevisando] = useState<TransferenciaEntrante | null>(null);
   const vacia = cola.porConfirmar.length === 0 && cola.revisadas.length === 0;
   if (isLoading && vacia) return <EsqueletoLista />;
   if (error) {
@@ -63,9 +68,15 @@ export function PanelTransferencias({ cola, isLoading, error, guardando, onReint
       </div>
     );
   }
-  const fila = (t: ColaSeparada['revisadas'][number]) => (
-    <FilaTransferencia key={t.id} t={t} guardando={guardando === t.id} recargando={isLoading} onRevisar={(r, nota) => onRevisar(t.id, r, nota)} />
+  const fila = (t: TransferenciaEntrante) => (
+    <FilaTransferencia key={t.id} t={t} recargando={isLoading} onRevisarClick={setRevisando} />
   );
+  const guardar = async (resultado: ResultadoRevision, nota: string) => {
+    if (!revisando) return null;
+    const err = await onRevisar(revisando.id, resultado, nota);
+    if (!err) setRevisando(null);
+    return err;
+  };
   return (
     <section aria-label="Transferencias por confirmar" className="flex flex-col gap-3">
       <Resumen cola={cola} />
@@ -77,6 +88,10 @@ export function PanelTransferencias({ cola, isLoading, error, guardando, onReint
         </>
       )}
       {vacia && <p className="px-1 text-sm text-muted">Cuando alguien cobre con transferencia o depósito, aparece aquí.</p>}
+      {revisando && (
+        <HojaRevisionTransferencia key={revisando.id} t={revisando} guardando={guardando === revisando.id}
+          onGuardar={guardar} onCerrar={() => setRevisando(null)} />
+      )}
     </section>
   );
 }

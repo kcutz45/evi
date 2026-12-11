@@ -45,7 +45,7 @@ export function BarraPestanasCaja({ activa, verTurnos, verCuentas, pendientes, p
     <button key={id} id={idTabCaja(id)} type="button" role="tab" aria-selected={activa === id} aria-controls={idPanelCaja(id)}
       tabIndex={activa === id ? 0 : -1} onClick={() => onElegir(id)} onFocus={() => { if (activa !== id) onElegir(id); }}
       className={cn(
-        'inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-tile px-3.5 text-sm font-medium transition-colors md:min-h-10',
+        'inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-tile px-3 text-xs font-medium transition-colors sm:gap-2 sm:px-3.5 sm:text-sm md:min-h-10',
         activa === id ? 'bg-fuerte text-fuerte-ink shadow-card' : 'text-muted hover:bg-track hover:text-dark',
       )}>
       <Icon size={15} aria-hidden />

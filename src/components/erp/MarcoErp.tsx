@@ -41,7 +41,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-2 lg:hidden print:hidden">
+      <div className="mb-3 flex items-center gap-2 lg:hidden print:hidden">
         <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
         <button type="button" onClick={abrirBuscador} aria-label="Buscar o crear" title="Buscar o crear"
           className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
@@ -77,8 +77,8 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light">
       <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
-          <div className="w-full">
+        <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8">
+          <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir()}>{children}</Contenido>
           </div>
         </main>

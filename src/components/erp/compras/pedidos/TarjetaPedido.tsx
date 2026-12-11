@@ -107,7 +107,7 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
           <p className="font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
           <p className={cn('text-sm font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
         </div>
-        <p className="flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-[11px] font-medium text-muted">sin IVA</span></p>
+        <p className="flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-medium text-muted">sin IVA</span></p>
       </div>
       <div className="flex flex-col gap-1">
         <Barra parte={avance.parte} tarde={tarde} />

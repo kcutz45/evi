@@ -113,6 +113,16 @@
     mask: radial-gradient(circle 12px at 0 var(--muesca, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
       radial-gradient(circle 12px at 100% var(--muesca, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
   }
+
+  /* Oculta barras de desplazamiento en filas horizontales de celular. */
+  .sin-barra {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Etiquetas (components/erp/etiquetas): en pantalla la zona de impresión

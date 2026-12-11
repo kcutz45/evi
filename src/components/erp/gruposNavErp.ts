@@ -83,7 +83,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   {
     id: 'contactos', label: 'Contactos', Icon: Users, hijos: [
-      { href: RUTA_CLIENTES, label: 'Clientes y fiado' },
+      { href: RUTA_CLIENTES, label: 'Clientes' },
       { href: RUTA_PROVEEDORES, label: 'Proveedores' },
     ],
   },

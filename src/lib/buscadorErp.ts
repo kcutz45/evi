@@ -61,7 +61,7 @@ export const ACCIONES_CREAR: ResultadoBusqueda[] = [
   crear('pedido', 'Pedido a proveedor', 'Lo que vas a encargar', RUTA_PEDIDO_NUEVO, 'orden compra'),
   crear('producto', 'Producto', 'Agregar al catálogo', RUTA_PRODUCTO_NUEVO, 'item articulo'),
   crear('movimiento', 'Ajuste de inventario', 'Merma, traslado o conteo', RUTA_MOVIMIENTO, 'merma traslado conteo'),
-  crear('cliente', 'Cliente', 'Con o sin NIT, para fiarle', `${RUTA_CLIENTES}?nuevo=1`, 'fiado contacto'),
+  crear('cliente', 'Cliente', 'Con o sin NIT, para darle crédito', `${RUTA_CLIENTES}?nuevo=1`, 'credito fiado contacto'),
   crear('proveedor', 'Proveedor', 'A quién le comprás', `${RUTA_PROVEEDORES}?nuevo=1`, 'contacto'),
 ];
 

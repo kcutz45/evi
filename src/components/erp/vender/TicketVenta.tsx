@@ -11,7 +11,7 @@
  * USADO EN:   components/erp/vender/PantallaVender.tsx
  * ---------------------------------------------------------------
  */
-import { ScanBarcode } from 'lucide-react';
+import { ScanBarcode, ShoppingCart } from 'lucide-react';
 import type { LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo } from '@/lib/ticketCombo';
@@ -39,13 +39,24 @@ export function TicketVenta({ grupos, combos, onQuitarCombo, onQuitar, onQuitarT
       </div>
     );
   }
+  const totalItems = grupos.length + combos.length;
   return (
-    <ul aria-label="Ticket" className="flex flex-col gap-2">
-      {combos.map((g) => <ComboEnTicket key={g.instancia.no} grupo={g} onQuitar={onQuitarCombo} />)}
-      {grupos.map((g) => (
-        <LineaMadre key={g.producto.productoId} producto={g.producto} lineas={g.lineas}
-          onQuitar={onQuitar} onQuitarTodas={onQuitarTodas} onSumar={onSumar} onCambiar={onCambiar} onCambiarTodas={onCambiarTodas} />
-      ))}
-    </ul>
+    <section aria-label="Carrito" className="flex flex-col gap-2">
+      <div className="flex items-center justify-between px-1">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+          <ShoppingCart size={14} aria-hidden /> Carrito
+        </span>
+        <span className="tabular text-xs font-medium text-muted">
+          {totalItems} {totalItems === 1 ? 'ítem' : 'ítems'}
+        </span>
+      </div>
+      <ul aria-label="Ticket" className="flex flex-col gap-2.5">
+        {combos.map((g) => <ComboEnTicket key={g.instancia.no} grupo={g} onQuitar={onQuitarCombo} />)}
+        {grupos.map((g) => (
+          <LineaMadre key={g.producto.productoId} producto={g.producto} lineas={g.lineas}
+            onQuitar={onQuitar} onQuitarTodas={onQuitarTodas} onSumar={onSumar} onCambiar={onCambiar} onCambiarTodas={onCambiarTodas} />
+        ))}
+      </ul>
+    </section>
   );
 }

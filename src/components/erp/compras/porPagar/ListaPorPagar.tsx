@@ -37,30 +37,30 @@ interface ListaPorPagarProps {
 function TarjetaProveedor({ d, hoy, onPagar }: { d: DeudaProveedor; hoy: string; onPagar: (d: DeudaProveedor) => void }) {
   const vence = textoVence(d.vencePrimero, hoy);
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
-      <Link href={rutaCuentaProveedor(d.id)} className="flex flex-col gap-2">
+    <li className="flex flex-col gap-2.5 rounded-card bg-surface p-3 ring-1 ring-line">
+      <Link href={rutaCuentaProveedor(d.id)} className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold leading-snug text-dark">{d.nombre}</p>
-            <p className="font-mono text-xs text-muted">{nitProveedor(d.nit)}</p>
+            <p className="truncate text-base font-semibold leading-snug text-dark">{d.nombre}</p>
+            <p className="truncate font-mono text-xs text-muted">{nitProveedor(d.nit)}</p>
           </div>
           <div className="flex-none text-right">
-            <p className="tabular text-xl font-semibold tracking-tight text-dark">{formatCurrency(d.debe)}</p>
+            <p className="tabular whitespace-nowrap text-lg font-semibold tracking-tight text-dark">{formatCurrency(d.debe)}</p>
             {d.vencido > 0 && (
-              <span className="tabular mt-1 inline-block rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold-ink">
+              <span className="tabular mt-0.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">
                 Vencido {formatCurrency(d.vencido)}
               </span>
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <p className={cn('text-xs', vence.vencido ? 'font-medium text-gold-ink' : 'text-muted')}>
             {textoDocumentos(d.documentos)} · {vence.texto}
           </p>
           <BarraAntiguedad deuda={d} />
         </div>
       </Link>
-      <div className="flex gap-2 border-t border-line pt-3">
+      <div className="flex gap-2 border-t border-line pt-2.5">
         {/* La tarjeta entera ya es el enlace: este no se repite al lector ni al Tab. */}
         <Link href={rutaCuentaProveedor(d.id)} tabIndex={-1} aria-hidden
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-tile bg-light px-3 text-sm font-medium text-dark ring-1 ring-line hover:bg-track">

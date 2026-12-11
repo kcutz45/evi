@@ -47,8 +47,8 @@ function Dia({ d, hoy }: { d: DiaCalendario; hoy: string }) {
       <p className={cn('flex items-baseline gap-1.5 px-3 py-2', esHoy ? 'bg-fuerte text-fuerte-ink' : 'bg-light')}>
         <span className={cn('text-xs font-medium uppercase tracking-wide', esHoy ? 'opacity-80' : 'text-muted')}>{nombre}</span>
         <span className="tabular text-lg font-semibold tracking-tight">{Number(d.fecha.slice(8, 10))}</span>
-        {esHoy && <span className="ml-auto text-[11px] font-medium uppercase">Hoy</span>}
-        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-fuerte px-1.5 text-[11px] font-medium text-fuerte-ink">{d.eventos.length}</span>}
+        {esHoy && <span className="ml-auto text-xs font-medium uppercase">Hoy</span>}
+        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-fuerte px-1.5 text-xs font-medium text-fuerte-ink">{d.eventos.length}</span>}
       </p>
       <div className="flex flex-1 flex-col p-2">
         {d.eventos.length === 0

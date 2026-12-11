@@ -34,6 +34,31 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 0000. **11-dic (noche): sexta ronda de Antigravity REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.**
+>    Informe de Antigravity en `docs/ERP_CAMBIOS_SESION.md` §12 (puntos 28–35) y §13 (pedidos del dueño en el
+>    teléfono: carrito en Vender, hojas centradas al confirmar venta, abono con «Procesando…» → «¡Abono registrado!»,
+>    «Fiado» → «Crédito» en Clientes, ventana `HojaRevisionTransferencia` para revisar transferencias).
+>    - **Corregido por Claude:** (1) ALTO, el comprobante de abono restaba el abono dos veces del «Saldo restante»
+>      (la cuenta se recarga al guardar): `HojaAbono` guarda `debeAntes` y `ConfirmacionAbono` calcula en centavos;
+>      (2) ALTO de pantalla, en /productos a 375 px el último precio se salía de la tarjeta (`min-w-0` en
+>      `FilaProducto` → `Precios`); (3) fila desplegable de ventas en Caja: el botón usaba `lg:contents` (pierde rol y
+>      foco) y tenía `div` adentro → `subgrid` y `span`; (4) «Disponible de Q500» → «Crédito disponible»;
+>      (5) `HojaRevisionTransferencia` partida (función de 42 líneas) y `RevisionEnLinea.tsx` borrado (sin uso).
+>      Lint y tsc en verde. Se revisó sin guardar nada (Haiku solo miró).
+>    - **Sin cambios (bien):** Cobro, Fiado, carrito y «Vaciar carrito» hacen lo mismo; F6–F9 y lector igual; Anular
+>      conserva permisos; ningún archivo pasa de 200 líneas (cuatro de Vender rondan 181–194: no sumarles).
+>    - **Decidido con el dueño (11-dic): «Crédito» en toda la app.** Cambiados solo los textos visibles (nombres
+>      internos `fiar`, `HojaFiado`, `ticket.fiado`, `lib/fiado.ts` y rutas, igual): «Dar crédito a X», «Venta a
+>      crédito lista», «Dar Q… a crédito», «A crédito (queda en su cuenta)» en ticket y pantalla, «Crédito arriba del
+>      límite» y «A crédito: Q…» en Pendientes, «Sin crédito» / «Crédito bloqueado», «Abono a su cuenta» en
+>      transferencias, mensajes de error de crédito; el buscador encuentra «credito» y también «fiado».
+>      Falta que el dueño apruebe el flujo nuevo del abono (es cambio de flujo, no solo diseño).
+>    - **Detalles pendientes de pantalla (MEDIO/BAJO):** en tablet (768) las pestañas de Caja no dan pista de que hay
+>      más a la derecha; botones de 36–40 px en tablet (`Button` común `md:h-10`, previo); /productos a 1920 con filas
+>      muy anchas y SKU cortado a 1280; Panel a 1280 deja «Reportes» sola; /pendientes «Se fía: Q8.00» partido;
+>      venta anulada con poco contraste en oscuro; «Remanente de crédito» claro en oscuro (`ResumenIva.tsx`).
+>    - Notas del dueño en §13 para Claude: ocultar módulos sin permiso en menú/Panel/buscador; filtrar el Cajón de las
+>      cuentas cuando el abono no es en efectivo (`useCuentaCliente`).
 > 000. **11-dic (noche), otro chat: sexta ronda de Antigravity + Entrega 1B (cola manual de transferencias). SIN COMMIT.**
 >    Estos son los archivos que la nota «00» marca como «no son de este chat»: son de aquí.
 >    - **Sexta ronda para Antigravity** (puntos 28–35 de `docs/ANTIGRAVITY_TAREAS.md`): celular compacto (cabecera,

@@ -91,21 +91,18 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
   return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
 }
 
-function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
+function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
       <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <FolderTree size={18} aria-hidden /> Categorías
+      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <FolderTree size={17} aria-hidden /> Categorías
       </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <Tags size={18} aria-hidden /> Etiquetas
+      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <Tags size={17} aria-hidden /> Etiquetas
       </Link>
-      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <Gift size={18} aria-hidden /> Combos
-      </Link>
-      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
-        <PackagePlus size={18} aria-hidden /> Nuevo producto
+      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <Gift size={17} aria-hidden /> Combos
       </Link>
     </div>
   );
@@ -114,22 +111,29 @@ function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boo
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-muted">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
+      <header className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-medium text-muted md:text-sm">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Productos</h1>
+          </div>
+          {props.puedeEditar && (
+            <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-auto md:h-10 md:min-h-0">
+              <PackagePlus size={18} aria-hidden /> Nuevo producto
+            </Link>
+          )}
         </div>
-        {props.puedeEditar && <Acciones editando={editando} onEditar={setEditando} />}
+        {props.puedeEditar && <AccionesSecundarias editando={editando} onEditar={setEditando} />}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:gap-2">
-        <div className="min-w-0 flex-1"><FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro} /></div>
-        <div className="flex flex-none items-center justify-end gap-2">
-          {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
-          <SelectorVista vista={props.vista} onCambiar={props.onVista} />
-        </div>
-      </div>
+      <FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro}
+        acciones={(
+          <>
+            {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
+            <SelectorVista vista={props.vista} onCambiar={props.onVista} />
+          </>
+        )} />
       <Cuerpo {...props} editando={editando} />
     </div>
   );

@@ -73,7 +73,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
     );
   }
   return (
-    <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="grid gap-3 outline-none md:grid-cols-2 xl:grid-cols-3">
+    <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="flex flex-col gap-2.5 outline-none md:grid md:grid-cols-2 md:items-start xl:grid-cols-3">
       {p.clientes.map((c) => <TarjetaCliente key={c.id} cliente={c} />)}
     </ul>
   );
@@ -81,9 +81,9 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
 
 export function PantallaClientes(p: PantallaClientesProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes"
-        frase="A quién se le fía, cuánto debe y sus abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
+        frase="Directorio de clientes, cuentas por cobrar y abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => p.onCreando(true)}>Nuevo cliente</Button>} />
       <Input label="Buscar" type="search" value={p.texto} onChange={(e) => p.onBuscar(e.target.value)}
         placeholder="Nombre o NIT" autoComplete="off" icon={<Search size={16} aria-hidden />}

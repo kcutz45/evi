@@ -1,41 +1,36 @@
 /**
  * FilaTransferencia.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Fila compacta y desplegable de una transferencia o depósito:
- *            monto, cliente, origen, fecha, referencia corta y botones
- *            «Llegó» / «No llegó»; al tocar muestra banco, cuenta y nota.
+ * PROPÓSITO: Fila compacta de una transferencia o depósito: cliente,
+ *            monto, origen/fecha, boleta corta y estado. Las pendientes
+ *            abren HojaRevisionTransferencia al tocarlas; las confirmadas
+ *            despliegan su detalle en línea.
  *
- * POR QUÉ EXISTE: En una sola columna comprimida permite revisar muchas
- *            transferencias sin perderse, abriendo los detalles solo en
- *            la fila elegida.
+ * POR QUÉ EXISTE: En celular evita tarjetas altas con botones repetidos
+ *            de «Llegó» / «No llegó» y muestra la lista limpia en 1 fila.
  *
- * DEPENDE DE: lib/transferencias.ts, lib/dates.ts, lib/formatCurrency.ts,
- *             RevisionEnLinea.tsx
+ * DEPENDE DE: lib/transferencias.ts, lib/dates.ts, lib/formatCurrency.ts
  * USADO EN:   components/erp/caja/transferencias/PanelTransferencias.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { Check, ChevronDown, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { DIAS_AVISO_TRANSFERENCIA } from '@/lib/constants';
 import { diaDeMarcaGT, horaGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { comoEntro, deDondeViene, diasEsperando } from '@/lib/transferencias';
-import type { ResultadoRevision, TransferenciaEntrante } from '@/types/transferencias';
-import { RevisionEnLinea } from './RevisionEnLinea';
+import type { TransferenciaEntrante } from '@/types/transferencias';
 
-const BTN = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-xs font-medium transition-colors md:h-9 md:min-h-0';
-const BTN_LLEGO = cn(BTN, 'bg-mint-soft text-mint-ink ring-1 ring-mint-dark/25 hover:brightness-95');
-const BTN_NO = cn(BTN, 'bg-gold-soft text-gold-ink ring-1 ring-gold-dark/25 hover:bg-gold/25');
 const cuando = (marca: string) => `${diaDeMarcaGT(marca)} · ${horaGT(marca)}`;
 
 function Estado({ t }: { t: TransferenciaEntrante }) {
   if (t.estado === 'por_confirmar') {
     const dias = diasEsperando(t.creadoEn);
     if (dias < DIAS_AVISO_TRANSFERENCIA) return null;
-    return <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Esperando {dias} {dias === 1 ? 'día' : 'días'}</span>;
+    return <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{dias} d</span>;
   }
   const llego = t.estado === 'confirmada';
   return (
@@ -45,28 +40,12 @@ function Estado({ t }: { t: TransferenciaEntrante }) {
   );
 }
 
-function Botones({ t, onAbrir }: { t: TransferenciaEntrante; onAbrir: (r: ResultadoRevision) => void }) {
-  const de = `${formatCurrency(t.monto)} de ${t.cliente ?? 'sin nombre'}`;
-  return (
-    <div className="flex shrink-0 items-center justify-end gap-1.5">
-      {t.estado === 'por_confirmar' && (
-        <button type="button" className={BTN_NO} onClick={() => onAbrir('no_llego')} aria-label={`No llegó ${de}`}>
-          <X size={14} aria-hidden /> No llegó
-        </button>
-      )}
-      <button type="button" className={BTN_LLEGO} onClick={() => onAbrir('confirmada')} aria-label={`Llegó ${de}`}>
-        <Check size={14} aria-hidden /> {t.estado === 'no_llego' ? 'Sí llegó' : 'Llegó'}
-      </button>
-    </div>
-  );
-}
-
-function DetalleTransferencia({ t, revisada }: { t: TransferenciaEntrante; revisada: boolean }) {
+function DetalleTransferencia({ t }: { t: TransferenciaEntrante }) {
   return (
     <div className="mt-2 flex flex-col gap-1 border-t border-line pt-2 text-xs">
       <p className="text-dark">{comoEntro(t)}</p>
       <p className="text-muted">
-        Anotó {t.cobro}{revisada && t.revisadoEn ? ` · revisó ${t.revisadoPor ?? 'alguien del equipo'}, ${cuando(t.revisadoEn).toLowerCase()}` : ''}
+        Anotó {t.cobro}{t.revisadoEn ? ` · revisó ${t.revisadoPor ?? 'alguien del equipo'}, ${cuando(t.revisadoEn).toLowerCase()}` : ''}
       </p>
       {t.nota && <p className="rounded-tile bg-light px-3 py-1.5 text-dark">{t.nota}</p>}
     </div>
@@ -75,47 +54,44 @@ function DetalleTransferencia({ t, revisada }: { t: TransferenciaEntrante; revis
 
 interface FilaTransferenciaProps {
   t: TransferenciaEntrante;
-  guardando: boolean;
-  /** Mientras llega la lista nueva no se muestran los botones (evita revisar dos veces). */
   recargando: boolean;
-  onRevisar: (resultado: ResultadoRevision, nota: string) => Promise<string | null>;
+  onRevisarClick: (t: TransferenciaEntrante) => void;
 }
 
-export function FilaTransferencia({ t, guardando, recargando, onRevisar }: FilaTransferenciaProps) {
-  const [abierta, setAbierta] = useState<ResultadoRevision | null>(null);
+export function FilaTransferencia({ t, recargando, onRevisarClick }: FilaTransferenciaProps) {
   const [detalles, setDetalles] = useState(false);
-  const filaRef = useRef<HTMLLIElement>(null);
-  const cerrar = () => { setAbierta(null); window.setTimeout(() => filaRef.current?.focus()); };
-  const guardar = async (nota: string) => {
-    if (!abierta) return null;
-    const e = await onRevisar(abierta, nota);
-    if (!e) cerrar();
-    return e;
-  };
-  const revisada = t.estado !== 'por_confirmar';
+  const revisable = t.estado !== 'confirmada';
   const boleta = t.referencia ? `Boleta ${t.referencia}` : 'Sin boleta';
+  const tocar = () => {
+    if (revisable) { if (!recargando) onRevisarClick(t); }
+    else setDetalles((v) => !v);
+  };
   return (
-    <li ref={filaRef} tabIndex={-1} className="rounded-tile bg-surface px-3 py-2.5 ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-primary lg:px-4 lg:py-2">
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
-        <button type="button" aria-expanded={detalles} onClick={() => setDetalles((v) => !v)}
-          className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-0.5 text-left focus-visible:outline-none lg:min-h-0 lg:flex-row lg:items-center lg:gap-3">
-          <div className="flex w-full items-center justify-between gap-2 lg:contents">
-            <span className="flex min-w-0 items-center gap-1.5 lg:min-w-[13rem] lg:flex-1">
-              <ChevronDown size={14} className={cn('shrink-0 text-muted transition-transform', detalles && 'rotate-180')} aria-hidden />
-              <span className="truncate text-sm font-semibold text-dark">{t.cliente ?? 'Sin nombre'}</span>
-              <Estado t={t} />
-            </span>
-            <span className={cn('tabular shrink-0 whitespace-nowrap text-base font-semibold lg:w-24 lg:text-right lg:text-sm', t.estado === 'no_llego' ? 'text-gold-ink' : 'text-dark')}>
-              {formatCurrency(t.monto)}
-            </span>
+    <li className="rounded-tile bg-surface px-3 py-2 ring-1 ring-line transition-colors hover:bg-light/70 lg:px-4">
+      <button type="button" disabled={revisable && recargando} aria-expanded={revisable ? undefined : detalles} onClick={tocar}
+        className="flex min-h-11 w-full items-center gap-2.5 text-left outline-none disabled:opacity-60 lg:min-h-10 lg:gap-3">
+        <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-3">
+          <div className="flex min-w-0 items-center gap-1.5 lg:min-w-[13rem] lg:flex-1">
+            <span className="truncate text-sm font-semibold text-dark">{t.cliente ?? 'Sin nombre'}</span>
+            <Estado t={t} />
           </div>
-          <span className="truncate pl-5 text-xs text-muted lg:w-52 lg:flex-none lg:pl-0">{deDondeViene(t)} · {cuando(t.creadoEn)}</span>
-          <span className="truncate pl-5 font-mono text-xs text-muted lg:w-28 lg:flex-none lg:pl-0">{boleta}</span>
-        </button>
-        {!abierta && t.estado !== 'confirmada' && !recargando && <Botones t={t} onAbrir={setAbierta} />}
-      </div>
-      {detalles && <DetalleTransferencia t={t} revisada={revisada} />}
-      {abierta && <RevisionEnLinea resultado={abierta} monto={t.monto} cuenta={t.cuenta} guardando={guardando} onGuardar={guardar} onCancelar={cerrar} />}
+          <p className="truncate text-xs text-muted lg:w-52 lg:flex-none">{deDondeViene(t)} · {cuando(t.creadoEn)}</p>
+          <p className="hidden truncate font-mono text-xs text-muted lg:block lg:w-28 lg:flex-none">{boleta}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={cn('tabular whitespace-nowrap text-sm font-semibold', t.estado === 'no_llego' ? 'text-gold-ink' : 'text-dark')}>
+            {formatCurrency(t.monto)}
+          </span>
+          {revisable ? (
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted ring-1 ring-line">
+              Revisar <ChevronRight size={13} aria-hidden />
+            </span>
+          ) : (
+            <ChevronDown size={15} className={cn('text-muted transition-transform', detalles && 'rotate-180')} aria-hidden />
+          )}
+        </div>
+      </button>
+      {!revisable && detalles && <DetalleTransferencia t={t} />}
     </li>
   );
 }

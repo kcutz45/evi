@@ -109,8 +109,8 @@ export function validarCredito(f: FormaCredito): Resultado<CreditoCliente> {
 
 // Cómo se ve el crédito en la tarjeta: «Sin fiado», «Bloqueado» o «Límite Q500.00».
 export function textoCredito(c: CreditoCliente): string {
-  if (c.bloqueado) return 'Fiado bloqueado';
-  if (c.limite <= 0) return 'Sin fiado';
+  if (c.bloqueado) return 'Crédito bloqueado';
+  if (c.limite <= 0) return 'Sin crédito';
   return `Límite ${formatCurrency(c.limite)}${c.dias > 0 ? ` · ${c.dias} días` : ''}`;
 }
 

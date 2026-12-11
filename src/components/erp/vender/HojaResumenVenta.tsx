@@ -28,7 +28,33 @@ interface HojaResumenVentaProps {
   total: number;
   puedeCobrar: boolean;
   onCobrar: () => void;
+  onVaciar?: () => void;
   onCerrar: () => void;
+}
+
+function VaciarCarrito({ onVaciar }: { onVaciar: () => void }) {
+  const [seguro, setSeguro] = useState(false);
+  if (!seguro) {
+    return (
+      <button type="button" onClick={() => setSeguro(true)}
+        className="inline-flex min-h-11 items-center rounded-tile px-3 text-xs font-medium text-muted hover:text-dark md:min-h-0">
+        Vaciar carrito
+      </button>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1.5 text-xs font-medium text-dark">
+      ¿Vaciar?
+      <button type="button" onClick={() => { onVaciar(); setSeguro(false); }}
+        className="inline-flex min-h-11 items-center rounded-tile bg-gold-soft px-3 font-medium text-gold-ink ring-1 ring-gold-dark/25 md:min-h-8">
+        Sí
+      </button>
+      <button type="button" onClick={() => setSeguro(false)}
+        className="inline-flex min-h-11 items-center rounded-tile px-3 text-muted hover:text-dark md:min-h-8">
+        No
+      </button>
+    </span>
+  );
 }
 
 function FilaChequeo({ item, marcado, onAlternar }: { item: ItemResumen; marcado: boolean; onAlternar: () => void }) {
@@ -60,7 +86,7 @@ function FilaChequeo({ item, marcado, onAlternar }: { item: ItemResumen; marcado
   );
 }
 
-export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onCerrar }: HojaResumenVentaProps) {
+export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onVaciar, onCerrar }: HojaResumenVentaProps) {
   const [marcados, setMarcados] = useState<Record<string, boolean>>({});
   const [copiado, setCopiado] = useState(false);
 
@@ -76,8 +102,8 @@ export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onCerr
   };
 
   return (
-    <Hoja amplia titulo="Resumen del pedido para el cliente"
-      subtitulo="Tocá cada línea conforme la confirmás con el cliente (no modifica el ticket)." onCerrar={onCerrar}>
+    <Hoja amplia titulo="Carrito del pedido"
+      subtitulo="Revisá cada producto con el cliente antes de cobrar (no modifica el ticket)." onCerrar={onCerrar}>
       <ul className="flex flex-col gap-2 p-0.5">
         {resumen.items.map((it) => (
           <FilaChequeo key={it.id} item={it} marcado={Boolean(marcados[it.id])} onAlternar={() => alternar(it.id)} />
@@ -91,6 +117,7 @@ export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onCerr
           <p className="tabular mt-0.5 text-xl font-semibold text-dark">Total {formatCurrency(total)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onVaciar && <VaciarCarrito onVaciar={onVaciar} />}
           <Button variant="soft" icon={copiado ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} onClick={() => void copiar()}>
             {copiado ? 'Copiado' : 'Copiar resumen'}
           </Button>

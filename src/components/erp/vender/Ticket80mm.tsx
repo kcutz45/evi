@@ -62,7 +62,7 @@ function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <>
       <div className="flex justify-between font-bold">
-        <span>Fiado (queda en su cuenta)</span>
+        <span>A crédito (queda en su cuenta)</span>
         <span className="tabular">{formatCurrency(ticket.fiado ?? 0)}</span>
       </div>
       {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (

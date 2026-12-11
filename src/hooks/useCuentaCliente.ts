@@ -78,7 +78,7 @@ export function useCuentaCliente(companyId: string, clienteId: string) {
 
   const cambiarCredito = (f: FormaCredito) => {
     const v = validarCredito(f);
-    return v.ok ? guardarCon(() => ponerCredito(companyId, clienteId, v.datos), 'No pudimos cambiar el fiado.')
+    return v.ok ? guardarCon(() => ponerCredito(companyId, clienteId, v.datos), 'No pudimos cambiar el crédito.')
       : Promise.resolve(v.error);
   };
 

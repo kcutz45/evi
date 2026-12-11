@@ -35,7 +35,7 @@ interface KardexProductoProps {
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-card bg-surface p-4 ring-1 ring-line">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
       <p className="text-lg font-semibold">{valor}</p>
     </div>
   );

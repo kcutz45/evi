@@ -87,7 +87,7 @@ function Ventanas({ v, empresa, modal, resumen, onAbrirCobro, alCerrar, onTermin
       )}
       {modal === 'resumen' && (
         <HojaResumenVenta resumen={resumen} total={ticket.total} puedeCobrar={ticket.puedeCobrar}
-          onCobrar={onAbrirCobro} onCerrar={alCerrar} />
+          onCobrar={onAbrirCobro} onVaciar={onTerminar} onCerrar={alCerrar} />
       )}
       {modal === 'cobro' && (
         <HojaCobroConFiado total={ticket.total} empresa={empresa} resumen={resumen} cliente={v.cliente} bancos={v.bancos.bancos}
@@ -104,7 +104,7 @@ function BarraBusqueda({ v, campo, viendoPromos, onAlternarPromos, onCerrarPromo
 }) {
   const { ticket } = v;
   return (
-    <div className="flex items-start gap-2">
+    <div className="relative flex items-start gap-2">
       <div className="min-w-0 flex-1">
         <BuscadorVenta ref={campo} texto={v.buscador.texto} cantidad={v.buscador.cantidad} resultado={v.buscador.resultado} buscando={v.buscador.buscando} error={v.buscador.error}
           onTexto={v.buscador.setTexto} onEnter={() => void v.alEnter()} onElegir={v.elegir} onElegirPresentacion={v.elegirPresentacion} onLimpiar={v.buscador.limpiar} />
@@ -145,17 +145,17 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
     onResumen: abrirResumen, onCliente: () => abrirCliente(false), onCobrar: abrirCobro,
   });
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col gap-3 lg:min-h-0">
       <BarraClienteVenta cliente={v.cliente} confirmado={v.clienteConfirmado}
         onBuscar={() => abrirCliente(false)} onNuevo={() => abrirCliente(true)} onLimpiar={() => v.seleccionarCliente(null)} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid flex-1 grid-cols-1 content-between gap-4 lg:flex-none lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-3">
           <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos}
             onAlternarPromos={() => setViendoPromos((x) => !x)} onCerrarPromos={() => { setViendoPromos(false); window.setTimeout(enfocar); }} />
           <TicketVenta grupos={ticket.grupos} combos={ticket.combos} onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar}
             onQuitarTodas={ticket.quitarPiezas} onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} />
         </div>
-        <div className="sticky bottom-0 z-10 lg:bottom-auto lg:top-6">
+        <div className="sticky bottom-0 z-10 pb-1 lg:bottom-auto lg:top-6 lg:pb-0">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar} hayLineas={ticket.piezas > 0}
             onCobrar={abrirCobro} onAbrirResumen={abrirResumen} onVaciar={() => { v.terminarVenta(); enfocar(); }} />
         </div>

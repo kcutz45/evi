@@ -58,9 +58,9 @@ export function separarCola(cola: TransferenciaEntrante[]): ColaSeparada {
   };
 }
 
-// «Venta V-000024», «Ventas V-000022, V-000023» o «Abono a lo fiado».
+// «Venta V-000024», «Ventas V-000022, V-000023» o «Abono a su cuenta».
 export function deDondeViene(t: TransferenciaEntrante): string {
-  if (t.esAbono) return 'Abono a lo fiado';
+  if (t.esAbono) return 'Abono a su cuenta';
   if (t.ventas.length === 0) return 'Venta';
   return `${t.ventas.length === 1 ? 'Venta' : 'Ventas'} ${t.ventas.join(', ')}`;
 }

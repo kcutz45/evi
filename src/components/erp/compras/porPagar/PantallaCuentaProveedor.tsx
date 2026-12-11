@@ -95,7 +95,7 @@ export function PantallaCuentaProveedor(p: PantallaCuentaProveedorProps) {
   ];
 
   return (
-    <div className="flex flex-col gap-5 print:bg-white print:text-black">
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5 print:bg-white print:text-black">
       <div className="print:hidden">
         <CabeceraPantalla volver={{ href: RUTA_POR_PAGAR, texto: 'Por pagar' }} Icon={Truck} titulo={prov.nombre}
           frase={fraseProveedor(p.estado)} detalle={prov.archivado ? 'archivado' : undefined} numeros={numeros}

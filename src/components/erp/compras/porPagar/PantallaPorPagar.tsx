@@ -61,7 +61,7 @@ export function PantallaPorPagar({
   }
   const hoy = hoyGT();
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={HandCoins} titulo="Por pagar"
         frase="A quién le debés y cuándo vence cada factura." numeros={numerosCabecera(totales)} />
       {isLoading && deudas.length === 0 && <EsqueletoLista />}
