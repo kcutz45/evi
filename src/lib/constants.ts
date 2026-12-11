@@ -138,6 +138,9 @@ export const ESPERA_BUSQUEDA_VENTA_MS = 250;
 export const MAX_CANTIDAD_SUFIJO = 99;
 // Centavos en un quetzal: los totales se suman en centavos enteros para no arrastrar decimales.
 export const CENTAVOS = 100;
+
+// Ancho total (en unidades del viewBox) de las barras de porcentaje en SVG.
+export const ANCHO_BARRA_PORCENTAJE = 100;
 // Personal de tienda (37_personal_pin.sql): entra con su teléfono y un PIN de 6 dígitos, sin correo.
 export const DIGITOS_PIN = 6;
 // Su cuenta usa un correo inventado que nunca recibe nada (.invalid está reservado: no existe en internet).
@@ -151,3 +154,6 @@ export const MAX_LARGO_NOMBRE_CLIENTE = 120;
 export const MAX_LARGO_TELEFONO_CLIENTE = 30;
 export const MAX_LARGO_DIRECCION_CLIENTE = 200;
 export const MAX_LIMITE_CREDITO = 9999999;
+
+// Cuentas por pagar (39_cuentas_por_pagar.sql): motivo mínimo para anular un pago (la base pide 5 letras).
+export const MOTIVO_MINIMO_ANULAR_PAGO = 5;

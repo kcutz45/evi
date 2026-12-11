@@ -34,7 +34,7 @@ Fase 5, punto 11 de `docs/ERP_PROGRESO.md`. Diseño del 7 de diciembre de 2026, 
 
 ## 3. Propuesta
 
-### Entrega A — base (`39_cuentas_por_pagar.sql`; la confirmación de transferencias pasa a ser el 40)
+### Entrega A — base (`39_cuentas_por_pagar.sql`; la confirmación de transferencias pasa a ser el 41; el 40 fija el orden del estado de cuenta)
 
 - **`pay_supplier(p_company, p_key, p_payload)`**: envoltorio de `register_payment`, igual que el abono de clientes:
   - Recibe proveedor, monto, cuenta, método, boleta y, si se quiere, las facturas.

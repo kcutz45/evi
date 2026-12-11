@@ -13,12 +13,12 @@
  * USADO EN:   components/erp/compras/ListaCompras.tsx
  * ---------------------------------------------------------------
  */
-import { CalendarClock, ChevronRight, FileText, Landmark, PackageCheck, Truck, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, FileText, HandCoins, Landmark, PackageCheck, Truck, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { ResumenRecepciones } from '@/lib/resumenRecepciones';
-import { RUTA_CUENTAS_DINERO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_PEDIDOS, RUTA_PROVEEDORES, RUTA_RECIBIR } from '@/lib/routes';
+import { RUTA_CUENTAS_DINERO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PROVEEDORES, RUTA_RECIBIR } from '@/lib/routes';
 
 interface PanelComprasProps {
   r: ResumenRecepciones;
@@ -81,6 +81,7 @@ export function PanelCompras({ r, proveedores, puedeRecibir, puedeFacturar }: Pa
       </div>
       <nav aria-label="Más de compras" className="flex flex-col gap-1 rounded-card bg-surface p-2 ring-1 ring-line">
         <Acceso href={RUTA_PEDIDOS} Icon={CalendarClock} titulo="Pedidos" ayuda="Qué día pedirle a cada proveedor" />
+        <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="A quién le debés y cuándo vence" />
         <Acceso href={RUTA_FACTURAS} Icon={FileText} titulo="Compras registradas" ayuda="Lo que debés, pagos y papeles" />
         <Acceso href={RUTA_PROVEEDORES} Icon={Truck} titulo="Proveedores" ayuda={`${proveedores} activo${proveedores === 1 ? '' : 's'}`} />
         {puedeFacturar && <Acceso href={RUTA_CUENTAS_DINERO} Icon={Landmark} titulo="Cuentas de dinero" ayuda="Cajón y bancos para pagar" />}

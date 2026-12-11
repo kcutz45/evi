@@ -406,3 +406,130 @@ Revisá y arreglá si hace falta (solo diseño):
   - ventas y abonos de prueba que hiciste (número y monto);
   - «Pendientes para Claude»;
   - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
+
+---
+
+# Quinta ronda — pantallas de cuentas por pagar (Entrega B)
+
+Fecha: 8-dic-2026. Claude revisó la cuarta ronda: **quedó bien** y ya está en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10). Claude corrigió dos detalles encima (la referencia
+del pago en el ticket fiado y «Paga todo» a 44 px): **no los deshagas**.
+
+Ahora trabajamos **en paralelo**. Leé primero `docs/ERP_CUENTAS_POR_PAGAR.md` (§3 «Entrega B» y §5).
+
+- **Vos:** las pantallas para **ver** lo que se debe: la lista «Por pagar», la cuenta de un proveedor, anular
+  un pago e imprimir.
+- **Claude:** la hoja **«Pagar a …»** (pasos, permiso del Dueño), `hooks/usePagarProveedor.ts` y cambiar
+  `HojaPago` y el pago de contado a `pay_supplier`.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **El contrato ya existe y no lo cambies.** Si te falta algo, anotalo en «Pendientes para Claude»:
+  - `src/types/porPagar.ts`: tipos;
+  - `src/lib/porPagar.ts`: totales, vencido y reparto;
+  - `src/services/erp/porPagarService.ts`: RPC del SQL 39, ya corrido en Supabase;
+  - `src/hooks/usePorPagar.ts`: lista y totales;
+  - `src/hooks/useCuentaProveedor.ts`: cuenta del proveedor y `anular(pagoId, motivo)`;
+  - `src/lib/routes.ts`: `RUTA_POR_PAGAR` y `rutaCuentaProveedor(id)`.
+- **No toques** estos archivos, que son de Claude en esta ronda:
+  - `components/erp/compras/porPagar/HojaPagarProveedor.tsx`;
+  - `components/erp/compras/HojaPago.tsx` y `CamposPago.tsx`;
+  - `hooks/useFacturas.ts` y `hooks/useCompra.ts`;
+  - nada de `supabase/` ni de `src/services/`.
+- **Podés crear** archivos en `src/app/(erp)/compras/por-pagar/` y `src/components/erp/compras/porPagar/`
+  (menos `HojaPagarProveedor.tsx`).
+  - Si necesitás una función pura nueva (por ejemplo, el texto «vence en 3 días»), creá
+    `src/lib/porPagarTextos.ts`.
+- **Para pagar, solo montá** `<HojaPagarProveedor companyId proveedorId nombre onCerrar onPagado />`. Ya
+  existe como esqueleto con esas props; Claude la completa. En `onPagado` llamá a `recargar()`.
+- **Permisos:** la base solo deja ver esto al Dueño y a quien tenga `pago.registrar`. Si no, los dos hooks
+  traen `sinPermiso: true` y el `error` ya viene con el texto para el usuario. Mostralo con `EstadoErp`,
+  **sin** «Reintentar».
+- **Anular un pago lo hace solo el Dueño**: mostrá «Anular» solo si `esDueno` (de `useEmpresaActual`). La
+  base lo exige igual.
+- **Datos de prueba: ninguno.** No pagues ni anules nada. Las pantallas se prueban con lo que ya hay:
+  - Distribuidora Prueba: Q2,200, vence el 11-dic;
+  - Señorial: Q10,299.97;
+  - en Distribuidora Prueba ya hay un pago de Q1 anulado.
+- Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función, voseo y `Q1,250.00`, como siempre.
+
+## 22. `/compras/por-pagar` — «A quién le debo» (ALTO)
+
+- **Página:** `src/app/(erp)/compras/por-pagar/page.tsx` con `usePorPagar(activa.id)`.
+- **Cabecera** con `CabeceraPantalla`:
+  - el título «Por pagar» y `volver` a Compras;
+  - tres números (`totales`): «Debés Q…», «Vencido Q…» (dorado si es mayor que 0) y «Vence esta semana Q…».
+- **Lista:** la base ya manda primero a los que tienen algo vencido; no la reordenes. Por proveedor:
+  - nombre y NIT («CF» o «Sin NIT» si no hay);
+  - cuánto se le debe (grande);
+  - lo vencido, en dorado, solo si es mayor que 0;
+  - cuántos documentos y cuándo vence el primero («Vence el 11 dic» o «Venció hace 3 días»; fechas en hora de
+    Guatemala, mirá `lib/dates.ts`);
+  - el botón **Pagar** (abre `HojaPagarProveedor`); tocar la fila lleva a `rutaCuentaProveedor(id)`.
+- **Celular:** tarjetas. **PC (≥ 1024):** tabla ancha con columnas Proveedor · Debe · Vencido · Vence ·
+  Antigüedad · acciones.
+  - **Antigüedad:** una barrita SVG con al día / 1–30 / 31–60 / más de 60 (`alDia`, `vencido1a30`…), con
+    colores de `tokens.ts`. Sin `style`: anchos con SVG, como dice AGENTS.md.
+- **Estados:**
+  - cargando: `EsqueletoLista`;
+  - vacío: «No le debés nada a ningún proveedor.»;
+  - error: con «Reintentar», salvo `SIN_PERMISO`, como dicen las reglas.
+- **Teclado en PC:** ↑ ↓ entre filas (`useFocoConFlechas`), Enter abre la cuenta y P paga la fila con el foco.
+
+## 23. Entrada en Compras (MEDIO)
+
+- En `components/erp/compras/inicio/PanelCompras.tsx`, un `Acceso` nuevo **«Por pagar»**, con la ayuda «A
+  quién le debés y cuándo vence», al lado de «Compras registradas». Ícono de `lucide-react` (por ejemplo,
+  `HandCoins` o `CalendarClock`).
+- En `ListaProveedores.tsx`, por proveedor, un enlace «Ver cuenta» a `rutaCuentaProveedor(id)`. Si eso pide
+  cambiar `HojaProveedor`, no lo toques y anotalo.
+
+## 24. Cuenta del proveedor — `/compras/por-pagar/[id]` (ALTO)
+
+- **Página** con `useCuentaProveedor(activa.id, id)`. Tomá como modelo `app/(erp)/clientes/[id]/page.tsx` y
+  `PantallaCuentaCliente.tsx`.
+- **Cabecera:**
+  - el nombre del proveedor, `volver` a Por pagar;
+  - los números «Debe Q…» y «Vencido Q…» (`totalVencido(pendientes, hoy)`);
+  - las acciones **Pagar** (abre `HojaPagarProveedor`) e **Imprimir** (`window.print()`).
+- **«Lo que le debés»:** las facturas con saldo, en el orden que vienen. Por cada una:
+  - serie y número (o «Sin número»), fecha, vence (dorado si venció);
+  - total, pagado y pendiente.
+- **«Pagos»:** fecha, monto, forma y cuenta, la referencia si hay, y a qué facturas fue (`documentos`).
+  - Los anulados, tachados y con el motivo.
+  - **Anular** solo si `esDueno`, `estado !== 'anulado'` y `turnoAbierto`.
+  - Si el turno ya cerró, en vez del botón, el texto «Salió de un turno ya cerrado: no se puede anular».
+- **Imprimir:** que en papel salga limpio el estado de cuenta (proveedor, fecha de hoy, las dos listas y el
+  total), sin barra ni botones (`print:hidden`). Mirá cómo lo hace `/reportes-erp`.
+- **Estados:** cargando, error con «Reintentar» (salvo `SIN_PERMISO`) y vacío. Vacío en cada lista: «No le
+  debés nada.» y «Todavía no hay pagos.».
+
+## 25. Hoja «Anular pago» (MEDIO)
+
+- `components/erp/compras/porPagar/HojaAnularPago.tsx`: muestra el pago (monto grande, fecha y facturas) y
+  pide el **motivo**.
+  - Mínimo `MOTIVO_MINIMO_ANULAR_PAGO` letras: el botón queda apagado hasta llegar.
+- Confirmación en la misma hoja: «Esto devuelve Q… a lo que le debés a {proveedor}. No se puede deshacer.»
+- Llama a `anular(pagoId, motivo)`.
+  - Si devuelve un texto, mostralo como error **sin borrar el motivo**.
+  - Si devuelve `null`, cerrá la hoja.
+- **No la pruebes anulando**: abrila, escribí, cancelá.
+
+## 26. Revisión en pantalla (obligatorio)
+
+- Tamaños: 375, 768, 1024 y 1600 px, en claro y en oscuro.
+  - Sin scroll horizontal: `document.documentElement.scrollWidth <= window.innerWidth`.
+  - Botones de 44 px en celular y textos de 12 px o más.
+- Capturas en `docs/capturas/ronda5/`:
+  - lista y cuenta a 375 y 1280 px;
+  - la hoja de anular a 375 px;
+  - la vista de imprimir (`print` emulado o vista previa).
+
+## 27. Informe (obligatorio)
+
+- `npm run lint` y `npx tsc --noEmit` en verde.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«11. Cuentas por pagar — quinta ronda»**:
+  - por punto: archivos, qué hiciste y cómo lo probaste;
+  - «Pendientes para Claude»;
+  - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
+- No hagas commit. Avisale al dueño para que Claude lo revise.

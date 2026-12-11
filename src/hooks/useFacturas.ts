@@ -13,7 +13,7 @@
  *            registrar, para avisar qué papeles faltan.
  *
  * DEPENDE DE: services/erp/facturaService.ts, services/erp/pagoService.ts,
- *             services/erp/compraService.ts, lib/pagos.ts,
+ *             services/erp/compraService.ts, services/erp/porPagarService.ts, lib/pagos.ts,
  *             lib/facturas.ts, hooks/useAsyncData.ts, hooks/useEnvio.ts
  * USADO EN:   app/(erp)/compras/facturas/page.tsx
  * ---------------------------------------------------------------
@@ -21,10 +21,11 @@
 'use client';
 
 import { sinFactura } from '@/lib/facturas';
-import { aPayloadPago } from '@/lib/pagos';
+import { aPagoFactura } from '@/lib/pagos';
 import { anularEntrega, listarProveedores, listarRecepciones } from '@/services/erp/compraService';
 import { anularCompra, completarDocumento, listarAnuladas, listarFacturas } from '@/services/erp/facturaService';
-import { listarCuentas, registrarPago } from '@/services/erp/pagoService';
+import { listarCuentas } from '@/services/erp/pagoService';
+import { pagarProveedor } from '@/services/erp/porPagarService';
 import type { Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
 import { useAsyncData } from './useAsyncData';
@@ -55,7 +56,7 @@ export function useFacturas(companyId: string | null) {
   // true = quedó; la lista se vuelve a cargar.
   const pagar = async (f: Factura, monto: number, pago: DatosPago) => {
     if (!companyId) return false;
-    const ok = await envio.enviar((clave) => registrarPago(companyId, clave, aPayloadPago(f.proveedorId, f.id, monto, pago)));
+    const ok = await envio.enviar((clave) => pagarProveedor(companyId, clave, aPagoFactura(f.proveedorId, f.id, monto, pago)));
     if (ok) carga.recargar();
     return ok;
   };

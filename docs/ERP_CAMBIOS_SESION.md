@@ -362,3 +362,54 @@ Rama de trabajo: `erp/punto-venta` (sin commit ni cambios en `supabase/`, `src/a
 
 - El HTML impreso dentro de `.zona-impresion .pagina-ticket-80` en vista previa física o PDF: en `"Fiado listo"` de `V-000025` se confirmó que `.zona-impresion` y `.pagina-ticket-80` (`31` nodos hijos bajo `body`) estaban montadas en el DOM, pero el navegador automatizado devolvió cadenas vacías para nodos `@media print` ocultos y no se abrió el diálogo de impresión del sistema.
 - El estado vacío `"Nadie debe ahora."` en `HojaElegirAbono` (había clientes con saldo pendiente), el comportamiento de `HojaVenderCombo` / `BandejaCombo` en modo oscuro con caja abierta y la opción `Sistema` del selector de tema ante un cambio automático del sistema operativo.
+
+---
+
+## 11. Cuentas por pagar — quinta ronda
+
+Rama de trabajo: `erp/punto-venta` (trabajo en paralelo con Claude; sin tocar `supabase/`, `services/`, `hooks/`, `types/porPagar.ts`, `lib/porPagar.ts`, `lib/routes.ts`, `HojaPagarProveedor.tsx`, `HojaPago.tsx`, `CamposPago.tsx` ni `HojaProveedor.tsx`; sin commit y sin crear datos de prueba).
+
+### Punto 22 — `/compras/por-pagar` («A quién le debo»)
+
+- **`src/lib/porPagarTextos.ts` (`80` líneas, cabecera obligatoria):** utilidades puras en hora de Guatemala (`nitProveedor`, `textoDocumentos`, `fechaCortaGT`, `fechaConAnioGT`, `textoVence`, `etiquetaDocumento`, `nombreFormaPagoProveedor`, `tramosAntiguedad`).
+- **`src/components/erp/compras/porPagar/BarraAntiguedad.tsx` (`45` líneas, cabecera obligatoria):** barrita SVG (`fill-mint`, `fill-gold`, `fill-gold-dark`, `fill-primary`, sin `style` inline y sin colores hex) con etiqueta accesible y resumen por tramos.
+- **`src/components/erp/compras/porPagar/ListaPorPagar.tsx` (`140` líneas, cabecera obligatoria):** conserva el orden de la base (vencidos primero). Tarjetas en celular/tablet (`< 1024 px`) con botones `Ver cuenta` y `Pagar` (`>= 44 px`); tabla ancha en PC con navegación por teclado (`ArrowUp` / `ArrowDown` vía `useFocoConFlechas`, `Enter` abre la cuenta y `P` abre `HojaPagarProveedor` para la fila enfocada).
+- **`src/components/erp/compras/porPagar/PantallaPorPagar.tsx` (`83` líneas, cabecera obligatoria) y `src/app/(erp)/compras/por-pagar/page.tsx` (`34` líneas, cabecera obligatoria):** cabecera con «Debés», «Vencido» (dorado si `> 0`) y «Vence esta semana»; estados de carga (`EsqueletoLista`), vacío («No le debés nada a ningún proveedor.»), error con «Reintentar» y `SIN_PERMISO` con `EstadoErp` sin «Reintentar»; monta `<HojaPagarProveedor />` con `recargar()` en `onPagado`.
+- **Prueba en vivo:** revisado en `375x812`, `768x1024`, `1024x768`, `1280x900` y `1600x900` en claro y oscuro (`Debés Q12,499.97`, `Vencido Q0.00`, `Vence esta semana Q2,200.00`; **Distribuidora Prueba** `Q2,200.00` vence 11 dic y **Señorial** `Q10,299.97` vence 26 dic; barra SVG `112×8 px`; `scrollWidth <= innerWidth` en todos los anchos; en `375 px` botones `44 px` y textos `>= 12 px`). Teclado en PC verificado (`ArrowDown`, `ArrowUp`, `P` abre `HojaPagarProveedor` y cancela con `Esc`, `Enter` navega a la cuenta).
+
+### Punto 23 — Entrada en Compras y enlace en Proveedores
+
+- **`src/components/erp/compras/inicio/PanelCompras.tsx` (`86` líneas):** agrega `Acceso` «Por pagar» («A quién le debés y cuándo vence», ícono `HandCoins`) junto a «Compras registradas».
+- **`src/components/erp/compras/ListaProveedores.tsx` (`122` líneas):** agrega el enlace `Ver cuenta` (`rutaCuentaProveedor(p.id)`) al pie de cada tarjeta (`min-h-11` en celular) sin tocar `HojaProveedor.tsx`.
+- **Prueba en vivo:** enlace «Por pagar» verificado en `/compras` (`1280x900`) abriendo `/compras/por-pagar`; enlace «Ver cuenta» verificado en `/compras/proveedores` (`375x812` y `1280x900`, `44 px` en celular) para Distribuidora Prueba y Señorial.
+
+### Punto 24 — Cuenta del proveedor (`/compras/por-pagar/[id]`)
+
+- **`src/components/erp/compras/porPagar/ListasCuentaProveedor.tsx` (`114` líneas, cabecera obligatoria):** «Lo que le debés» en orden original (con vencimiento dorado si venció, total, pagado y pendiente) y «Pagos» (fecha, monto, forma/cuenta, referencia, facturas aplicadas; anulados tachados con badge `Anulado` y motivo; botón `Anular` solo si `esDueno && estado !== 'anulado' && turnoAbierto`, o aviso «Salió de un turno ya cerrado: no se puede anular.» si `esDueno && !turnoAbierto`).
+- **`src/components/erp/compras/porPagar/PantallaCuentaProveedor.tsx` (`115` líneas, cabecera obligatoria) y `src/app/(erp)/compras/por-pagar/[id]/page.tsx` (`54` líneas, cabecera obligatoria):** cabecera con `Debe`, `Vencido`, `Pagar` (`HojaPagarProveedor`) e `Imprimir` (`window.print()`); encabezado y total de solo impresión (`print:block` / `print:flex`) y `print:hidden` en barra lateral, cabecera de pantalla y botones `Anular`.
+- **Prueba en vivo:** verificado en **Distribuidora Prueba** (`Q2,200.00`, factura `R-000011`, `10` pagos incluyendo `Q1.00` anulado tachado con motivo y `6` pagos activos con `Anular`) y **Señorial** (`Q10,299.97`, factura `5525`, «Todavía no hay pagos.») en `375`, `768`, `1024`, `1280` y `1600 px` en claro y oscuro; botones `Pagar` (`44 px`), `Imprimir` (`44 px`) y enlace `Por pagar` (`44 px`) en `375 px`; `Pagar` abre `HojaPagarProveedor` y cancela con `Esc` sin guardar.
+
+### Punto 25 — Hoja «Anular pago»
+
+- **`src/components/erp/compras/porPagar/HojaAnularPago.tsx` (`98` líneas, cabecera obligatoria):** muestra monto grande, fecha, forma/cuenta y facturas; aviso de confirmación («Esto devuelve Q… a lo que le debés a {proveedor}. No se puede deshacer.»); campo motivo con mínimo `MOTIVO_MINIMO_ANULAR_PAGO` (`5`) letras que deshabilita `Confirmar anulación` hasta llegar y conserva el motivo ante errores del servidor.
+- **Prueba en vivo (`375x812`):** abierta sobre el pago `Transferencia · Q2,200.00` de Distribuidora Prueba; `"abc"` (`3/5`) deja el botón deshabilitado; `"Prueba motivo"` (`13/5`) lo habilita; `Cancelar` y `Confirmar anulación` miden `44 px`; cerrada con `Cancelar` sin enviar anulación.
+
+### Puntos 26 y 27 — Capturas (`docs/capturas/ronda5/`) y checks
+
+- **Capturas guardadas en `docs/capturas/ronda5/`:**
+  - `por-pagar-375.png` y `por-pagar-1280.png`
+  - `cuenta-proveedor-375.png` y `cuenta-proveedor-1280.png`
+  - `anular-pago-375.png`
+- **Checks técnicos:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (`0` errores) tras los últimos cambios. Todos los archivos tocados/creados quedaron `<= 200` líneas (el mayor nuevo/editado es `ListaPorPagar.tsx` con `140` líneas). Sin commit.
+
+### Pendientes para Claude
+
+- En `/compras/por-pagar`, al abrir `HojaPagarProveedor` con la tecla `P` y cerrarla con `Esc`, el foco del navegador vuelve al botón `Pagar` de esa fila en vez del botón con el nombre del proveedor.
+- En `/compras/proveedores`, el nombre de «Distribuidora Prueba» se trunca (`Distribuidora P...`) en PC y el placeholder del buscador se corta en `375 px` (comportamiento previo de la tarjeta, fuera del alcance de esta ronda).
+
+### No lo vi en pantalla
+
+- La vista previa de impresión / captura `cuenta-proveedor-print.png`: **no lo vi en pantalla** (`webview_browser` no soporta `page.emulateMedia({ media: 'print' })` ni se abrió el diálogo nativo de impresión del sistema; por inspección del DOM vivo sí quedaron verificadas las clases `print:hidden` en barra lateral, cabecera de pantalla y botones `Anular`, así como `print:block` / `print:flex` en el encabezado y pie de impresión).
+- El mensaje «Salió de un turno ya cerrado: no se puede anular.» (en los datos de prueba actuales los pagos confirmados mostraban el botón `Anular` activo y Señorial no tenía pagos): **no lo vi en pantalla**.
+- Los estados vacíos («No le debés nada a ningún proveedor.» ni «No le debés nada.» en una cuenta existente) y la pantalla de `SIN_PERMISO` / error de red con un usuario sin permiso `pago.registrar`: **no lo vi en pantalla**.
+- Envío real de pagos o anulaciones contra Supabase (prohibido crear datos de prueba en esta ronda): **no lo vi en pantalla**.

@@ -58,6 +58,8 @@ export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_
 export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
+export const RUTA_POR_PAGAR = '/compras/por-pagar';
+export const rutaCuentaProveedor = (id: string) => `${RUTA_POR_PAGAR}/${id}`;
 export const RUTA_CLIENTES = '/clientes';
 export const RUTA_PENDIENTES = '/pendientes';
 export const rutaCliente = (id: string) => `/clientes/${id}`;

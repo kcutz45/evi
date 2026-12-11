@@ -3,14 +3,15 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Con qué se paga al proveedor: de qué cuenta sale (Cajón o
  *            banco), el método que permite esa cuenta y la referencia de
- *            la boleta o el cheque (opcional).
+ *            la boleta o el cheque (obligatoria si sale de un banco:
+ *            pay_supplier la pide).
  *
  * POR QUÉ EXISTE: Lo usan la compra de contado y el pago posterior desde
  *            Facturas. Si solo está el Cajón, se ve solo «Efectivo, del
  *            Cajón»: nada que elegir.
  *
  * USADO EN:   components/erp/compras/compra/RegistrarCompra.tsx,
- *             components/erp/compras/HojaPago.tsx
+ *             components/erp/compras/HojaPago.tsx, porPagar/PasosPagoProveedor.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -54,7 +55,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
           opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
       )}
       {pago.metodo !== 'efectivo' && (
-        <Input label="Número de boleta o cheque (opcional)" value={pago.referencia} onChange={(e) => onCambiar({ referencia: e.target.value })} autoComplete="off" />
+        <Input label="Número de boleta o cheque" value={pago.referencia} onChange={(e) => onCambiar({ referencia: e.target.value })} autoComplete="off" />
       )}
     </div>
   );
