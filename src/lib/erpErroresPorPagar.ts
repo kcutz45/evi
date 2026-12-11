@@ -19,5 +19,9 @@ export const MENSAJES_POR_PAGAR: Record<string, string> = {
   REPARTO_INVALIDO: 'Revisá las facturas elegidas: alguna ya no tiene saldo o el monto pasa de lo que debe.',
   REPARTO_NO_CUADRA: 'Lo repartido en las facturas no da el total del pago. Revisalo.',
   PAGO_YA_ANULADO: 'Ese pago ya estaba anulado.',
+  // Confirmación de transferencias (41).
+  YA_CONFIRMADA: 'Esa transferencia ya se dio por recibida. Volvé a cargar la lista.',
+  NOTA_LARGA: 'La nota es muy larga: dejala en 300 letras o menos.',
+  ESTADO_INVALIDO: 'Elegí si llegó o no llegó.',
   CLAVE_REQUERIDA: 'No se pudo identificar este intento. Cerrá la ventana y volvé a probar.',
 };

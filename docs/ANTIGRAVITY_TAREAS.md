@@ -533,3 +533,187 @@ Ahora trabajamos **en paralelo**. Leé primero `docs/ERP_CUENTAS_POR_PAGAR.md` (
   - «Pendientes para Claude»;
   - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
 - No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Sexta ronda — celular sin espacios perdidos, ventas ordenadas y pruebas de estrés
+
+Fecha: 11-dic-2026. Claude revisó la quinta ronda: **quedó bien** y está en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10) (commits `83b50cb` y `6187477`). No deshagas lo que
+Claude cambió encima (fechas con `lib/dates.ts`, «Cobrar abono» según permiso, aviso al cerrar la hoja de pago).
+
+El dueño revisó la app en el celular y dijo dos cosas:
+1. **Las pantallas están muy pegadas y desaprovechan espacio:** hay tarjetas enormes con poco adentro, botones
+   que se apilan en tres filas y márgenes dobles.
+2. **Las filas de ventas («tickets») se desordenan:** en celular el número se parte («V-» / «000024»), el
+   cliente queda una palabra por renglón y la hora se monta sobre el monto. En PC, a dos columnas, los
+   montos y botones no quedan alineados entre filas (la anulada no tiene «Anular» y todo se corre).
+
+La meta de esta ronda: **la misma información, más compacta y siempre en el mismo orden**, para que quien
+entre por primera vez entienda de un vistazo. Después, **probar cada pantalla a la fuerza** en
+celular, tablet, PC y pantalla grande.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **Solo diseño.** Podés tocar `src/components/` y `src/app/(erp)/` (solo el JSX y las clases). Si para
+  ordenar algo necesitás una función pura nueva, creala en `src/lib/` en un archivo **nuevo**.
+- **No toques** (Claude está trabajando ahí):
+  - `supabase/`, `src/services/`, `src/hooks/` y `src/app/api/`;
+  - la Entrega 1B (confirmación de transferencias): `components/erp/caja/turno/PanelCuentasCaja.tsx`,
+    `components/erp/caja/` (cuentas y movimientos) y la carpeta nueva `components/erp/caja/transferencias/` si aparece;
+  - los cambios sin commit de las ideas de Alegra: `FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`,
+    `caja/turno/HojaDetalleVenta.tsx`, `precios/FichaProducto.tsx`, `productos/AsistenteProducto.tsx`,
+    `BarraAccionesPaso.tsx`, `app/(erp)/productos/nuevo/page.tsx`. Si alguno se ve mal, anotalo y no lo
+    arregles.
+- **No cambies textos, permisos ni lo que hace un botón.** Solo dónde y cómo se ve.
+- **No crees datos.** No vendas, no pagues, no anules. Para probar con datos largos, mirá el punto 34.
+- Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función, sin `style`, sin hex, voseo,
+  `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## Reglas de diseño para toda la ronda
+
+Aplicalas igual en todas las pantallas; así se ve como una sola app.
+
+| Tema | Celular (< 768) | Tablet (768–1023) | PC (≥ 1024) | Grande (≥ 1536) |
+|---|---|---|---|---|
+| Margen de la página | 12 px (`px-3`) | 20 px | 24–32 px | contenido con ancho máximo (`max-w-screen-2xl mx-auto`), no estirado de punta a punta |
+| Tarjeta dentro de tarjeta | **no**: una sola capa de borde | igual | igual | igual |
+| Relleno de tarjeta | 12–16 px | 16 px | 16–20 px | 20 px |
+| Separación entre bloques | 12 px (`gap-3`) | 16 px | 16–24 px | 24 px |
+| Números de cabecera (KPI) | **2 por fila** (`grid-cols-2`); el tercero ocupa las dos | 3 en fila | 3–4 en fila | igual |
+| Botones de acción de la cabecera | 1 principal + los demás en fila con scroll horizontal o en un menú «Más» | en fila | en fila | en fila |
+| Pestañas | una sola fila con scroll horizontal (nunca 3 renglones) | una fila | una fila | una fila |
+| Listas | una fila por elemento con columnas fijas (punto 30) | 1 columna | 1 o 2 columnas **con columnas alineadas** | 2–3 columnas |
+
+- Botones y enlaces: **44 px de alto en celular** (`min-h-11`), pueden bajar a 36–40 px en PC.
+- Texto: nada menor a 12 px. Montos con `tabular` y alineados a la derecha.
+- Lo que no cabe se **corta con `truncate`** y se ve completo en el detalle, nunca se parte una palabra en
+  dos renglones. Números de documento, horas y montos con `whitespace-nowrap`.
+
+## 28. Cabecera de cada pantalla más compacta (ALTO)
+
+- **Archivo:** `src/components/erp/CabeceraPantalla.tsx` (y quien la use, si hace falta).
+- En celular hoy la cabecera de /caja ocupa casi toda la pantalla: título, «Ir a vender», tres números
+  apilados y una línea divisoria.
+- **Hacé:**
+  - números en `grid-cols-2` en celular (el tercero a lo ancho), más bajos (relleno 12 px, número `text-lg`);
+  - la acción principal a la derecha del título cuando quepa (≥ 400 px); si no, debajo y **a lo ancho**;
+  - quitá el borde doble: la cabecera no va dentro de otra tarjeta con márgenes extra.
+- **Listo cuando** en /caja a 375 px se ven el título, los números y las pestañas sin hacer scroll.
+
+## 29. Pestañas y barras de botones en una sola fila (ALTO)
+
+- **Archivos:** `caja/turno/BarraPestanasCaja.tsx`, la barra de «Cobrar abono · Gestión de efectivo · Cerrar
+  caja» (`caja/turno/ContenidoTurno.tsx`, solo las clases) y la barra de /productos (Editar, Categorías,
+  Etiquetas, Combos, Nuevo producto).
+- Hoy en celular las pestañas de Caja ocupan 3 renglones y los botones de Productos otros 3.
+- **Hacé:** una fila con scroll horizontal (`overflow-x-auto`, sin barra visible, con `snap-x`) y la pestaña
+  activa siempre a la vista (`scrollIntoView` al cambiar). En /productos, «Nuevo producto» queda como botón
+  principal y los otros cuatro van en la fila con scroll.
+- **Teclado en PC:** ← → entre pestañas, como ya lo hace `Segmentado.tsx`; no lo rompas.
+
+## 30. Filas de ventas: un solo orden en todos los tamaños (ALTO)
+
+- **Archivos:** `caja/turno/ListaVentasTurno.tsx` y `caja/turno/ListaVentasHistorial.tsx`.
+- **El orden es siempre el mismo**, de izquierda a derecha y de arriba abajo:
+
+  ```
+  Celular (una fila = dos renglones):
+  ┌───────────────────────────────────────────────┐
+  │ V-000024 · 6:38 p. m.               Q528.00   │
+  │ Cliente de prueba EVI · Efectivo   [🖨] [⊘]    │
+  └───────────────────────────────────────────────┘
+
+  PC (columnas fijas, iguales en todas las filas):
+  │ Número   │ Hora     │ Cliente · forma de pago        │   Monto │ Ticket │ Anular │
+  ```
+
+- **Celular:**
+  - renglón 1: número y hora a la izquierda (`whitespace-nowrap`), monto a la derecha;
+  - renglón 2: cliente y forma de pago (`truncate`, un renglón), y los botones a la derecha;
+  - los botones en celular son **solo ícono** de 44 × 44 px con `aria-label` («Ver ticket de V-000024»,
+    «Anular V-000024»); «Anular» dorado, como ya está.
+- **PC (≥ 1024):** usá **`grid` con columnas fijas** (por ejemplo `grid-cols-[7rem_5.5rem_1fr_7rem_auto_auto]`)
+  para que el monto y los botones caigan en la misma línea vertical en todas las filas.
+  - Si una venta está anulada o no se puede anular, **dejá el espacio vacío** del botón «Anular» (un
+    `<span>` del mismo ancho, `aria-hidden`) para que no se corra nada.
+  - La etiqueta «Anulada» va junto al número, y el número y el monto tachados, como hoy.
+- **Pantalla grande:** a dos columnas está bien, pero las dos columnas con las mismas medidas.
+- **Listo cuando** a 320, 375, 768, 1024, 1280 y 1920 px ningún número se parte, el monto nunca toca la hora
+  y los montos quedan alineados entre filas.
+
+## 31. Ticket en pantalla (HojaTicketVenta) ordenado (MEDIO)
+
+- **Archivo:** `caja/turno/HojaTicketVenta.tsx` (no toques `lib/ticketImpresion.ts`: es lo que sale en papel).
+- En la hoja, el ticket de 80 mm se ve angosto y con los renglones desordenados en celular.
+- **Hacé:** el ticket centrado con su ancho de papel; cada renglón de producto en dos líneas (nombre arriba;
+  cantidad × precio a la izquierda y total a la derecha abajo); los totales alineados a la derecha; los
+  botones «Imprimir» y «Cerrar» fijos abajo de la hoja.
+- Revisá también la vista de imprimir (Ctrl P): no debe cambiar.
+
+## 32. Pantallas con espacio perdido en celular (MEDIO)
+
+Pasá la regla de diseño de arriba por estas pantallas. Lo que vio el dueño:
+
+| Pantalla | Qué pasa hoy en celular | Qué hacer |
+|---|---|---|
+| `/panel` (`PanelInicio.tsx`) | Cada acceso es una tarjeta enorme a todo el ancho: se ven 3 y medio | Cuadrícula de **2 columnas** con tarjetas bajas (ícono + nombre + ayuda en 2 renglones con `line-clamp-2`) |
+| `/productos` (`TarjetaProducto.tsx`, `FilaProducto.tsx`) | Los precios se apilan en dos filas de pastillas; los filtros se cortan | Precios en una fila con scroll o «Desde Q10.00 · 4 precios»; filtros en una fila con scroll |
+| `/compras/por-pagar` (`ListaPorPagar.tsx`) | El tercer número queda solo en otra fila; tarjeta muy alta | Punto 28 para los números; en la tarjeta, «Ver cuenta» y «Pagar» en una fila más baja |
+| `/clientes` | El nombre se parte en dos renglones | `truncate` en el nombre |
+| `/caja` «Fondo inicial / Efectivo» | Dos cajas grandes para dos números | Una sola franja con los dos números |
+
+Recorré además **todas** las rutas de `src/app/(erp)/` (también `/inventario`, `/compras`, `/vender`,
+`/pendientes`, `/miembros`, `/reportes-erp`) y aplicá lo mismo donde veas el mismo problema. Anotá cada
+pantalla que cambiaste.
+
+## 33. Pantalla grande (MEDIO)
+
+- A 1920 y 2560 px las tarjetas se estiran de punta a punta y las filas quedan con huecos enormes entre el
+  nombre y el monto.
+- **Hacé:** ancho máximo del contenido en `MarcoErp.tsx` (por ejemplo `max-w-screen-2xl`) y listas a 2–3
+  columnas solo donde tenga sentido (ventas, productos). Tablas, no: que no pasen de un ancho cómodo.
+
+## 34. Pruebas de estrés en pantalla (obligatorio)
+
+No basta con verlo bonito con los datos de prueba. Probá **cada pantalla de `src/app/(erp)/`** así:
+
+1. **Tamaños** (DevTools → dispositivo):
+
+   | Tipo | Anchos |
+   |---|---|
+   | Celular chico / normal / grande | 320, 360, 375, 414 |
+   | Celular acostado | 812 × 375 |
+   | Tablet | 768, 820, 1024 × 768 acostada |
+   | PC | 1280, 1440 |
+   | Grande | 1920, 2560 |
+
+2. **Datos largos, sin guardar nada:** en la consola del navegador cambiá el texto en pantalla (por ejemplo
+   `document.querySelectorAll('li p')` y poné nombres de 60 letras, montos de `Q1,234,567.89` y números
+   `V-001234567`). Es solo en tu navegador; **no** cambies datos en Supabase.
+3. **Muchas filas:** duplicá en la consola una fila 50 veces (`cloneNode`) y revisá el scroll, la barra de
+   abajo y que el pie fijo no tape la última fila.
+4. **Letra grande:** zoom del navegador al 200 % en 1280 px (equivale a un celular) y letra del sistema
+   grande. Nada se monta ni se sale.
+5. **Claro y oscuro** en cada tamaño de celular y PC.
+6. **Teclado en PC:** Tab recorre todo en orden, se ve el foco, Esc cierra hojas, ← → en pestañas.
+7. **Medí en cada pantalla y tamaño** (pegalo en la consola):
+
+   ```js
+   ({ scrollX: document.documentElement.scrollWidth > innerWidth,
+      chicos: [...document.querySelectorAll('button,a')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).length,
+      letraChica: [...document.querySelectorAll('body *')].filter(e => e.childNodes[0]?.nodeType === 3 && parseFloat(getComputedStyle(e).fontSize) < 12).length })
+   ```
+
+   En celular los tres tienen que dar `false`, `0` y `0`. En PC, `chicos` puede no ser 0.
+
+## 35. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda6/`, **antes y después**, de: /caja (turno y registro), /panel, /productos,
+  /compras/por-pagar y la hoja del ticket, a 375, 768, 1280 y 1920 px.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«12. Celular compacto y pruebas de estrés — sexta ronda»**:
+  - por punto: archivos, qué hiciste y en qué tamaños lo probaste;
+  - **la tabla de estrés**: pantalla × tamaño con ✅ o lo que falló (y si lo arreglaste);
+  - «Pendientes para Claude» (lo que necesita lógica o datos);
+  - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

@@ -163,3 +163,10 @@ export const MOTIVO_MINIMO_ANULAR_PAGO = 5;
 // Buscador global del ERP (Ctrl+K): resultados por tipo en «Todos» y con un filtro elegido.
 export const RESULTADOS_POR_TIPO_BUSCADOR = 4;
 export const RESULTADOS_CON_FILTRO_BUSCADOR = 30;
+
+// Confirmación de transferencias (41_confirmacion_transferencias.sql): mismos topes que la base.
+export const MS_POR_DIA = 86_400_000;
+export const MOTIVO_MINIMO_NO_LLEGO = 5;
+export const MAX_LARGO_NOTA_TRANSFERENCIA = 300;
+// Desde cuántos días esperando se avisa en dorado que hay que revisarla.
+export const DIAS_AVISO_TRANSFERENCIA = 2;

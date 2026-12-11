@@ -18,7 +18,8 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
   proveedores, con filtros y ↑ ↓ Enter. Lógica en `lib/buscadorErp.ts`, datos en `hooks/useBuscadorErp.ts`.
   El «+» de la barra (`MenuCrearErp.tsx`) usa las mismas `ACCIONES_CREAR`; en la barra compacta y en celular
   el buscador vacío muestra «Crear» primero. `/clientes?nuevo=1` y `/compras/proveedores?nuevo=1` abren la
-  hoja de nuevo (`useAbrirNuevoDesdeUrl`). Siguiente de la §13.2: patrón de lista único y franja de KPIs.
+  hoja de nuevo (`useAbrirNuevoDesdeUrl`). Commit `6378cc2`, subido.
+  **Qué sirve de Alegra según la lógica de EVI: §8 al final de este archivo.**
 - Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`. Pedidos: `docs/ERP_PEDIDOS.md`.
   Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
 - SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en
@@ -33,6 +34,57 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 000. **11-dic (noche), otro chat: sexta ronda de Antigravity + Entrega 1B (cola manual de transferencias). SIN COMMIT.**
+>    Estos son los archivos que la nota «00» marca como «no son de este chat»: son de aquí.
+>    - **Sexta ronda para Antigravity** (puntos 28–35 de `docs/ANTIGRAVITY_TAREAS.md`): celular compacto (cabecera,
+>      pestañas en una fila, Panel a 2 columnas), filas de ventas con columnas fijas, ticket en pantalla, pantalla
+>      grande y **pruebas de estrés** (320–2560 px, datos largos desde la consola, zoom 200 %, script de medida).
+>      Le prohíbe tocar la 1B y los archivos de las ideas de Alegra. Revisar su entrega cuando avise.
+>    - **Entrega 1B, decidido con el dueño: cola manual primero** (leer Gmail solo, después).
+>      - SQL `supabase/erp/41_confirmacion_transferencias.sql` (**falta correrlo en Supabase**; revisado por
+>        `database-reviewer`, sin críticos, correcciones aplicadas): columnas `verification` (`por_confirmar` /
+>        `confirmada` / `no_llego`), `verified_by/at`, `verification_note` en `payments`; trigger que marca «por
+>        confirmar» toda transferencia o depósito que entra (venta o abono); al correrlo entran a la cola solo los de
+>        los últimos 60 días. RPC `transfer_queue` (todas las pendientes, sin tope, + revisadas de 60 días) y
+>        `verify_transfer` (llegó = final; no llegó pide motivo y se puede corregir a llegó). Revisa quien pasa
+>        `app.sees_cash` (Dueño, gerente, contador). **Ninguna de las dos mueve dinero.**
+>      - App: `types/transferencias.ts`, `types/supabaseErpTransferencias.ts`, `lib/transferencias.ts`,
+>        `services/erp/transferenciaService.ts`, `hooks/useTransferencias.ts`, `components/erp/caja/transferencias/`
+>        (Panel, Fila, RevisionEnLinea) y la pestaña **«Transferencias»** en /caja con el número de pendientes
+>        (`BarraPestanasCaja`, `PantallaCaja`, `caja/page.tsx`). Constantes al final de `constants.ts`; mensajes
+>        `YA_CONFIRMADA`, `NOTA_LARGA`, `ESTADO_INVALIDO` en `erpErroresPorPagar.ts`.
+>      - **SQL 41 corrido en Supabase (11-dic).** Probado en vivo, con permiso del dueño, en V-000011 (Q100):
+>        «No llegó» con motivo → salió de pendientes (6 → 5), aviso dorado «1 quedó como no llegó», pasó a
+>        Revisadas; después «Sí llegó» con nota → queda «Llegó», sin botones, con «revisó Kilmer Cutz, hoy 4:56 p. m.».
+>        La nota nueva reemplaza la de «no llegó» (las dos quedan en `audit_log`). En celular cabe sin scroll lateral.
+>        Quedan 5 por confirmar (V-000010, V-000015, V-000018 y dos abonos de «Cliente de prueba EVI»): las decide el dueño.
+>        Ojo: la fila plegable con flecha de `FilaTransferencia` no es de Claude (cambio de pantallas del 11-dic).
+>        Menor: tras marcar, la fila pasa a la otra lista y el foco cae en la página.
+>      - Pendiente (otra entrega): qué hacer con «no llegó» (pasarlo a deuda del cliente o anular), y leer Gmail.
+> 00. **11-dic (tarde), orden de Alegra aplicado al ERP. Seguir por aquí:**
+>    - **Ya subido** (`6378cc2`, push a `erp/punto-venta`): barra lateral con submenús, «Más» en celular, buscador
+>      global (Ctrl K) y botón «+» de crear rápido, `?nuevo=1` en Clientes y Proveedores, `docs/ALEGRA_ESTUDIO.md`.
+>    - **Hecho y SIN COMMIT** (pedir permiso antes de hacerlo):
+>      - Idea 1, franja de números: `FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`, `HojaDetalleVenta.tsx`
+>        (Total · Pagado · Todavía debe/Vuelto · Descuento) y `FichaProducto.tsx` (Hay · Precio desde · Con precio · Escalas).
+>      - Idea 2, «Guardar y crear otro» en Nuevo producto: `useFormaProducto.ts` (`BaseProducto`, `baseDe`),
+>        `useNuevoProducto.ts`, `BarraAccionesPaso.tsx` (`secundario`), `AsistenteProducto.tsx`, `productos/nuevo/page.tsx`.
+>        Probado en vivo con «PRUEBA EVI 1/2 borrar» (ya **archivados**).
+>      - Esta bitácora (§8 y esta nota).
+>    - **Pendientes, en este orden** (lista completa y por qué en §8.2):
+>      1. «Guardar y crear otro» también en **Inventario inicial** (resto de la idea 2).
+>      2. Idea 3: **crear categoría desde el selector** de Nuevo producto (solo quien edita categorías).
+>      3. Idea 4: atajos en la ficha del producto: «Vender este», «Pedir este», «Ajustar».
+>      4. Idea 5: Inicio en dos etapas (pasos de arranque → tablero; dinero solo para Dueño/gerente/contador).
+>      5. Ideas 6–12: ventas en espera en Vender, devoluciones (SQL), notas de crédito de proveedores,
+>         recordatorio de cobro por WhatsApp, reportes por tema con ganancia, hoja de atajos, Configuración en tarjetas.
+>    - Notas: «Hay» sale dos veces en la ficha para quien ve costos (franja y «Costo y existencia»); se dejó así porque
+>      el mostrador no ve la segunda. La factura de compra no tiene pantalla de detalle (la tarjeta ya dice «Debés»).
+>      Los pendientes de antes (puntos 0–6 de abajo) siguen vigentes.
+>    - **Ojo, cambios que NO son de este chat** (aparecieron en el árbol el 11-dic, de otro chat o de Antigravity):
+>      `docs/ANTIGRAVITY_TAREAS.md`, `src/lib/constants.ts`, `src/lib/erpErroresPorPagar.ts`, `docs/capturas/ronda6/`,
+>      `src/lib/transferencias.ts`, `src/types/transferencias.ts`, `supabase/erp/41_confirmacion_transferencias.sql`.
+>      Revisarlos aparte; no mezclarlos en el commit de las ideas 1 y 2.
 > 0. **11-dic: quinta ronda revisada en código (Sonnet: sin críticos) y corregida por Claude**: fechas
 >    `fechaConAnio`/`fechaCorta` movidas a `lib/dates.ts`, `ANCHO_BARRA_PORCENTAJE` en constants, foco visible en la
 >    tabla de PC, sin enlace doble en la tarjeta, `textoCredito` reutilizado, «Vence hoy» en el paso 3 de la hoja
@@ -401,3 +453,66 @@ Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y prueb
      - `decide_approval` no deja que el Dueño de empresa apruebe lo que él mismo pidió (solo el dueño general): si el Dueño vende al fiado de más, conviene que suba el límite.
      - Devoluciones sobre ventas fiadas (cuando existan) deben bajar `amount_paid` o `total`; si no, la deuda por ventas y `customer_balance` se separan.
      - Cuentas por pagar a proveedores.
+
+## 8. Qué sirve de Alegra según la lógica de EVI (11-dic-2026)
+
+Filtro usado: lo que respeta las reglas que ya decidimos (cierre a ciegas, todo por RPC con clave de intento,
+todo cambio de dinero con motivo, permisos del Dueño en Pendientes, paso a paso, dorado y nunca rojo, EVI
+nunca envía nada solo) y sirve a una **abarrotería de Guatemala** (SAT/FEL, IVA 12 %, NIT o CF).
+Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
+
+### 8.1 Ya está en EVI (no copiar)
+
+| De Alegra | En EVI |
+|---|---|
+| Barra con submenús, buscador global, botón «+» | Hecho el 11-dic (`6378cc2`) |
+| Bodegas y transferencias | Ubicaciones tienda/bodega y traslados (TR-) |
+| Listas de precios | Listas (Público, Mayorista…) con escalas por cantidad: más que Alegra |
+| Variantes | Sabores con existencia y costo propios (falta talla y color, ya anotado en Fase 2) |
+| Pago al crear la venta, pago combinado | Cobro multi-pago (`F9`) y «Fiar a …» en la misma hoja |
+| Clientes con crédito y estado de cuenta | Fiado con límite, abonos a la venta más vieja, Pendientes si pasa el límite |
+| Turnos de caja | Abrir con conteo, cierre a ciegas, cuadre, movimientos con motivo |
+| Asiento contable automático | Libro cuadrado en pagos, compras y anulaciones |
+| Bandeja de entrada / Mis tareas | **Pendientes** ya cumple ese papel: no hacer otra bandeja |
+
+### 8.2 Sirve y encaja (hacer, en este orden)
+
+| # | Idea | Por qué encaja con EVI | Cuidado |
+|---|---|---|---|
+| 1 | ✅ **Hecho 11-dic (sin commit):** `FranjaNumeros.tsx` + `lib/cifrasDetalle.ts`. Detalle de venta en Caja: Total · Pagado · Todavía debe (o Vuelto) · Descuento; anulada sin color. Ficha del producto: Hay (dorado si está bajo el mínimo) · Precio desde · Con precio · Escalas. Falta: la factura de compra no tiene pantalla de detalle (la tarjeta ya dice «Debés») · **Franja de números en el detalle** (Total · Pagado · Debe) y estado en etiqueta | `CabeceraPantalla` ya pone números arriba; falta en el detalle de venta (Caja), factura de compra y ficha de producto | Estados con `mint`/`gold`; «Vencido» en dorado, nunca rojo. Al cajero no se le muestran totales del turno |
+| 2 | ✅ **Hecho en Nuevo producto 11-dic (sin commit):** botón en el paso Revisar; el asistente vuelve a empezar (vuelta nueva = clave de intento nueva) con tipo, unidad, categoría y la presentación de 1 del anterior, y avisa «X quedó creado». `BaseProducto`/`baseDe` en `useFormaProducto`, `secundario` en `BarraAccionesPaso`. **Probado en vivo 11-dic con permiso del dueño:** «PRUEBA EVI 1 borrar» con «Guardar y crear otro» → aviso, el siguiente arrancó con tipo, Bebidas, Botella y presentación «Botella»; «PRUEBA EVI 2 borrar» con «Crear producto» → dos productos distintos (sin choque de clave). **Los dos quedaron archivados.** Falta en Inventario inicial · **«Guardar y crear otro»** en Nuevo producto e Inventario inicial | Cargar el catálogo de una tienda son cientos de productos | El último paso sigue siendo «Revisar y guardar» |
+| 3 | **Crear categoría desde el selector** («+ Nueva categoría» sin salir del producto) | Mismo patrón que «crear proveedor» dentro de Recibir | Solo quien edita categorías |
+| 4 | **Ficha del producto con atajos**: «Vender este», «Pedir este» (abre pedido con su proveedor), «Ajustar» | Ya hay Kardex y pedidos; une las piezas | — |
+| 5 | **Inicio en dos etapas**: pasos de arranque (productos, inventario inicial, abrir caja, agregar a tu equipo) hasta la primera venta, después tablero | La empresa nueva hoy cae en tarjetas sin guía | El tablero con dinero solo para Dueño/gerente/contador (cierre a ciegas) |
+| 6 | **Ventas en espera** (pestañas «Venta 1, Venta 2» en Vender) | En la tienda hay cola: alguien olvida algo y el siguiente ya está | Cada pestaña con su propia clave de intento; no mezclar clientes ni listas |
+| 7 | **Devoluciones en ventas** (nota de crédito) | Ya está anotado que las devoluciones sobre fiado deben bajar la deuda; hoy solo existe anular toda la venta | SQL nuevo con motivo, permiso y reverso de existencia y caja del turno |
+| 8 | **Notas de crédito de proveedores** | Ya está en «Pendientes chicos» (#2); Alegra las tiene dentro de Gastos | Restarlas del IVA del reporte |
+| 9 | **Recordatorio de cobro por WhatsApp** al cliente fiado | Mismo patrón que «Mandar pedido» (`wa.me`, mensaje editable, EVI no envía solo) | Solo a quien cobra abonos (`cobraAbonos`) |
+| 10 | **Reportes en tarjetas por tema + rentabilidad por producto** (vendido − costo = ganancia) | Fase 7; ya tenemos costo promedio por variante | Ver costos solo con permiso de reportes |
+| 11 | **Hoja de atajos de teclado** («?» o Ctrl /) | Vender ya usa F6–F9 y Ctrl K; nadie los recuerda todos | — |
+| 12 | **Configuración en tarjetas** (empresa y régimen, numeraciones, métodos de pago, impresora, cuentas) | Hoy esos datos están repartidos o no existen | Solo el Dueño |
+
+### 8.3 Sirve, pero más adelante (después de Fase 7)
+
+| Idea | Cuándo / condición |
+|---|---|
+| **Registrar compra desde el XML del DTE (FEL)** del proveedor | Cuando haya FEL; ahorra escribir facturas de régimen general |
+| **Cotizaciones** para clientes mayoristas | Si el dueño lo pide; se convierten en venta con la misma lista de precios |
+| **Gastos recurrentes** (alquiler, luz, internet) | En Cuentas de dinero, siempre con motivo y confirmados a mano |
+| **Asistente con IA** | Que muestre su plan, pregunte con opciones antes de crear (como nuestros pasos) y **nunca guarde sin confirmar**; respeta permisos y cierre a ciegas |
+| **Nómina** | Como «app» aparte, con conceptos de Guatemala (IGSS, IRTRA, bonificación incentivo, aguinaldo, bono 14) |
+| **Kit que descuenta componentes** (canasta, caja surtida) | Es la «caja surtida» que ya está pendiente en Fase 2; distinto de nuestros combos de promoción |
+| Ver el asiento contable en el detalle | Solo para el contador |
+
+### 8.4 No sirve o choca con lo decidido
+
+| De Alegra | Por qué no |
+|---|---|
+| Cierre de turno que muestra «dinero esperado» al cajero | Rompe el **cierre a ciegas**; EVI lo hace mejor: el esperado lo ve solo quien cuadra |
+| POS que guarda sin internet y sincroniza después | Todo documento va por RPC con clave de intento y validación en la base; guardar sin servidor saltaría límites, permisos y existencias |
+| «Venta simple» (vender sin producto) | Rompe inventario, costo y rentabilidad; si algún día, solo con permiso y motivo |
+| Contacto que es cliente y proveedor a la vez | Nuestros clientes (fiado) y proveedores (por pagar) tienen reglas distintas; no hace falta mezclarlos |
+| Precio base + IVA = total en la venta | En Guatemala el precio al público lleva el IVA incluido; el 12 % solo se separa en compras de régimen general (ya hecho) |
+| Retenciones, centros de costo, información exógena | Son de Colombia o de empresas grandes; no para una abarrotería |
+| Prueba gratis con cuenta regresiva | No es nuestro modelo |
+

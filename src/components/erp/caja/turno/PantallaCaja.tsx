@@ -34,6 +34,7 @@ import { rutaAbonarCliente, RUTA_INICIO, RUTA_VENDER } from '@/lib/routes';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CierreCaja, ResumenCaja, TurnoCaja } from '@/lib/ventaSchemas';
 import type { Conteo } from '@/types/ventas';
+import { PanelTransferencias, type PanelTransferenciasProps } from '../transferencias/PanelTransferencias';
 import { BarraPestanasCaja, idPanelCaja, idTabCaja, type PestanaCaja } from './BarraPestanasCaja';
 import { ContenidoTurno } from './ContenidoTurno';
 import { ModalesCaja, type HojaCaja } from './ModalesCaja';
@@ -61,6 +62,8 @@ interface PantallaCajaProps {
   puedeAnular: boolean;
   puedeCobrar: boolean;
   esDueno: boolean;
+  /** null si quien entra no revisa transferencias. */
+  transferencias: PanelTransferenciasProps | null;
 }
 
 function numerosDe(turno: TurnoCaja, irALista: () => void): NumeroCabecera[] {
@@ -91,6 +94,7 @@ function CuerpoPestanas({ props, pestana, turno, verTurnos, verVentas, verArqueo
         ocupado={props.ocupado} error={props.errorAccion} onCuadrar={onCuadrar} onVerTurno={(t) => onHoja({ tipo: 'detalleTurno', turno: t })} />
     );
   }
+  if (pestana === 'transferencias' && props.transferencias) return <PanelTransferencias {...props.transferencias} />;
   if (pestana === 'cuentas' && props.verCuentas) return <PanelCuentasCaja companyId={props.companyId} />;
   return null;
 }
@@ -124,13 +128,14 @@ export function PantallaCaja(props: PantallaCajaProps) {
   const verTurnos = props.verTurnos || resumen.porCuadrar.length > 0;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Inicio' }} Icon={Wallet} titulo="Caja" detalle={caja.nombre}
         frase={turno ? `Turno activo desde ${diaDeMarcaGT(turno.abiertoEn).toLowerCase()} a las ${horaGT(turno.abiertoEn)}` : 'Caja cerrada'}
         accion={turno && <Link href={RUTA_VENDER} className={ACCION_CABECERA}><ShoppingCart size={18} aria-hidden /> Ir a vender</Link>}
         numeros={turno ? numerosDe(turno, irALista) : []} />
-      <BarraPestanasCaja activa={pestana} verTurnos={verTurnos} verCuentas={props.verCuentas} pendientes={resumen.porCuadrar.length} onElegir={setPestana} />
-      <div id={idPanelCaja(pestana)} role="tabpanel" aria-labelledby={idTabCaja(pestana)} className="flex flex-col gap-5">
+      <BarraPestanasCaja activa={pestana} verTurnos={verTurnos} verCuentas={props.verCuentas} pendientes={resumen.porCuadrar.length}
+        porConfirmar={props.transferencias ? props.transferencias.cola.porConfirmar.length : null} onElegir={setPestana} />
+      <div id={idPanelCaja(pestana)} role="tabpanel" aria-labelledby={idTabCaja(pestana)} className="flex flex-col gap-3 md:gap-4 lg:gap-5">
         <CuerpoPestanas props={props} pestana={pestana} turno={turno} verTurnos={verTurnos} verVentas={verVentas} verArqueos={verArqueos}
           listaRef={listaRef} onCuadrar={cuadrar} onHoja={abrirHoja} />
       </div>

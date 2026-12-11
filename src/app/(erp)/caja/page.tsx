@@ -3,7 +3,8 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Módulo de Caja de la empresa activa: turno actual (abrir,
  *            gestión de efectivo, cerrar a ciegas, ventas), pestaña de
- *            turnos y arqueos, y pestaña de cuentas y bancos por permiso.
+ *            turnos y arqueos, transferencias por confirmar y cuentas y
+ *            bancos, según permiso.
  *
  * POR QUÉ EXISTE: Une la empresa activa y hooks/useCaja.ts con
  *            PantallaCaja (docs/ERP_VENTAS.md, partes B y E).
@@ -19,6 +20,7 @@ import { AvisoErp } from '@/components/erp/AvisoErp';
 import { PantallaCaja } from '@/components/erp/caja/turno/PantallaCaja';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCaja } from '@/hooks/useCaja';
+import { useTransferencias } from '@/hooks/useTransferencias';
 import { totalConteo } from '@/lib/conteoCaja';
 import { editaCuentas } from '@/lib/cuentasDinero';
 import { cobraAbonos } from '@/lib/fiado';
@@ -40,6 +42,8 @@ interface CajaProps {
 
 function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, puedeCobrar, esDueno }: CajaProps) {
   const caja = useCaja(companyId);
+  // Revisa transferencias quien ve la caja (la base lo exige con app.sees_cash).
+  const tr = useTransferencias(companyId, verTurnos);
   const [aviso, setAviso] = useState<string | null>(null);
   const router = useRouter();
 
@@ -72,7 +76,9 @@ function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, puedeCob
       <PantallaCaja companyId={companyId} empresa={empresa} resumen={caja.data} isLoading={caja.isLoading} error={caja.error} onReintentar={caja.recargar}
         ocupado={caja.ocupado} errorAccion={caja.errorAccion} onLimpiarError={caja.cerrarError}
         onAbrir={abrir} onMoverEfectivo={mover} onCerrarCaja={caja.cerrar} onCuadrar={cuadrar} onAnularVenta={anular}
-        verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} puedeCobrar={puedeCobrar} esDueno={esDueno} />
+        verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} puedeCobrar={puedeCobrar} esDueno={esDueno}
+        transferencias={verTurnos ? { cola: tr.cola, isLoading: tr.isLoading, error: tr.error, guardando: tr.guardando,
+          onReintentar: tr.recargar, onRevisar: tr.revisar } : null} />
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
     </>
   );
