@@ -36,7 +36,22 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >    desde «Anular pago» con motivo → deuda de vuelta en Q2,200 y el pago tachado. El Dueño no tuvo que pedir permiso.
 >    Ojo: los pagos de antes del SQL 39 (sin turno) muestran «Anular» y la base los deja anular (`coalesce(…, true)`
 >    en `supplier_statement`); es coherente, pero anular uno de esos devuelve deuda vieja. Decidir si se bloquea.
->    Siguen 3–6.
+>    Siguen 3–6. **Punto 4 hecho:** commit `83b50cb` subido a `erp/punto-venta` (PR #10); fuera quedaron
+>    `src/app/layout.tsx` y `tailwind.config.ts`, que después se **descartaron** (11-dic, con el dueño): Inter no
+>    se veía porque la caché `.next` estaba desfasada (HTML con `__variable_4d2437`, CSS con `__variable_176161`).
+>    Arreglo: cerrar el servidor y borrar `.next` (en cmd: `rmdir /s /q .next`). Con el código original ya carga Inter.
+> 0b. **11-dic, decisiones del dueño (punto 5) resueltas:**
+>    - **V-000025 anulada** desde Caja (turno del 7-dic seguía abierto): vendido Q728 → Q718, efectivo Q108 → Q106.
+>      El **abono de Q2 no se puede anular**: no existe RPC para anular abonos de clientes (falta, si se quiere).
+>    - **«Cobrar abono» se oculta** a quien no cobra: `cobraAbonos` (`lib/fiado.ts`, `COBRAN_ABONOS` =
+>      gerente, vendedor, cajero; el Dueño siempre). Permisos extra no llegan al navegador: quien tenga
+>      `cobro.registrar` como extra cobra desde Clientes. `PantallaCaja` se dividió (nuevo `ContenidoTurno.tsx`).
+>    - **Aviso al cerrar la hoja «Pagar a …» esperando permiso** (`AvisoCerrarEsperando`: «Seguir esperando» /
+>      «Cerrar igual»). Sin probar en pantalla: el Dueño nunca espera permiso; hace falta una cuenta de cajero.
+>    - **Bloquear anular pagos viejos: descartado.** No hay columna que distinga los pagos de antes del 39 (un
+>      efectivo sin turno abierto también queda sin turno hoy) y anular solo devuelve la deuda y revierte el libro,
+>      sin descuadrar turnos; solo el Dueño, con motivo.
+>    - Siguen sin commit.
 > 1. **Revisar la quinta ronda de Antigravity** (cuentas por pagar, puntos 22–27 de `docs/ANTIGRAVITY_TAREAS.md`;
 >    informe en `docs/ERP_CAMBIOS_SESION.md` §11, capturas en `docs/capturas/ronda5/`). Archivos suyos:
 >    `src/app/(erp)/compras/por-pagar/` (lista y `[id]`), `components/erp/compras/porPagar/*` (menos

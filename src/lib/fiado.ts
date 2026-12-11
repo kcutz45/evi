@@ -13,7 +13,7 @@
  *
  * DEPENDE DE: date-fns, lib/constants.ts, lib/dates.ts, lib/formatCurrency.ts, lib/clientesVenta.ts,
  *             types/clientes.ts
- * USADO EN:   hooks/useClientes.ts, hooks/useCuentaCliente.ts,
+ * USADO EN:   hooks/useClientes.ts, hooks/useCuentaCliente.ts, app/(erp)/caja/page.tsx,
  *             components/erp/clientes/*
  * ---------------------------------------------------------------
  */
@@ -21,7 +21,7 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { limpiarNitCliente, NOMBRE_GENERICO, PATRON_NIT } from './clientesVenta';
 import {
-  CENTAVOS, MAX_DIAS_CREDITO, MAX_LARGO_DIRECCION_CLIENTE, MAX_LARGO_NOMBRE_CLIENTE, MAX_LARGO_TELEFONO_CLIENTE,
+  CENTAVOS, COBRAN_ABONOS, MAX_DIAS_CREDITO, MAX_LARGO_DIRECCION_CLIENTE, MAX_LARGO_NOMBRE_CLIENTE, MAX_LARGO_TELEFONO_CLIENTE,
   MAX_LIMITE_CREDITO,
 } from './constants';
 import { hoyGT } from './dates';
@@ -128,3 +128,8 @@ export function fechaCuenta(iso: string): string {
 export const sumarMontos = (montos: number[]): number => Math.round(montos.reduce((s, m) => s + m, 0) * CENTAVOS) / CENTAVOS;
 
 export const estaVencida = (vence: string | null, hoy: string = hoyGT()): boolean => vence !== null && vence < hoy;
+
+// Quién ve «Cobrar abono» (cobro.registrar). Los permisos extra no llegan al
+// navegador: quien lo tenga así entra por Clientes; la base valida igual.
+export const cobraAbonos = (esDueno: boolean, roles: string[]): boolean =>
+  esDueno || roles.some((r) => COBRAN_ABONOS.includes(r));

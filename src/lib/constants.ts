@@ -68,6 +68,8 @@ export const FACTURAN_COMPRAS = ['gerente'];
 // compra.anular (27_anular_compra.sql) y venta.anular (10_rpc_ventas_caja.sql).
 export const ANULAN_COMPRAS = ['gerente'];
 export const ANULAN_VENTAS = ['gerente'];
+// cobro.registrar (13_arranque.sql): cobrar abonos de clientes desde Caja.
+export const COBRAN_ABONOS = ['gerente', 'vendedor', 'cajero'];
 // compra.pedir (30_pedidos.sql): hacer y cerrar pedidos a proveedores.
 export const PIDEN_COMPRAS = ['gerente', 'bodeguero'];
 // Cuántos pedidos (los más nuevos) se cargan en la pantalla de Pedidos.

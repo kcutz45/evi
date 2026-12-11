@@ -74,6 +74,22 @@ export function EsperandoPermiso() {
   );
 }
 
+// Cerrar mientras se espera el permiso: la solicitud queda en Pendientes, pero
+// este pago no se puede retomar; al volver a pagar se pide otro permiso.
+export function AvisoCerrarEsperando({ onSeguir, onCerrar }: { onSeguir: () => void; onCerrar: () => void }) {
+  return (
+    <div role="alertdialog" aria-label="¿Cerrar sin pagar?"
+      className="flex flex-col gap-3 rounded-tile bg-gold-soft px-4 py-3.5 text-sm text-gold-ink ring-1 ring-gold-dark/20">
+      <p><span className="font-semibold">¿Cerrar sin pagar?</span> Si cerrás, este permiso ya no sirve:
+        cuando volvás a pagar vas a tener que pedírselo otra vez al Dueño.</p>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="ghost" onClick={onCerrar}>Cerrar igual</Button>
+        <Button autoFocus onClick={onSeguir}>Seguir esperando</Button>
+      </div>
+    </div>
+  );
+}
+
 export function PagoListo({ monto, nombre, onCerrar }: { monto: number; nombre: string; onCerrar: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-4 text-center">

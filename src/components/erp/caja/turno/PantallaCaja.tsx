@@ -13,13 +13,13 @@
  *
  * DEPENDE DE: CabeceraPantalla, HojaAbrirCaja, HojaMovimientoCaja,
  *             HojaCerrarCaja, TurnosPorCuadrar, PanelCuentasCaja,
- *             ResumenTurno, ListaVentasTurno
+ *             ContenidoTurno
  * USADO EN:   app/(erp)/caja/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ArrowLeftRight, Ban, HandCoins, Lock, LockOpen, Receipt, ShoppingCart, Wallet } from 'lucide-react';
+import { Ban, Receipt, ShoppingCart, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -35,12 +35,11 @@ import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CierreCaja, ResumenCaja, TurnoCaja } from '@/lib/ventaSchemas';
 import type { Conteo } from '@/types/ventas';
 import { BarraPestanasCaja, idPanelCaja, idTabCaja, type PestanaCaja } from './BarraPestanasCaja';
-import { ListaVentasTurno } from './ListaVentasTurno';
+import { ContenidoTurno } from './ContenidoTurno';
 import { ModalesCaja, type HojaCaja } from './ModalesCaja';
 import { PanelArqueosCaja } from './PanelArqueosCaja';
 import { PanelCuentasCaja } from './PanelCuentasCaja';
 import { PanelVentasCaja } from './PanelVentasCaja';
-import { ResumenTurno } from './ResumenTurno';
 
 interface PantallaCajaProps {
   companyId: string;
@@ -60,6 +59,7 @@ interface PantallaCajaProps {
   verCuentas: boolean;
   verTurnos: boolean;
   puedeAnular: boolean;
+  puedeCobrar: boolean;
   esDueno: boolean;
 }
 
@@ -71,50 +71,13 @@ function numerosDe(turno: TurnoCaja, irALista: () => void): NumeroCabecera[] {
   ];
 }
 
-function CajaCerrada({ onAbrir }: { onAbrir: () => void }) {
-  return (
-    <div className="flex flex-col items-center gap-3.5 rounded-card bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
-      <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-dark">Abrir caja para iniciar operaciones</h2>
-        <p className="mt-1 max-w-md text-sm font-normal text-muted">Registrá el efectivo inicial del turno. Al finalizar la jornada se realizará el arqueo de cierre.</p>
-      </div>
-      <Button variant="primary" size="lg" icon={<LockOpen size={17} strokeWidth={1.75} aria-hidden />} onClick={onAbrir}>Abrir caja</Button>
-    </div>
-  );
-}
-
-function ContenidoTurno({ turno, listaRef, puedeAnular, onHoja }: {
-  turno: TurnoCaja | null; listaRef: React.RefObject<HTMLElement>; puedeAnular: boolean; onHoja: (h: HojaCaja) => void;
-}) {
-  if (!turno) return <CajaCerrada onAbrir={() => onHoja({ tipo: 'abrir' })} />;
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="soft" icon={<HandCoins size={16} aria-hidden />} onClick={() => onHoja({ tipo: 'abono' })}>
-          Cobrar abono
-        </Button>
-        <Button variant="soft" icon={<ArrowLeftRight size={16} aria-hidden />} onClick={() => onHoja({ tipo: 'movimiento' })}>
-          Gestión de efectivo
-        </Button>
-        <Button variant="soft" icon={<Lock size={16} aria-hidden />} onClick={() => onHoja({ tipo: 'cerrar' })}>
-          Cerrar caja
-        </Button>
-      </div>
-      <ResumenTurno detalle={turno.detalle} />
-      <ListaVentasTurno ref={listaRef} ventas={turno.lista} puedeAnular={puedeAnular}
-        onVerTicket={(venta) => onHoja({ tipo: 'ticket', venta })}
-        onAnular={(venta) => onHoja({ tipo: 'anular', venta })} />
-    </>
-  );
-}
-
 function CuerpoPestanas({ props, pestana, turno, verTurnos, verVentas, verArqueos, listaRef, onCuadrar, onHoja }: {
   props: PantallaCajaProps; pestana: PestanaCaja; turno: TurnoCaja | null; verTurnos: boolean;
   verVentas: number; verArqueos: number; listaRef: React.RefObject<HTMLElement>;
   onCuadrar: (id: string) => Promise<boolean>; onHoja: (h: HojaCaja) => void;
 }) {
-  if (pestana === 'turno') return <ContenidoTurno turno={turno} listaRef={listaRef} puedeAnular={props.puedeAnular} onHoja={onHoja} />;
+  if (pestana === 'turno') return <ContenidoTurno turno={turno} listaRef={listaRef} puedeAnular={props.puedeAnular}
+    puedeCobrar={props.puedeCobrar} onHoja={onHoja} />;
   if (pestana === 'ventas') {
     return (
       <PanelVentasCaja companyId={props.companyId} version={verVentas} verTotales={verTurnos} turnoAbiertoId={turno?.id ?? null} puedeAnular={props.puedeAnular}

@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Hoja «Pagar a {proveedor}» en pasos: cuánto, de dónde sale,
  *            qué facturas cubre y revisar. Si pasa el límite, pide permiso
- *            al Dueño y espera en la misma hoja.
+ *            al Dueño y espera en la misma hoja; si se cierra esperando, avisa antes.
  *
  * POR QUÉ EXISTE: Entrega B de docs/ERP_CUENTAS_POR_PAGAR.md. Se abre desde
  *            /compras/por-pagar y desde la cuenta del proveedor; guardar lo
@@ -31,7 +31,7 @@ import { totalVencido } from '@/lib/porPagar';
 import type { DatosPago } from '@/types/facturas';
 import type { DocumentoPorPagar } from '@/types/porPagar';
 import { PasoCuenta, PasoFacturas, PasoMonto } from './PasosPagoProveedor';
-import { EsperandoPermiso, PagoListo, PedirPermisoPago, ResumenPago } from './RevisarPagoProveedor';
+import { AvisoCerrarEsperando, EsperandoPermiso, PagoListo, PedirPermisoPago, ResumenPago } from './RevisarPagoProveedor';
 
 export interface HojaPagarProveedorProps {
   companyId: string;
@@ -55,6 +55,7 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, o
   const [paso, setPaso] = useState(0);
   const [forma, setForma] = useState<FormaPagoProveedor>({ monto: '', pago: { cuentaId: '', metodo: 'efectivo', referencia: '' }, reparto: null });
   const [falta, setFalta] = useState<string | null>(null);
+  const [avisoCierre, setAvisoCierre] = useState(false);
   const cuentas = p.data.cuentas;
   const docs = p.data.cuenta?.pendientes ?? [];
   const hoy = hoyGT();
@@ -72,6 +73,9 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, o
     setFalta(error);
     if (!error) setPaso(paso + 1);
   };
+  // Esperando el permiso, cerrar lo desperdicia: primero se avisa.
+  const mostrarAviso = avisoCierre && p.fase === 'esperando';
+  const intentarCerrar = () => { if (p.enviando) return; if (mostrarAviso || p.fase !== 'esperando') onCerrar(); else setAvisoCierre(true); };
   const atras = () => { setFalta(null); p.volver(); setPaso(Math.max(0, paso - 1)); };
 
   if (p.fase === 'pagado' && validado.ok) {
@@ -79,11 +83,13 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, o
   }
   return (
     <Hoja titulo={`Pagar a ${nombre}`} subtitulo={`Paso ${paso + 1} de ${TITULOS.length} · ${TITULOS[paso]}`} tamano="medio"
-      onCerrar={p.enviando ? () => undefined : onCerrar} onEnviar={p.fase === 'formulario' ? siguiente : undefined}>
+      onCerrar={intentarCerrar} onEnviar={p.fase === 'formulario' ? siguiente : undefined}>
       <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoy} validado={validado}
         onCambiar={cambiar} onCambiarPago={cambiarPago} />
       <Aviso texto={falta ?? p.errorPago} />
-      <Pie p={p} paso={paso} validado={validado} onAtras={atras} onSiguiente={siguiente} />
+      {mostrarAviso
+        ? <AvisoCerrarEsperando onSeguir={() => setAvisoCierre(false)} onCerrar={onCerrar} />
+        : <Pie p={p} paso={paso} validado={validado} onAtras={atras} onSiguiente={siguiente} />}
     </Hoja>
   );
 }

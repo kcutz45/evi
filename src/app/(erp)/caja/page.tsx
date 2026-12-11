@@ -21,6 +21,7 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCaja } from '@/hooks/useCaja';
 import { totalConteo } from '@/lib/conteoCaja';
 import { editaCuentas } from '@/lib/cuentasDinero';
+import { cobraAbonos } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { MovimientoCajaValido } from '@/lib/movimientoCaja';
 import { RUTA_VENDER } from '@/lib/routes';
@@ -33,10 +34,11 @@ interface CajaProps {
   verCuentas: boolean;
   verTurnos: boolean;
   puedeAnular: boolean;
+  puedeCobrar: boolean;
   esDueno: boolean;
 }
 
-function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, esDueno }: CajaProps) {
+function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, puedeCobrar, esDueno }: CajaProps) {
   const caja = useCaja(companyId);
   const [aviso, setAviso] = useState<string | null>(null);
   const router = useRouter();
@@ -70,7 +72,7 @@ function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, esDueno 
       <PantallaCaja companyId={companyId} empresa={empresa} resumen={caja.data} isLoading={caja.isLoading} error={caja.error} onReintentar={caja.recargar}
         ocupado={caja.ocupado} errorAccion={caja.errorAccion} onLimpiarError={caja.cerrarError}
         onAbrir={abrir} onMoverEfectivo={mover} onCerrarCaja={caja.cerrar} onCuadrar={cuadrar} onAnularVenta={anular}
-        verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} esDueno={esDueno} />
+        verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} puedeCobrar={puedeCobrar} esDueno={esDueno} />
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
     </>
   );
@@ -82,8 +84,9 @@ export default function CajaPage() {
   const verCuentas = editaCuentas(esDueno, activa.roles);
   const verTurnos = verCuentas || activa.roles.some((r) => r === 'gerente' || r === 'contador');
   const puedeAnular = puedeAnularVenta(esDueno, activa.roles);
+  const puedeCobrar = cobraAbonos(esDueno, activa.roles);
   return (
     <Caja key={activa.id} companyId={activa.id} empresa={{ nombre: activa.nombre, nit: activa.nit }}
-      verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} esDueno={esDueno} />
+      verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} puedeCobrar={puedeCobrar} esDueno={esDueno} />
   );
 }
