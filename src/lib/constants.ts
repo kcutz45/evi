@@ -159,3 +159,7 @@ export const MAX_LIMITE_CREDITO = 9999999;
 
 // Cuentas por pagar (39_cuentas_por_pagar.sql): motivo mínimo para anular un pago (la base pide 5 letras).
 export const MOTIVO_MINIMO_ANULAR_PAGO = 5;
+
+// Buscador global del ERP (Ctrl+K): resultados por tipo en «Todos» y con un filtro elegido.
+export const RESULTADOS_POR_TIPO_BUSCADOR = 4;
+export const RESULTADOS_CON_FILTRO_BUSCADOR = 30;

@@ -15,7 +15,6 @@
 'use client';
 
 import { AlertTriangle, Search, UserPlus, Users, Wallet } from 'lucide-react';
-import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { sumarMontos } from '@/lib/fiado';
@@ -37,6 +36,9 @@ interface PantallaClientesProps {
   onBuscar: (texto: string) => void;
   onReintentar: () => void;
   onCrear: (f: FormaCliente) => Promise<string | null>;
+  // La hoja de nuevo cliente la abre también ?nuevo=1 (la página lleva el estado).
+  creando: boolean;
+  onCreando: (abierta: boolean) => void;
 }
 
 const ID_LISTA = 'lista-clientes';
@@ -78,18 +80,17 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
 }
 
 export function PantallaClientes(p: PantallaClientesProps) {
-  const [creando, setCreando] = useState(false);
   return (
     <div className="flex flex-col gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes"
         frase="A quién se le fía, cuánto debe y sus abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
-        accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => setCreando(true)}>Nuevo cliente</Button>} />
+        accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => p.onCreando(true)}>Nuevo cliente</Button>} />
       <Input label="Buscar" type="search" value={p.texto} onChange={(e) => p.onBuscar(e.target.value)}
         placeholder="Nombre o NIT" autoComplete="off" icon={<Search size={16} aria-hidden />}
         hint={p.buscando || (p.isLoading && p.clientes.length > 0) ? 'Buscando…' : undefined} />
       <Contenido p={p} />
-      {creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando}
-        onGuardar={p.onCrear} onCerrar={() => setCreando(false)} />}
+      {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando}
+        onGuardar={p.onCrear} onCerrar={() => p.onCreando(false)} />}
     </div>
   );
 }

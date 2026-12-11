@@ -7,6 +7,18 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
   **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
   hasta que el usuario lo corrija).
 - **Rama de trabajo: `erp/punto-venta`** (salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- **Estudio de Alegra (11-dic-2026):** `docs/ALEGRA_ESTUDIO.md` — orden de la barra lateral, buscador, «+»,
+  IA, ítems, ventas, POS y nómina, con propuesta de barra con submenús para el ERP (§13.1).
+  **Aplicada la barra con submenús (11-dic-2026):** `gruposNavErp.ts` (grupos y ruta activa),
+  `EntradaBarraErp.tsx` (enlace o grupo desplegable), `BarraErp.tsx` (un grupo abierto a la vez, el de la
+  pantalla actual) y en celular «Más» en `NavInferiorErp.tsx` abre `HojaMasErp.tsx` con el mismo menú.
+  `MODULOS` de `navegacionErp.ts` sigue igual para el Panel.
+  **Buscador global y «+» (11-dic-2026):** Ctrl K (o el botón Buscar de la barra / la lupa del celular) abre
+  `BuscadorErp.tsx`: acciones de crear, pantallas, productos (también por código de barras), clientes y
+  proveedores, con filtros y ↑ ↓ Enter. Lógica en `lib/buscadorErp.ts`, datos en `hooks/useBuscadorErp.ts`.
+  El «+» de la barra (`MenuCrearErp.tsx`) usa las mismas `ACCIONES_CREAR`; en la barra compacta y en celular
+  el buscador vacío muestra «Crear» primero. `/clientes?nuevo=1` y `/compras/proveedores?nuevo=1` abren la
+  hoja de nuevo (`useAbrirNuevoDesdeUrl`). Siguiente de la §13.2: patrón de lista único y franja de KPIs.
 - Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`. Pedidos: `docs/ERP_PEDIDOS.md`.
   Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
 - SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en

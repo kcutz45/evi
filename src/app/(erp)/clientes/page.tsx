@@ -14,8 +14,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { PantallaClientes } from '@/components/erp/clientes/PantallaClientes';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
 import { useClientes } from '@/hooks/useClientes';
 import { rutaCliente } from '@/lib/routes';
 import type { FormaCliente } from '@/types/clientes';
@@ -23,6 +25,9 @@ import type { FormaCliente } from '@/types/clientes';
 function Clientes({ companyId }: { companyId: string }) {
   const c = useClientes(companyId);
   const router = useRouter();
+  const [creando, setCreando] = useState(false);
+  // ?nuevo=1 (desde el «+» o el buscador): abre la hoja de cliente nuevo.
+  useAbrirNuevoDesdeUrl(() => setCreando(true));
   // Al crear, se abre su cuenta para seguir (ponerle fiado, abonar).
   const crear = async (f: FormaCliente): Promise<string | null> => {
     const r = await c.crear(f);
@@ -32,12 +37,14 @@ function Clientes({ companyId }: { companyId: string }) {
   };
   return (
     <PantallaClientes clientes={c.data} isLoading={c.isLoading} error={c.error} texto={c.texto} buscando={c.buscando}
-      guardando={c.guardando} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear} />
+      guardando={c.guardando} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
+      creando={creando} onCreando={setCreando} />
   );
 }
 
 export default function ClientesPage() {
   const { activa } = useEmpresaActual();
   if (!activa) return null;
-  return <Clientes key={activa.id} companyId={activa.id} />;
+  // useSearchParams pide un límite de Suspense en Next 14.
+  return <Suspense><Clientes key={activa.id} companyId={activa.id} /></Suspense>;
 }
