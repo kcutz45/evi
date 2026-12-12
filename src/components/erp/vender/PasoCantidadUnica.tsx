@@ -44,7 +44,7 @@ function ResumenPrecio({ producto, pres, cantidad, maximo }: {
   const unidades = (pres?.factor ?? 1) * cantidad;
   const plural = pres?.nombre.toLowerCase() ?? 'unidad';
   return (
-    <div className="flex flex-col gap-0.5 text-right sm:ml-auto">
+    <div className="flex w-full items-baseline justify-between gap-2 border-t border-line pt-2.5 text-left sm:ml-auto sm:w-auto sm:flex-col sm:border-t-0 sm:pt-0 sm:text-right">
       <p className="tabular text-lg font-semibold tracking-tight text-dark">
         {total !== null ? formatCurrency(total) : 'Sin precio'}
       </p>

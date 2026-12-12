@@ -26,7 +26,7 @@ import { SeccionErp } from '../SeccionErp';
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
   return (
     <div className="rounded-tile bg-light p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
       <p className="text-lg font-semibold">{valor}</p>
       {detalle && <p className="text-xs font-normal text-muted">{detalle}</p>}
     </div>

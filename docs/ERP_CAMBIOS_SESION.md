@@ -306,3 +306,217 @@ Se eliminó el scroll doble (`overflow-y-auto` con `max-h-*`) dentro de las hoja
 ### No lo vi en pantalla
 
 - Las hojas de `/vender` cuando la caja está abierta (`HojaProducto`, `HojaVenderCombo`, `HojaResumenVenta`, `HojaClienteVenta`, `CobroMixto`, `CobroListo`, `CombosDisponibles`, `BandejaProducto`, `BandejaCombo`), `HojaAnularVenta` y `HojaCerrarCaja`, porque las pruebas fueron de solo lectura con la caja cerrada: **no lo vi en pantalla**. Tampoco vi en pantalla `HojaTicketVenta`, `HojaPermisosExtra` ni las hojas de `/vender` en modo oscuro.
+
+---
+
+## 10. Fiado y pendientes — cuarta ronda
+
+Rama de trabajo: `erp/punto-venta` (sin commit ni cambios en `supabase/`, `src/app/api/` ni RPCs en `src/services/`).
+
+### Punto 16 — Ticket 80 mm al fiado
+
+- **`src/lib/ticketImpresion.ts` (`194` líneas):** agrega `fiado?: number` a `DatosTicket80mm` y `armarTicketDesdeCobro`. `armarTicketDesdeDetalle` se dejó intacto (reimpresión desde `/caja`).
+- **`src/components/erp/vender/Ticket80mm.tsx` (`155` líneas):** extrae `PagosFiado` y `PagosTicket`; debajo de `TOTAL` muestra `Fiado (queda en su cuenta)` con `ticket.fiado`, y si hubo pago inicial (`monto > 0`) muestra `Pagó` / `Pagó (<metodo>)` en lugar de `Efectivo recibido` / `Vuelto entregado`.
+- **`src/components/erp/vender/HojaFiado.tsx` (`114` líneas):** pasa `fiado: debe` al construir el ticket con `armarTicketDesdeCobro`.
+- **Prueba en vivo (Deposito Kandy · Cliente de prueba EVI):** venta de `1 Bolsa` de `Bom Bom Colombina` (`Q10.00`) con `Q2.00` en efectivo y `Q8.00` al fiado (`Queda debiendo`). Al superar su límite de `Q500.00` (`Debe Q534.00`), se aprobó en `/pendientes` en otra pestaña solo la nueva solicitud de `Q10.00` / `Se fía: Q8.00` (sin tocar `Julia Prueba`), se volvió a `/vender` y con `Ya aprobó: guardar venta` quedó confirmada la venta **`V-000025`** (`Fiado listo`: Total `Q10.00`, Queda fiado `Q8.00`, Efectivo `Q2.00`).
+
+### Punto 17 — «Cobrar abono» desde Caja
+
+- **`src/lib/routes.ts` (`86` líneas):** agrega `rutaAbonarCliente(id)` (`/clientes/<id>?abonar=1`).
+- **`src/components/erp/caja/turno/HojaElegirAbono.tsx` (`143` líneas, cabecera obligatoria):** modal `¿Quién abona?` con `useClientes`, filtro por nombre o NIT, solo clientes con `debe > 0`, navegación con teclado (`ArrowDown`/`ArrowUp`/`Enter`/`Esc` vía `useFocoConFlechas`), estados de carga, vacío (`Nadie debe ahora.`), error + `Reintentar` y pie fijo con `Cerrar`.
+- **`src/components/erp/caja/turno/ModalesCaja.tsx` (`96` líneas) y `src/components/erp/caja/turno/PantallaCaja.tsx` (`176` líneas):** agregan botón `Cobrar abono` en `ContenidoTurno` (`44 px` de alto en `375 px`, `40 px` en `1280 px` junto a `Gestión de efectivo` y `Cerrar caja`) que abre `HojaElegirAbono` y redirige a `rutaAbonarCliente(id)`.
+- **`src/app/(erp)/clientes/[id]/page.tsx` (`53` líneas) y `src/components/erp/clientes/PantallaCuentaCliente.tsx` (`110` líneas):** leen `?abonar=1` con `Suspense` y abren `HojaAbono` automáticamente al entrar si `debe > 0`.
+- **Prueba en vivo (`375x812`):** clic en `Cobrar abono` en `/caja` → filtro `prueba` → `ArrowDown` + `Enter` sobre `Cliente de prueba EVI` (`Q542.00`) → redirección a `/clientes/c371c862-1df3-470c-a9ec-6e157f57fc5a?abonar=1` con `HojaAbono` abierta sin clic extra → registro de abono de **`Q2.00`** en `Efectivo` → `Debe` bajó de `Q542.00` a `Q540.00`, apareció `7 dic 2026 · Efectivo · A la venta V-000022 · Q2.00` en `Abonos` (`V-000022` pasó de `Q6.00` a `Q4.00` pendiente) y `scrollWidth <= innerWidth` = `true`.
+
+### Punto 18 — Selector de tema claro/oscuro dentro del ERP
+
+- **`src/components/layout/MenuTema.tsx` (`60` líneas):** botones radio con `min-h-11 md:min-h-0` (`>= 44 px` en celular) y textos `text-xs`.
+- **`src/components/erp/BotonTemaErp.tsx` (`69` líneas, cabecera obligatoria):** botón `Tema` (barra lateral) o icono sol/luna de `44×44 px` (barra móvil) con popover `Apariencia`, cierre con `Esc` (`useTeclaEsc`) y clic fuera.
+- **`src/components/erp/BarraErp.tsx` (`71` líneas) y `src/components/erp/MarcoErp.tsx` (`88` líneas):** montan `BotonTemaErp` arriba de `Salir` en PC y entre `SelectorEmpresa` y `Salir` en celular.
+- **Prueba en vivo:** cambio `Claro` → `Oscuro` → `Claro` en `/panel` (`375x812` y `1280x900`), cierre con `Esc` y `scrollWidth <= innerWidth` = `true`.
+
+### Punto 19 — Ruta `/compras/nueva`
+
+- **`src/app/(erp)/compras/nueva/page.tsx` (`19` líneas):** redirige con `redirect(RUTA_NUEVA_FACTURA)` a `/compras/facturas/nueva`. Verificado en vivo (`HTTP 200`, `scrollWidth <= innerWidth` = `true` en `375x812`).
+
+### Puntos 20 y 21 — Verificación en modo oscuro, capturas y checks
+
+- **Modo oscuro y flujos pendientes:** verificado contraste y ajuste horizontal (`scrollWidth <= innerWidth` = `true` en `375x812`) en `/panel`, `/pendientes`, `/clientes`, `/clientes/[id]` (hojas `Datos`, `Fiado` y `Abonar`, cierre con `Esc`), `/caja` (`Turno actual` y `Cuentas y bancos`) y `/vender` (`HojaProducto` con `Golosina Señorial Q1` de 16 sabores y 8 elegidos en `BandejaProducto` sin ocultar la grilla ni el pie en `1280x900`, `Fiar a Cliente de prueba EVI` y `Fiado listo`). Por ello no hizo falta tocar `BandejaProducto.tsx`.
+- **Capturas guardadas en `docs/capturas/ronda4/`:**
+  - `panel-tema-375-antes.png` / `panel-tema-375-despues.png`
+  - `panel-tema-1280-antes.png` / `panel-tema-1280-despues.png`
+  - `caja-turno-375-antes.png` / `caja-turno-375-despues.png`
+  - `caja-turno-1280-antes.png` / `caja-turno-1280-despues.png`
+  - `clientes-oscuro-1280.png`, `vender-fiar-oscuro.png`, `vender-fiado-listo-oscuro.png`, `clientes-abono-375-despues.png`.
+- **Checks técnicos:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (`0` errores) tras los últimos cambios. Todos los archivos modificados/creados quedaron `<= 200` líneas (máximo: `src/lib/ticketImpresion.ts`, `194` líneas). Sin commit.
+- **Ajustes finos tras pre-revisión (4 resoluciones + estrés):**
+  - `src/components/erp/BotonTemaErp.tsx`: el popover `Apariencia` en PC ahora se posiciona encima del botón `Tema` (`bottom-28 left-2 w-56`, y `bottom-14 left-20` con la barra colapsada) para no taparlo ni invadir `main` a `1024 px`.
+  - `src/components/erp/caja/turno/PantallaCaja.tsx`: se extrajo `ErrorCaja` para bajar `PantallaCaja` a `<= 38` líneas (regla de `40` líneas en `AGENTS.md`).
+  - `src/components/erp/clientes/PantallaCuentaCliente.tsx`: al cerrar `HojaAbono` se limpia `?abonar=1` de la URL con `router.replace(..., { scroll: false })` para que recargar no vuelva a abrir el modal.
+
+### Pendientes para Claude
+
+- `armarTicketDesdeDetalle` en `src/lib/ticketImpresion.ts` quedó sin cambios para reimpresiones desde el historial de `/caja`; si también se requiere mostrar `Fiado (queda en su cuenta)` / `Pagó` al reimprimir desde detalle, hace falta exponer/pasar el monto fiado desde el detalle de venta.
+
+### No lo vi en pantalla
+
+- El HTML impreso dentro de `.zona-impresion .pagina-ticket-80` en vista previa física o PDF: en `"Fiado listo"` de `V-000025` se confirmó que `.zona-impresion` y `.pagina-ticket-80` (`31` nodos hijos bajo `body`) estaban montadas en el DOM, pero el navegador automatizado devolvió cadenas vacías para nodos `@media print` ocultos y no se abrió el diálogo de impresión del sistema.
+- El estado vacío `"Nadie debe ahora."` en `HojaElegirAbono` (había clientes con saldo pendiente), el comportamiento de `HojaVenderCombo` / `BandejaCombo` en modo oscuro con caja abierta y la opción `Sistema` del selector de tema ante un cambio automático del sistema operativo.
+
+---
+
+## 11. Cuentas por pagar — quinta ronda
+
+Rama de trabajo: `erp/punto-venta` (trabajo en paralelo con Claude; sin tocar `supabase/`, `services/`, `hooks/`, `types/porPagar.ts`, `lib/porPagar.ts`, `lib/routes.ts`, `HojaPagarProveedor.tsx`, `HojaPago.tsx`, `CamposPago.tsx` ni `HojaProveedor.tsx`; sin commit y sin crear datos de prueba).
+
+### Punto 22 — `/compras/por-pagar` («A quién le debo»)
+
+- **`src/lib/porPagarTextos.ts` (`80` líneas, cabecera obligatoria):** utilidades puras en hora de Guatemala (`nitProveedor`, `textoDocumentos`, `fechaCortaGT`, `fechaConAnioGT`, `textoVence`, `etiquetaDocumento`, `nombreFormaPagoProveedor`, `tramosAntiguedad`).
+- **`src/components/erp/compras/porPagar/BarraAntiguedad.tsx` (`45` líneas, cabecera obligatoria):** barrita SVG (`fill-mint`, `fill-gold`, `fill-gold-dark`, `fill-primary`, sin `style` inline y sin colores hex) con etiqueta accesible y resumen por tramos.
+- **`src/components/erp/compras/porPagar/ListaPorPagar.tsx` (`140` líneas, cabecera obligatoria):** conserva el orden de la base (vencidos primero). Tarjetas en celular/tablet (`< 1024 px`) con botones `Ver cuenta` y `Pagar` (`>= 44 px`); tabla ancha en PC con navegación por teclado (`ArrowUp` / `ArrowDown` vía `useFocoConFlechas`, `Enter` abre la cuenta y `P` abre `HojaPagarProveedor` para la fila enfocada).
+- **`src/components/erp/compras/porPagar/PantallaPorPagar.tsx` (`83` líneas, cabecera obligatoria) y `src/app/(erp)/compras/por-pagar/page.tsx` (`34` líneas, cabecera obligatoria):** cabecera con «Debés», «Vencido» (dorado si `> 0`) y «Vence esta semana»; estados de carga (`EsqueletoLista`), vacío («No le debés nada a ningún proveedor.»), error con «Reintentar» y `SIN_PERMISO` con `EstadoErp` sin «Reintentar»; monta `<HojaPagarProveedor />` con `recargar()` en `onPagado`.
+- **Prueba en vivo:** revisado en `375x812`, `768x1024`, `1024x768`, `1280x900` y `1600x900` en claro y oscuro (`Debés Q12,499.97`, `Vencido Q0.00`, `Vence esta semana Q2,200.00`; **Distribuidora Prueba** `Q2,200.00` vence 11 dic y **Señorial** `Q10,299.97` vence 26 dic; barra SVG `112×8 px`; `scrollWidth <= innerWidth` en todos los anchos; en `375 px` botones `44 px` y textos `>= 12 px`). Teclado en PC verificado (`ArrowDown`, `ArrowUp`, `P` abre `HojaPagarProveedor` y cancela con `Esc`, `Enter` navega a la cuenta).
+
+### Punto 23 — Entrada en Compras y enlace en Proveedores
+
+- **`src/components/erp/compras/inicio/PanelCompras.tsx` (`86` líneas):** agrega `Acceso` «Por pagar» («A quién le debés y cuándo vence», ícono `HandCoins`) junto a «Compras registradas».
+- **`src/components/erp/compras/ListaProveedores.tsx` (`122` líneas):** agrega el enlace `Ver cuenta` (`rutaCuentaProveedor(p.id)`) al pie de cada tarjeta (`min-h-11` en celular) sin tocar `HojaProveedor.tsx`.
+- **Prueba en vivo:** enlace «Por pagar» verificado en `/compras` (`1280x900`) abriendo `/compras/por-pagar`; enlace «Ver cuenta» verificado en `/compras/proveedores` (`375x812` y `1280x900`, `44 px` en celular) para Distribuidora Prueba y Señorial.
+
+### Punto 24 — Cuenta del proveedor (`/compras/por-pagar/[id]`)
+
+- **`src/components/erp/compras/porPagar/ListasCuentaProveedor.tsx` (`114` líneas, cabecera obligatoria):** «Lo que le debés» en orden original (con vencimiento dorado si venció, total, pagado y pendiente) y «Pagos» (fecha, monto, forma/cuenta, referencia, facturas aplicadas; anulados tachados con badge `Anulado` y motivo; botón `Anular` solo si `esDueno && estado !== 'anulado' && turnoAbierto`, o aviso «Salió de un turno ya cerrado: no se puede anular.» si `esDueno && !turnoAbierto`).
+- **`src/components/erp/compras/porPagar/PantallaCuentaProveedor.tsx` (`115` líneas, cabecera obligatoria) y `src/app/(erp)/compras/por-pagar/[id]/page.tsx` (`54` líneas, cabecera obligatoria):** cabecera con `Debe`, `Vencido`, `Pagar` (`HojaPagarProveedor`) e `Imprimir` (`window.print()`); encabezado y total de solo impresión (`print:block` / `print:flex`) y `print:hidden` en barra lateral, cabecera de pantalla y botones `Anular`.
+- **Prueba en vivo:** verificado en **Distribuidora Prueba** (`Q2,200.00`, factura `R-000011`, `10` pagos incluyendo `Q1.00` anulado tachado con motivo y `6` pagos activos con `Anular`) y **Señorial** (`Q10,299.97`, factura `5525`, «Todavía no hay pagos.») en `375`, `768`, `1024`, `1280` y `1600 px` en claro y oscuro; botones `Pagar` (`44 px`), `Imprimir` (`44 px`) y enlace `Por pagar` (`44 px`) en `375 px`; `Pagar` abre `HojaPagarProveedor` y cancela con `Esc` sin guardar.
+
+### Punto 25 — Hoja «Anular pago»
+
+- **`src/components/erp/compras/porPagar/HojaAnularPago.tsx` (`98` líneas, cabecera obligatoria):** muestra monto grande, fecha, forma/cuenta y facturas; aviso de confirmación («Esto devuelve Q… a lo que le debés a {proveedor}. No se puede deshacer.»); campo motivo con mínimo `MOTIVO_MINIMO_ANULAR_PAGO` (`5`) letras que deshabilita `Confirmar anulación` hasta llegar y conserva el motivo ante errores del servidor.
+- **Prueba en vivo (`375x812`):** abierta sobre el pago `Transferencia · Q2,200.00` de Distribuidora Prueba; `"abc"` (`3/5`) deja el botón deshabilitado; `"Prueba motivo"` (`13/5`) lo habilita; `Cancelar` y `Confirmar anulación` miden `44 px`; cerrada con `Cancelar` sin enviar anulación.
+
+### Puntos 26 y 27 — Capturas (`docs/capturas/ronda5/`) y checks
+
+- **Capturas guardadas en `docs/capturas/ronda5/`:**
+  - `por-pagar-375.png` y `por-pagar-1280.png`
+  - `cuenta-proveedor-375.png` y `cuenta-proveedor-1280.png`
+  - `anular-pago-375.png`
+- **Checks técnicos:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (`0` errores) tras los últimos cambios. Todos los archivos tocados/creados quedaron `<= 200` líneas (el mayor nuevo/editado es `ListaPorPagar.tsx` con `140` líneas). Sin commit.
+
+### Pendientes para Claude
+
+- En `/compras/por-pagar`, al abrir `HojaPagarProveedor` con la tecla `P` y cerrarla con `Esc`, el foco del navegador vuelve al botón `Pagar` de esa fila en vez del botón con el nombre del proveedor.
+- En `/compras/proveedores`, el nombre de «Distribuidora Prueba» se trunca (`Distribuidora P...`) en PC y el placeholder del buscador se corta en `375 px` (comportamiento previo de la tarjeta, fuera del alcance de esta ronda).
+
+### No lo vi en pantalla
+
+- La vista previa de impresión / captura `cuenta-proveedor-print.png`: **no lo vi en pantalla** (`webview_browser` no soporta `page.emulateMedia({ media: 'print' })` ni se abrió el diálogo nativo de impresión del sistema; por inspección del DOM vivo sí quedaron verificadas las clases `print:hidden` en barra lateral, cabecera de pantalla y botones `Anular`, así como `print:block` / `print:flex` en el encabezado y pie de impresión).
+- El mensaje «Salió de un turno ya cerrado: no se puede anular.» (en los datos de prueba actuales los pagos confirmados mostraban el botón `Anular` activo y Señorial no tenía pagos): **no lo vi en pantalla**.
+- Los estados vacíos («No le debés nada a ningún proveedor.» ni «No le debés nada.» en una cuenta existente) y la pantalla de `SIN_PERMISO` / error de red con un usuario sin permiso `pago.registrar`: **no lo vi en pantalla**.
+- Envío real de pagos o anulaciones contra Supabase (prohibido crear datos de prueba en esta ronda): **no lo vi en pantalla**.
+
+---
+
+## 12. Celular compacto y pruebas de estrés — sexta ronda
+
+Rama de trabajo: `erp/punto-venta` (solo diseño y clases; sin tocar `supabase/`, `services/`, `hooks/`, `app/api/`, `lib/ticketImpresion.ts`, Entrega 1B ni archivos de Alegra; sin cambios en textos, permisos ni lógica; sin datos de prueba y sin commit).
+
+### Puntos 28 a 33 — Cambios por archivo y tamaños probados
+
+- **Marco general y pantalla grande (Punto 33):**
+  - `src/styles/globals.css`: agrega utilidad `.sin-barra` (`scrollbar-width: none`) para filas horizontales en celular sin barra visible.
+  - `src/components/erp/MarcoErp.tsx` (`90` líneas): ajusta márgenes por tamaño (`px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8`) y centra el contenido con `mx-auto w-full max-w-screen-2xl` (verificado a `1920 px` y `2560 px`, ancho máximo real `1536 px` sin estirarse de punta a punta).
+- **Cabeceras más compactas (Punto 28):**
+  - `src/components/erp/CabeceraPantalla.tsx` (`84` líneas): en celular quita el doble borde/tarjeta, pone los KPIs en `grid-cols-2` (`text-lg`, padding compacto) con el tercero a lo ancho (`col-span-2`), y deja la acción principal centrada a lo ancho debajo de `400 px` y a la derecha del título desde `400 px`. Probado en `/caja`, `/compras/por-pagar`, `/compras/por-pagar/[id]`, `/clientes`, `/pendientes` y `/miembros` en `320` a `2560 px`.
+- **Pestañas y barras en una sola fila (Punto 29):**
+  - `src/components/erp/caja/turno/BarraPestanasCaja.tsx` (`65` líneas): fila única deslizable (`flex-nowrap overflow-x-auto sin-barra snap-x md:w-fit max-w-full`) con `scrollIntoView` sobre la pestaña activa y soporte completo de `←` / `→` en PC y pestaña `transferencias` (`porConfirmar`). *(Nota: en la primera prueba en `768`/`820`/`1024 px` desbordaba por `md:w-fit` sin `max-w-full`; corregido y re-verificado con `0 px` de desborde.)*
+  - `src/components/erp/caja/turno/ContenidoTurno.tsx` (`67` líneas): botones `Cobrar abono`, `Gestión de efectivo` y `Cerrar caja` en fila única deslizable en celular.
+  - `src/components/erp/productos/ListaProductos.tsx` (`133` líneas) y `FiltrosProductos.tsx` (`72` líneas): `Nuevo producto` como acción principal y barra secundaria (`Editar`, `Categorías`, `Etiquetas`, `Combos`) + chips de filtro en filas únicas deslizables (`snap-x sin-barra`). Probado de `320` a `2560 px`.
+  - `src/components/erp/caja/turno/PanelVentasCaja.tsx` (`129` líneas): KPIs en `grid-cols-2` con el tercero a lo ancho en móvil y filtros por período/estado en una sola fila deslizable.
+- **Filas de ventas ordenadas y alineadas (Punto 30):**
+  - `src/components/erp/caja/turno/ListaVentasTurno.tsx` (`100` líneas) y `ListaVentasHistorial.tsx` (`119` líneas): en `< 1024 px`, dos renglones fijos (renglón 1: `V-… · hora` con `whitespace-nowrap` y monto a la derecha; renglón 2: `cliente · forma de pago` con `truncate` e íconos de `44×44 px` a la derecha). En `>= 1024 px`, columnas `grid` fijas (con hueco reservado `<span aria-hidden />` donde no hay `Anular` y ancho compacto en `1024 px` para dejar `185 px` al cliente en `Registro de ventas`; en `>= 1536 px` 2 columnas alineadas en `Turno actual`). Probado en `320`, `375`, `768`, `1024`, `1280`, `1920` y `2560 px`.
+- **Ticket en pantalla ordenado (Punto 31):**
+  - `src/components/erp/caja/turno/VistaTicketPantalla.tsx` (`122` líneas, nuevo con cabecera obligatoria) y `HojaTicketVenta.tsx` (`60` líneas): vista previa centrada de `304 px`, cada línea en dos renglones (título arriba; detalle y subtotal abajo), totales a la derecha, letras `>= 12 px` y botones `Cerrar` / `Imprimir ticket` fijos abajo (`44 px`). Mantiene `<ZonaTicket80mm />` intacta para impresión (`Ctrl P`).
+- **Espacio perdido y barrido `< 12 px` (Punto 32):**
+  - `src/components/erp/PanelInicio.tsx` (`68` líneas): cuadrícula de `2` columnas en celular (`grid-cols-2`), tarjetas compactas y descripción a `2` líneas (`line-clamp-2`).
+  - `src/components/erp/productos/TarjetaProducto.tsx` (`56` líneas) y `FilaProducto.tsx` (`107` líneas): precios en fila única deslizable en celular y textos `>= 12 px`.
+  - `src/components/erp/caja/turno/ResumenTurno.tsx` (`48` líneas): «Fondo inicial / Efectivo / …» unificados en una sola franja (`grid-cols-2` con divisores en móvil y `flex` en tablet/PC).
+  - `src/components/erp/compras/porPagar/ListaPorPagar.tsx` (`141` líneas), `clientes/TarjetaCliente.tsx` (`51` líneas), `inventario/ListaInventario.tsx` (`147` líneas), más ajuste de `gap-3` en móvil (`PantallaCaja`, `PantallaPorPagar`, `PantallaCuentaProveedor`, `PantallaClientes`, `PantallaPendientes`, `PantallaMiembros`) y reemplazo de `text-[11px]` por `text-xs` en `FilaExistencia.tsx` (`88`), `TarjetaExistencia.tsx` (`76`), `FilaKardex.tsx` (`75`), `KardexProducto.tsx` (`113`), `SemanaPedidos.tsx` (`71`), `TarjetaPedido.tsx` (`118`) y `CostoProducto.tsx` (`88`).
+
+### Punto 34 — Tabla de estrés (pantalla × tamaño, solo lectura)
+
+*(En `375×812` de todas las rutas listadas: `chicos = 0` botones/enlaces `< 44 px` y `0` clases `text-[10px]` / `text-[11px]`. En `1920` y `2560 px`: contenido acotado a `1536 px`.)*
+
+| Pantalla | `320` | `360` | `375` | `414` | `812×375` | `768` | `820` | `1024×768` | `1280` | `1440` | `1920` | `2560` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/caja` (Turno + Registro) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ *(fix 1)* | ✅ *(fix 1)* | ✅ *(fix 1, 2)* | ✅ | ✅ | ✅ | ✅ |
+| `/panel` | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/productos` | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/compras/por-pagar` | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/compras/por-pagar/[id]` | ✅ | — | ✅ | — | — | ✅ | — | ✅ | ✅ | — | ✅ | — |
+| `/clientes` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/inventario` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/compras` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/vender` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/pendientes` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/miembros` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+| `/reportes-erp` | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ |
+
+- *(fix 1)*: `BarraPestanasCaja` desbordaba a `768`/`820`/`1024 px` con `md:w-fit`; se agregó `max-w-full` y volvió a pasar en los tres tamaños (`scrollX = 0`).
+- *(fix 2)*: en `Registro de ventas` a `1024×768`, la columna de cliente quedaba comprimida a una letra; se ajustaron los anchos de grilla `lg:` / `xl:` en `ListaVentasHistorial.tsx` y pasó a `185 px` legibles.
+- **Claro / Oscuro y teclado en PC:** verificado modo oscuro en `/caja`, `/panel`, `/productos`, `/compras/por-pagar`, `/inventario`, `/vender`, `/clientes` y `/reportes-erp`; flechas `← →` en `BarraPestanasCaja` y recorrido `Tab` + cierre `Esc` en `HojaTicketVenta` y `HojaDatosCliente` («Nuevo cliente»).
+
+### Punto 35 — Capturas (`docs/capturas/ronda6/`) y checks
+
+- **Antes (`7` capturas):** `caja-turno-375-antes.png`, `caja-registro-375-antes.png`, `caja-ticket-375-antes.png`, `panel-375-antes.png`, `productos-375-antes.png`, `por-pagar-375-antes.png`, `caja-turno-1920-antes.png`.
+- **Después (`14` capturas):** `caja-turno-375-despues.png`, `caja-turno-768-despues.png`, `caja-turno-1280-despues.png`, `caja-turno-1920-despues.png`, `caja-registro-375-despues.png`, `caja-registro-1280-despues.png`, `caja-ticket-375-despues.png`, `caja-transferencias-1280-despues.png`, `panel-375-despues.png`, `panel-1280-despues.png`, `productos-375-despues.png`, `productos-1280-despues.png`, `por-pagar-375-despues.png`, `por-pagar-1280-despues.png`.
+- **Ajuste final tras revisión visual del dueño (1 columna comprimida y desplegable):**
+  - `src/components/erp/CabeceraPantalla.tsx` (`84`), `ListaProductos.tsx` (`133`) y `ListaInventario.tsx` (`147`): se reemplazó `min-[400px]:` por `sm:` para que botones como «Ir a vender» (`129×40 px`), «Nuevo producto» e «Inventario inicial» no se estiren a todo el ancho en PC/pantalla grande.
+  - `src/components/erp/caja/turno/ListaVentasTurno.tsx` (`126`): pasó de 2 columnas a **1 columna vertical compacta** con nombres de cliente completos y detalle desplegable al tocar la fila (`Cliente`, `Pago`, `Hora`, `Estado`). Verificado en `1280×900` y `1920×1080`.
+  - `src/components/erp/caja/transferencias/PanelTransferencias.tsx` (`78`) y `FilaTransferencia.tsx` (`114`) *(solo diseño/disposición, a pedido directo del dueño; sin tocar lógica ni textos)*: pasó de tarjetas en 2 columnas a **1 columna comprimida** (`52 px` en PC) con cliente, monto, origen/fecha, boleta corta y botones `No llegó` / `Llegó`, y detalle desplegable (`comoEntro`, quién anotó y nota) al tocar la fila. Verificado en `375×812` (`0` botones `< 44 px`, `0` desbordes) y `1280×900`.
+- **Checks:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (`0` errores) en verde tras los últimos cambios. Todos los archivos tocados/creados `<= 147` líneas (límite `200`). Sin commit.
+
+### Pendientes para Claude
+
+- En `/reportes-erp` modo oscuro (`375×812`), la tarjeta «Remanente de crédito» conserva fondo claro con letra negra (contraste legible, pero rompe la estética oscura del resto de la vista — revisar en `ResumenIva.tsx`).
+- En `/clientes` a `1280×900` (`md:grid-cols-2 xl:grid-cols-3`), `truncate` corta nombres largos junto al monto (`Cliente de p...` para `Cliente de prueba EVI`), mientras que en `375 px` sí se lee completo.
+- Al alternar `Claro ↔ Oscuro` en vivo sin recargar, la clase `transition-colors duration-200` en `body` deja un breve desfase visual entre fondos y textos mientras corre la transición.
+
+### No lo vi en pantalla
+
+- Inyección por consola de nombres de 60 letras / `Q1,234,567.89` / `V-001234567`, duplicación de 50 filas con `cloneNode`, zoom del navegador al `200 %` con letra grande del sistema, y medición directa por `getComputedStyle(e).fontSize`: **no lo vi en pantalla** porque el sandbox del navegador automatizado (`webview_browser`) bloquea `page.evaluate` / mutaciones por consola (sí se midieron desbordes reales con bounding boxes, alturas `< 44 px` de botones/enlaces y ausencia de clases `< 12 px`).
+- Las capturas «antes» faltantes de `768` y `1280 px` (solo se capturó el estado previo a `375 px` y `/caja` a `1920 px`) y los tamaños marcados `—` en la tabla de estrés para rutas secundarias: **no lo vi en pantalla**.
+- Las hojas reservadas para Claude (`HojaDetalleVenta`, `FichaProducto`, `AsistenteProducto`, flujo de revisión en línea `RevisionEnLinea` al pulsar `Llegó`/`No llegó`) y estados vacíos de módulos con datos cargados: **no lo vi en pantalla**.
+
+---
+
+## 13. Optimización móvil integral (recorrido en teléfono del dueño)
+
+Ajustes de presentación, diseño móvil y flujos visuales pedidos tras la revisión en teléfono (`14` capturas y nota de voz), sin tocar SQL, servicios, hooks, lógica de negocio ni archivos reservados de Claude.
+
+### Cambios realizados
+
+- **Ventanas centradas opcionales (`centrada`) solo al confirmar venta:**
+  - [MarcoHoja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/ui/MarcoHoja.tsx) (`55` líneas) y [Hoja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/ui/Hoja.tsx) (`47` líneas): agregan la prop opcional `centrada` (`items-center justify-center p-4`, bordes redondeados y `max-h-[85dvh]`). Por instrucción del dueño, se usa **únicamente** al confirmar una venta (`Cobro listo` y `Fiado listo`), manteniendo el resto de hojas subiendo desde abajo en celular.
+- **`/vender` en teléfono:**
+  - [PantallaVender.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PantallaVender.tsx) (`181`) y [BuscadorVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/BuscadorVenta.tsx) (`185`): en móvil, el desplegable de resultados usa el ancho completo bajo buscador + `Promos` y muestra un renglón compacto por producto con precio referencial (`Desde Q…`) y flecha derecha para abrir `HojaProducto` (los botones rápidos por presentación se conservan desde `md:`). Además, en celular la distribución reserva `min-h-[calc(100dvh-9.5rem)]` con `content-between` para anclar la barra compacta abajo.
+  - [HojaProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/HojaProducto.tsx) (`189`) y [PasoCantidadUnica.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PasoCantidadUnica.tsx) (`102`): en `PasoCantidadUnica`, el resumen de subtotal se separa con divisor superior limpio en celular.
+  - [TicketVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/TicketVenta.tsx) (`62`), [LineaMadre.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/LineaMadre.tsx) (`194`), [PanelTotal.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PanelTotal.tsx) (`108`) y [HojaResumenVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/HojaResumenVenta.tsx) (`131`): encabezado tipo **Carrito** con conteo de ítems, eliminación del precio duplicado en tarjetas de producto con un único sabor y presentación; en móvil, `PanelTotal` muestra una barra compacta fija abajo (`BarraCarritoMovil`: ícono de carrito + contador + total en una línea + botón `Cobrar`), liberando el centro de la pantalla (la tarjeta completa se mantiene en `lg:`). Al tocar el total se abre `Carrito del pedido` con `Vaciar carrito` incluido.
+  - [HojaCobro.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/HojaCobro.tsx) (`174`) y [HojaFiado.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/HojaFiado.tsx) (`114`): los formularios de cobro suben desde abajo y únicamente las confirmaciones finales (`Cobro listo` / `Fiado listo` con `VUELTO A ENTREGAR`) abren `centrada`.
+- **`/caja`:**
+  - [ContenidoTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ContenidoTurno.tsx) (`77`), [ResumenTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ResumenTurno.tsx) (`50`) y [BarraPestanasCaja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/BarraPestanasCaja.tsx) (`69`): los 3 botones (`Cobrar abono`, `Gestión de efectivo`, `Cerrar caja`) quedan alineados en 1 sola fila uniforme en teléfono (`grid-cols-3`), `ResumenTurno` expande la 3.ª tarjeta impar (`last:odd:col-span-2`) para no dejar media fila vacía y las pestañas ganan aire en celular.
+  - [ListaVentasTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ListaVentasTurno.tsx) (`132`): tarjetas compactas en móvil eliminando el espacio vacío vertical entre número/hora y cliente/botones, conservando intacta la fila única de 1 columna en PC (`lg:`).
+  - [HojaTicketVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/HojaTicketVenta.tsx) (`64`) y [VistaTicketPantalla.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/VistaTicketPantalla.tsx) (`132`): columnas `Detalle / Subtotal` con divisores suaves entre productos.
+  - [PanelTransferencias.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/PanelTransferencias.tsx) (`97`), [FilaTransferencia.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/FilaTransferencia.tsx) (`97`) y nuevo [HojaRevisionTransferencia.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/HojaRevisionTransferencia.tsx) (`139`): reemplaza los botones grandes y el formulario incrustado en cada fila por filas compactas (`Revisar ›`) que abren la ventana emergente `HojaRevisionTransferencia` para decidir **«Sí, llegó» / «No llegó»** con nota y datos completos.
+- **`/productos`:**
+  - [FiltrosProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FiltrosProductos.tsx) (`88`), [ListaProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/ListaProductos.tsx) (`140`) y [FilaProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FilaProducto.tsx) (`121`): `SelectorCategoria`, `Agrupar` y `Lista | Cuadrícula` en la misma fila en móvil/tablet/PC, y categoría + SKU comprimidos en 1 línea en celular.
+- **`/clientes`, `/clientes/[id]` y `HojaAbono`:**
+  - [gruposNavErp.ts](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/gruposNavErp.ts) (`129`), [PantallaClientes.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/PantallaClientes.tsx) (`96`), [PantallaCuentaCliente.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/PantallaCuentaCliente.tsx) (`116`) y [HojaCredito.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/HojaCredito.tsx) (`64`): se renombran las etiquetas visibles a **«Clientes»** y **«Crédito»** en lugar de «Clientes y fiado» / «Fiado» (sin alterar lógica ni rutas).
+  - [TarjetaCliente.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/TarjetaCliente.tsx) (`94`): tarjeta táctil desplegable con vista rápida (límite, disponible y acceso directo a `Ver cuenta` y `Abonar`).
+  - [ListasCuenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/ListasCuenta.tsx) (`98`): contadores por sección, badge `Vencida`, progreso de abonos y aviso limpio cuando el rol no ve montos.
+  - [HojaAbono.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/HojaAbono.tsx) (`154`) y nuevo [ConfirmacionAbono.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/ConfirmacionAbono.tsx) (`87`): reemplaza `<select>` nativo por tarjetas visuales de cuenta (`role="radiogroup"`), limpia el `error` al cambiar de forma de pago o campo y agrega secuencia **«Procesando abono…» → «¡Abono registrado!»** estilo EVI.
+
+### Nota del dueño para Claude (lógica y permisos)
+
+1. **Ocultar módulos y pantallas sin permiso en navegación, Panel y buscador:** cuando a una persona se le asigna un rol con permisos limitados, hoy sigue viendo enlaces o tarjetas hacia pantallas donde luego choca con bloqueos (ejemplo: *«Tu rol no recibe mercadería»*). El dueño pide que **no se muestren en el menú lateral, Panel, menú «Más», Compras ni `BuscadorErp`** los módulos, subrutas o acciones a los que ese rol no tiene acceso.
+2. **Filtrar cuentas en efectivo en `HojaAbono` (`useCuentaCliente`):** cuando se elige Transferencia, Depósito o Tarjeta al registrar un abono en `/clientes/[id]`, `useCuentaCliente` pasa también `Cajón` dentro de `cuentasDinero`. Filtrarlo en el hook para mostrar solo cuentas bancarias/no efectivo (como hace `v.bancos.bancos` en `HojaCobro`).
+

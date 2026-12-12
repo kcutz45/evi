@@ -22,8 +22,8 @@ import { Faltantes, ICONO_TIPO, type FilaProductoProps } from './FilaProducto';
 export function TarjetaProducto({ producto, categoria, nuevo, puedeEditar, className, onArchivar }: FilaProductoProps) {
   const Icon = ICONO_TIPO[producto.tipo] ?? Package;
   return (
-    <li className={cn('relative flex flex-col gap-3 rounded-card bg-surface p-3.5 ring-1', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
-      <Link href={rutaProducto(producto.id)} className="flex flex-1 flex-col gap-3">
+    <li className={cn('relative flex flex-col gap-2.5 rounded-card bg-surface p-3 ring-1 md:p-3.5', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
+      <Link href={rutaProducto(producto.id)} className="flex flex-1 flex-col gap-2.5">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 flex-none place-items-center rounded-tile bg-light text-muted">
             <Icon size={20} strokeWidth={1.9} aria-hidden />
@@ -42,7 +42,7 @@ export function TarjetaProducto({ producto, categoria, nuevo, puedeEditar, class
             </div>
           ))}
         </dl>
-        <p className="mt-auto truncate text-[11px] font-medium text-muted-soft">{categoria ?? 'Sin categoría'} · {producto.sku}</p>
+        <p className="mt-auto truncate text-xs font-medium text-muted-soft">{categoria ?? 'Sin categoría'} · {producto.sku}</p>
         <div className="flex flex-wrap gap-1.5 empty:hidden"><Faltantes producto={producto} /></div>
       </Link>
       {puedeEditar && (

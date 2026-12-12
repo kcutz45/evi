@@ -53,7 +53,7 @@ const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,2.1fr)_
 
 export function EncabezadoProductos({ conBoton }: { conBoton: boolean }) {
   return (
-    <div className={cn(COLUMNAS, 'hidden gap-4 pl-3 text-[11px] font-medium uppercase tracking-wide text-muted lg:grid', conBoton ? 'pr-16' : 'pr-3')}>
+    <div className={cn(COLUMNAS, 'hidden gap-4 pl-3 text-xs font-medium uppercase tracking-wide text-muted lg:grid', conBoton ? 'pr-16' : 'pr-3')}>
       <span className="pl-14">Producto</span><span>Categoría · SKU</span><span>Presentaciones y precio</span><span className="text-right">Avisos</span>
     </div>
   );
@@ -63,16 +63,17 @@ function Precios({ producto }: { producto: Producto }) {
   const vistas = producto.presentaciones.slice(0, PRESENTACIONES_EN_FILA);
   const resto = producto.presentaciones.length - vistas.length;
   return (
-    <div className="flex flex-wrap gap-1.5">
+    // min-w-0: en la cuadrícula, sin esto la fila se estira al ancho de todos los precios y se sale de la tarjeta.
+    <div className="sin-barra flex min-w-0 snap-x flex-nowrap gap-1.5 overflow-x-auto py-0.5 lg:flex-wrap lg:overflow-visible">
       {vistas.map((p) => (
-        <div key={p.id} className="rounded-tile bg-light px-2.5 py-1 ring-1 ring-line">
+        <div key={p.id} className="shrink-0 snap-start rounded-tile bg-light px-2.5 py-1 ring-1 ring-line">
           <p className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted">{p.nombre}</p>
           <p className={cn('tabular whitespace-nowrap text-sm font-semibold', p.precio !== null ? 'text-dark' : 'text-gold-ink')}>
             {p.precio !== null ? formatCurrency(p.precio) : 'Sin precio'}
           </p>
         </div>
       ))}
-      {resto > 0 && <p className="grid place-items-center px-2 text-xs font-medium text-muted">+{resto}</p>}
+      {resto > 0 && <p className="grid shrink-0 place-items-center px-2 text-xs font-medium text-muted">+{resto}</p>}
     </div>
   );
 }
@@ -94,15 +95,20 @@ function Nombre({ producto }: { producto: Producto }) {
 
 export function FilaProducto({ producto, categoria, nuevo, puedeEditar, className, onArchivar }: FilaProductoProps) {
   return (
-    <li className={cn('flex items-center gap-3 rounded-card bg-surface p-3 ring-1', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
-      <Link href={rutaProducto(producto.id)} className={cn(COLUMNAS, 'grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2 rounded-tile')}>
+    <li className={cn('flex items-center gap-3 rounded-card bg-surface p-2.5 ring-1 lg:p-3', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
+      <Link href={rutaProducto(producto.id)} className={cn(COLUMNAS, 'grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-1.5 rounded-tile lg:gap-y-2')}>
         <Nombre producto={producto} />
-        <div className="min-w-0 pl-14 lg:pl-0">
-          <p className="truncate text-sm font-medium">{categoria ?? 'Sin categoría'}</p>
-          <p className="truncate text-xs font-normal text-muted">{NOMBRE_TIPO[producto.tipo]} · {producto.sku}</p>
+        <div className="min-w-0 lg:contents">
+          <p className="truncate text-xs text-muted lg:hidden">
+            {categoria ?? 'Sin categoría'} · {NOMBRE_TIPO[producto.tipo]} · {producto.sku}
+          </p>
+          <div className="hidden min-w-0 lg:block">
+            <p className="truncate text-sm font-medium">{categoria ?? 'Sin categoría'}</p>
+            <p className="truncate text-xs font-normal text-muted">{NOMBRE_TIPO[producto.tipo]} · {producto.sku}</p>
+          </div>
         </div>
-        <div className="pl-14 lg:pl-0"><Precios producto={producto} /></div>
-        <div className="flex flex-wrap gap-1.5 pl-14 empty:hidden lg:justify-end lg:pl-0"><Faltantes producto={producto} /></div>
+        <div className="min-w-0"><Precios producto={producto} /></div>
+        <div className="flex flex-wrap gap-1.5 empty:hidden lg:justify-end"><Faltantes producto={producto} /></div>
       </Link>
       {puedeEditar && (
         <button type="button" onClick={() => onArchivar(!producto.archivado)}

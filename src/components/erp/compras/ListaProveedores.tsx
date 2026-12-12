@@ -14,13 +14,13 @@
  */
 'use client';
 
-import { Archive, ArchiveRestore, ArrowLeft, Pencil, Phone, Plus, Search, Truck, User } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, ChevronRight, Pencil, Phone, Plus, Search, Truck, User } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
 import { TEXTO_DOCUMENTO, textoCredito } from '@/lib/proveedores';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_COMPRAS, rutaCuentaProveedor } from '@/lib/routes';
 import { sinTildes as normalizar } from '@/lib/catalogo';
 import type { Proveedor } from '@/types/compras';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -65,9 +65,13 @@ function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Prove
           </div>
         )}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm font-medium text-muted">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-sm font-medium text-muted">
         {p.contacto ? <span className="inline-flex items-center gap-1.5"><User size={14} aria-hidden />{p.contacto}</span> : <span>Sin contacto</span>}
         {p.telefono && <a href={`tel:${p.telefono}`} className="inline-flex items-center gap-1.5 hover:text-dark"><Phone size={14} aria-hidden />{p.telefono}</a>}
+        <Link href={rutaCuentaProveedor(p.id)}
+          className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-dark hover:underline md:min-h-10">
+          Ver cuenta <ChevronRight size={15} aria-hidden />
+        </Link>
       </div>
     </li>
   );

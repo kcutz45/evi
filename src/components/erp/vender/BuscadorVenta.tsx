@@ -16,7 +16,7 @@
  */
 'use client';
 
-import { Loader2, ScanBarcode } from 'lucide-react';
+import { ChevronRight, Loader2, ScanBarcode } from 'lucide-react';
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -55,6 +55,13 @@ function BotonPres({ p, pres, cantidad, hay, onElegir }: {
   );
 }
 
+function precioReferencia(p: ProductoMadre, cantidad: number): number | null {
+  const precios = p.presentaciones
+    .map((pres) => precioDe(p, pres, null, cantidad))
+    .filter((x): x is number => x !== null);
+  return precios.length > 0 ? Math.min(...precios) : null;
+}
+
 function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir, onElegirPres }: {
   p: ProductoMadre; cantidad: number; activo: boolean;
   asignarRef: (el: HTMLButtonElement | null) => void;
@@ -63,19 +70,29 @@ function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir,
 }) {
   const hay = existenciaTotal(p);
   const sabores = p.variantes.length > 1 ? `${p.variantes.length} sabores · ` : '';
+  const precio = precioReferencia(p, cantidad);
+  const etiquetaPrecio = precio === null ? 'Sin precio' : p.presentaciones.length > 1 ? `Desde ${formatCurrency(precio)}` : formatCurrency(precio);
   return (
     <li className={cn(
-      'flex flex-col gap-2 rounded-tile px-3 py-2.5 transition-colors sm:flex-row sm:items-center sm:justify-between',
+      'flex flex-col gap-2 rounded-tile px-3 py-1.5 transition-colors sm:flex-row sm:items-center sm:justify-between md:py-2.5',
       activo ? 'bg-track ring-2 ring-fuerte' : 'hover:bg-light',
     )}>
       <button ref={asignarRef} type="button" onFocus={onFoco} onKeyDown={onTecla} onClick={onElegir}
-        className="min-w-0 flex-1 rounded-tile text-left outline-none">
-        <span className="block truncate text-sm font-semibold text-dark">{p.nombre}</span>
-        <span className={cn('tabular block truncate text-xs font-normal', hay > 0 ? 'text-muted' : 'text-gold-ink')}>
-          {sabores}{hay > 0 ? `${hay.toLocaleString('en-US')} u disponibles` : 'Sin existencia'}
+        className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-between gap-3 rounded-tile text-left outline-none">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-dark">{p.nombre}</span>
+          <span className={cn('tabular block truncate text-xs font-normal', hay > 0 ? 'text-muted' : 'text-gold-ink')}>
+            {sabores}{hay > 0 ? `${hay.toLocaleString('en-US')} u disponibles` : 'Sin existencia'}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 md:hidden">
+          <span className={cn('tabular text-xs font-semibold', precio === null ? 'text-gold-ink' : 'text-dark')}>
+            {etiquetaPrecio}
+          </span>
+          <ChevronRight size={16} className="text-muted" aria-hidden />
         </span>
       </button>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="hidden flex-wrap gap-1.5 md:flex">
         {p.presentaciones.map((pres) => (
           <BotonPres key={pres.id} p={p} pres={pres} cantidad={cantidad} hay={hay} onElegir={() => onElegirPres(pres.id)} />
         ))}
@@ -147,7 +164,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
   };
 
   return (
-    <div className="relative">
+    <div className="md:relative">
       <label className="flex h-[52px] items-center gap-2 rounded-card bg-surface px-3 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (

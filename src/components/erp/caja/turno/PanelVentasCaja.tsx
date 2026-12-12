@@ -51,18 +51,18 @@ const ESTADOS: { id: FiltroEstadoVenta; label: string }[] = [
 
 function KpisVentas({ confirmadas, anuladas, total }: { confirmadas: number; anuladas: number; total: number }) {
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-      <div className="rounded-card bg-surface px-4 py-3 shadow-card ring-1 ring-line">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-card md:px-4 md:py-3">
         <p className="text-xs font-medium text-muted">Ventas confirmadas</p>
-        <p className="tabular mt-0.5 text-xl font-semibold text-dark">{confirmadas}</p>
+        <p className="tabular mt-0.5 text-lg font-semibold text-dark md:text-xl">{confirmadas}</p>
       </div>
-      <div className="rounded-card bg-surface px-4 py-3 shadow-card ring-1 ring-line">
-        <p className="text-xs font-medium text-muted">Total vendido</p>
-        <p className="tabular mt-0.5 text-xl font-semibold text-mint-dark">{formatCurrency(total)}</p>
-      </div>
-      <div className="rounded-card bg-surface px-4 py-3 shadow-card ring-1 ring-line">
+      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-card md:px-4 md:py-3">
         <p className="text-xs font-medium text-muted">Anuladas</p>
-        <p className="tabular mt-0.5 text-xl font-semibold text-dark">{anuladas}</p>
+        <p className="tabular mt-0.5 text-lg font-semibold text-dark md:text-xl">{anuladas}</p>
+      </div>
+      <div className="col-span-2 rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line sm:col-span-1 md:rounded-card md:px-4 md:py-3">
+        <p className="text-xs font-medium text-muted">Total vendido</p>
+        <p className="tabular mt-0.5 text-lg font-semibold text-mint-dark md:text-xl">{formatCurrency(total)}</p>
       </div>
     </div>
   );
@@ -90,9 +90,9 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
           </button>
         )}
       </label>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="sin-barra flex snap-x flex-nowrap items-center gap-1.5 overflow-x-auto py-0.5 [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
         {PERIODOS.map((p) => <button key={p.id} type="button" onClick={() => onPeriodo(p.id)} className={pill(periodo === p.id)}>{p.label}</button>)}
-        <span className="mx-0.5 hidden h-5 w-px bg-line sm:inline-block" aria-hidden />
+        <span className="mx-0.5 h-5 w-px shrink-0 bg-line" aria-hidden />
         {ESTADOS.map((e) => <button key={e.id} type="button" onClick={() => onEstado(e.id)} className={pill(estado === e.id)}>{e.label}</button>)}
       </div>
     </div>

@@ -37,7 +37,7 @@ function Cantidad({ fila }: { fila: Fila }) {
 function Celda({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
       {children}
     </div>
   );
@@ -46,7 +46,7 @@ function Celda({ titulo, children, className }: { titulo: string; children: Reac
 // Encabezado de las columnas (solo en PC; en el celular cada celda trae el suyo).
 export function EncabezadoKardex() {
   return (
-    <div className={cn(COLUMNAS, 'hidden px-4 text-[11px] font-medium uppercase tracking-wide text-muted lg:grid')}>
+    <div className={cn(COLUMNAS, 'hidden px-4 text-xs font-medium uppercase tracking-wide text-muted lg:grid')}>
       <span>Documento</span><span>De → a</span><span>Motivo</span><span className="text-right">Cantidad</span>
       <span className="text-right">Quedan</span><span className="text-right">Costo c/u</span>
     </div>

@@ -68,6 +68,8 @@ export const FACTURAN_COMPRAS = ['gerente'];
 // compra.anular (27_anular_compra.sql) y venta.anular (10_rpc_ventas_caja.sql).
 export const ANULAN_COMPRAS = ['gerente'];
 export const ANULAN_VENTAS = ['gerente'];
+// cobro.registrar (13_arranque.sql): cobrar abonos de clientes desde Caja.
+export const COBRAN_ABONOS = ['gerente', 'vendedor', 'cajero'];
 // compra.pedir (30_pedidos.sql): hacer y cerrar pedidos a proveedores.
 export const PIDEN_COMPRAS = ['gerente', 'bodeguero'];
 // Cuántos pedidos (los más nuevos) se cargan en la pantalla de Pedidos.
@@ -138,6 +140,9 @@ export const ESPERA_BUSQUEDA_VENTA_MS = 250;
 export const MAX_CANTIDAD_SUFIJO = 99;
 // Centavos en un quetzal: los totales se suman en centavos enteros para no arrastrar decimales.
 export const CENTAVOS = 100;
+
+// Ancho total (en unidades del viewBox) de las barras de porcentaje en SVG.
+export const ANCHO_BARRA_PORCENTAJE = 100;
 // Personal de tienda (37_personal_pin.sql): entra con su teléfono y un PIN de 6 dígitos, sin correo.
 export const DIGITOS_PIN = 6;
 // Su cuenta usa un correo inventado que nunca recibe nada (.invalid está reservado: no existe en internet).
@@ -151,3 +156,27 @@ export const MAX_LARGO_NOMBRE_CLIENTE = 120;
 export const MAX_LARGO_TELEFONO_CLIENTE = 30;
 export const MAX_LARGO_DIRECCION_CLIENTE = 200;
 export const MAX_LIMITE_CREDITO = 9999999;
+
+// Cuentas por pagar (39_cuentas_por_pagar.sql): motivo mínimo para anular un pago (la base pide 5 letras).
+export const MOTIVO_MINIMO_ANULAR_PAGO = 5;
+
+// Buscador global del ERP (Ctrl+K): resultados por tipo en «Todos» y con un filtro elegido.
+export const RESULTADOS_POR_TIPO_BUSCADOR = 4;
+export const RESULTADOS_CON_FILTRO_BUSCADOR = 30;
+
+// Confirmación de transferencias (41_confirmacion_transferencias.sql): mismos topes que la base.
+export const MS_POR_DIA = 86_400_000;
+export const MOTIVO_MINIMO_NO_LLEGO = 5;
+export const MAX_LARGO_NOTA_TRANSFERENCIA = 300;
+// Desde cuántos días esperando se avisa en dorado que hay que revisarla.
+export const DIAS_AVISO_TRANSFERENCIA = 2;
+
+// Quién ve cada módulo en el menú (13_arranque.sql). El Dueño ve todo.
+// venta.confirmar: vender.
+export const VENDEN = ['gerente', 'vendedor', 'cajero', 'regente'];
+// Caja: quien vende abre su turno; el contador revisa turnos y arqueos.
+export const USAN_CAJA = [...VENDEN, 'contador'];
+// pago.registrar: «Por pagar» a proveedores (39_cuentas_por_pagar.sql).
+export const PAGAN_PROVEEDORES = ['gerente'];
+// clientes.editar: crear y cambiar clientes.
+export const EDITAN_CLIENTES = ['gerente', 'vendedor'];

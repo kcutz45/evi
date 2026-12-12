@@ -60,18 +60,20 @@ const ICONO: Record<TipoMovimiento, typeof Boxes> = { ajuste: SlidersHorizontal,
 
 function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCargar' | 'tipos'>) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {tipos.map((t) => {
-        const Icono = ICONO[t];
-        return (
-          <Link key={t} href={rutaMovimiento(t)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold ring-1 ring-line hover:ring-primary">
-            <Icono size={18} aria-hidden /> {NOMBRE_MOVIMIENTO[t]}
-          </Link>
-        );
-      })}
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="sin-barra flex snap-x flex-nowrap gap-2 overflow-x-auto py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap">
+        {tipos.map((t) => {
+          const Icono = ICONO[t];
+          return (
+            <Link key={t} href={rutaMovimiento(t)} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-primary md:h-10 md:min-h-0">
+              <Icono size={17} aria-hidden /> {NOMBRE_MOVIMIENTO[t]}
+            </Link>
+          );
+        })}
+      </div>
       {puedeCargar && (
-        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex h-12 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
-          <Boxes size={18} aria-hidden /> Inventario inicial
+        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
+          <Boxes size={17} aria-hidden /> Inventario inicial
         </Link>
       )}
     </div>
@@ -80,9 +82,9 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="tabular text-xl font-semibold tracking-tight text-dark">{valor}</p>
+    <div className="rounded-tile bg-surface p-3 shadow-card ring-1 ring-line md:rounded-card md:p-4">
+      <p className="truncate text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="tabular whitespace-nowrap text-lg font-semibold tracking-tight text-dark md:text-xl">{valor}</p>
     </div>
   );
 }
@@ -125,15 +127,15 @@ function Cuerpo(props: ListaInventarioProps) {
 export function ListaInventario(props: ListaInventarioProps) {
   const r = props.resumen;
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-col gap-3 md:gap-5">
+      <header className="flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-sm font-medium text-muted">Existencias y costo</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Inventario</h1>
+          <p className="text-xs font-medium text-muted md:text-sm">Existencias y costo</p>
+          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Inventario</h1>
         </div>
         <Acciones puedeCargar={props.puedeCargar} tipos={props.tipos} />
       </header>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
         <Cifra titulo="Vale el inventario" valor={formatCurrency(r.valor)} />
         <Cifra titulo="Con existencia" valor={String(r.conExistencia)} />
         <Cifra titulo="Sin costo" valor={String(r.sinCosto)} />

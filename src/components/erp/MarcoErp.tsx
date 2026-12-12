@@ -15,12 +15,15 @@
  */
 'use client';
 
-import { LogOut } from 'lucide-react';
+import { LogOut, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
+import { BotonTemaErp } from './BotonTemaErp';
+import { BuscadorErp } from './BuscadorErp';
 import { EstadoErp } from './EstadoErp';
 import { NavInferiorErp } from './NavInferiorErp';
 import { NuevaEmpresaForm } from './NuevaEmpresaForm';
@@ -29,6 +32,7 @@ import { SelectorEmpresa } from './SelectorEmpresa';
 
 function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => void }) {
   const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
+  const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
   if (error) return <EstadoErp tipo="error" mensaje={error} />;
@@ -37,14 +41,20 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-2 lg:hidden print:hidden">
+      <div className="mb-3 flex items-center gap-2 lg:hidden print:hidden">
         <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
+        <button type="button" onClick={abrirBuscador} aria-label="Buscar o crear" title="Buscar o crear"
+          className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
+          <Search size={16} aria-hidden />
+        </button>
+        <BotonTemaErp />
         <button type="button" onClick={onSalir} aria-label="Salir" title="Salir"
           className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
           <LogOut size={16} aria-hidden />
         </button>
       </div>
       {children}
+      <BuscadorErp companyId={activa.id} />
     </>
   );
 }
@@ -52,6 +62,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
 function Marco({ children }: { children: ReactNode }) {
   const { empresas, activa, elegir } = useEmpresaActual();
   const { cerrarSesion } = useAuth();
+  useAtajoBuscador();
   // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
   const principal = useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -66,8 +77,8 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light">
       <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto px-4 py-5 md:px-8 lg:py-8">
-          <div className="w-full">
+        <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8">
+          <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir()}>{children}</Contenido>
           </div>
         </main>

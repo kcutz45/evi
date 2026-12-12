@@ -7,22 +7,178 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
   **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
   hasta que el usuario lo corrija).
 - **Rama de trabajo: `erp/punto-venta`** (salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- **Estudio de Alegra (11-dic-2026):** `docs/ALEGRA_ESTUDIO.md` — orden de la barra lateral, buscador, «+»,
+  IA, ítems, ventas, POS y nómina, con propuesta de barra con submenús para el ERP (§13.1).
+  **Aplicada la barra con submenús (11-dic-2026):** `gruposNavErp.ts` (grupos y ruta activa),
+  `EntradaBarraErp.tsx` (enlace o grupo desplegable), `BarraErp.tsx` (un grupo abierto a la vez, el de la
+  pantalla actual) y en celular «Más» en `NavInferiorErp.tsx` abre `HojaMasErp.tsx` con el mismo menú.
+  `MODULOS` de `navegacionErp.ts` sigue igual para el Panel.
+  **Buscador global y «+» (11-dic-2026):** Ctrl K (o el botón Buscar de la barra / la lupa del celular) abre
+  `BuscadorErp.tsx`: acciones de crear, pantallas, productos (también por código de barras), clientes y
+  proveedores, con filtros y ↑ ↓ Enter. Lógica en `lib/buscadorErp.ts`, datos en `hooks/useBuscadorErp.ts`.
+  El «+» de la barra (`MenuCrearErp.tsx`) usa las mismas `ACCIONES_CREAR`; en la barra compacta y en celular
+  el buscador vacío muestra «Crear» primero. `/clientes?nuevo=1` y `/compras/proveedores?nuevo=1` abren la
+  hoja de nuevo (`useAbrirNuevoDesdeUrl`). Commit `6378cc2`, subido.
+  **Qué sirve de Alegra según la lógica de EVI: §8 al final de este archivo.**
 - Fases y reglas generales: `docs/ERP_APP.md`. Diseño: `docs/ERP_DISENO.md`. Pedidos: `docs/ERP_PEDIDOS.md`.
   Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
 - SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en
   su versión final con bonificaciones; es re-ejecutable).
-- Última actualización: 6 de diciembre de 2026.
+- Última actualización: 11 de diciembre de 2026.
 - **Cambios recientes (5–6 dic 2026 — rediseño Apple/Vercel, POS dual, Fase 4 Partes D–E y pruebas de estrés):** ver detalle completo en `docs/ERP_CAMBIOS_SESION.md` antes de continuar o revisar la rama `erp/punto-venta`.
 
 ---
 
 ## 0. Dónde quedamos (leer primero)
 
-> **Último estado (7-dic-2026, noche) — leer esto antes que la lista de abajo, que es histórica.**
+> **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
+>
+> **RETOMAR AQUÍ (después de `/clear`):**
+> 000000. **12-dic: Cajón fuera del abono no en efectivo + séptima ronda para Aty (Antigravity). SIN COMMIT.**
+>    `cuentasParaAbono` (lib/fiado.ts) quita las cuentas de efectivo en `useCuentaCliente`: con transferencia,
+>    depósito o tarjeta, «¿A qué cuenta entró?» ya no ofrece el Cajón (visto en pantalla, sin guardar).
+>    Séptima ronda en `docs/ANTIGRAVITY_TAREAS.md` (puntos 36–41): botones de 44 px en tablet, pestañas de Caja a
+>    768, Productos en pantalla grande, detalles de la revisión, menú con pocas entradas; informe en §14.
+> 00000. **12-dic: menú según el rol (pedido del dueño). SIN COMMIT.** `lib/accesoErp.ts` (`puedeEntrar`) es la
+>    única regla, con las mismas listas de roles que usan las pantallas (`constants.ts`, más VENDEN, USAN_CAJA,
+>    PAGAN_PROVEEDORES, EDITAN_CLIENTES). La usan la barra lateral, «Más», la barra de abajo, el Panel, el «+» y el
+>    buscador (`hooks/useAccesoErp.ts`, `gruposVisibles` en `gruposNavErp.ts`); un grupo sin hijos desaparece.
+>    Solo oculta: la base sigue validando. Las listas que todos pueden leer (Productos, Existencias, Facturas,
+>    Pedidos, Proveedores, Clientes, Pendientes, Reportes) se ven siempre. Probado con los 7 roles (función pura) y
+>    en pantalla como Dueño (ve todo). **Ojo:** los permisos extra por persona no llegan al navegador; quien los
+>    tenga no ve el enlace pero entra por la dirección. Falta probar en pantalla con una cuenta de rol limitado.
+> 0000. **11-dic (noche): sexta ronda de Antigravity REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.**
+>    Informe de Antigravity en `docs/ERP_CAMBIOS_SESION.md` §12 (puntos 28–35) y §13 (pedidos del dueño en el
+>    teléfono: carrito en Vender, hojas centradas al confirmar venta, abono con «Procesando…» → «¡Abono registrado!»,
+>    «Fiado» → «Crédito» en Clientes, ventana `HojaRevisionTransferencia` para revisar transferencias).
+>    - **Corregido por Claude:** (1) ALTO, el comprobante de abono restaba el abono dos veces del «Saldo restante»
+>      (la cuenta se recarga al guardar): `HojaAbono` guarda `debeAntes` y `ConfirmacionAbono` calcula en centavos;
+>      (2) ALTO de pantalla, en /productos a 375 px el último precio se salía de la tarjeta (`min-w-0` en
+>      `FilaProducto` → `Precios`); (3) fila desplegable de ventas en Caja: el botón usaba `lg:contents` (pierde rol y
+>      foco) y tenía `div` adentro → `subgrid` y `span`; (4) «Disponible de Q500» → «Crédito disponible»;
+>      (5) `HojaRevisionTransferencia` partida (función de 42 líneas) y `RevisionEnLinea.tsx` borrado (sin uso).
+>      Lint y tsc en verde. Se revisó sin guardar nada (Haiku solo miró).
+>    - **Sin cambios (bien):** Cobro, Fiado, carrito y «Vaciar carrito» hacen lo mismo; F6–F9 y lector igual; Anular
+>      conserva permisos; ningún archivo pasa de 200 líneas (cuatro de Vender rondan 181–194: no sumarles).
+>    - **Decidido con el dueño (11-dic): «Crédito» en toda la app.** Cambiados solo los textos visibles (nombres
+>      internos `fiar`, `HojaFiado`, `ticket.fiado`, `lib/fiado.ts` y rutas, igual): «Dar crédito a X», «Venta a
+>      crédito lista», «Dar Q… a crédito», «A crédito (queda en su cuenta)» en ticket y pantalla, «Crédito arriba del
+>      límite» y «A crédito: Q…» en Pendientes, «Sin crédito» / «Crédito bloqueado», «Abono a su cuenta» en
+>      transferencias, mensajes de error de crédito; el buscador encuentra «credito» y también «fiado».
+>    - **Aprobado por el dueño (12-dic): flujo nuevo del abono** en `HojaAbono`: formulario → «Procesando…» →
+>      «¡Abono registrado!» con comprobante (`ConfirmacionAbono`, saldo calculado con lo que debía antes).
+>    - **Detalles pendientes de pantalla (MEDIO/BAJO):** en tablet (768) las pestañas de Caja no dan pista de que hay
+>      más a la derecha; botones de 36–40 px en tablet (`Button` común `md:h-10`, previo); /productos a 1920 con filas
+>      muy anchas y SKU cortado a 1280; Panel a 1280 deja «Reportes» sola; /pendientes «Se fía: Q8.00» partido;
+>      venta anulada con poco contraste en oscuro; «Remanente de crédito» claro en oscuro (`ResumenIva.tsx`).
+>    - Notas del dueño en §13 para Claude: ocultar módulos sin permiso en menú/Panel/buscador; filtrar el Cajón de las
+>      cuentas cuando el abono no es en efectivo (`useCuentaCliente`).
+> 000. **11-dic (noche), otro chat: sexta ronda de Antigravity + Entrega 1B (cola manual de transferencias). SIN COMMIT.**
+>    Estos son los archivos que la nota «00» marca como «no son de este chat»: son de aquí.
+>    - **Sexta ronda para Antigravity** (puntos 28–35 de `docs/ANTIGRAVITY_TAREAS.md`): celular compacto (cabecera,
+>      pestañas en una fila, Panel a 2 columnas), filas de ventas con columnas fijas, ticket en pantalla, pantalla
+>      grande y **pruebas de estrés** (320–2560 px, datos largos desde la consola, zoom 200 %, script de medida).
+>      Le prohíbe tocar la 1B y los archivos de las ideas de Alegra. Revisar su entrega cuando avise.
+>    - **Entrega 1B, decidido con el dueño: cola manual primero** (leer Gmail solo, después).
+>      - SQL `supabase/erp/41_confirmacion_transferencias.sql` (**falta correrlo en Supabase**; revisado por
+>        `database-reviewer`, sin críticos, correcciones aplicadas): columnas `verification` (`por_confirmar` /
+>        `confirmada` / `no_llego`), `verified_by/at`, `verification_note` en `payments`; trigger que marca «por
+>        confirmar» toda transferencia o depósito que entra (venta o abono); al correrlo entran a la cola solo los de
+>        los últimos 60 días. RPC `transfer_queue` (todas las pendientes, sin tope, + revisadas de 60 días) y
+>        `verify_transfer` (llegó = final; no llegó pide motivo y se puede corregir a llegó). Revisa quien pasa
+>        `app.sees_cash` (Dueño, gerente, contador). **Ninguna de las dos mueve dinero.**
+>      - App: `types/transferencias.ts`, `types/supabaseErpTransferencias.ts`, `lib/transferencias.ts`,
+>        `services/erp/transferenciaService.ts`, `hooks/useTransferencias.ts`, `components/erp/caja/transferencias/`
+>        (Panel, Fila, RevisionEnLinea) y la pestaña **«Transferencias»** en /caja con el número de pendientes
+>        (`BarraPestanasCaja`, `PantallaCaja`, `caja/page.tsx`). Constantes al final de `constants.ts`; mensajes
+>        `YA_CONFIRMADA`, `NOTA_LARGA`, `ESTADO_INVALIDO` en `erpErroresPorPagar.ts`.
+>      - **SQL 41 corrido en Supabase (11-dic).** Probado en vivo, con permiso del dueño, en V-000011 (Q100):
+>        «No llegó» con motivo → salió de pendientes (6 → 5), aviso dorado «1 quedó como no llegó», pasó a
+>        Revisadas; después «Sí llegó» con nota → queda «Llegó», sin botones, con «revisó Kilmer Cutz, hoy 4:56 p. m.».
+>        La nota nueva reemplaza la de «no llegó» (las dos quedan en `audit_log`). En celular cabe sin scroll lateral.
+>        Quedan 5 por confirmar (V-000010, V-000015, V-000018 y dos abonos de «Cliente de prueba EVI»): las decide el dueño.
+>        Ojo: la fila plegable con flecha de `FilaTransferencia` no es de Claude (cambio de pantallas del 11-dic).
+>        Menor: tras marcar, la fila pasa a la otra lista y el foco cae en la página.
+>      - Pendiente (otra entrega): qué hacer con «no llegó» (pasarlo a deuda del cliente o anular), y leer Gmail.
+> 00. **11-dic (tarde), orden de Alegra aplicado al ERP. Seguir por aquí:**
+>    - **Ya subido** (`6378cc2`, push a `erp/punto-venta`): barra lateral con submenús, «Más» en celular, buscador
+>      global (Ctrl K) y botón «+» de crear rápido, `?nuevo=1` en Clientes y Proveedores, `docs/ALEGRA_ESTUDIO.md`.
+>    - **Hecho y SIN COMMIT** (pedir permiso antes de hacerlo):
+>      - Idea 1, franja de números: `FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`, `HojaDetalleVenta.tsx`
+>        (Total · Pagado · Todavía debe/Vuelto · Descuento) y `FichaProducto.tsx` (Hay · Precio desde · Con precio · Escalas).
+>      - Idea 2, «Guardar y crear otro» en Nuevo producto: `useFormaProducto.ts` (`BaseProducto`, `baseDe`),
+>        `useNuevoProducto.ts`, `BarraAccionesPaso.tsx` (`secundario`), `AsistenteProducto.tsx`, `productos/nuevo/page.tsx`.
+>        Probado en vivo con «PRUEBA EVI 1/2 borrar» (ya **archivados**).
+>      - Esta bitácora (§8 y esta nota).
+>    - **Pendientes, en este orden** (lista completa y por qué en §8.2):
+>      1. «Guardar y crear otro» también en **Inventario inicial** (resto de la idea 2).
+>      2. Idea 3: **crear categoría desde el selector** de Nuevo producto (solo quien edita categorías).
+>      3. Idea 4: atajos en la ficha del producto: «Vender este», «Pedir este», «Ajustar».
+>      4. Idea 5: Inicio en dos etapas (pasos de arranque → tablero; dinero solo para Dueño/gerente/contador).
+>      5. Ideas 6–12: ventas en espera en Vender, devoluciones (SQL), notas de crédito de proveedores,
+>         recordatorio de cobro por WhatsApp, reportes por tema con ganancia, hoja de atajos, Configuración en tarjetas.
+>    - Notas: «Hay» sale dos veces en la ficha para quien ve costos (franja y «Costo y existencia»); se dejó así porque
+>      el mostrador no ve la segunda. La factura de compra no tiene pantalla de detalle (la tarjeta ya dice «Debés»).
+>      Los pendientes de antes (puntos 0–6 de abajo) siguen vigentes.
+>    - **Ojo, cambios que NO son de este chat** (aparecieron en el árbol el 11-dic, de otro chat o de Antigravity):
+>      `docs/ANTIGRAVITY_TAREAS.md`, `src/lib/constants.ts`, `src/lib/erpErroresPorPagar.ts`, `docs/capturas/ronda6/`,
+>      `src/lib/transferencias.ts`, `src/types/transferencias.ts`, `supabase/erp/41_confirmacion_transferencias.sql`.
+>      Revisarlos aparte; no mezclarlos en el commit de las ideas 1 y 2.
+> 0. **11-dic: quinta ronda revisada en código (Sonnet: sin críticos) y corregida por Claude**: fechas
+>    `fechaConAnio`/`fechaCorta` movidas a `lib/dates.ts`, `ANCHO_BARRA_PORCENTAJE` en constants, foco visible en la
+>    tabla de PC, sin enlace doble en la tarjeta, `textoCredito` reutilizado, «Vence hoy» en el paso 3 de la hoja
+>    (antes salía `2026-12-11`). Hoja «Pagar a …» probada en pantalla los 4 pasos **sin pagar**. Lint y tipos en
+>    verde. Sin tocar (decisión del dueño): el acceso «Por pagar» se ve aunque no tengas `pago.registrar` (ocultarlo
+>    por rol escondería a quien lo tiene como permiso extra; haría falta saber los permisos extra en el cliente).
+>    **Pantallas (Haiku, 375/768/1024/1600 claro y oscuro): OK**, sin desborde ni textos < 12 px. Claude subió
+>    «Anular» (36 → 40 px en tablet) y «Ver cuenta» de Proveedores (20 → 40 px en tablet). Quedan, previos y
+>    comunes: botones de 40 px en tablet (`Button` común), Editar/Archivar de 36 px pegados en Proveedores, filtros
+>    de Compras de 36 px y nombre cortado «Distribuidora Prue…» en Proveedores; el foco vuelve a «Pagar» al cerrar
+>    con Esc. Puntos 1 y 2 de abajo: **hechos**. **Pago real desde la hoja (11-dic, con permiso del dueño):** Q1 en
+>    efectivo del Cajón a Distribuidora Prueba → «Pago guardado», deuda Q2,200 → Q2,199, abono a R-000011; **anulado**
+>    desde «Anular pago» con motivo → deuda de vuelta en Q2,200 y el pago tachado. El Dueño no tuvo que pedir permiso.
+>    Ojo: los pagos de antes del SQL 39 (sin turno) muestran «Anular» y la base los deja anular (`coalesce(…, true)`
+>    en `supplier_statement`); es coherente, pero anular uno de esos devuelve deuda vieja. Decidir si se bloquea.
+>    Siguen 3–6. **Punto 4 hecho:** commit `83b50cb` subido a `erp/punto-venta` (PR #10); fuera quedaron
+>    `src/app/layout.tsx` y `tailwind.config.ts`, que después se **descartaron** (11-dic, con el dueño): Inter no
+>    se veía porque la caché `.next` estaba desfasada (HTML con `__variable_4d2437`, CSS con `__variable_176161`).
+>    Arreglo: cerrar el servidor y borrar `.next` (en cmd: `rmdir /s /q .next`). Con el código original ya carga Inter.
+> 0b. **11-dic, decisiones del dueño (punto 5) resueltas:**
+>    - **V-000025 anulada** desde Caja (turno del 7-dic seguía abierto): vendido Q728 → Q718, efectivo Q108 → Q106.
+>      El **abono de Q2 no se puede anular**: no existe RPC para anular abonos de clientes (falta, si se quiere).
+>    - **«Cobrar abono» se oculta** a quien no cobra: `cobraAbonos` (`lib/fiado.ts`, `COBRAN_ABONOS` =
+>      gerente, vendedor, cajero; el Dueño siempre). Permisos extra no llegan al navegador: quien tenga
+>      `cobro.registrar` como extra cobra desde Clientes. `PantallaCaja` se dividió (nuevo `ContenidoTurno.tsx`).
+>    - **Aviso al cerrar la hoja «Pagar a …» esperando permiso** (`AvisoCerrarEsperando`: «Seguir esperando» /
+>      «Cerrar igual»). Sin probar en pantalla: el Dueño nunca espera permiso; hace falta una cuenta de cajero.
+>    - **Bloquear anular pagos viejos: descartado.** No hay columna que distinga los pagos de antes del 39 (un
+>      efectivo sin turno abierto también queda sin turno hoy) y anular solo devuelve la deuda y revierte el libro,
+>      sin descuadrar turnos; solo el Dueño, con motivo.
+>    - Siguen sin commit.
+> 1. **Revisar la quinta ronda de Antigravity** (cuentas por pagar, puntos 22–27 de `docs/ANTIGRAVITY_TAREAS.md`;
+>    informe en `docs/ERP_CAMBIOS_SESION.md` §11, capturas en `docs/capturas/ronda5/`). Archivos suyos:
+>    `src/app/(erp)/compras/por-pagar/` (lista y `[id]`), `components/erp/compras/porPagar/*` (menos
+>    `HojaPagarProveedor`, `PasosPagoProveedor`, `RevisarPagoProveedor`, que son de Claude), `lib/porPagarTextos.ts`,
+>    `ListaProveedores.tsx`, `PanelCompras.tsx`. Código con `typescript-reviewer` (Sonnet): que no haya tocado el
+>    contrato de Claude (`types/porPagar.ts`, `lib/porPagar.ts`, `lib/porPagarEsquemas.ts`, `lib/pagoProveedor.ts`,
+>    `services/erp/porPagarService.ts`, hooks `usePorPagar`/`useCuentaProveedor`/`usePagarProveedor`), reglas
+>    anti-spaghetti. Pantallas con Haiku + skill `revision-pantallas` (375/768/1024/1600, claro y oscuro). El navegador
+>    integrado necesita que el usuario inicie sesión **en el panel de la app** (no en su Chrome).
+> 2. **Probar en pantalla la hoja «Pagar a …»** (4 pasos, permiso del Dueño) montada desde `/compras/por-pagar`,
+>    **sin guardar**. Un pago real solo con permiso del dueño (Distribuidora Prueba, montos chicos) y anularlo después.
+> 3. Pendientes que anotó Antigravity: al cerrar la hoja con Esc el foco vuelve a «Pagar» y no al nombre (menor);
+>    nombre truncado en `/compras/proveedores` (previo). No vio: impresión real, «turno ya cerrado», vacíos, `SIN_PERMISO`.
+> 4. **Commit** de la Entrega B (con el SQL 40 y los docs) solo cuando el dueño lo pida, y push a `erp/punto-venta`
+>    (va al PR [kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10), abierto). **Fuera del commit:**
+>    `src/app/layout.tsx` y `tailwind.config.ts` (cambio de fuente del 8-dic que no hizo Claude; preguntar).
+> 5. Decisiones pendientes del dueño: ocultar «Cobrar abono» en Caja según permiso; qué hacer con V-000025 y el abono
+>    de Q2 que Antigravity creó; si al cerrar la hoja esperando permiso se debe avisar (hoy, reabrir pide otro permiso).
+> 6. Después: fiado con descuento o bajo costo, reimpresión del ticket fiado desde Caja (necesita dato de la base),
+>    Entrega 1B (`41_confirmacion_transferencias.sql`), quitar `registrarPago` sin uso, Entrega C de cuentas por pagar.
 >
 > - Rama `erp/punto-venta`, subida; PR abierto [kcutz45/evi#9](https://github.com/kcutz45/evi/pull/9) a `main` (verificación en verde). `gh` ya tiene sesión. Commits: punto de venta y caja → cierre a ciegas y Miembros →
 >   personal con PIN → **Fase 5 fiado + tercera ronda de Antigravity** (este commit).
-> - SQL corridos en Supabase (`sqqkxdhxusbjtcamzlrs`): del 31 al **38** (el 38 en su versión final).
+> - SQL corridos en Supabase (`sqqkxdhxusbjtcamzlrs`): del 31 al **40** (el 38 en su versión final; el 39 el 7-dic y el 40, orden del estado de cuenta del proveedor, el 8-dic).
 > - **Fiado probado en vivo** en Deposito Kandy con «Cliente de prueba EVI» (límite Q500; queda debiendo Q534 de
 >   prueba): V-000022 fiada, abono de Q4, V-000024 pasó el límite → aprobada en Pendientes → guardada.
 >   En Pendientes quedó esperando una solicitud vieja de «Julia Prueba» (Q130).
@@ -33,9 +189,45 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   fiada, «Cobrar abono» desde Caja, tema oscuro dentro del ERP, `/compras/nueva`, y lo que no se vio en pantalla
 >   (modo oscuro, pestañas de Caja, bandeja de sabores). Esta vez **sí puede tocar hooks/lib/types** (no SQL ni RPC
 >   nuevas). Informe esperado en `docs/ERP_CAMBIOS_SESION.md` §10.
-> - **Siguiente paso de Claude:** revisar la cuarta ronda (Sonnet código + Haiku pantallas), commit, y que el dueño
->   fusione el PR #9 (merge commit). Después: fiado con descuento o bajo costo, reimpresión de ticket fiado desde
->   Caja (necesita dato de la base), Entrega 1B (`39_confirmacion_transferencias.sql`) y cuentas por pagar.
+> - **PR #9 fusionado en `main` con merge commit `53b69ce` (7-dic, noche).** La rama `erp/punto-venta` sigue viva: lo que venga va en un PR nuevo.
+> - **Antigravity terminó la cuarta ronda (7-dic, noche), sin commit.**
+> - **8-dic: cuarta ronda revisada y subida** (commit `ee51dc9` en `erp/punto-venta`, con el SQL 39 y
+>   `ERP_CUENTAS_POR_PAGAR.md`). Sonnet: sin cambios de reglas de negocio ni de hooks/services/SQL. Haiku: pantallas
+>   OK en 375/768/1024/1600 claro y oscuro. Claude corrigió la referencia del pago en el ticket fiado y «Paga todo»
+>   a 44 px. **El PR #9 ya estaba fusionado: hace falta un PR nuevo** desde `erp/punto-venta` a `main`.
+>   Pendientes de decisión: ocultar «Cobrar abono» según permiso; qué hacer con la venta V-000025 y el abono de Q2
+>   que Antigravity creó en vivo. Quedaron sin commit `src/app/layout.tsx` y `tailwind.config.ts` (cambio de
+>   fuente del 8-dic, 20:08, que no salió de esta revisión). Sin tocar: botones de 40 px en tablet (es el `Button`
+>   común) y `PantallaCaja.tsx` en 180 líneas (dividir en el próximo cambio). PR nuevo: [kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10).
+> - **Entrega B de cuentas por pagar (8-dic, sin commit; Antigravity terminó su parte el 8-dic, falta revisarla), repartida:**
+>   - **Claude (hecho):** contrato `types/porPagar.ts`, `lib/porPagar.ts`, `lib/porPagarEsquemas.ts`,
+>     `services/erp/porPagarService.ts`, `hooks/usePorPagar.ts`, `hooks/useCuentaProveedor.ts`, rutas
+>     `RUTA_POR_PAGAR`/`rutaCuentaProveedor`; hoja «Pagar a …» en 4 pasos con permiso del Dueño
+>     (`HojaPagarProveedor`, `PasosPagoProveedor`, `RevisarPagoProveedor`, `hooks/usePagarProveedor.ts`,
+>     `lib/pagoProveedor.ts`); `HojaPago` de Facturas y el pago de contado ya usan `pay_supplier`
+>     (`aPagoFactura` en `lib/pagos.ts`; la boleta ahora es obligatoria en pagos de banco). `registrarPago`
+>     (`register_payment`) quedó sin uso en la app.
+>   - **Antigravity (quinta ronda, puntos 22–27 de `docs/ANTIGRAVITY_TAREAS.md`):** `/compras/por-pagar`, la
+>     cuenta del proveedor `/compras/por-pagar/[id]`, «Anular pago», imprimir y la entrada en Compras.
+>   - Revisión de Sonnet de la parte de Claude: aprobada y corregida (SIN_PERMISO propio solo al leer, CAJA_CERRADA
+>     con texto de pago, autorización atada a su clave, «Cambiar el pago», sin doble envío). SQL 40 (orden fijo de
+>     `supplier_statement`) aprobado por `database-reviewer` y **corrido el 8-dic**.
+>   - Falta: probar la hoja en pantalla (se monta desde las páginas de Antigravity) y un pago real con permiso
+>     del dueño. NECESITA_PERMISO desde `HojaPago` manda a pedir el permiso desde Por pagar.
+> - (Histórico 7-dic) Siguiente paso de entonces: revisar la cuarta ronda — **hecho el 8-dic** (ver arriba).
+> - **Cuentas por pagar (7-dic, diseño listo y decidido con el dueño):** `docs/ERP_CUENTAS_POR_PAGAR.md`. Hallado un
+>   error de dinero: el pago a proveedor en efectivo no se liga al turno y el cuadre sale faltante.
+>   **`39_cuentas_por_pagar.sql` escrito (Entrega A), revisado por `database-reviewer` y corregido (columna
+>   `requested_at`, bloqueo del turno contra el cierre, huella de la autorización sin reparto ni turno, orden de
+>   bloqueos al anular, solo bancos para transferencia/depósito/cheque). Corrido en Supabase el 7-dic.**
+>   Probado en lectura: `supplier_payables` (Distribuidora Prueba Q2,200 vence el 11-dic; Señorial Q10,299.97) y
+>   `supplier_statement`. **`pay_supplier` probado con permiso del dueño:** 6 rechazos correctos (más de la deuda,
+>   efectivo de banco, sin boleta, reparto que no cuadra, documento ajeno, monto con coma); pago real de Q1 en
+>   efectivo a Distribuidora Prueba (R-000011 en abono, asiento cuadrado, ligado al turno abierto de Caja 1, la
+>   misma clave devuelve el mismo pago) y **anulado** con `void_supplier_payment` (pide motivo, no anula dos
+>   veces, la deuda volvió a Q2,200 y el libro neto en cero). Sin probar: permiso del gerente y `CAJA_DE_OTRO`; después la Entrega B (pantallas) y cerrar `register_payment`
+>   para pagos a proveedores. Ojo: el cajero con el permiso extra «pago.registrar» tiene límite 0 (no hay fila
+>   en `role_limits`): cada pago suyo pide permiso al Dueño. La confirmación de transferencias pasa a ser el **41** (el 40 fija el orden de `supplier_statement`).
 
 1. Todo lo de compras y pedidos está en `main`: PR [kcutz45/evi#8](https://github.com/kcutz45/evi/pull/8),
    fusionado con «squash» como `646d3a5 Erp/base (#8)`. La verificación de GitHub («Lint, tipos y build») pasó.
@@ -248,7 +440,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ### Fase 5 — Clientes y cobros
 10. Clientes con crédito, abonos y estado de cuenta.
-11. Pagos a proveedores desde compras (cuentas por pagar).
+11. Pagos a proveedores (cuentas por pagar): diseño en `docs/ERP_CUENTAS_POR_PAGAR.md`.
 
 ### Fase 6 — Dueño
 12. Pendientes del dueño (autorizaciones), límites por rol, miembros.
@@ -267,7 +459,7 @@ Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y prueb
 
 1. **Mejoras operativas acordadas sobre Ventas y Caja:**
    - **Hecho (sin commit, Entrega 1A):** historial visible de arqueos aprobados (`cuadrada`) y registro histórico de ventas y tickets en `/caja` (ver detalle, movimientos y reimprimir 80 mm).
-   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `39_confirmacion_transferencias.sql`: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
+   - **Pendiente (Entrega 1B):** cola de confirmación de transferencias bancarias + conciliación con alertas de Gmail (requiere SQL nuevo: será `41_confirmacion_transferencias.sql`; el 39 es cuentas por pagar y el 40 el orden del estado de cuenta del proveedor: el 35 es el cierre a ciegas, el 36 los miembros, el 37 el personal con PIN y el 38 el fiado).
    - **Miembros (7-dic-2026):** pantalla /miembros con `36_miembros.sql`. La persona se registra en /registro y confirma su correo; el Dueño la agrega por correo con un rol y puede quitar o devolver roles. Pendiente: probar la vista del cajero (cierre a ciegas) con un usuario cajero.
    - **Personal con teléfono y PIN (7-dic-2026):** `37_personal_pin.sql` + ruta `/api/erp/personal` (llave de servicio `SUPABASE_SERVICE_ROLE_KEY` en `.env.local`, solo servidor). El Dueño crea al cajero en Miembros (nombre, teléfono, PIN de 6, rol) y le da permisos extra sueltos; el cajero entra en /login con «Soy personal de tienda». Correo interno `502XXXXXXXX@personal.evi.invalid` (lib/personal.ts). Reglas: la cuenta es de la empresa que la creó (`evi_company`); nadie cambia el PIN de un Dueño ni el propio; dar «Cuadrar caja» o «Ver reportes» como extra le abre los totales (anula el cierre a ciegas para esa persona). Riesgo aceptado: 10^6 PIN, frena el límite de intentos de Supabase Auth por IP. Pendiente: personal en varias empresas (hoy solo en la que lo creó); probar en vivo con la llave puesta.
    - **Cierre a ciegas (7-dic-2026, decidido con el dueño):** el cajero al cerrar ve solo «Caja cerrada» y lo que contó; en el Registro de ventas ve solo su turno abierto y sin totales; cerrado en la base con `35_cierre_a_ciegas.sql` (RLS + `sale_payment_methods` + `sale_ticket_payments`). Límite conocido: pidiendo los tickets uno por uno podría rearmar el efectivo; el control es que no sea inmediato ni se vea en pantalla. Ver turnos cerrados o reimprimir tickets de turnos cerrados queda para gerente, contador o dueño.
@@ -300,3 +492,66 @@ Fase 4 (Partes A–F) quedó implementada y verificada con `lint`, `tsc` y prueb
      - `decide_approval` no deja que el Dueño de empresa apruebe lo que él mismo pidió (solo el dueño general): si el Dueño vende al fiado de más, conviene que suba el límite.
      - Devoluciones sobre ventas fiadas (cuando existan) deben bajar `amount_paid` o `total`; si no, la deuda por ventas y `customer_balance` se separan.
      - Cuentas por pagar a proveedores.
+
+## 8. Qué sirve de Alegra según la lógica de EVI (11-dic-2026)
+
+Filtro usado: lo que respeta las reglas que ya decidimos (cierre a ciegas, todo por RPC con clave de intento,
+todo cambio de dinero con motivo, permisos del Dueño en Pendientes, paso a paso, dorado y nunca rojo, EVI
+nunca envía nada solo) y sirve a una **abarrotería de Guatemala** (SAT/FEL, IVA 12 %, NIT o CF).
+Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
+
+### 8.1 Ya está en EVI (no copiar)
+
+| De Alegra | En EVI |
+|---|---|
+| Barra con submenús, buscador global, botón «+» | Hecho el 11-dic (`6378cc2`) |
+| Bodegas y transferencias | Ubicaciones tienda/bodega y traslados (TR-) |
+| Listas de precios | Listas (Público, Mayorista…) con escalas por cantidad: más que Alegra |
+| Variantes | Sabores con existencia y costo propios (falta talla y color, ya anotado en Fase 2) |
+| Pago al crear la venta, pago combinado | Cobro multi-pago (`F9`) y «Fiar a …» en la misma hoja |
+| Clientes con crédito y estado de cuenta | Fiado con límite, abonos a la venta más vieja, Pendientes si pasa el límite |
+| Turnos de caja | Abrir con conteo, cierre a ciegas, cuadre, movimientos con motivo |
+| Asiento contable automático | Libro cuadrado en pagos, compras y anulaciones |
+| Bandeja de entrada / Mis tareas | **Pendientes** ya cumple ese papel: no hacer otra bandeja |
+
+### 8.2 Sirve y encaja (hacer, en este orden)
+
+| # | Idea | Por qué encaja con EVI | Cuidado |
+|---|---|---|---|
+| 1 | ✅ **Hecho 11-dic (sin commit):** `FranjaNumeros.tsx` + `lib/cifrasDetalle.ts`. Detalle de venta en Caja: Total · Pagado · Todavía debe (o Vuelto) · Descuento; anulada sin color. Ficha del producto: Hay (dorado si está bajo el mínimo) · Precio desde · Con precio · Escalas. Falta: la factura de compra no tiene pantalla de detalle (la tarjeta ya dice «Debés») · **Franja de números en el detalle** (Total · Pagado · Debe) y estado en etiqueta | `CabeceraPantalla` ya pone números arriba; falta en el detalle de venta (Caja), factura de compra y ficha de producto | Estados con `mint`/`gold`; «Vencido» en dorado, nunca rojo. Al cajero no se le muestran totales del turno |
+| 2 | ✅ **Hecho en Nuevo producto 11-dic (sin commit):** botón en el paso Revisar; el asistente vuelve a empezar (vuelta nueva = clave de intento nueva) con tipo, unidad, categoría y la presentación de 1 del anterior, y avisa «X quedó creado». `BaseProducto`/`baseDe` en `useFormaProducto`, `secundario` en `BarraAccionesPaso`. **Probado en vivo 11-dic con permiso del dueño:** «PRUEBA EVI 1 borrar» con «Guardar y crear otro» → aviso, el siguiente arrancó con tipo, Bebidas, Botella y presentación «Botella»; «PRUEBA EVI 2 borrar» con «Crear producto» → dos productos distintos (sin choque de clave). **Los dos quedaron archivados.** Falta en Inventario inicial · **«Guardar y crear otro»** en Nuevo producto e Inventario inicial | Cargar el catálogo de una tienda son cientos de productos | El último paso sigue siendo «Revisar y guardar» |
+| 3 | **Crear categoría desde el selector** («+ Nueva categoría» sin salir del producto) | Mismo patrón que «crear proveedor» dentro de Recibir | Solo quien edita categorías |
+| 4 | **Ficha del producto con atajos**: «Vender este», «Pedir este» (abre pedido con su proveedor), «Ajustar» | Ya hay Kardex y pedidos; une las piezas | — |
+| 5 | **Inicio en dos etapas**: pasos de arranque (productos, inventario inicial, abrir caja, agregar a tu equipo) hasta la primera venta, después tablero | La empresa nueva hoy cae en tarjetas sin guía | El tablero con dinero solo para Dueño/gerente/contador (cierre a ciegas) |
+| 6 | **Ventas en espera** (pestañas «Venta 1, Venta 2» en Vender) | En la tienda hay cola: alguien olvida algo y el siguiente ya está | Cada pestaña con su propia clave de intento; no mezclar clientes ni listas |
+| 7 | **Devoluciones en ventas** (nota de crédito) | Ya está anotado que las devoluciones sobre fiado deben bajar la deuda; hoy solo existe anular toda la venta | SQL nuevo con motivo, permiso y reverso de existencia y caja del turno |
+| 8 | **Notas de crédito de proveedores** | Ya está en «Pendientes chicos» (#2); Alegra las tiene dentro de Gastos | Restarlas del IVA del reporte |
+| 9 | **Recordatorio de cobro por WhatsApp** al cliente fiado | Mismo patrón que «Mandar pedido» (`wa.me`, mensaje editable, EVI no envía solo) | Solo a quien cobra abonos (`cobraAbonos`) |
+| 10 | **Reportes en tarjetas por tema + rentabilidad por producto** (vendido − costo = ganancia) | Fase 7; ya tenemos costo promedio por variante | Ver costos solo con permiso de reportes |
+| 11 | **Hoja de atajos de teclado** («?» o Ctrl /) | Vender ya usa F6–F9 y Ctrl K; nadie los recuerda todos | — |
+| 12 | **Configuración en tarjetas** (empresa y régimen, numeraciones, métodos de pago, impresora, cuentas) | Hoy esos datos están repartidos o no existen | Solo el Dueño |
+
+### 8.3 Sirve, pero más adelante (después de Fase 7)
+
+| Idea | Cuándo / condición |
+|---|---|
+| **Registrar compra desde el XML del DTE (FEL)** del proveedor | Cuando haya FEL; ahorra escribir facturas de régimen general |
+| **Cotizaciones** para clientes mayoristas | Si el dueño lo pide; se convierten en venta con la misma lista de precios |
+| **Gastos recurrentes** (alquiler, luz, internet) | En Cuentas de dinero, siempre con motivo y confirmados a mano |
+| **Asistente con IA** | Que muestre su plan, pregunte con opciones antes de crear (como nuestros pasos) y **nunca guarde sin confirmar**; respeta permisos y cierre a ciegas |
+| **Nómina** | Como «app» aparte, con conceptos de Guatemala (IGSS, IRTRA, bonificación incentivo, aguinaldo, bono 14) |
+| **Kit que descuenta componentes** (canasta, caja surtida) | Es la «caja surtida» que ya está pendiente en Fase 2; distinto de nuestros combos de promoción |
+| Ver el asiento contable en el detalle | Solo para el contador |
+
+### 8.4 No sirve o choca con lo decidido
+
+| De Alegra | Por qué no |
+|---|---|
+| Cierre de turno que muestra «dinero esperado» al cajero | Rompe el **cierre a ciegas**; EVI lo hace mejor: el esperado lo ve solo quien cuadra |
+| POS que guarda sin internet y sincroniza después | Todo documento va por RPC con clave de intento y validación en la base; guardar sin servidor saltaría límites, permisos y existencias |
+| «Venta simple» (vender sin producto) | Rompe inventario, costo y rentabilidad; si algún día, solo con permiso y motivo |
+| Contacto que es cliente y proveedor a la vez | Nuestros clientes (fiado) y proveedores (por pagar) tienen reglas distintas; no hace falta mezclarlos |
+| Precio base + IVA = total en la venta | En Guatemala el precio al público lleva el IVA incluido; el 12 % solo se separa en compras de régimen general (ya hecho) |
+| Retenciones, centros de costo, información exógena | Son de Colombia o de empresas grandes; no para una abarrotería |
+| Prueba gratis con cuenta regresiva | No es nuestro modelo |
+
