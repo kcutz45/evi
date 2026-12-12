@@ -17,11 +17,9 @@
 import Link from 'next/link';
 import { useId } from 'react';
 import { MarcoHoja } from '@/components/ui/MarcoHoja';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { cn } from '@/lib/cn';
-import { GRUPOS_NAV, type SubEntradaNav } from './gruposNavErp';
-
-const DIRECTOS = GRUPOS_NAV.filter((e) => !e.hijos);
-const GRUPOS = GRUPOS_NAV.filter((e) => e.hijos);
+import { gruposVisibles, type SubEntradaNav } from './gruposNavErp';
 
 interface HojaMasErpProps {
   activo: string | undefined;
@@ -41,12 +39,15 @@ function EnlaceHoja({ entrada, activo, onCerrar }: { entrada: SubEntradaNav; act
 
 export function HojaMasErp({ activo, onCerrar }: HojaMasErpProps) {
   const idTitulo = useId();
+  const visibles = gruposVisibles(useAccesoErp());
+  const directos = visibles.filter((e) => !e.hijos);
+  const grupos = visibles.filter((e) => e.hijos);
   return (
     <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[85dvh]">
       <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-dark">Menú</h2>
       {/* Los enlaces sueltos van juntos arriba; los grupos, con su título, debajo. */}
       <div className="mt-3 grid grid-cols-2 gap-1 md:grid-cols-3">
-        {DIRECTOS.map(({ id, label, Icon, href = '' }) => (
+        {directos.map(({ id, label, Icon, href = '' }) => (
           <Link key={id} href={href} onClick={onCerrar} aria-current={activo === href ? 'page' : undefined}
             className={cn('flex min-h-11 items-center gap-2 rounded-tile px-3 text-sm transition-colors',
               activo === href ? 'bg-light font-medium text-dark' : 'font-normal text-dark/80 hover:bg-light')}>
@@ -55,7 +56,7 @@ export function HojaMasErp({ activo, onCerrar }: HojaMasErpProps) {
         ))}
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {GRUPOS.map(({ id, label, Icon, hijos = [] }) => (
+        {grupos.map(({ id, label, Icon, hijos = [] }) => (
           <section key={id} aria-label={label}>
             <p className="mb-1 flex items-center gap-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
               <Icon size={14} aria-hidden /> {label}

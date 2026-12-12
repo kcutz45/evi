@@ -15,6 +15,7 @@
 
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import { puedeEntrar } from '@/lib/accesoErp';
 import { RUTA_PENDIENTES } from '@/lib/routes';
 import { NOMBRE_RUBRO, type Empresa } from '@/types/erp';
 import { MODULOS } from './navegacionErp';
@@ -55,7 +56,7 @@ export function PanelInicio({ empresa, esDueno, pendientes }: PanelInicioProps) 
       )}
 
       <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        {MODULOS.map(({ href, label, descripcion, Icon }) => (
+        {MODULOS.filter((m) => puedeEntrar(m.href, esDueno, empresa.roles)).map(({ href, label, descripcion, Icon }) => (
           <li key={href}>
             <Link href={href} className="group flex h-full flex-col gap-1.5 rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 md:gap-2 md:p-5">
               <div className="flex items-center justify-between">

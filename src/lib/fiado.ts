@@ -27,6 +27,7 @@ import {
 import { hoyGT } from './dates';
 import { escribirMonto, formatCurrency, leerMonto } from './formatCurrency';
 import type { CreditoCliente, DatosCliente, FormaCliente, FormaPago, NuevoAbono } from '@/types/clientes';
+import type { CuentaDinero } from '@/types/facturas';
 
 type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string };
 
@@ -133,3 +134,7 @@ export const estaVencida = (vence: string | null, hoy: string = hoyGT()): boolea
 // navegador: quien lo tenga así entra por Clientes; la base valida igual.
 export const cobraAbonos = (esDueno: boolean, roles: string[]): boolean =>
   esDueno || roles.some((r) => COBRAN_ABONOS.includes(r));
+
+// El abono en efectivo entra a la caja abierta; transferencia, depósito o
+// tarjeta van a un banco o terminal: el Cajón no se ofrece ahí.
+export const cuentasParaAbono = (cuentas: CuentaDinero[]): CuentaDinero[] => cuentas.filter((c) => c.tipo !== 'efectivo');

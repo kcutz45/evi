@@ -170,3 +170,13 @@ export const MOTIVO_MINIMO_NO_LLEGO = 5;
 export const MAX_LARGO_NOTA_TRANSFERENCIA = 300;
 // Desde cuántos días esperando se avisa en dorado que hay que revisarla.
 export const DIAS_AVISO_TRANSFERENCIA = 2;
+
+// Quién ve cada módulo en el menú (13_arranque.sql). El Dueño ve todo.
+// venta.confirmar: vender.
+export const VENDEN = ['gerente', 'vendedor', 'cajero', 'regente'];
+// Caja: quien vende abre su turno; el contador revisa turnos y arqueos.
+export const USAN_CAJA = [...VENDEN, 'contador'];
+// pago.registrar: «Por pagar» a proveedores (39_cuentas_por_pagar.sql).
+export const PAGAN_PROVEEDORES = ['gerente'];
+// clientes.editar: crear y cambiar clientes.
+export const EDITAN_CLIENTES = ['gerente', 'vendedor'];

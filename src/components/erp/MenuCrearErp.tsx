@@ -18,6 +18,7 @@
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { ACCIONES_CREAR } from '@/lib/buscadorErp';
 import { cn } from '@/lib/cn';
 
@@ -51,6 +52,7 @@ export function MenuCrearErp() {
   const cerrar = () => setAbierto(false);
   const zona = useCerrarAfuera(abierto, cerrar);
   const idMenu = useId();
+  const puede = useAccesoErp();
   return (
     <div ref={zona}>
       <button type="button" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto} aria-controls={idMenu}
@@ -63,7 +65,7 @@ export function MenuCrearErp() {
         <div id={idMenu} className="absolute inset-x-0 top-full z-50 mt-2 rounded-card bg-surface p-1.5 shadow-float ring-1 ring-line">
           <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium uppercase tracking-wide text-muted">Crear</p>
           <ul className="flex flex-col">
-            {ACCIONES_CREAR.map((a) => (
+            {ACCIONES_CREAR.filter((a) => puede(a.href)).map((a) => (
               <li key={a.id}>
                 <Link href={a.href} onClick={cerrar} className="flex flex-col rounded-tile px-2.5 py-2 hover:bg-light focus-visible:bg-light">
                   <span className="text-sm font-medium text-dark">{a.titulo}</span>

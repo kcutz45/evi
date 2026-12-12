@@ -717,3 +717,101 @@ No basta con verlo bonito con los datos de prueba. Probá **cada pantalla de `sr
   - «Pendientes para Claude» (lo que necesita lógica o datos);
   - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Séptima ronda (Aty) — tablet cómoda, detalles de la revisión y menú según el rol
+
+Fecha: 12-dic-2026. Desde ahora a Antigravity le decimos **Aty**.
+
+Claude revisó la sexta ronda y la §13: **quedaron bien** y están en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10) (commit `a2f9180`). El dueño aprobó el flujo nuevo del
+abono y eligió **«Crédito» en toda la app** (nunca «fiado» ni «fiar» en lo que se ve).
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `ListaVentasTurno.tsx`: la fila desplegable es un `button` con `lg:grid-cols-subgrid` y `span` adentro (antes
+  `lg:contents` con `div`, que pierde el foco del teclado). No vuelvas a `contents` ni metas `div` en un botón.
+- `FilaProducto.tsx` → `Precios`: el `min-w-0` evita que el último precio se salga de la tarjeta a 375 px.
+- `HojaAbono.tsx` guarda `debeAntes`; `ConfirmacionAbono.tsx` calcula el saldo en centavos. No los cambies.
+- `PantallaCuentaCliente.tsx`: «Crédito disponible» (no «Disponible de Q…»).
+- `HojaRevisionTransferencia.tsx` partida en `PieRevision`; `RevisionEnLinea.tsx` se borró a propósito.
+- Menú según el rol (nuevo): `lib/accesoErp.ts`, `hooks/useAccesoErp.ts` y `gruposVisibles` en
+  `gruposNavErp.ts` deciden qué ve cada rol en la barra, «Más», la barra de abajo, el Panel, el «+» y el
+  buscador. Es lógica de permisos: **no la toques**.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **Solo diseño**, como en la sexta ronda: `src/components/` y `src/app/(erp)/` (JSX y clases). Funciones puras
+  nuevas, solo en archivos **nuevos** de `src/lib/`.
+- **No toques:** `supabase/`, `src/services/`, `src/hooks/`, `src/app/api/`, `lib/accesoErp.ts`, los textos de
+  «Crédito», y los archivos de las ideas de Alegra que siguen sin commit (`FranjaNumeros.tsx`,
+  `lib/cifrasDetalle.ts`, `caja/turno/HojaDetalleVenta.tsx`, `precios/FichaProducto.tsx`,
+  `productos/AsistenteProducto.tsx`, `BarraAccionesPaso.tsx`, `app/(erp)/productos/nuevo/page.tsx`,
+  `hooks/useFormaProducto.ts`, `hooks/useNuevoProducto.ts`). Si alguno se ve mal, anotalo.
+- **No cambies textos, permisos ni lo que hace un botón.** No crees datos: no vendas, no cobres, no abones, no
+  anules, no confirmes transferencias.
+- Las mismas reglas de diseño de la sexta ronda (tabla de márgenes, 44 px, 12 px, `tabular`, `truncate`).
+- Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función, sin `style`, sin hex, voseo,
+  `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## 36. Tablet: botones de 44 px (ALTO)
+
+- La tablet se usa con el dedo, pero hoy los botones bajan a 32–40 px desde 768 px. Medido por Claude:
+  /productos (Nuevo producto, Editar, Categorías, Etiquetas, Combos 40 px; filtros 36 px; Lista y Cuadrícula
+  32 px), /inventario (Ajuste, Merma, Traslado, Inventario inicial 40 px; Lista 32 px), /vender (Consumidor
+  final, Elegir cliente, + NIT 36 px; Cobrar 40 px), /clientes/[id] (Abonar, Datos, Crédito 40 px),
+  /compras/por-pagar (Pagar 40 px).
+- **Hacé:** que bajen de tamaño recién en **`lg` (1024 px)**, no en `md`. Empezá por `components/ui/Button.tsx`
+  (`md:h-10` → `lg:h-10`) y `SelectorVista.tsx`; después revisá los botones propios de esas pantallas.
+- **Listo cuando** el script del punto 34 da `chicos: 0` a 768 y 820 px en esas cinco pantallas (sin contar la
+  barra lateral, que en tablet no se ve).
+
+## 37. Pestañas de Caja en tablet (MEDIO)
+
+- A 768 px la fila de pestañas mide 863 px: «Cuentas y bancos» queda afuera **sin ninguna pista** de que hay más.
+- **Hacé** una de dos, la que se vea más limpia: que quepan las cinco desde `md` (texto `text-sm`, menos relleno),
+  o un degradado suave en el borde derecho (`after:` con `from-transparent to-light`, el color de fondo de `tokens.ts`; sin hex) mientras haya
+  más a la derecha. La pestaña activa siempre a la vista.
+- Revisá lo mismo en las pestañas de /productos (Medicamento, Servicio, Archivados se cortan en 375 px).
+
+## 38. Productos en PC y pantalla grande (MEDIO)
+
+- A 1920 px cada fila es un botón de 1512 px: el nombre en x=380 y la categoría en x=849, con ~470 px vacíos, y
+  los precios lejos del nombre. A 1280 px el SKU se corta («P-00000…»).
+- **Hacé:** columnas con ancho fijo o tope (`grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]` o parecido) y la lista
+  con ancho máximo en pantalla grande, o dos columnas desde `2xl`. El SKU completo con `whitespace-nowrap`
+  (corto como es, cabe); si algo se corta, que sea la categoría.
+- **No toques** `Precios` más allá de las clases de su contenedor (ver «No deshagas»).
+
+## 39. Detalles que encontró la revisión (BAJO)
+
+1. **Panel (`PanelInicio.tsx`):** ahora cada rol ve **otra cantidad de tarjetas** (de 4 a 9). A 1280 px con 9
+   queda «Reportes» sola en la última fila. Que la grilla se vea pareja con 4, 5, 6, 7, 8 y 9 tarjetas
+   (probalo borrando `li` en la consola; no cambies `PanelInicio` más allá de las clases).
+2. **/pendientes, 375:** «· A crédito: Q8.00» se parte en dos renglones → `whitespace-nowrap` en cada dato.
+3. **/caja → Registro de ventas, 375:** «Cliente · forma de pago» se corta y se pierde la forma de pago. Ponela
+   en su propia línea o como etiqueta corta.
+4. **/caja → resumen del turno, 375:** la grilla queda irregular («Transferencia Q200.00» sola) y «Gestión de
+   efectivo» ocupa dos renglones.
+5. **Oscuro:** la venta anulada (texto y monto tachado) casi no se lee; «Remanente de crédito» en
+   `ResumenIva.tsx` sale claro. Medí el contraste (mínimo 4.5:1 para texto normal).
+6. Tus propios pendientes de la §13: `truncate` en /clientes a 1280 y la transición al cambiar de tema.
+
+## 40. Menú con pocas entradas (MEDIO)
+
+- Con el menú según el rol, un bodeguero ve la barra de abajo **sin Vender ni Caja** (Panel, Productos, Más) y
+  un contador ve pocos grupos en la barra lateral. Vos entrás como Dueño (ve todo), así que **simulalo en la
+  consola**: borrá enlaces de `nav[aria-label="Módulos"]` hasta dejar 3 y revisá que la barra de abajo reparta
+  bien el ancho, que «Más» se vea ordenado con 2–3 grupos y que la barra lateral no deje huecos raros.
+- Si algo se ve mal, arreglalo **solo con clases** en `NavInferiorErp.tsx`, `HojaMasErp.tsx` o `BarraErp.tsx`
+  (no cambies los `useAccesoErp` ni `gruposVisibles`).
+
+## 41. Pruebas e informe (obligatorio)
+
+- Las mismas pruebas de estrés del punto 34 en las pantallas que tocaste, más /caja, /productos y /vender a 768
+  y 820 px.
+- Capturas **antes y después** en `docs/capturas/ronda7/`.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«14. Tablet cómoda y detalles — séptima ronda (Aty)»**: por punto,
+  archivos, qué hiciste y en qué tamaños lo probaste; la tabla pantalla × tamaño; «Pendientes para Claude»; y lo
+  que no viste en pantalla, dicho así: «no lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

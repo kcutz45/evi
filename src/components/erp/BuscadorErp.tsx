@@ -20,22 +20,27 @@ import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { MarcoHoja } from '@/components/ui/MarcoHoja';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { useBuscadorErp } from '@/hooks/useBuscadorErp';
 import { useEleccionConFlechas } from '@/hooks/useEleccionConFlechas';
 import { ACCIONES_CREAR, FILTROS_BUSCADOR, buscarEnErp, type FiltroBuscador, type ResultadoBusqueda } from '@/lib/buscadorErp';
 import { cn } from '@/lib/cn';
-import { GRUPOS_NAV } from './gruposNavErp';
+import { gruposVisibles } from './gruposNavErp';
 import { ResultadosBuscadorErp, idResultado } from './ResultadosBuscadorErp';
 
 const ID_LISTA = 'buscador-erp-resultados';
 
-const PANTALLAS: ResultadoBusqueda[] = GRUPOS_NAV.flatMap((e) =>
-  (e.hijos ?? (e.href ? [{ href: e.href, label: e.label }] : [])).map((h) => ({
-    id: `pantalla-${h.href}`, tipo: 'pantalla' as const, titulo: h.label, href: h.href,
-    detalle: e.hijos ? e.label : 'Pantalla', claves: e.label,
-  })),
-);
+// Pantallas y acciones que el rol puede abrir (las demás no se ofrecen).
+function opcionesDelRol(puede: (href: string) => boolean): ResultadoBusqueda[] {
+  const pantallas = gruposVisibles(puede).flatMap((e) =>
+    (e.hijos ?? (e.href ? [{ href: e.href, label: e.label }] : [])).map((h) => ({
+      id: `pantalla-${h.href}`, tipo: 'pantalla' as const, titulo: h.label, href: h.href,
+      detalle: e.hijos ? e.label : 'Pantalla', claves: e.label,
+    })),
+  );
+  return [...ACCIONES_CREAR.filter((a) => puede(a.href)), ...pantallas];
+}
 
 function Estado({ texto }: { texto: string }) {
   return <p className="px-3 py-6 text-center text-sm text-muted">{texto}</p>;
@@ -58,9 +63,11 @@ function Filtros({ filtro, onCambiar }: { filtro: FiltroBuscador; onCambiar: (f:
 function Ventana({ companyId, onCerrar }: { companyId: string; onCerrar: () => void }) {
   const router = useRouter();
   const datos = useBuscadorErp(companyId);
+  const puede = useAccesoErp();
+  const opciones = useMemo(() => opcionesDelRol(puede), [puede]);
   const [texto, setTexto] = useState('');
   const [filtro, setFiltro] = useState<FiltroBuscador>('todos');
-  const resultados = useMemo(() => buscarEnErp([...ACCIONES_CREAR, ...PANTALLAS, ...datos.data], texto, filtro), [datos.data, texto, filtro]);
+  const resultados = useMemo(() => buscarEnErp([...opciones, ...datos.data], texto, filtro), [opciones, datos.data, texto, filtro]);
   // Primero navegar y después cerrar: si la ventana se desmonta antes, el cambio de pantalla se pierde.
   const ir = (r: ResultadoBusqueda) => {
     router.push(r.href);

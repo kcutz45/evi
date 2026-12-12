@@ -17,12 +17,13 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBarraCompacta } from '@/hooks/useBarraCompacta';
 import { cn } from '@/lib/cn';
 import type { Empresa } from '@/types/erp';
 import { AccionesBarraErp } from './AccionesBarraErp';
 import { EntradaBarraErp } from './EntradaBarraErp';
-import { GRUPOS_NAV, grupoDeRuta, hrefActivo } from './gruposNavErp';
+import { grupoDeRuta, gruposVisibles, hrefActivo } from './gruposNavErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
@@ -49,6 +50,7 @@ export function BarraErp({ empresas, activa, onElegir, onSalir }: BarraErpProps)
   const { compacta, alternar } = useBarraCompacta();
   const [abierto, setAbierto] = useGrupoAbierto(pathname);
   const activo = hrefActivo(pathname);
+  const grupos = gruposVisibles(useAccesoErp());
   return (
     <aside className={cn('hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
       <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-white/10 bg-carbon text-white', compacta ? 'p-3' : 'p-3.5')}>
@@ -66,7 +68,7 @@ export function BarraErp({ empresas, activa, onElegir, onSalir }: BarraErpProps)
         )}
         <AccionesBarraErp compacta={compacta} />
         <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
-          {GRUPOS_NAV.map((entrada) => (
+          {grupos.map((entrada) => (
             <EntradaBarraErp key={entrada.id} entrada={entrada} activo={activo} compacta={compacta} abierto={abierto === entrada.id}
               onAlternar={() => setAbierto((actual) => (actual === entrada.id ? undefined : entrada.id))} />
           ))}

@@ -18,7 +18,7 @@
 
 import { useRef, useState } from 'react';
 import { nuevoUuid } from '@/lib/uuid';
-import { sumarMontos, validarAbono, validarCliente, validarCredito, type FormaAbono, type FormaCredito } from '@/lib/fiado';
+import { cuentasParaAbono, sumarMontos, validarAbono, validarCliente, validarCredito, type FormaAbono, type FormaCredito } from '@/lib/fiado';
 import { estadoDeCuenta, guardarCliente, ponerCredito, registrarAbono } from '@/services/erp/fiadoService';
 import { listarCuentas as listarCuentasDinero } from '@/services/erp/pagoService';
 import type { CuentaDinero } from '@/types/facturas';
@@ -82,5 +82,5 @@ export function useCuentaCliente(companyId: string, clienteId: string) {
       : Promise.resolve(v.error);
   };
 
-  return { ...carga, debe, cuentasDinero: cuentas.data, errorCuentas: cuentas.error, enviando: guardando, abonar, guardarDatos, cambiarCredito };
+  return { ...carga, debe, cuentasDinero: cuentasParaAbono(cuentas.data), errorCuentas: cuentas.error, enviando: guardando, abonar, guardarDatos, cambiarCredito };
 }

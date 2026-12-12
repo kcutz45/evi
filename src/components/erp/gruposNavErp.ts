@@ -110,6 +110,15 @@ export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
 ];
 
+// Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.
+export function gruposVisibles(puede: (href: string) => boolean): EntradaNav[] {
+  return GRUPOS_NAV.flatMap((e) => {
+    if (!e.hijos) return e.href && !puede(e.href) ? [] : [e];
+    const hijos = e.hijos.filter((h) => puede(h.href));
+    return hijos.length ? [{ ...e, hijos }] : [];
+  });
+}
+
 function todasLasRutas(): string[] {
   return GRUPOS_NAV.flatMap((e) => (e.hijos ? e.hijos.map((h) => h.href) : e.href ? [e.href] : []));
 }

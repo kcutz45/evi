@@ -34,6 +34,19 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 000000. **12-dic: Cajón fuera del abono no en efectivo + séptima ronda para Aty (Antigravity). SIN COMMIT.**
+>    `cuentasParaAbono` (lib/fiado.ts) quita las cuentas de efectivo en `useCuentaCliente`: con transferencia,
+>    depósito o tarjeta, «¿A qué cuenta entró?» ya no ofrece el Cajón (visto en pantalla, sin guardar).
+>    Séptima ronda en `docs/ANTIGRAVITY_TAREAS.md` (puntos 36–41): botones de 44 px en tablet, pestañas de Caja a
+>    768, Productos en pantalla grande, detalles de la revisión, menú con pocas entradas; informe en §14.
+> 00000. **12-dic: menú según el rol (pedido del dueño). SIN COMMIT.** `lib/accesoErp.ts` (`puedeEntrar`) es la
+>    única regla, con las mismas listas de roles que usan las pantallas (`constants.ts`, más VENDEN, USAN_CAJA,
+>    PAGAN_PROVEEDORES, EDITAN_CLIENTES). La usan la barra lateral, «Más», la barra de abajo, el Panel, el «+» y el
+>    buscador (`hooks/useAccesoErp.ts`, `gruposVisibles` en `gruposNavErp.ts`); un grupo sin hijos desaparece.
+>    Solo oculta: la base sigue validando. Las listas que todos pueden leer (Productos, Existencias, Facturas,
+>    Pedidos, Proveedores, Clientes, Pendientes, Reportes) se ven siempre. Probado con los 7 roles (función pura) y
+>    en pantalla como Dueño (ve todo). **Ojo:** los permisos extra por persona no llegan al navegador; quien los
+>    tenga no ve el enlace pero entra por la dirección. Falta probar en pantalla con una cuenta de rol limitado.
 > 0000. **11-dic (noche): sexta ronda de Antigravity REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.**
 >    Informe de Antigravity en `docs/ERP_CAMBIOS_SESION.md` §12 (puntos 28–35) y §13 (pedidos del dueño en el
 >    teléfono: carrito en Vender, hojas centradas al confirmar venta, abono con «Procesando…» → «¡Abono registrado!»,
@@ -52,7 +65,8 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >      crédito lista», «Dar Q… a crédito», «A crédito (queda en su cuenta)» en ticket y pantalla, «Crédito arriba del
 >      límite» y «A crédito: Q…» en Pendientes, «Sin crédito» / «Crédito bloqueado», «Abono a su cuenta» en
 >      transferencias, mensajes de error de crédito; el buscador encuentra «credito» y también «fiado».
->      Falta que el dueño apruebe el flujo nuevo del abono (es cambio de flujo, no solo diseño).
+>    - **Aprobado por el dueño (12-dic): flujo nuevo del abono** en `HojaAbono`: formulario → «Procesando…» →
+>      «¡Abono registrado!» con comprobante (`ConfirmacionAbono`, saldo calculado con lo que debía antes).
 >    - **Detalles pendientes de pantalla (MEDIO/BAJO):** en tablet (768) las pestañas de Caja no dan pista de que hay
 >      más a la derecha; botones de 36–40 px en tablet (`Button` común `md:h-10`, previo); /productos a 1920 con filas
 >      muy anchas y SKU cortado a 1280; Panel a 1280 deja «Reportes» sola; /pendientes «Se fía: Q8.00» partido;
