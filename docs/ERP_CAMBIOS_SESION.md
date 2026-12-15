@@ -520,3 +520,72 @@ Ajustes de presentación, diseño móvil y flujos visuales pedidos tras la revis
 1. **Ocultar módulos y pantallas sin permiso en navegación, Panel y buscador:** cuando a una persona se le asigna un rol con permisos limitados, hoy sigue viendo enlaces o tarjetas hacia pantallas donde luego choca con bloqueos (ejemplo: *«Tu rol no recibe mercadería»*). El dueño pide que **no se muestren en el menú lateral, Panel, menú «Más», Compras ni `BuscadorErp`** los módulos, subrutas o acciones a los que ese rol no tiene acceso.
 2. **Filtrar cuentas en efectivo en `HojaAbono` (`useCuentaCliente`):** cuando se elige Transferencia, Depósito o Tarjeta al registrar un abono en `/clientes/[id]`, `useCuentaCliente` pasa también `Cajón` dentro de `cuentasDinero`. Filtrarlo en el hook para mostrar solo cuentas bancarias/no efectivo (como hace `v.bancos.bancos` en `HojaCobro`).
 
+---
+
+## 14. Tablet cómoda y detalles — séptima ronda (Aty)
+
+Fecha: 12-dic-2026. Cambios aplicados estrictamente en JSX/clases de `src/components/` y `src/styles/globals.css`, conservando los ajustes previos de Claude (`ListaVentasTurno.tsx` con `lg:grid-cols-subgrid` y `span`, `FilaProducto.tsx` → `Precios` con `min-w-0`, `HojaAbono`, `ConfirmacionAbono`, `PantallaCuentaCliente`, `HojaRevisionTransferencia`, `lib/accesoErp.ts`, `gruposVisibles` y los archivos sin commit de las ideas de Alegra).
+
+### Punto 36 — Tablet con botones de 44 px (`768` y `820 px`)
+
+- **Archivos:** [Button.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/ui/Button.tsx) (`69`), [SelectorVista.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/SelectorVista.tsx) (`38`), [ModoEdicion.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/ModoEdicion.tsx) (`54`), [GruposCategoria.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/GruposCategoria.tsx) (`59`), [CabeceraPantalla.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/CabeceraPantalla.tsx) (`89`), [ListaProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/ListaProductos.tsx) (`140`), [FiltrosProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FiltrosProductos.tsx) (`99`), [FilaProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FilaProducto.tsx) (`126`), [TarjetaProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/TarjetaProducto.tsx) (`57`), [ListaInventario.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/inventario/ListaInventario.tsx) (`155`), [FiltrosInventario.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/inventario/FiltrosInventario.tsx) (`69`), [BarraClienteVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/BarraClienteVenta.tsx) (`85`), [PantallaVender.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PantallaVender.tsx) (`181`), [BarraPestanasCaja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/BarraPestanasCaja.tsx) (`82`) y [ContenidoTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ContenidoTurno.tsx) (`77`).
+- **Qué hice:** pasé la reducción de altura (`h-10`, `min-h-10`, `min-h-9`, `min-h-8`, `min-h-0`, `size-9`) de `md:` a `lg:` para que en tablet (`768` y `820 px`) los botones y enlaces conserven al menos `44 px` de alto táctil y bajen de tamaño recién en PC (`>= 1024 px`).
+- **Cómo lo probé:** verificado en navegador a `768×1024` (`/productos`, `/vender`, `/caja`, `/compras/por-pagar`) y `820×1180` (`/inventario`, `/compras/por-pagar`) con `0` botones ni enlaces `< 44 px` (`chicos = 0`). *(Observación: en `/productos` a `768 px` y `/inventario` a `820 px`, el `<select>` nativo `Todas las categorías` mide `40 px`.)*
+
+### Punto 37 — Pestañas de Caja en tablet y chips de Productos en celular
+
+- **Archivos:** [BarraPestanasCaja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/BarraPestanasCaja.tsx) (`82`) y [FiltrosProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FiltrosProductos.tsx) (`99`).
+- **Qué hice:** envolví ambos carriles horizontales en un contenedor `relative` con degradado derecho (`after:from-transparent after:to-surface` en Caja y `after:to-light` en chips de Productos) que se muestra únicamente mientras queda contenido a la derecha (`scrollLeft + clientWidth < scrollWidth - 2`), manteniendo `useFocoConFlechas` y `scrollIntoView`.
+- **Cómo lo probé:** en `768×1024` (`/caja`) y `375×812` (`/productos`) se ve la pista suave en el borde derecho sin desbordes.
+
+### Punto 38 — Productos en PC y pantalla grande (`1280` y `1920 px`)
+
+- **Archivos:** [ListaProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/ListaProductos.tsx) (`140`) y [FilaProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FilaProducto.tsx) (`126`).
+- **Qué hice:** limité el listado en vista `lista` con `max-w-6xl` para evitar el estiramiento a `1512 px` en pantallas grandes, ajusté las columnas `COLUMNAS` con anchos acotados (`18rem / 13rem` en `lg:`, `21rem / 14rem` en `xl:`) y puse `shrink-0 whitespace-nowrap` en el SKU (`P-000003`) para que nunca se recorte a `1280 px`, conservando intacto `Precios` (`min-w-0`).
+- **Cómo lo probé:** capturas en `1280×900` (SKU completos legibles) y `1920×1080` (lista acotada y compacta).
+
+### Punto 39 — Detalles de revisión y modo oscuro
+
+- **Panel (`PanelInicio.tsx`, `76`):** agregué selectores `:has(>li:nth-child(...):last-child)` en `lg:` para repartir parejas cuadrículas de `3`, `5`, `6` y `9` tarjetas (para 9 quedan 3×3 en `1280×900` sin «Reportes» huérfana).
+- **`/pendientes` (`TarjetaAutorizacion.tsx`, `100`):** cada dato de `Detalle` va envuelto en `<span className="whitespace-nowrap">` para que «A crédito: Q8.00» no se parta en dos renglones a `375 px`.
+- **`/caja` → Registro de ventas (`ListaVentasHistorial.tsx`, `129`):** en `< lg`, la forma de pago baja a su propia línea debajo del cliente para evitar truncarse, y las ventas anuladas usan `text-muted line-through` (en vez de `opacity-60`) mejorando el contraste en oscuro y claro.
+- **`/caja` → Turno actual y Resumen (`ContenidoTurno.tsx` `77`, `ResumenTurno.tsx` `50`, `ListaVentasTurno.tsx` `133`):** `ContenidoTurno` usa `flex-wrap` con `whitespace-nowrap` para que «Gestión de efectivo» quede en 1 renglón y «Cerrar caja» ocupe parejo en celular; `ResumenTurno` usa `gap-px bg-line` + `last:odd:col-span-2 last:odd:flex last:odd:items-center last:odd:justify-between` para dar una franja limpia a «Transferencia Q200.00»; en `ListaVentasTurno` solo actualicé `opacity-60` → `text-muted` preservando `lg:grid-cols-subgrid` y los `span` del botón.
+- **Modo oscuro (`ResumenIva.tsx` `49`, `globals.css` `179`):** en `/reportes-erp`, «Remanente de crédito» usa `dark:bg-surface dark:text-dark dark:ring-1 dark:ring-line` con `dark:text-mint-dark` en el monto; en `globals.css` quité `transition-colors duration-200` de `body` para eliminar el desfase blanco/oscuro al alternar tema en vivo.
+- **Clientes 1280 (`PantallaClientes.tsx`, `96`):** moví `xl:grid-cols-3` → `2xl:grid-cols-3` para que a `1280×900` se usen 2 columnas amplias donde `Cliente de prueba EVI` se lee íntegro.
+
+### Punto 40 — Menú con pocas entradas
+
+- **Archivos:** [NavInferiorErp.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/NavInferiorErp.tsx) (`57`) y [HojaMasErp.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/HojaMasErp.tsx) (`72`).
+- **Qué hice:** centré los enlaces de la barra inferior dentro de `mx-auto flex w-full max-w-2xl` (evita separación excesiva en tablet con 3 enlaces), oculté la grilla de enlaces directos en `HojaMasErp` cuando está vacía y adapté el grid de grupos a `1` o `2` columnas según cantidad. No toqué `useAccesoErp` ni `gruposVisibles`.
+
+### Punto 41 — Capturas (`docs/capturas/ronda7/`), tabla de estrés y checks
+
+- **Capturas guardadas (`24` archivos):**
+  - **Antes (`11`):** `panel-1280-antes.png`, `caja-turno-375-antes.png`, `caja-turno-375-oscuro-antes.png`, `reportes-375-oscuro-antes.png`, `caja-registro-375-antes.png`, `caja-tabs-768-antes.png`, `productos-375-antes.png`, `productos-768-antes.png`, `productos-1920-antes.png`, `vender-768-antes.png`, `clientes-1280-antes.png`.
+  - **Después (`13`):** los 11 pares correspondientes más `inventario-820-despues.png` y `productos-1280-despues.png`.
+
+| Pantalla | `375` (Claro) | `375` (Oscuro) | `768` | `820` | `1280` | `1920` |
+|---|---|---|---|---|---|---|
+| `/panel` | — | — | — | — | ✅ | — |
+| `/caja` (Turno + Tabs + Registro) | ✅ | ✅ | ✅ | — | — | — |
+| `/productos` | ✅ | — | ✅ | — | ✅ | ✅ |
+| `/vender` | — | — | ✅ | — | — | — |
+| `/inventario` | — | — | — | ✅ | — | — |
+| `/clientes` | ✅ (`/clientes/[id]`) | — | — | — | ✅ | — |
+| `/compras/por-pagar` | — | — | ✅ | ✅ | — | — |
+| `/pendientes` | ✅ | — | — | — | — | — |
+| `/reportes-erp` | — | ✅ | — | — | — | — |
+
+- **Checks:** `npm run lint` (`✔ No ESLint warnings or errors`) y `npx tsc --noEmit` (código `0`). Todos los archivos tocados `<= 181` líneas (`ListaProductos.tsx` `140`, `ListaInventario.tsx` `155`, `PantallaVender.tsx` `181`, resto `<= 133`). Sin commit.
+
+### Pendientes para Claude
+
+- El `<select>` nativo «Todas las categorías» en `/productos` (`768 px`) e `/inventario` (`820 px`) mide `40 px` (proviene de `SelectorCategoria.tsx` / `Select`; solo afecta a selects nativos, todos los `<button>` y `<a>` ya miden `>= 44 px`).
+- Siguen vigentes los dos puntos de negocio de §13 (ocultar módulos/accesos sin permiso en navegación/Panel/buscador — aunque `lib/accesoErp.ts` y `gruposVisibles` ya avanzaron el menú — y revisar cuentas de caja en `useCuentaCliente`).
+
+### No lo vi en pantalla
+
+- Simulación por consola de `PanelInicio` con 4, 5, 6, 7 y 8 tarjetas, ni borrado de enlaces en `nav[aria-label="Módulos"]` para roles de bodeguero/contador (`NavInferiorErp` y `HojaMasErp` con `2–3` enlaces), ni inyección por consola de nombres de 60 letras / 50 filas clonadas / zoom `200 %`, ni contraste numérico medido en una venta anulada específica dentro de `Turno actual` (en `375` solo había `0` anuladas en turno y sí se vio `V-000025 Anulada` en `Registro de ventas` claro): **no lo vi en pantalla**.
+- Anchos secundarios marcados `—` en la tabla de estrés (`320`, `360`, `414`, `812×375`, `1024×768`, `1440`, `2560 px`): **no lo vi en pantalla**.
+
+

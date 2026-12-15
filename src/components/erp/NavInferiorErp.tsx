@@ -34,21 +34,23 @@ export function NavInferiorErp() {
   const enBarra = EN_BARRA_TODOS.filter((m) => puede(m.href));
   const enUnoDeLaBarra = enBarra.some(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
   return (
-    <nav aria-label="Módulos" className="flex border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden">
-      {enBarra.map(({ href, label, Icon }) => {
-        const isActive = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <Link key={href} href={href} aria-current={isActive ? 'page' : undefined} className={estiloBoton(isActive)}>
-            <Icon size={20} strokeWidth={isActive ? 2 : 1.65} aria-hidden />
-            {label}
-          </Link>
-        );
-      })}
-      <button type="button" onClick={() => setMasAbierto(true)} aria-haspopup="dialog" aria-expanded={masAbierto}
-        className={estiloBoton(!enUnoDeLaBarra)}>
-        <Menu size={20} strokeWidth={enUnoDeLaBarra ? 1.65 : 2} aria-hidden />
-        Más
-      </button>
+    <nav aria-label="Módulos" className="border-t border-line bg-surface/95 backdrop-blur lg:hidden print:hidden">
+      <div className="mx-auto flex w-full max-w-2xl">
+        {enBarra.map(({ href, label, Icon }) => {
+          const isActive = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <Link key={href} href={href} aria-current={isActive ? 'page' : undefined} className={estiloBoton(isActive)}>
+              <Icon size={20} strokeWidth={isActive ? 2 : 1.65} aria-hidden />
+              {label}
+            </Link>
+          );
+        })}
+        <button type="button" onClick={() => setMasAbierto(true)} aria-haspopup="dialog" aria-expanded={masAbierto}
+          className={estiloBoton(!enUnoDeLaBarra)}>
+          <Menu size={20} strokeWidth={enUnoDeLaBarra ? 1.65 : 2} aria-hidden />
+          Más
+        </button>
+      </div>
       {masAbierto && <HojaMasErp activo={hrefActivo(pathname)} onCerrar={() => setMasAbierto(false)} />}
     </nav>
   );

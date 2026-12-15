@@ -29,7 +29,7 @@ function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
   if (!onCorregir) return <span title={AYUDA_SIN_IVA} className={CHIP}>Sin IVA</span>;
   return (
     <button type="button" onClick={onCorregir} title={AYUDA_SIN_IVA}
-      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon md:min-h-8`}>
+      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8`}>
       Sin IVA<span className="print:hidden"> · Corregir</span>
     </button>
   );

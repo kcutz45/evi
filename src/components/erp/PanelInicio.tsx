@@ -55,7 +55,7 @@ export function PanelInicio({ empresa, esDueno, pendientes }: PanelInicioProps) 
         </Link>
       )}
 
-      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:[&:has(>li:nth-child(3):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(5):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(6):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(9):last-child)]:grid-cols-3">
         {MODULOS.filter((m) => puedeEntrar(m.href, esDueno, empresa.roles)).map(({ href, label, descripcion, Icon }) => (
           <li key={href}>
             <Link href={href} className="group flex h-full flex-col gap-1.5 rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 md:gap-2 md:p-5">

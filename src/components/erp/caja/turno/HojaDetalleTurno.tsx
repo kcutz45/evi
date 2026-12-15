@@ -132,7 +132,7 @@ function BloqueVentas({ ventas, onVerTicket }: { ventas: VentaHistorial[]; onVer
                   {formatCurrency(v.total)}
                 </span>
                 <button type="button" onClick={() => onVerTicket(aVentaTurno(v))}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line hover:bg-track md:min-h-8 md:px-2">
+                  className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line hover:bg-track lg:min-h-8 md:px-2">
                   <Printer size={12} aria-hidden /> Ticket
                 </button>
               </div>

@@ -73,12 +73,12 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
   onConsulta: (t: string) => void; onPeriodo: (p: FiltroPeriodoVenta) => void; onEstado: (e: FiltroEstadoVenta) => void;
 }) {
   const pill = (activo: boolean) => cn(
-    'min-h-11 rounded-tile px-3 text-xs font-medium transition-colors md:min-h-9 md:px-2.5',
+    'min-h-11 rounded-tile px-3 text-xs font-medium transition-colors lg:min-h-9 md:px-2.5',
     activo ? 'bg-fuerte text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line hover:bg-track hover:text-dark',
   );
   return (
     <div className="flex flex-col gap-2 rounded-card bg-surface p-3 shadow-card ring-1 ring-line xl:flex-row xl:items-center">
-      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte md:min-h-10">
+      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:min-h-10">
         <Search size={15} className="text-muted" aria-hidden />
         <input value={consulta} onChange={(e) => onConsulta(e.target.value)}
           placeholder="Buscá V-…, cliente, NIT o pago"

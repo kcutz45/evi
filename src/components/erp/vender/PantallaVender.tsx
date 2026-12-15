@@ -52,7 +52,7 @@ function SinTurno() {
         <h1 className="text-xl font-semibold tracking-tight text-dark">Abrí la caja para vender</h1>
         <p className="mt-1 max-w-md text-sm font-normal text-muted">Cada venta queda en el turno de la caja, para que al cerrar se pueda cuadrar.</p>
       </div>
-      <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft md:h-10 md:min-h-0">
+      <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
         <LockOpen size={16} strokeWidth={1.75} aria-hidden /> Ir a abrir la caja
       </Link>
     </div>

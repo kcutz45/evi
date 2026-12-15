@@ -46,13 +46,13 @@ function CajaCerrada({ onAbrir }: { onAbrir: () => void }) {
 }
 
 const ACCION_TURNO =
-  'inline-flex min-h-11 flex-col items-center justify-center gap-1 rounded-tile bg-surface px-2 py-2 text-center text-xs font-medium leading-tight text-dark ring-1 ring-line transition-colors hover:bg-track sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm md:h-10 md:min-h-0';
+  'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track sm:flex-none sm:gap-2 sm:px-3.5 sm:text-sm lg:h-10 lg:min-h-0';
 
 export function ContenidoTurno({ turno, listaRef, puedeAnular, puedeCobrar, onHoja }: ContenidoTurnoProps) {
   if (!turno) return <CajaCerrada onAbrir={() => onHoja({ tipo: 'abrir' })} />;
   return (
     <>
-      <div className={puedeCobrar ? 'grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center' : 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center'}>
+      <div className="flex flex-wrap items-center gap-2">
         {puedeCobrar && (
           <button type="button" className={ACCION_TURNO} onClick={() => onHoja({ tipo: 'abono' })}>
             <HandCoins size={16} aria-hidden />

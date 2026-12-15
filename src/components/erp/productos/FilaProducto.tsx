@@ -49,7 +49,7 @@ export function Faltantes({ producto }: { producto: Producto }) {
 
 // Producto | Categoría y SKU | Precios | Avisos: mismas columnas en el
 // encabezado y en cada fila para que todo quede alineado.
-const COLUMNAS = 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,2.1fr)_auto]';
+const COLUMNAS = 'lg:grid-cols-[minmax(0,18rem)_minmax(0,13rem)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,21rem)_minmax(0,14rem)_minmax(0,1fr)_auto]';
 
 export function EncabezadoProductos({ conBoton }: { conBoton: boolean }) {
   return (
@@ -104,7 +104,11 @@ export function FilaProducto({ producto, categoria, nuevo, puedeEditar, classNam
           </p>
           <div className="hidden min-w-0 lg:block">
             <p className="truncate text-sm font-medium">{categoria ?? 'Sin categoría'}</p>
-            <p className="truncate text-xs font-normal text-muted">{NOMBRE_TIPO[producto.tipo]} · {producto.sku}</p>
+            <p className="flex min-w-0 items-center gap-1 text-xs font-normal text-muted">
+              <span className="truncate">{NOMBRE_TIPO[producto.tipo]}</span>
+              <span aria-hidden>·</span>
+              <span className="shrink-0 whitespace-nowrap font-mono">{producto.sku}</span>
+            </p>
           </div>
         </div>
         <div className="min-w-0"><Precios producto={producto} /></div>
@@ -113,7 +117,7 @@ export function FilaProducto({ producto, categoria, nuevo, puedeEditar, classNam
       {puedeEditar && (
         <button type="button" onClick={() => onArchivar(!producto.archivado)}
           aria-label={producto.archivado ? `Recuperar ${producto.nombre}` : `Archivar ${producto.nombre}`}
-          className="grid h-11 w-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark md:h-10 md:w-10">
+          className="grid h-11 w-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark lg:h-10 lg:w-10">
           {producto.archivado ? <ArchiveRestore size={18} aria-hidden /> : <Archive size={18} aria-hidden />}
         </button>
       )}

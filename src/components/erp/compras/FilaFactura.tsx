@@ -79,10 +79,10 @@ export function FilaFactura({ f, puedeEditar, puedeAnular, onPagar, onAnotar, on
       <div className="ml-auto flex flex-wrap justify-end gap-2">
         {puedeAnular && (
           <button type="button" onClick={onAnular} aria-label={`Anular la compra ${f.numero} de ${f.proveedor}`}
-            className="min-h-11 rounded-tile px-3 text-sm font-medium text-muted hover:bg-light hover:text-dark md:h-10 md:min-h-0">Anular</button>
+            className="min-h-11 rounded-tile px-3 text-sm font-medium text-muted hover:bg-light hover:text-dark lg:h-10 lg:min-h-0">Anular</button>
         )}
         {debe && puedeEditar && (
-          <button type="button" onClick={onPagar} className="min-h-11 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">Pagar</button>
+          <button type="button" onClick={onPagar} className="min-h-11 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">Pagar</button>
         )}
       </div>
     </li>

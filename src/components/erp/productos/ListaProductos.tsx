@@ -88,20 +88,20 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
     ? <GruposCategoria grupos={agruparPorCategoria(props.productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
     : <ul className={clase}>{props.productos.map(pintar)}</ul>;
   if (props.vista !== 'lista') return lista;
-  return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
+  return <div className="flex max-w-6xl flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
 }
 
 function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
   return (
     <div className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
       <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
         <FolderTree size={17} aria-hidden /> Categorías
       </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
         <Tags size={17} aria-hidden /> Etiquetas
       </Link>
-      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
         <Gift size={17} aria-hidden /> Combos
       </Link>
     </div>
@@ -119,7 +119,7 @@ export function ListaProductos(props: ListaProductosProps) {
             <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Productos</h1>
           </div>
           {props.puedeEditar && (
-            <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-auto md:h-10 md:min-h-0">
+            <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-auto lg:h-10 lg:min-h-0">
               <PackagePlus size={18} aria-hidden /> Nuevo producto
             </Link>
           )}

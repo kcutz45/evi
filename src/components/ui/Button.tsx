@@ -24,7 +24,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  md: 'min-h-11 rounded-tile px-4 text-sm md:h-10 md:min-h-0',
+  md: 'min-h-11 rounded-tile px-4 text-sm lg:h-10 lg:min-h-0',
   lg: 'min-h-[48px] rounded-tile px-5 text-sm',
 };
 

@@ -38,8 +38,17 @@ function Detalle({ a }: { a: Autorizacion }) {
     a.total !== null ? `Venta de ${formatCurrency(a.total)}` : null,
     a.monto !== null ? `${a.tipo === 'credito' ? 'A crédito' : 'Monto'}: ${formatCurrency(a.monto)}` : null,
     a.porcentaje !== null ? `${a.porcentaje} %` : null,
-  ].filter(Boolean);
-  return <p className="text-sm text-dark">{partes.join(' · ')}</p>;
+  ].filter((x): x is string => Boolean(x));
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm text-dark">
+      {partes.map((p, i) => (
+        <span key={`${i}-${p}`} className="max-w-full truncate">
+          {i > 0 && <span className="mr-1.5 text-muted" aria-hidden>·</span>}
+          {p}
+        </span>
+      ))}
+    </p>
+  );
 }
 
 interface DecisionProps {

@@ -39,8 +39,8 @@ function Vaciar({ onVaciar }: { onVaciar: () => void }) {
   return (
     <span className="flex items-center gap-2 text-xs font-medium text-dark">
       ¿Vaciar todo?
-      <button type="button" onClick={() => { onVaciar(); setSeguro(false); }} className="inline-flex min-h-11 items-center rounded-tile bg-gold-soft px-3 font-medium text-gold-ink ring-1 ring-gold-dark/25 md:min-h-8 md:px-2.5">Sí</button>
-      <button type="button" autoFocus={tieneMouse()} onClick={() => setSeguro(false)} className="inline-flex min-h-11 items-center rounded-tile px-3 font-normal text-muted hover:text-dark md:min-h-8 md:px-2">No</button>
+      <button type="button" onClick={() => { onVaciar(); setSeguro(false); }} className="inline-flex min-h-11 items-center rounded-tile bg-gold-soft px-3 font-medium text-gold-ink ring-1 ring-gold-dark/25 lg:min-h-8 md:px-2.5">Sí</button>
+      <button type="button" autoFocus={tieneMouse()} onClick={() => setSeguro(false)} className="inline-flex min-h-11 items-center rounded-tile px-3 font-normal text-muted hover:text-dark lg:min-h-8 md:px-2">No</button>
     </span>
   );
 }

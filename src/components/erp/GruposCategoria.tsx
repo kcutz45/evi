@@ -51,7 +51,7 @@ export function GruposCategoria<T>({ grupos, clase, pintar }: GruposCategoriaPro
 export function BotonAgrupar({ activo, onCambiar }: { activo: boolean; onCambiar: (a: boolean) => void }) {
   return (
     <button type="button" aria-pressed={activo} onClick={() => onCambiar(!activo)} title="Dividir por categoría"
-      className={cn('inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium ring-1 transition-colors md:min-h-10',
+      className={cn('inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium ring-1 transition-colors lg:min-h-10',
         activo ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
       <FolderTree size={15} aria-hidden /> <span className="hidden sm:inline">Por categoría</span>
     </button>

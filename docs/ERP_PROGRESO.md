@@ -34,6 +34,18 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 0000000. **14-dic: séptima ronda de Aty REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.** Informe en
+>    `docs/ERP_CAMBIOS_SESION.md` §14, capturas en `docs/capturas/ronda7/`. Veredicto: bien, sin ALTO; no tocó
+>    los archivos de Alegra ni la lógica de permisos.
+>    - **Corregido por Claude:** (1) quedaban ~45 botones en 23 archivos que bajaban de 44 px en tablet → `md:` a
+>      `lg:` en alturas (Caja, Compras, Miembros, Precios, Códigos, Vender, reportes…); (2) `SelectorCategoria`
+>      a 44 px hasta PC; (3) un solo hook `hooks/useDesbordeDerecho.ts` (con ResizeObserver) para la pista de
+>      «hay más» en pestañas de Caja y chips de Productos, antes repetido y sin recalcular al cambiar contadores;
+>      (4) `ResumenTurno`: fondos sólidos (con `gap-px bg-line` el menta/dorado translúcido se veía gris);
+>      (5) `TarjetaAutorizacion`: `key` única y nombres largos con `truncate`.
+>      Visto en pantalla a 768: 0 controles menores de 44 px en /caja y /productos; la pista sale y se va.
+>    - **Detalles chicos para una ronda futura:** /productos a 1920 la lista (`max-w-6xl`) queda pegada a la
+>      izquierda con hueco a la derecha; en /pendientes el «·» puede quedar suelto al inicio de un renglón.
 > 000000. **12-dic: Cajón fuera del abono no en efectivo + séptima ronda para Aty (Antigravity). SIN COMMIT.**
 >    `cuentasParaAbono` (lib/fiado.ts) quita las cuentas de efectivo en `useCuentaCliente`: con transferencia,
 >    depósito o tarjeta, «¿A qué cuenta entró?» ya no ofrece el Cajón (visto en pantalla, sin guardar).

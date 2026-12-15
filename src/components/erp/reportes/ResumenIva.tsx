@@ -12,6 +12,7 @@
  * USADO EN:   components/erp/reportes/ReporteContador.tsx
  * ---------------------------------------------------------------
  */
+import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { ivaAPagar, totalesCompras, type ReporteMes } from '@/lib/reporteContador';
 
@@ -31,13 +32,13 @@ export function ResumenIva({ r }: { r: ReporteMes }) {
   const compras = totalesCompras(r.compras);
   return (
     <section aria-label="Resumen del mes" className="grid gap-3 lg:grid-cols-[1.6fr_1fr_1fr]">
-      <div className="flex flex-col gap-2 rounded-card bg-fuerte p-5 text-fuerte-ink md:p-6">
+      <div className="flex flex-col gap-2 rounded-card bg-fuerte p-5 text-fuerte-ink dark:bg-surface dark:text-dark dark:ring-1 dark:ring-line md:p-6">
         <p className="text-sm font-medium">{remanente ? 'Remanente de crédito' : 'IVA a pagar'}</p>
-        <p className="text-4xl font-semibold tracking-tight tabular-nums md:text-5xl">{formatCurrency(Math.abs(iva))}</p>
-        <p className="text-sm font-normal">
+        <p className={cn('text-4xl font-semibold tracking-tight tabular-nums md:text-5xl', remanente && 'dark:text-mint-dark')}>{formatCurrency(Math.abs(iva))}</p>
+        <p className="text-sm font-normal text-fuerte-ink/85 dark:text-muted">
           Débito (ventas) {formatCurrency(r.iva.debito)} · Crédito (compras) {formatCurrency(r.iva.credito)}
         </p>
-        {remanente && <p className="text-sm font-normal">No debés IVA este mes; el crédito pasa al mes siguiente.</p>}
+        {remanente && <p className="text-sm font-normal text-fuerte-ink/85 dark:text-muted">No debés IVA este mes; el crédito pasa al mes siguiente.</p>}
       </div>
       <Recuadro titulo="Compras del mes" valor={formatCurrency(compras.total)}
         ayuda={`${r.compras.length} ${r.compras.length === 1 ? 'documento' : 'documentos'}`} />

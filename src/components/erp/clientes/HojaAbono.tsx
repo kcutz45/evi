@@ -107,7 +107,7 @@ function FormularioAbono({ nombre, debe, f, cuentas, errorCuentas, error, envian
       onCerrar={onCerrar} onEnviar={onEnviar}>
       <CampoMonto etiqueta="¿Cuánto abona?" valor={f.monto} autoFocus onCambiar={(t) => onCambiar({ monto: escribirMonto(t, f.monto) })} />
       <button type="button" onClick={() => onCambiar({ monto: escribirMonto(debe.toFixed(2)) })}
-        className="-mt-2 flex min-h-11 items-center self-start text-sm font-medium text-primary underline-offset-2 hover:underline md:min-h-0">
+        className="-mt-2 flex min-h-11 items-center self-start text-sm font-medium text-primary underline-offset-2 hover:underline lg:min-h-0">
         Paga todo ({formatCurrency(debe)})
       </button>
       <Segmentado<FormaPago> etiqueta="¿Cómo pagó?" opciones={FORMAS_PAGO} valor={f.forma} onCambiar={(forma) => onCambiar({ forma })} />

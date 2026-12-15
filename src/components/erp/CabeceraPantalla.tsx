@@ -62,7 +62,7 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0 flex-1">
           <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
-            <Link href={volver.href} className="inline-flex -my-2.5 min-h-11 items-center gap-1 transition-colors hover:text-dark md:my-0 md:min-h-0">
+            <Link href={volver.href} className="inline-flex -my-2.5 min-h-11 items-center gap-1 transition-colors hover:text-dark lg:my-0 lg:min-h-0">
               <ArrowLeft size={13} strokeWidth={2} aria-hidden /> {volver.texto}
             </Link>
             <span className="text-muted-faint" aria-hidden>/</span>
@@ -86,4 +86,4 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
 }
 
 // Botón principal de la cabecera: negro puro en claro, blanco en oscuro (Vercel).
-export const ACCION_CABECERA = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft md:h-10 md:min-h-0';
+export const ACCION_CABECERA = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-10 lg:min-h-0';

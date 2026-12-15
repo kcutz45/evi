@@ -65,14 +65,14 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
         {tipos.map((t) => {
           const Icono = ICONO[t];
           return (
-            <Link key={t} href={rutaMovimiento(t)} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-primary md:h-10 md:min-h-0">
+            <Link key={t} href={rutaMovimiento(t)} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-primary lg:h-10 lg:min-h-0">
               <Icono size={17} aria-hidden /> {NOMBRE_MOVIMIENTO[t]}
             </Link>
           );
         })}
       </div>
       {puedeCargar && (
-        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
+        <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
           <Boxes size={17} aria-hidden /> Inventario inicial
         </Link>
       )}

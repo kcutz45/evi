@@ -84,7 +84,7 @@ export function CostoProducto({ ficha }: { ficha: FichaProducto }) {
         </p>
       )}
       {p.minimo > 0 && total < p.minimo && <p className="text-sm font-medium text-gold-dark">Hay menos del mínimo ({p.minimo} {base}): toca pedir.</p>}
-      <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light md:min-h-9">
+      <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light lg:min-h-9">
         Ver movimientos (Kardex)
       </Link>
     </SeccionErp>

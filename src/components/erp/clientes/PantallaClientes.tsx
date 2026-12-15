@@ -73,7 +73,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
     );
   }
   return (
-    <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="flex flex-col gap-2.5 outline-none md:grid md:grid-cols-2 md:items-start xl:grid-cols-3">
+    <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="flex flex-col gap-2.5 outline-none md:grid md:grid-cols-2 md:items-start 2xl:grid-cols-3">
       {p.clientes.map((c) => <TarjetaCliente key={c.id} cliente={c} />)}
     </ul>
   );

@@ -67,7 +67,7 @@ function FilaTurnoAprobado({ turno, onVer }: { turno: TurnoAprobado; onVer: () =
           {est.etiqueta}
         </span>
         <button type="button" onClick={onVer}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track md:min-h-9 md:px-2.5">
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:min-h-9 md:px-2.5">
           <Eye size={14} aria-hidden /> Ver arqueo
         </button>
       </div>
@@ -117,7 +117,7 @@ function HistorialAprobados({ companyId, version, onVerTurno }: {
         <div className="flex flex-wrap gap-1.5">
           {FILTROS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFiltro(f.id)}
-              className={cn('min-h-11 rounded-tile px-3 text-xs font-medium transition-colors md:min-h-9 md:px-2.5',
+              className={cn('min-h-11 rounded-tile px-3 text-xs font-medium transition-colors lg:min-h-9 md:px-2.5',
                 filtro === f.id ? 'bg-fuerte text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line hover:bg-track hover:text-dark')}>
               {f.label}
             </button>

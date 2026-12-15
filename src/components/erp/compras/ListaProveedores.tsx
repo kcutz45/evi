@@ -69,7 +69,7 @@ function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Prove
         {p.contacto ? <span className="inline-flex items-center gap-1.5"><User size={14} aria-hidden />{p.contacto}</span> : <span>Sin contacto</span>}
         {p.telefono && <a href={`tel:${p.telefono}`} className="inline-flex items-center gap-1.5 hover:text-dark"><Phone size={14} aria-hidden />{p.telefono}</a>}
         <Link href={rutaCuentaProveedor(p.id)}
-          className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-dark hover:underline md:min-h-10">
+          className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-dark hover:underline lg:min-h-10">
           Ver cuenta <ChevronRight size={15} aria-hidden />
         </Link>
       </div>

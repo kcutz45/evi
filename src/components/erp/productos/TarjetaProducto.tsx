@@ -48,7 +48,7 @@ export function TarjetaProducto({ producto, categoria, nuevo, puedeEditar, class
       {puedeEditar && (
         <button type="button" onClick={() => onArchivar(!producto.archivado)}
           aria-label={producto.archivado ? `Recuperar ${producto.nombre}` : `Archivar ${producto.nombre}`}
-          className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-tile bg-surface text-muted hover:bg-light hover:text-dark md:h-9 md:w-9">
+          className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-tile bg-surface text-muted hover:bg-light hover:text-dark lg:h-9 lg:w-9">
           {producto.archivado ? <ArchiveRestore size={18} aria-hidden /> : <Archive size={18} aria-hidden />}
         </button>
       )}

@@ -83,7 +83,7 @@ function Fila({ v, puedeAnular, onVerTicket, onAnular }: FilaProps) {
           <span className="block min-w-0 flex-1 lg:contents">
             <span className="flex items-center gap-1.5 lg:contents">
               <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold lg:order-2">
-                <span className={cn('tabular whitespace-nowrap', anulada && 'line-through opacity-60')}>{v.numero ?? 'Sin número'}</span>
+                <span className={cn('tabular whitespace-nowrap', anulada && 'text-muted line-through')}>{v.numero ?? 'Sin número'}</span>
                 {anulada && <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
               </span>
               {v.hora ? <span className="whitespace-nowrap text-xs font-medium text-muted lg:order-3">{horaGT(v.hora)}</span>
@@ -91,7 +91,7 @@ function Fila({ v, puedeAnular, onVerTicket, onAnular }: FilaProps) {
             </span>
             <span className="block truncate text-xs font-normal text-muted lg:order-4">{resumen}</span>
           </span>
-          <span className={cn('tabular shrink-0 whitespace-nowrap text-sm font-semibold lg:order-5 lg:text-right', anulada && 'line-through opacity-60')}>
+          <span className={cn('tabular shrink-0 whitespace-nowrap text-sm font-semibold lg:order-5 lg:text-right', anulada && 'text-muted line-through')}>
             {formatCurrency(v.total)}
           </span>
         </button>

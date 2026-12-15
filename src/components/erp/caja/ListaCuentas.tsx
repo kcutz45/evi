@@ -85,7 +85,7 @@ export function ListaCuentas(props: ListaCuentasProps) {
           <p className="text-sm font-normal text-muted">Saldos y movimientos de caja, cuentas bancarias y caja chica.</p>
         </div>
         {props.puedeEditar && (
-          <button type="button" onClick={() => setAbierta({ hoja: 'nueva' })} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
+          <button type="button" onClick={() => setAbierta({ hoja: 'nueva' })} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
             <Plus size={17} aria-hidden /> Agregar cuenta
           </button>
         )}

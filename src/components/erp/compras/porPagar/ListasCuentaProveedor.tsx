@@ -72,7 +72,7 @@ function AccionPago({ p, esDueno, onAnular }: { p: PagoProveedorHecho; esDueno: 
   return (
     <div className="mt-2 print:hidden">
       <Button variant="soft" size="md" icon={<Ban size={14} aria-hidden />} onClick={() => onAnular(p)}
-        className="min-h-11 px-3.5 text-gold-ink ring-1 ring-gold-dark/25 hover:bg-gold-soft md:h-10 md:min-h-0">
+        className="min-h-11 px-3.5 text-gold-ink ring-1 ring-gold-dark/25 hover:bg-gold-soft lg:h-10 lg:min-h-0">
         Anular
       </Button>
     </div>

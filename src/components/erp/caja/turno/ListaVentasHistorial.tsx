@@ -67,21 +67,25 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
       <div className="flex items-baseline justify-between gap-2 lg:contents">
         <div className="flex min-w-0 items-center gap-1.5 overflow-hidden lg:contents">
           <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold lg:order-1">
-            <span className={cn('tabular whitespace-nowrap', anulada && 'line-through opacity-60')}>{v.numero ?? 'Sin número'}</span>
+            <span className={cn('tabular whitespace-nowrap', anulada && 'text-muted line-through')}>{v.numero ?? 'Sin número'}</span>
             {anulada && <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
           </p>
           <span className="whitespace-nowrap text-xs font-normal text-muted lg:order-2">
             {diaDeMarcaGT(v.hora)} · {horaGT(v.hora)}
           </span>
         </div>
-        <span className={cn('tabular whitespace-nowrap text-base font-semibold lg:order-4 lg:text-right lg:text-sm', anulada && 'line-through opacity-60')}>
+        <span className={cn('tabular whitespace-nowrap text-base font-semibold lg:order-4 lg:text-right lg:text-sm', anulada && 'text-muted line-through')}>
           {formatCurrency(v.total)}
         </span>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2 lg:mt-0 lg:contents">
-        <p className="min-w-0 flex-1 truncate text-xs text-muted lg:order-3">
-          {v.clienteNombre}{v.clienteNit !== 'CF' ? ` (NIT ${v.clienteNit})` : ' (CF)'} · {formas}
-        </p>
+        <div className="min-w-0 flex-1 lg:order-3">
+          <p className="truncate text-xs text-muted">
+            {v.clienteNombre}{v.clienteNit !== 'CF' ? ` (NIT ${v.clienteNit})` : ' (CF)'}
+            <span className="hidden lg:inline"> · {formas}</span>
+          </p>
+          <p className="mt-0.5 truncate text-xs font-medium text-dark/80 lg:hidden">{formas}</p>
+        </div>
         <AccionesVenta etiqueta={v.numero ?? 'venta'} puedeAnular={puedeAnular} anulada={anulada}
           esTurnoAbierto={esTurnoAbierto} onVerDetalle={onVerDetalle} onVerTicket={onVerTicket} onAnular={onAnular} />
       </div>
