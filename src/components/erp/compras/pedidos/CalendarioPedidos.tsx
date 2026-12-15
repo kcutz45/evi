@@ -46,7 +46,7 @@ interface CalendarioPedidosProps {
   onMandar: (pedido: Pedido) => void;
 }
 
-const FLECHA = 'grid h-10 w-10 flex-none place-items-center rounded-tile bg-surface ring-1 ring-line hover:bg-light';
+const FLECHA = 'grid size-11 flex-none place-items-center rounded-tile bg-surface ring-1 ring-line hover:bg-light lg:size-10';
 
 function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedor[]; puedeEditar: boolean; onEditar: (p: Proveedor) => void }) {
   if (proveedores.length === 0) return null;
@@ -64,7 +64,7 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
               <p className="text-xs font-normal text-muted">{TEXTO_FORMA[p.pedido.forma].nombre} · {resumenPedido(p.pedido)}</p>
             </div>
             {puedeEditar && (
-              <button type="button" onClick={() => onEditar(p)} className="h-10 rounded-tile bg-fuerte px-3 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
+              <button type="button" onClick={() => onEditar(p)} className="min-h-11 rounded-tile bg-fuerte px-3 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
                 Poner días
               </button>
             )}
@@ -80,7 +80,7 @@ function Semana({ c }: { c: Calendario }) {
     <section aria-labelledby="semana" className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <h2 id="semana" className="min-w-0 flex-1 text-base font-semibold leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
-        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="h-10 rounded-tile px-3 text-sm font-medium ring-1 ring-line hover:bg-light">Esta semana</button>}
+        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="min-h-11 rounded-tile px-3 text-sm font-medium ring-1 ring-line hover:bg-light lg:h-10 lg:min-h-0">Esta semana</button>}
         <button type="button" onClick={c.anterior} aria-label="Semana anterior" className={FLECHA}><ChevronLeft size={18} aria-hidden /></button>
         <button type="button" onClick={c.siguiente} aria-label="Semana siguiente" className={FLECHA}><ChevronRight size={18} aria-hidden /></button>
       </div>
@@ -118,7 +118,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
 function Titulo() {
   return (
     <header>
-      <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={14} aria-hidden /> Compras</Link>
+      <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Compras</Link>
       <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><CalendarClock size={24} aria-hidden /> Pedidos</h1>
     </header>
   );

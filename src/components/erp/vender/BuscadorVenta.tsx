@@ -46,7 +46,7 @@ function BotonPres({ p, pres, cantidad, hay, onElegir }: {
   return (
     <button type="button" tabIndex={-1} disabled={sinStock} onMouseDown={(e) => e.preventDefault()} onClick={onElegir}
       className={cn(
-        'inline-flex h-10 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs ring-1 ring-line transition-colors',
+        'inline-flex h-11 items-center lg:h-10 gap-1.5 rounded-tile bg-surface px-3 text-xs ring-1 ring-line transition-colors',
         sinStock ? 'cursor-not-allowed opacity-45' : 'hover:bg-fuerte hover:text-fuerte-ink hover:ring-fuerte',
       )}>
       <span className="font-medium">{prefijo}{pres.nombre}</span>

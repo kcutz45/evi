@@ -28,7 +28,7 @@ interface HoyPedidosProps {
   puedeRecibir: boolean;
 }
 
-const ACCION = 'inline-flex h-10 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition';
+const ACCION = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition lg:h-10 lg:min-h-0';
 
 function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {
   if (e.tipo === 'llega') {

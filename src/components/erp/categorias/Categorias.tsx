@@ -48,7 +48,7 @@ function Sugeridas({ sugeridas, giro, enviando, onSugeridas }: Pick<CategoriasPr
       <p className="flex items-center gap-2 text-sm font-semibold text-dark"><Layers size={15} strokeWidth={1.75} className="text-muted" aria-hidden /> Sugeridas para {giro}</p>
       <p className="text-sm font-normal text-muted">{sugeridas.join(' · ')}</p>
       <button type="button" disabled={enviando} onClick={onSugeridas}
-        className="h-9 w-fit rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft disabled:opacity-60">
+        className="min-h-11 w-fit rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft disabled:opacity-60 lg:h-9 lg:min-h-0">
         Agregar {sugeridas.length === 1 ? 'esta' : `las ${sugeridas.length}`}
       </button>
     </div>
@@ -97,7 +97,7 @@ export function Categorias(props: CategoriasProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
           <ArrowLeft size={16} aria-hidden /> Productos
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -106,7 +106,7 @@ export function Categorias(props: CategoriasProps) {
             <SelectorVista vista={props.vista} onCambiar={props.onVista} />
             <BotonEditar editando={editando} onCambiar={setEditando} />
             <button type="button" aria-pressed={archivadas} onClick={() => setArchivadas(!archivadas)}
-              className={cn('rounded-full px-3.5 py-2 text-xs font-medium ring-1', archivadas ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line')}>
+              className={cn('min-h-11 rounded-full px-3.5 py-2 text-xs font-medium ring-1 lg:min-h-0', archivadas ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line')}>
               Archivadas
             </button>
           </div>

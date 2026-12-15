@@ -79,12 +79,12 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
         </span>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2 lg:mt-0 lg:contents">
-        <div className="min-w-0 flex-1 lg:order-3">
+        <div className="flex min-w-0 flex-1 flex-col lg:order-3 lg:flex-row lg:items-center lg:gap-1.5">
           <p className="truncate text-xs text-muted">
             {v.clienteNombre}{v.clienteNit !== 'CF' ? ` (NIT ${v.clienteNit})` : ' (CF)'}
-            <span className="hidden lg:inline"> · {formas}</span>
           </p>
-          <p className="mt-0.5 truncate text-xs font-medium text-dark/80 lg:hidden">{formas}</p>
+          <span className="hidden shrink-0 text-xs text-muted lg:inline" aria-hidden>·</span>
+          <p className="mt-0.5 truncate text-xs font-medium text-dark/80 lg:mt-0 lg:font-normal lg:text-muted">{formas}</p>
         </div>
         <AccionesVenta etiqueta={v.numero ?? 'venta'} puedeAnular={puedeAnular} anulada={anulada}
           esTurnoAbierto={esTurnoAbierto} onVerDetalle={onVerDetalle} onVerTicket={onVerTicket} onAnular={onAnular} />

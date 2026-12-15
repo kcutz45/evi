@@ -25,13 +25,13 @@ function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string })
     <li className={cn('grid grid-cols-2 items-start gap-x-4 gap-y-1 rounded-card bg-light p-4 text-muted ring-1 ring-line', COLUMNAS, className)}>
       <div className="min-w-0">
         <p className="w-fit rounded-full bg-surface px-2 py-0.5 text-xs font-medium ring-1 ring-line">Anulada</p>
-        <p className="mt-1 truncate font-semibold line-through">{f.numero}</p>
+        <p className="mt-1 break-words font-semibold line-through">{f.numero}</p>
       </div>
       <div className="min-w-0">
-        <p className="truncate font-semibold">{f.proveedor}</p>
+        <p className="break-words font-semibold">{f.proveedor}</p>
         <p className="text-xs font-normal">Compra del {fechaCorta(f.fecha)}</p>
       </div>
-      <p className="font-semibold line-through lg:text-right">{formatCurrency(f.total)}</p>
+      <p className="tabular whitespace-nowrap font-semibold line-through lg:text-right">{formatCurrency(f.total)}</p>
       <div className="col-span-2 min-w-0 lg:col-span-1">
         <p className="text-sm font-medium text-dark">«{f.motivo}»</p>
         <p className="text-xs font-normal">Anulada el {fechaCorta(f.anuladaEl)}{f.anuladaPor ? ` por ${f.anuladaPor}` : ''}</p>

@@ -38,7 +38,7 @@ function Anteriores({ pedidos }: { pedidos: Pedido[] }) {
   if (pedidos.length === 0) return null;
   return (
     <details className="rounded-tile bg-surface ring-1 ring-line">
-      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Anteriores ({pedidos.length})</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-semibold lg:min-h-0">Anteriores ({pedidos.length})</summary>
       <ul className="flex flex-col divide-y divide-line px-4 pb-2">
         {pedidos.map((x) => (
           <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
@@ -57,7 +57,7 @@ function Vacio({ puedePedir }: { puedePedir: boolean }) {
       <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary"><PackageOpen size={26} aria-hidden /></span>
       <p className="text-sm font-medium text-muted">No hay pedidos por llegar.</p>
       {puedePedir && (
-        <Link href={rutaPedidoNuevo()} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">
+        <Link href={rutaPedidoNuevo()} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark lg:h-10 lg:min-h-0">
           <Plus size={16} aria-hidden /> Hacer un pedido
         </Link>
       )}
@@ -70,7 +70,7 @@ function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedido
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 rounded-tile bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink">
         <span className="flex-1">No pudimos cargar los pedidos. Revisá tu conexión.</span>
-        <button type="button" onClick={p.recargar} className="inline-flex h-10 items-center gap-1.5 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-gold">
+        <button type="button" onClick={p.recargar} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-gold lg:h-10 lg:min-h-0">
           <RotateCw size={16} aria-hidden /> Reintentar
         </button>
       </div>

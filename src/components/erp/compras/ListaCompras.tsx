@@ -46,7 +46,7 @@ function Estado({ r, puedeFacturar }: { r: Recepcion; puedeFacturar: boolean }) 
   if (r.facturada) return <span className={`${ESTADO} bg-mint text-mint-ink`}>Registrada</span>;
   if (!puedeFacturar) return <span className={`${ESTADO} bg-gold-soft text-gold-ink`}>Falta registrar</span>;
   return <Link href={`${RUTA_NUEVA_FACTURA}?recepcion=${r.id}`} title="Registrar la compra con su factura o recibo"
-    className={`${ESTADO} inline-flex items-center gap-0.5 bg-gold-soft text-gold-ink ring-1 ring-gold hover:ring-gold-dark`}>
+    className={`${ESTADO} inline-flex min-h-11 items-center gap-0.5 bg-gold-soft text-gold-ink ring-1 ring-gold hover:ring-gold-dark lg:min-h-0`}>
     Falta registrar <ChevronRight size={14} aria-hidden /></Link>;
 }
 

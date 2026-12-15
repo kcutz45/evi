@@ -24,7 +24,7 @@ export default function KardexPage({ params }: { params: { id: string } }) {
   const kardex = useKardex(activa?.id ?? null, params.id);
   if (!activa) return null;
   if (kardex.isLoading) return <EstadoErp tipo="cargando" />;
-  if (kardex.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los movimientos" mensaje={kardex.error} />;
+  if (kardex.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los movimientos" mensaje={kardex.error} onReintentar={kardex.recargar} />;
   const { producto } = kardex.data;
   if (!producto) return <EstadoErp tipo="error" titulo="No encontramos ese producto" mensaje="Puede que sea de otra empresa. Volvé a Inventario." />;
   return <KardexProducto datos={{ ...kardex.data, producto }} tipos={tiposPermitidos(esDueno, activa.roles)} />;

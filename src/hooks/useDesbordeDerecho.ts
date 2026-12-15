@@ -10,8 +10,10 @@
  *            contador o termina de cargar la fuente, no solo al girar.
  *
  * DEPENDE DE: react
- * USADO EN:   components/erp/caja/turno/BarraPestanasCaja.tsx,
- *             components/erp/productos/FiltrosProductos.tsx
+ * USADO EN:   components/erp/caja/turno/BarraPestanasCaja.tsx, PanelVentasCaja.tsx,
+ *             components/erp/productos/FiltrosProductos.tsx,
+ *             components/erp/compras/pedidos/SemanaPedidos.tsx,
+ *             components/erp/reportes/LibroCompras.tsx
  * ---------------------------------------------------------------
  */
 'use client';

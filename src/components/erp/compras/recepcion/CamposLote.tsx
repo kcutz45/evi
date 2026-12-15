@@ -22,7 +22,7 @@ import { cn } from '@/lib/cn';
 import { CAMPO } from '../../inventario/CampoFila';
 
 // Botón de acción de la línea: "+ Lote y vencimiento", "+ Bonificación".
-export const BOTON_CHIP = 'inline-flex h-9 w-fit items-center gap-1.5 rounded-full px-3.5 text-xs font-medium ring-1 transition-colors';
+export const BOTON_CHIP = 'inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-3.5 text-xs font-medium ring-1 transition-colors lg:h-9 lg:min-h-0';
 
 interface CamposLoteProps {
   lote: string;
@@ -46,10 +46,10 @@ export function CamposLote({ lote, vence, onCambiar }: CamposLoteProps) {
   const cerrar = () => { onCambiar({ lote: '', vence: '' }); setAbierto(false); };
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="w-32"><input value={lote} onChange={(e) => onCambiar({ lote: e.target.value })} placeholder="Lote" aria-label="Lote" autoFocus={foco} className={cn(CAMPO, 'h-9')} /></div>
-      <div className="w-40"><input type="date" value={vence} onChange={(e) => onCambiar({ vence: e.target.value })} aria-label="Vence" className={cn(CAMPO, 'h-9')} /></div>
+      <div className="w-32"><input value={lote} onChange={(e) => onCambiar({ lote: e.target.value })} placeholder="Lote" aria-label="Lote" autoFocus={foco} className={cn(CAMPO, 'min-h-11 lg:h-9 lg:min-h-0')} /></div>
+      <div className="w-40"><input type="date" value={vence} onChange={(e) => onCambiar({ vence: e.target.value })} aria-label="Vence" className={cn(CAMPO, 'min-h-11 lg:h-9 lg:min-h-0')} /></div>
       <button type="button" onClick={cerrar} aria-label="Dejar el lote pendiente" title="Dejar pendiente"
-        className="grid h-9 w-9 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark"><X size={16} aria-hidden /></button>
+        className="grid size-11 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark lg:size-9"><X size={16} aria-hidden /></button>
     </div>
   );
 }

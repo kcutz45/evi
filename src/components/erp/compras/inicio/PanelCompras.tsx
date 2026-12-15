@@ -45,12 +45,12 @@ function Acceso({ href, Icon, titulo, ayuda }: { href: string; Icon: LucideIcon;
 function Falta({ r, puedeFacturar }: Pick<PanelComprasProps, 'r' | 'puedeFacturar'>) {
   const hay = r.nFalta > 0;
   return (
-    <div className={cn('rounded-tile p-3 ring-1', hay ? 'bg-gold-soft text-gold-ink ring-gold' : 'bg-light ring-line')}>
+    <div className={cn('rounded-tile p-3', hay ? 'bg-gold-soft text-gold-ink' : 'bg-light')}>
       <p className={cn('text-sm font-medium', !hay && 'text-muted')}>Falta registrar</p>
-      <p className="text-2xl font-semibold tracking-tight">{formatCurrency(r.falta)}</p>
+      <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight">{formatCurrency(r.falta)}</p>
       <p className="text-xs font-normal">{hay ? `${entregas(r.nFalta)} sin factura ni recibo anotado.` : 'Todo registrado.'}</p>
       {hay && puedeFacturar && (
-        <Link href={RUTA_NUEVA_FACTURA} className="mt-2 inline-flex items-center gap-0.5 text-sm font-semibold underline-offset-2 hover:underline">
+        <Link href={RUTA_NUEVA_FACTURA} className="mt-2 inline-flex min-h-11 items-center gap-0.5 text-sm font-semibold underline-offset-2 hover:underline lg:min-h-0">
           Registrar ahora <ChevronRight size={14} aria-hidden />
         </Link>
       )}
@@ -62,11 +62,11 @@ export function PanelCompras({ r, proveedores, puedeRecibir, puedeFacturar }: Pa
   return (
     <aside className="flex flex-col gap-3 lg:sticky lg:top-6">
       {puedeRecibir && (
-        <Link href={RUTA_RECIBIR} className="flex items-center gap-3 rounded-card bg-fuerte p-4 text-fuerte-ink hover:bg-fuerte-soft">
+        <Link href={RUTA_RECIBIR} className="flex items-center gap-3 rounded-card bg-fuerte p-4 text-fuerte-ink hover:bg-fuerte-soft dark:bg-surface dark:text-dark dark:ring-1 dark:ring-line dark:hover:bg-light">
           <PackageCheck size={28} aria-hidden />
           <span className="flex-1">
             <span className="block text-lg font-semibold">Recibir mercadería</span>
-            <span className="block text-xs font-normal opacity-80">¿Llegó el camión? Anotá lo que entra a bodega.</span>
+            <span className="block text-xs font-normal opacity-80 dark:text-muted dark:opacity-100">¿Llegó el camión? Anotá lo que entra a bodega.</span>
           </span>
           <ChevronRight size={20} aria-hidden />
         </Link>
@@ -74,7 +74,7 @@ export function PanelCompras({ r, proveedores, puedeRecibir, puedeFacturar }: Pa
       <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
         <div>
           <p className="text-sm font-medium text-muted">Recibido este mes</p>
-          <p className="text-2xl font-semibold tracking-tight">{formatCurrency(r.mes)}</p>
+          <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight">{formatCurrency(r.mes)}</p>
           <p className="text-xs font-normal text-muted">{entregas(r.nMes)}</p>
         </div>
         <Falta r={r} puedeFacturar={puedeFacturar} />

@@ -57,7 +57,7 @@ function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre
   const fijo = propio && rol.codigo === 'dueno';
   if (seguro) {
     return (
-      <span className={cn(CHIP, 'bg-gold-soft text-gold-ink ring-gold-dark/25')}>
+      <span className={cn(CHIP, 'flex-wrap py-1 bg-gold-soft text-gold-ink ring-gold-dark/25')}>
         ¿Quitar {nombre}?
         <button type="button" onClick={() => { setSeguro(false); onCambiar(false); }} className="min-h-11 rounded-full bg-gold px-3 font-semibold text-carbon lg:min-h-9">Sí</button>
         <button type="button" autoFocus onClick={() => setSeguro(false)} className="min-h-11 px-2 text-gold-ink lg:min-h-9">No</button>
@@ -81,7 +81,7 @@ export function TarjetaMiembro({ miembro, nombreRol, onCambiar, onPermisos, onCa
   const contacto = miembro.personal && miembro.telefono ? `Tel. ${telefonoLegible(miembro.telefono)} · con PIN` : miembro.correo;
   const activo = estaActivo(miembro.roles);
   return (
-    <li className={cn('flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line', !activo && 'opacity-70')}>
+    <li className={cn('flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line', !activo && 'bg-light text-muted')}>
       <div className="flex items-start gap-3">
         <span className="grid size-11 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={20} /></span>
         <div className="min-w-0 flex-1">

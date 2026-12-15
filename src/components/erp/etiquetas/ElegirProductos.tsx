@@ -30,7 +30,7 @@ interface ElegirProductosProps {
   onGenerar: (presentacionId: string) => void;
 }
 
-const BOTON = 'inline-flex h-9 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium disabled:opacity-50';
+const BOTON = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium disabled:opacity-50 lg:h-9 lg:min-h-0';
 
 function Presentaciones({ producto, enviando, onAgregar, onGenerar }: Omit<ElegirProductosProps, 'productos'> & { producto: Producto }) {
   return (

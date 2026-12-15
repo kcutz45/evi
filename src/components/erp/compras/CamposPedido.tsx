@@ -29,7 +29,7 @@ interface CamposPedidoProps {
 
 const FORMAS = Object.keys(TEXTO_FORMA) as FormaPedido[];
 const ETIQUETA = 'mb-1.5 text-sm font-medium text-muted';
-const opcion = (activa: boolean) => cn('rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition',
+const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition lg:min-h-0',
   activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark');
 const PREGUNTA_DIAS: Record<FormaPedido, string> = {
   preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pedís?', mercado: '¿Qué días vas?',
@@ -43,7 +43,7 @@ function Dias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string;
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: DIAS_POR_SEMANA }, (_, i) => i + 1).map((d) => (
           <button key={d} type="button" aria-pressed={dias.includes(d)} aria-label={DIAS_LARGOS[d - 1]} onClick={() => alternar(d)}
-            className={cn(opcion(dias.includes(d)), 'px-0')}>{DIAS_CORTOS[d - 1]}</button>
+            className={cn(opcion(dias.includes(d)), 'px-0 text-xs sm:text-sm')}>{DIAS_CORTOS[d - 1]}</button>
         ))}
       </div>
     </fieldset>
@@ -71,7 +71,7 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className={ETIQUETA}>¿Cada cuánto?</legend>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Array.from({ length: MAX_CADA_SEMANAS }, (_, i) => i + 1).map((n) => (
           <button key={n} type="button" role="radio" aria-checked={valor.cadaSemanas === n} onClick={() => cada(n)}
             className={opcion(valor.cadaSemanas === n)}>{n === 1 ? 'Cada semana' : `Cada ${n}`}</button>

@@ -35,7 +35,7 @@ export function ZonaImpresion({ cola, formato, conPrecio }: ZonaImpresionProps) 
   // El portal necesita document: solo existe ya montado en el navegador.
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
-  if (!montado) return null;
+  if (!montado || cola.length === 0) return null;
 
   const todas = repetidas(cola);
   const contenido = formato === 'termica'

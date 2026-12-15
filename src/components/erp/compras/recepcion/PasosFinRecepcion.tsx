@@ -41,7 +41,7 @@ export function Total({ forma }: { forma: FormaLineas }) {
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-tile bg-light px-4 py-3">
       <span className="text-sm font-medium text-muted">{n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}</span>
-      <span className="text-xl font-semibold">{formatCurrency(forma.total)}</span>
+      <span className="tabular whitespace-nowrap text-xl font-semibold">{formatCurrency(forma.total)}</span>
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
   );
 }
 
-const PENDIENTE = <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-gold-ink"><Clock size={12} aria-hidden /> Lote pendiente</span>;
+const PENDIENTE = <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink"><Clock size={12} aria-hidden /> Lote pendiente</span>;
 
 // "100 fardo · Coca Jumbo   Q8,800.00" y debajo "+ 2 bandeja · Coca desechable  Bonificación".
 export function FilaResumen({ l, porId }: { l: LineaRecepcion; porId: Map<string, Producto> }) {
@@ -90,7 +90,7 @@ export function FilaResumen({ l, porId }: { l: LineaRecepcion; porId: Map<string
     <li className="flex flex-col gap-1 px-4 py-2.5 text-sm">
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 font-medium">{l.cantidad} {p && presentacionDe(l, p)?.nombre.toLowerCase()} · {p ? nombreConSabor(p, l.varianteId) : ''}{!pedir && p && lotePendiente(l, p) && PENDIENTE}</span>
-        <span className="flex-none font-semibold">{formatCurrency(subtotalRecepcion(l))}</span>
+        <span className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(subtotalRecepcion(l))}</span>
       </div>
       {unidades && <p className="text-xs font-medium text-primary">{pedir ? 'Son' : 'Entran'} {unidades}</p>}
       {l.bonificaciones.map((b) => {

@@ -49,13 +49,13 @@ export function PieConfirmar(props: PieConfirmarProps) {
   const [revisado, setRevisado] = useState(false);
   const revisar = () => { setRevisado(true); setRevisando(props.onRevisar()); };
   return (
-    <div className="sticky bottom-20 z-10 flex flex-col gap-3 rounded-card bg-surface p-4 shadow-float ring-1 ring-line lg:bottom-4">
+    <div className="sticky bottom-2 z-10 flex flex-col gap-3 rounded-card bg-surface p-4 shadow-float ring-1 ring-line lg:bottom-4">
       {revisando && <Resumen frase={props.frase} avisos={props.avisos} />}
       {revisado && !revisando && props.bloqueo && <p className="text-sm font-medium text-gold-dark">{props.bloqueo}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{props.lineas} línea{props.lineas === 1 ? '' : 's'} · vale</p>
-          <p className="text-2xl font-semibold tracking-tight">{formatCurrency(props.total)}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">{props.lineas} línea{props.lineas === 1 ? '' : 's'} · vale</p>
+          <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight">{formatCurrency(props.total)}</p>
         </div>
         {revisando ? (
           <div className="flex flex-wrap gap-2">

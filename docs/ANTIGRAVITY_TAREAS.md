@@ -815,3 +815,136 @@ abono y eligió **«Crédito» en toda la app** (nunca «fiado» ni «fiar» en 
   archivos, qué hiciste y en qué tamaños lo probaste; la tabla pantalla × tamaño; «Pendientes para Claude»; y lo
   que no viste en pantalla, dicho así: «no lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Octava ronda (Aty) — las pantallas que faltaban, estados de carga/vacío/error, teclado e impresión
+
+Fecha: 14-dic-2026. Claude revisó la séptima ronda: **quedó bien** y está en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10) (commit `c7d4d25`).
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `hooks/useDesbordeDerecho.ts` es ahora el **único** código de la pista «hay más a la derecha» (con
+  `ResizeObserver`). Lo usan `BarraPestanasCaja.tsx` y `FiltrosProductos.tsx`. Si otra fila con scroll necesita
+  la pista, **reusá ese hook**; no escribas otro.
+- En ~23 archivos las alturas pasaron de `md:` a `lg:` (botones de 44 px hasta PC). No vuelvas a `md:h-*`,
+  `md:min-h-*` ni `md:size-*` en nada que se toque.
+- `ResumenTurno.tsx`: los fondos menta y dorado son sólidos (sin `/75`): con `gap-px bg-line` lo translúcido se
+  veía gris.
+- `SelectorCategoria.tsx`: `min-h-11 … lg:min-h-0`.
+- Siguen en pie los «No deshagas» de la séptima ronda (subgrid en `ListaVentasTurno`, `min-w-0` en `Precios`,
+  `HojaAbono`, menú según el rol).
+
+Hasta ahora las rondas 6 y 7 revisaron sobre todo Caja, Panel, Productos, Vender, Clientes, Por pagar,
+Inventario y Pendientes. **Esta ronda va por el resto de la app** y por lo que pide AGENTS.md y nunca se midió
+pantalla por pantalla: estados de carga, vacío y error, teclado en PC e impresión.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **Solo diseño**, como siempre: `src/components/` y `src/app/(erp)/` (JSX y clases). Funciones puras nuevas,
+  solo en archivos **nuevos** de `src/lib/`.
+- **No toques:** `supabase/`, `src/services/`, `src/hooks/` (salvo **usar** `useDesbordeDerecho`), `src/app/api/`,
+  `lib/accesoErp.ts`, los textos de «Crédito», y las ideas de Alegra que siguen sin commit
+  (`FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`, `caja/turno/HojaDetalleVenta.tsx`, `precios/FichaProducto.tsx`,
+  `productos/AsistenteProducto.tsx`, `BarraAccionesPaso.tsx`, `app/(erp)/productos/nuevo/page.tsx`,
+  `hooks/useFormaProducto.ts`, `hooks/useNuevoProducto.ts`). **Las pantallas `/productos/nuevo` y
+  `/productos/[id]` quedan fuera de esta ronda**: si ves algo, anotalo y no lo arregles.
+- **No cambies textos, permisos ni lo que hace un botón.** Si para arreglar algo hace falta cambiar lógica
+  (un estado de error que no existe, una tecla que no responde), **no lo inventes: anotalo para Claude**.
+- **No crees datos.** No vendas, no cobres, no abones, no pagues, no anules, no recibas mercadería, no guardes
+  facturas, pedidos, ajustes, miembros ni precios. Podés abrir formularios y hojas y cerrarlos sin guardar.
+- Las reglas de diseño de la sexta ronda (márgenes, 44 px hasta `lg`, 12 px, `tabular`, `truncate`,
+  `whitespace-nowrap` en números). Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función, sin
+  `style`, sin hex, voseo, `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## 42. Recorrido de las pantallas que faltaban (ALTO)
+
+Pasá **cada una** por la tabla de diseño de la sexta ronda y por el script de medida del punto 34, a **375, 768
+y 1280 px**, en claro y en oscuro:
+
+| Módulo | Pantallas |
+|---|---|
+| Caja | `/caja/cuentas` |
+| Compras | `/compras`, `/compras/facturas`, `/compras/facturas/nueva`, `/compras/pedidos`, `/compras/pedidos/nuevo`, `/compras/recibir`, `/compras/proveedores`, `/compras/por-pagar/[id]` |
+| Inventario | `/inventario/[id]` (Kardex), `/inventario/movimiento`, `/inventario/inicial`, `/inventario/lotes-pendientes` |
+| Catálogo | `/productos/categorias`, `/productos/combos`, `/productos/etiquetas`, `/productos/listas` |
+| Otros | `/miembros`, `/reportes-erp` |
+
+- Arreglá con clases lo que choque: tarjetas dentro de tarjetas, botones apilados en tres filas, tablas que se
+  salen del ancho, montos que se parten, formularios de un solo campo por fila en PC que podrían ir de a dos.
+- En los **formularios largos** (factura nueva, pedido nuevo, recibir, inventario inicial, movimiento): el
+  botón de guardar siempre a la vista (pie fijo en celular, como en Vender) y que el teclado del celular no lo
+  tape. Los campos de número con `inputMode="decimal"` donde ya exista el campo; si falta, anotalo.
+- **Listo cuando** cada pantalla da `scrollX: false`, `chicos: 0` (en celular y tablet) y `letraChica: 0`.
+
+## 43. Carga, vacío y error en cada pantalla (ALTO)
+
+AGENTS.md pide que toda pantalla tenga estado de carga, vacío y error. Revisalo en **todas** las pantallas de
+`src/app/(erp)/` (las de las rondas pasadas también), sin crear ni borrar datos:
+
+- **Carga:** DevTools → Network → «Slow 3G» y recargá. Se tiene que ver un esqueleto (`EsqueletoLista`) o un
+  aviso, nunca la pantalla en blanco ni un salto brusco cuando llegan los datos.
+- **Vacío:** buscá una palabra que no existe («zzzz») en las pantallas con buscador o filtro. El mensaje vacío
+  dice qué hacer (voseo) y no queda una tarjeta vacía con bordes.
+- **Error:** DevTools → Network → «Offline» y recargá o cambiá de pestaña. Debe salir `EstadoErp` (o el aviso de
+  la pantalla) con «Reintentar»; volvé a «No throttling» y tocá «Reintentar»: tiene que cargar.
+- Si una pantalla **no tiene** alguno de los tres estados, **no lo inventes**: anotalo para Claude con la ruta.
+- Que los tres estados se vean **parejos** en toda la app: mismo componente, mismo ícono y mismo espaciado.
+  Esto sí lo podés arreglar con clases.
+
+## 44. Teclado en PC (MEDIO)
+
+Con 1280 px y **sin mouse**, en las pantallas del punto 42 y en Vender, Caja y Clientes:
+
+- Tab recorre todo en orden lógico (de arriba abajo, de izquierda a derecha) y **siempre se ve el foco** (anillo
+  `focus-visible:ring-2`). Arreglá con clases los elementos sin foco visible.
+- Esc cierra hojas y menús y el foco vuelve al botón que los abrió.
+- Enter envía los formularios; ← → en pestañas y segmentados; ↑ ↓ en listas que ya lo usan
+  (`useFocoConFlechas`).
+- Ctrl K abre el buscador desde cualquier pantalla.
+- Lo que no responda al teclado **anotalo para Claude** (es lógica, no clases).
+
+## 45. Impresión (MEDIO)
+
+- **Etiquetas** (`/productos/etiquetas`): vista previa de impresión del navegador (Ctrl P, sin imprimir de
+  verdad): solo salen las etiquetas, sin barra lateral, cabecera ni botones (`print:hidden`), y no se cortan
+  entre páginas (`break-inside-avoid`).
+- **Ticket de 80 mm** (`vender/Ticket80mm.tsx`): abrí la hoja del ticket de una venta **ya hecha** desde Caja
+  → Registro de ventas y mirá la vista previa. Ancho de 80 mm, montos alineados, nada cortado. No vendas para
+  probarlo.
+- **Reportes** (`/reportes-erp`): la vista previa sale limpia, con el encabezado del reporte.
+
+## 46. Detalles pendientes de la séptima ronda (BAJO)
+
+1. **`/productos` a 1920 px:** la lista (`max-w-6xl`) queda pegada a la izquierda con ~456 px vacíos, mientras
+   el buscador y la cabecera ocupan todo el ancho. Que la lista y sus filtros queden con el **mismo ancho** y
+   alineados.
+2. **`/pendientes` a 375 px:** el «·» que separa los datos queda suelto al inicio de un renglón. Que nunca pase:
+   en celular, un dato por renglón o en grilla de dos; los «·» solo en una sola fila de PC.
+3. **`/caja` → Registro de ventas a 375 px:** en la fila de filtros hay un chip negro cortado («Tod…») junto a
+   «Mes». Si es la fila de filtros con scroll, que use la pista de `useDesbordeDerecho` y que el elegido se vea
+   completo.
+4. **`ListaVentasHistorial.tsx`:** la forma de pago está dos veces en el código (`hidden lg:inline` y
+   `lg:hidden`). Dejá **un solo** elemento que cambie de lugar con clases (`order`, `flex-wrap` o `col-span`).
+
+## 47. Pruebas de estrés que quedaron sin hacer (obligatorio)
+
+En la séptima ronda no se hicieron. Esta vez van:
+- Los anchos que faltaron: **320, 360, 414, 812 × 375 (celular acostado), 1024 × 768, 1440 y 2560**, en las
+  pantallas del punto 42 y en Caja, Panel, Productos y Vender.
+- **Datos largos** desde la consola (nombres de 60 letras, `Q1,234,567.89`, `V-001234567`), **50 filas**
+  clonadas y **zoom 200 %** a 1280 px. Es solo en tu navegador; no cambies datos en Supabase.
+- **Panel** con 4, 5, 6, 7 y 8 tarjetas (borrá `li` en la consola) y **menú con pocas entradas** (borrá enlaces de
+  `nav[aria-label="Módulos"]` hasta dejar 3): barra lateral, barra de abajo y «Más».
+
+## 48. Informe (obligatorio)
+
+- Capturas **antes y después** en `docs/capturas/ronda8/` (nombre: `pantalla-ancho-tema-antes|despues.png`).
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«15. Pantallas que faltaban, estados, teclado e impresión —
+  octava ronda (Aty)»**:
+  - por punto: archivos, qué hiciste y en qué tamaños lo probaste;
+  - **tabla de estados**: pantalla × (carga / vacío / error) con ✅, «falta» o «se ve distinto»;
+  - **tabla de estrés**: pantalla × ancho con ✅ o lo que falló (y si lo arreglaste);
+  - «Pendientes para Claude» (estados que faltan, teclas que no responden, campos sin `inputMode`);
+  - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

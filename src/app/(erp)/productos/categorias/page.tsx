@@ -34,7 +34,7 @@ export default function CategoriasPage() {
   if (!esDueno && !activa.roles.some((r) => EDITAN_CATALOGO.includes(r))) {
     return <EstadoErp tipo="sin-empresa" titulo="Tu rol no maneja categorías" mensaje="Pedile al Gerente o al Bodeguero que las ordene." />;
   }
-  if (categorias.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las categorías" mensaje={categorias.error} />;
+  if (categorias.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las categorías" mensaje={categorias.error} onReintentar={categorias.recargar} />;
 
   const guardar = async (cambio: CambioCategoria) => {
     try {

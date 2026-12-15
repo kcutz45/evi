@@ -52,7 +52,7 @@ function Direccion({ linea, onCambiar }: Cambio) {
     <div className="flex gap-2" role="group" aria-label="Sobra o falta">
       {opciones.map(([valor, texto]) => (
         <button key={valor} type="button" aria-pressed={linea.direccion === valor} onClick={() => onCambiar({ direccion: valor })}
-          className={cn('h-9 rounded-tile px-3 text-xs font-medium ring-1',
+          className={cn('min-h-11 rounded-tile px-3 text-xs font-medium ring-1 lg:h-9 lg:min-h-0',
             linea.direccion === valor ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
           {texto}
         </button>
@@ -121,7 +121,7 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
           <p className="text-xs font-medium text-muted">{conteo ? 'EVI dice que en' : 'En'} {props.nombreOrigen} hay {conBase(props.hay, producto)}</p>
         </div>
         <button type="button" onClick={props.onQuitar} aria-label={`Quitar ${producto.nombre}`}
-          className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark"><X size={18} aria-hidden /></button>
+          className="grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark lg:size-9"><X size={18} aria-hidden /></button>
       </div>
       {tipo === 'ajuste' && !conteo && <Direccion linea={linea} onCambiar={onCambiar} />}
       <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">

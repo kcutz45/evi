@@ -21,7 +21,7 @@ import { useCombos } from '@/hooks/useCombos';
 
 function Combos({ companyId }: { companyId: string }) {
   const c = useCombos(companyId);
-  if (c.combos.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los combos" mensaje={c.combos.error} />;
+  if (c.combos.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los combos" mensaje={c.combos.error} onReintentar={c.combos.recargar} />;
   return (
     <>
       <PantallaCombos c={c} />

@@ -38,8 +38,8 @@ interface HojaConfirmarCompraProps {
 function Renglon({ que, valor }: { que: string; valor: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-      <dt className="font-medium text-muted">{que}</dt>
-      <dd className="text-right font-semibold">{valor}</dd>
+      <dt className="shrink-0 font-medium text-muted">{que}</dt>
+      <dd className="tabular min-w-0 break-words text-right font-semibold">{valor}</dd>
     </div>
   );
 }

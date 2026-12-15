@@ -54,14 +54,14 @@ function EncabezadoImpresion({ empresa, nombre, nit, hoy, debe, vencido }: {
     <div className="hidden border-b border-black/30 pb-3 print:block">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-muted">{empresa} · Estado de cuenta de proveedor</p>
-          <h1 className="text-2xl font-semibold text-dark">{nombre}</h1>
-          <p className="text-xs text-muted">{nitProveedor(nit)} · Emitido el {fechaConAnio(hoy)}</p>
+          <p className="text-xs font-medium text-muted print:text-black/75">{empresa} · Estado de cuenta de proveedor</p>
+          <h1 className="text-2xl font-semibold text-dark print:text-black">{nombre}</h1>
+          <p className="text-xs text-muted print:text-black/75">{nitProveedor(nit)} · Emitido el {fechaConAnio(hoy)}</p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-muted">Total que se debe</p>
-          <p className="tabular text-xl font-semibold text-dark">{formatCurrency(debe)}</p>
-          {vencido > 0 && <p className="tabular text-xs font-medium text-gold-ink">Vencido: {formatCurrency(vencido)}</p>}
+          <p className="text-xs text-muted print:text-black/75">Total que se debe</p>
+          <p className="tabular whitespace-nowrap text-xl font-semibold text-dark print:text-black">{formatCurrency(debe)}</p>
+          {vencido > 0 && <p className="tabular whitespace-nowrap text-xs font-medium text-gold-ink print:text-black">Vencido: {formatCurrency(vencido)}</p>}
         </div>
       </div>
     </div>

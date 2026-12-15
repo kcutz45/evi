@@ -74,10 +74,10 @@ function Marco({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-light">
+    <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible">
       <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8">
+        <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir()}>{children}</Contenido>
           </div>

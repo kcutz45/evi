@@ -13,13 +13,14 @@
  */
 'use client';
 
-import { FolderTree, Gift, PackagePlus, RotateCw, Tags } from 'lucide-react';
+import { FolderTree, Gift, PackagePlus, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
+import { cn } from '@/lib/cn';
 import { RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -59,7 +60,9 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
       <p className="max-w-sm text-sm font-normal text-muted">
         {hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
       </p>
-      {!hayProductos && puedeEditar && <Link href={RUTA_PRODUCTO_NUEVO} className="font-semibold text-primary">Crear producto</Link>}
+      {!hayProductos && puedeEditar && (
+        <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary">Crear producto</Link>
+      )}
     </div>
   );
 }
@@ -68,7 +71,7 @@ function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () =>
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
       <p className="font-semibold text-gold-ink">{mensaje}</p>
-      <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={onReintentar}>Reintentar</Button>
+      <Button variant="soft" onClick={onReintentar}>Reintentar</Button>
     </div>
   );
 }
@@ -88,7 +91,7 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
     ? <GruposCategoria grupos={agruparPorCategoria(props.productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
     : <ul className={clase}>{props.productos.map(pintar)}</ul>;
   if (props.vista !== 'lista') return lista;
-  return <div className="flex max-w-6xl flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
+  return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
 }
 
 function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
@@ -111,7 +114,7 @@ function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEdit
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
   return (
-    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
+    <div className={cn('flex flex-col gap-3 md:gap-4 lg:gap-5', props.vista === 'lista' && 'mx-auto w-full max-w-6xl')}>
       <header className="flex flex-col gap-2.5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div>

@@ -34,6 +34,26 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 000000000. **15-dic: octava ronda de Aty REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.** Informe en
+>    `ERP_CAMBIOS_SESION.md` §15. Aty no pudo ver nada en el navegador (se le colgó), así que no hay capturas del
+>    «después»; Haiku recorrió las 25 pantallas a 375/768/1280 y en oscuro: ninguna rota, sin scroll lateral,
+>    sin letra < 12 px. No tocó archivos de Alegra ni permisos.
+>    - **Corregido por Claude:** (1) `Input` (ui) a 44 px hasta PC con el input a todo el alto: los buscadores
+>      medían 40 px con un área de toque de 20; (2) otros botones de 40 px (EditorEscalas, chips de BuscadorVenta);
+>      (3) «archivada / pasado» usaban `cn` para pisar `bg-surface` (`cn` no resuelve conflictos) → ternarios en
+>      TarjetaCuenta, ListaProveedores y SemanaPedidos; (4) RegistrarCompra tenía el botón de guardar dos veces en
+>      celular → quitada la barra fija nueva; (5) imprimir con tema oscuro salía con texto claro → el tema oscuro
+>      va en `@media screen` (globals.css); (6) PanelVentasCaja movía la página al cargar → solo mueve la fila;
+>      (7) **lógica que Aty dejó para Claude:** `EstadoErp` con `onReintentar` y «Reintentar» en las 14 pantallas
+>      que mostraban el error sin salida; Miembros sin permiso con `EstadoErp`; `Segmentado` con ← → como grupo de
+>      radios (visto en pantalla); `BuscadorProducto` con ↑ ↓, Enter y Esc (y roles de combobox).
+>    - **Pendiente (archivos de Alegra):** «Atrás / Seguir» de `BarraAccionesPaso` miden 40 px en tablet
+>      (`md:h-10`): arreglarlo cuando se suban las ideas de Alegra.
+> 00000000. **14-dic: octava ronda para Aty escrita** en `docs/ANTIGRAVITY_TAREAS.md` (puntos 42–48): las pantallas
+>    que ninguna ronda revisó (Compras, Inventario, Catálogo, Miembros, Cuentas, Reportes), estados de carga /
+>    vacío / error en todas, teclado en PC, impresión (etiquetas, ticket 80 mm, reportes), detalles de la séptima y
+>    las pruebas de estrés que faltaron. Informe en §15. `/productos/nuevo` y `/productos/[id]` quedan fuera
+>    (ideas de Alegra sin commit). Cuando avise, revisar como la séptima (Sonnet código + Haiku pantallas).
 > 0000000. **14-dic: séptima ronda de Aty REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.** Informe en
 >    `docs/ERP_CAMBIOS_SESION.md` §14, capturas en `docs/capturas/ronda7/`. Veredicto: bien, sin ALTO; no tocó
 >    los archivos de Alegra ni la lógica de permisos.

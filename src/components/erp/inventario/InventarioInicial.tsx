@@ -52,7 +52,7 @@ export function InventarioInicial(props: InventarioInicialProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
+        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
           <ArrowLeft size={16} aria-hidden /> Inventario
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">Inventario inicial</h1>

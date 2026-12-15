@@ -105,11 +105,11 @@ export function VistaTicketPantalla({ ticket }: { ticket: DatosTicket80mm }) {
     <article className="mx-auto w-full max-w-[304px] rounded-tile border border-line bg-white p-4 font-mono text-xs leading-snug text-black shadow-card">
       <Cabecera ticket={ticket} />
       <div className="border-b border-dashed border-black/35 py-2 text-left text-xs">
-        <p className="truncate"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
+        <p className="break-words"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
         <p><span className="font-semibold">NIT:</span> {ticket.clienteNit}</p>
       </div>
       <Filas lineas={ticket.lineas} />
-      <section className="flex flex-col gap-1 border-b border-dashed border-black/35 py-2.5 text-right">
+      <section className="flex flex-col gap-1 border-b border-dashed border-black/35 py-2.5">
         {ticket.descuento > 0 && (
           <div className="flex justify-between gap-2 text-xs">
             <span>Descuento</span>

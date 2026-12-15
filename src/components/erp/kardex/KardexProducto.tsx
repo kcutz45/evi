@@ -36,7 +36,7 @@ function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-card bg-surface p-4 ring-1 ring-line">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-lg font-semibold">{valor}</p>
+      <p className="tabular break-words text-lg font-semibold">{valor}</p>
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Lotes({ datos }: Pick<KardexProductoProps, 'datos'>) {
 }
 
 function Acciones({ producto, tipos }: { producto: Producto; tipos: TipoMovimiento[] }) {
-  const boton = 'inline-flex h-10 items-center rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary';
+  const boton = 'inline-flex min-h-11 items-center rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary lg:h-10 lg:min-h-0';
   return (
     <div className="flex flex-wrap gap-2">
       {tipos.map((t) => <Link key={t} href={rutaMovimiento(t, producto.id)} className={boton}>{NOMBRE_MOVIMIENTO[t]}</Link>)}
@@ -92,7 +92,7 @@ export function KardexProducto({ datos, tipos }: KardexProductoProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
+        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
           <ArrowLeft size={16} aria-hidden /> Inventario
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">

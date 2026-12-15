@@ -24,12 +24,12 @@ export function PagosProveedores({ pagos }: Pick<ReporteMes, 'pagos'>) {
       {pagos.length === 0 ? (
         <p className={VACIO}>Este mes no se pagó a ningún proveedor.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line">
+        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {pagos.map((p, i) => (
-            <li key={`${p.fecha}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-2.5">
+            <li key={`${p.fecha}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-2.5 print:break-inside-avoid">
               <p className="truncate font-semibold">{p.proveedor}</p>
-              <p className="text-right font-semibold tabular-nums">{formatCurrency(p.monto)}</p>
-              <p className="col-span-2 truncate text-xs font-normal text-muted">
+              <p className="shrink-0 whitespace-nowrap text-right font-semibold tabular-nums">{formatCurrency(p.monto)}</p>
+              <p className="col-span-2 truncate text-xs font-normal text-muted print:text-black/75">
                 {fechaCorta(p.fecha)} · {p.cuenta} · {p.metodo}{p.referencia ? ` · Ref. ${p.referencia}` : ''}
               </p>
             </li>
@@ -47,13 +47,13 @@ export function SaldosCierre({ saldos }: Pick<ReporteMes, 'saldos'>) {
       {saldos.length === 0 ? (
         <p className={VACIO}>No hay cuentas de dinero.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line">
+        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {saldos.map((s) => (
-            <li key={`${s.cuenta}-${s.tipo}`} className="flex items-center justify-between gap-3 py-2.5">
-              <p className="truncate font-semibold">{s.cuenta}
+            <li key={`${s.cuenta}-${s.tipo}`} className="flex items-center justify-between gap-3 py-2.5 print:break-inside-avoid">
+              <p className="min-w-0 truncate font-semibold">{s.cuenta}
                 {s.archivada && <span className="ml-2 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted ring-1 ring-line">Archivada</span>}
               </p>
-              <p className="font-semibold tabular-nums">{formatCurrency(s.saldo)}</p>
+              <p className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{formatCurrency(s.saldo)}</p>
             </li>
           ))}
         </ul>

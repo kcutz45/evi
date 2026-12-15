@@ -60,7 +60,7 @@ function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
     <aside className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6 xl:sticky xl:top-6">
       <div>
         <p className="text-sm font-medium text-muted">Total de la compra</p>
-        <p className="text-3xl font-semibold tracking-tight">{formatCurrency(forma.montos.total)}</p>
+        <p className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight">{formatCurrency(forma.montos.total)}</p>
       </div>
       <ComoPaga forma={forma} cuentas={cuentas} />
       {forma.marcar && forma.falta && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}

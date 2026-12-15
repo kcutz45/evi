@@ -51,7 +51,7 @@ function PantallaEtiquetas() {
   if (!esDueno && !activa.roles.some((r) => EDITAN_CATALOGO.includes(r))) {
     return <EstadoErp tipo="sin-empresa" titulo="Tu rol no imprime etiquetas" mensaje="Pedile al Gerente o al Bodeguero que las imprima." />;
   }
-  if (productos.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={productos.error} />;
+  if (productos.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={productos.error} onReintentar={productos.recargar} />;
 
   return (
     <>

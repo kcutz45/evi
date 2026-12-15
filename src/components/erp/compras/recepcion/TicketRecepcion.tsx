@@ -31,7 +31,7 @@ interface TicketRecepcionProps {
   onAbrir: () => void;
 }
 
-const ETIQUETA = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium';
+const ETIQUETA = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium';
 
 function detalle(l: LineaRecepcion, p: Producto): string {
   const pres = presentacionDe(l, p)?.nombre.toLowerCase() ?? '';
@@ -59,7 +59,7 @@ export function TicketRecepcion({ linea, producto, falta, onAbrir }: TicketRecep
             {bonos > 0 && <span className={cn(ETIQUETA, 'bg-mint-soft text-mint-dark')}><Gift size={12} aria-hidden /> +{bonos} bonificación{bonos === 1 ? '' : 'es'}</span>}
             {!pedir && lotePendiente(linea, producto) && <span className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink')}><Clock size={12} aria-hidden /> Lote pendiente</span>}
           </span>
-          <span className="flex-none font-semibold">{formatCurrency(subtotalRecepcion(linea))}</span>
+          <span className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(subtotalRecepcion(linea))}</span>
         </span>
         {falta && <span className="pl-7 text-xs font-medium text-gold-dark">{falta}</span>}
       </button>

@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { ArrowLeftRight, Boxes, PackageOpen, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Boxes, PackageOpen, SlidersHorizontal, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import type { FiltroInventario } from '@/hooks/useInventario';
@@ -97,7 +97,7 @@ function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: bool
       <p className="max-w-sm text-sm font-normal text-muted">
         {hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
       </p>
-      {!hayDatos && puedeCargar && <Link href={RUTA_INVENTARIO_INICIAL} className="font-semibold text-primary">Cargar inventario inicial</Link>}
+      {!hayDatos && puedeCargar && <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link>}
     </div>
   );
 }
@@ -108,7 +108,7 @@ function Cuerpo(props: ListaInventarioProps) {
     return (
       <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
         <p className="font-semibold text-gold-ink">{props.error}</p>
-        <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={props.onReintentar}>Reintentar</Button>
+        <Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
       </div>
     );
   }

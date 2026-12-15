@@ -67,7 +67,7 @@ export function AsistenteMovimiento({ datos, forma, tipos, onSeguir }: Asistente
           <p className="text-sm font-medium text-muted">Inventario</p>
           <h1 className="text-2xl font-semibold tracking-tight">{forma.hecho > 0 ? NOMBRE_MOVIMIENTO[forma.tipo] : 'Registrar un movimiento'}</h1>
         </div>
-        <Link href={RUTA_INVENTARIO} className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark">
+        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>

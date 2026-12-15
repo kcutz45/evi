@@ -32,7 +32,7 @@ interface TarjetaProps {
 export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }: TarjetaProps) {
   const Icon = c.tipo === 'banco' ? Landmark : Wallet;
   return (
-    <li className={cn('flex flex-col gap-4 rounded-card bg-surface p-5 ring-1 ring-line', c.archivada && 'opacity-60', className)}>
+    <li className={cn('flex flex-col gap-4 rounded-card p-5 ring-1 ring-line', c.archivada ? 'bg-light text-muted' : 'bg-surface', className)}>
       <div className="flex items-start gap-3">
         <span className={cn('grid size-12 flex-none place-items-center rounded-tile', c.tipo === 'banco' ? 'bg-fuerte text-fuerte-ink' : 'bg-mint text-mint-ink')}>
           <Icon size={22} aria-hidden />
@@ -51,7 +51,7 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="text-xs font-medium text-muted">Saldo según EVI</p>
-          <p className={cn('tabular text-2xl font-semibold tracking-tight', c.saldo < 0 && 'text-gold-dark')}>{formatCurrency(c.saldo)}</p>
+          <p className={cn('tabular whitespace-nowrap text-2xl font-semibold tracking-tight', c.saldo < 0 && 'text-gold-dark')}>{formatCurrency(c.saldo)}</p>
         </div>
         {puedeEditar && !c.archivada && (
           <button type="button" onClick={onMover}

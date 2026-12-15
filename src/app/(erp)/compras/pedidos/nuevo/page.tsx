@@ -37,8 +37,8 @@ function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: 
   // Para avisar si ya hay un pedido abierto con el proveedor elegido.
   const { abiertos } = usePedidos(companyId, proveedores.data);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} />;
-  if (proveedores.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los proveedores" mensaje={proveedores.error} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
+  if (proveedores.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los proveedores" mensaje={proveedores.error} onReintentar={proveedores.recargar} />;
 
   const seguir = () => {
     void forma.seguir().then((id) => { if (id) router.push(`${RUTA_PEDIDOS}?listo=pedido&mandar=${id}`); });

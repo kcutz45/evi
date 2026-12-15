@@ -40,10 +40,10 @@ function Detalle({ a }: { a: Autorizacion }) {
     a.porcentaje !== null ? `${a.porcentaje} %` : null,
   ].filter((x): x is string => Boolean(x));
   return (
-    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm text-dark">
+    <p className="grid grid-cols-1 gap-0.5 text-sm text-dark sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-1.5">
       {partes.map((p, i) => (
         <span key={`${i}-${p}`} className="max-w-full truncate">
-          {i > 0 && <span className="mr-1.5 text-muted" aria-hidden>·</span>}
+          {i > 0 && <span className="mr-1.5 hidden text-muted sm:inline" aria-hidden>·</span>}
           {p}
         </span>
       ))}

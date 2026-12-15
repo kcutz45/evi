@@ -44,7 +44,7 @@ function Mensaje({ texto, onTexto }: { texto: string; onTexto: (t: string) => vo
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-muted">Mensaje (podés cambiarlo)</label>
       <textarea id={id} value={texto} onChange={(e) => onTexto(e.target.value)} rows={10}
-        className="resize-y rounded-tile bg-light px-3.5 py-3 text-sm font-normal leading-relaxed text-dark outline-none ring-1 ring-line focus:ring-primary" />
+        className="resize-y rounded-tile bg-light px-3.5 py-3 text-sm font-normal leading-relaxed text-dark outline-none ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
     </div>
   );
 }

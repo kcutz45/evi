@@ -22,28 +22,28 @@ import { fechaConAnio } from '@/lib/dates';
 import { etiquetaDocumento, nombreFormaPagoProveedor, textoVence } from '@/lib/porPagarTextos';
 import type { DocumentoPorPagar, PagoProveedorHecho } from '@/types/porPagar';
 
-const SECCION = 'flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5 print:break-inside-avoid print:ring-black/20';
-const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0 print:border-black/15';
+const SECCION = 'flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5 print:bg-white print:text-black print:ring-black/20';
+const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0 print:break-inside-avoid print:border-black/15';
 
 function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
   const vence = textoVence(d.vence, hoy);
   return (
     <li className={FILA}>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-dark">{etiquetaDocumento(d)}</p>
-        <p className="text-xs text-muted">
+        <p className="text-sm font-semibold text-dark print:text-black">{etiquetaDocumento(d)}</p>
+        <p className="text-xs text-muted print:text-black/75">
           {fechaConAnio(d.fecha)}
           {d.vence && (
-            <span className={cn(vence.vencido ? 'font-medium text-gold-ink' : '')}> · {vence.texto}</span>
+            <span className={cn(vence.vencido ? 'font-medium text-gold-ink print:text-black' : '')}> · {vence.texto}</span>
           )}
         </p>
-        <p className="tabular mt-0.5 text-xs text-muted">
+        <p className="tabular mt-0.5 text-xs text-muted print:text-black/75">
           Total {formatCurrency(d.total)}{d.pagado > 0 ? ` · Pagado ${formatCurrency(d.pagado)}` : ''}
         </p>
       </div>
       <div className="flex-none text-right">
-        <p className="tabular text-sm font-semibold text-dark">{formatCurrency(d.pendiente)}</p>
-        <p className="text-xs text-muted">Pendiente</p>
+        <p className="tabular whitespace-nowrap text-sm font-semibold text-dark print:text-black">{formatCurrency(d.pendiente)}</p>
+        <p className="text-xs text-muted print:text-black/75">Pendiente</p>
       </div>
     </li>
   );
@@ -52,7 +52,7 @@ function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
 export function FacturasPorPagar({ pendientes, hoy }: { pendientes: DocumentoPorPagar[]; hoy: string }) {
   return (
     <section className={SECCION} aria-labelledby="titulo-facturas-debe">
-      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark">Lo que le debés</h2>
+      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Lo que le debés</h2>
       {pendientes.length === 0 ? (
         <p className="text-sm text-muted">No le debés nada.</p>
       ) : (
@@ -86,17 +86,17 @@ function FilaPago({ p, esDueno, onAnular }: { p: PagoProveedorHecho; esDueno: bo
     <li className={FILA}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={cn('text-sm font-medium text-dark', anulado && 'line-through opacity-70')}>
+          <p className={cn('text-sm font-medium text-dark print:text-black', anulado && 'text-muted line-through print:text-black/60')}>
             {fechaConAnio(p.fecha)} · {nombreFormaPagoProveedor(p.forma)} ({p.cuenta})
           </p>
           {anulado && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulado</span>}
         </div>
-        {p.referencia && <p className="font-mono text-xs text-muted">Ref. {p.referencia}</p>}
-        {docs && <p className="text-xs text-muted">A: {docs}</p>}
-        {anulado && p.motivoAnulacion && <p className="mt-1 text-xs text-gold-ink">Motivo: {p.motivoAnulacion}</p>}
+        {p.referencia && <p className="font-mono text-xs text-muted print:text-black/75">Ref. {p.referencia}</p>}
+        {docs && <p className="text-xs text-muted print:text-black/75">A: {docs}</p>}
+        {anulado && p.motivoAnulacion && <p className="mt-1 text-xs text-gold-ink print:text-black">Motivo: {p.motivoAnulacion}</p>}
         <AccionPago p={p} esDueno={esDueno} onAnular={onAnular} />
       </div>
-      <p className={cn('tabular flex-none text-sm font-semibold', anulado ? 'text-muted line-through' : 'text-mint-dark')}>
+      <p className={cn('tabular flex-none whitespace-nowrap text-sm font-semibold', anulado ? 'text-muted line-through print:text-black/60' : 'text-mint-dark print:text-black')}>
         {formatCurrency(p.monto)}
       </p>
     </li>
@@ -108,7 +108,7 @@ export function PagosProveedor({ pagos, esDueno, onAnular }: {
 }) {
   return (
     <section className={SECCION} aria-labelledby="titulo-pagos-proveedor">
-      <h2 id="titulo-pagos-proveedor" className="text-base font-semibold text-dark">Pagos</h2>
+      <h2 id="titulo-pagos-proveedor" className="text-base font-semibold text-dark print:text-black">Pagos</h2>
       {pagos.length === 0 ? (
         <p className="text-sm text-muted">Todavía no hay pagos.</p>
       ) : (

@@ -45,8 +45,8 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
       {lineas.map((l, idx) => (
         <li key={`${l.titulo}-${idx}`} className="flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-semibold">{l.titulo}</span>
-            <span className="tabular shrink-0 font-semibold">{formatCurrency(l.subtotal)}</span>
+            <span className="min-w-0 break-words font-semibold">{l.titulo}</span>
+            <span className="tabular shrink-0 whitespace-nowrap font-semibold">{formatCurrency(l.subtotal)}</span>
           </div>
           {l.detallePrecio && <p className="text-[10px] opacity-75">{l.detallePrecio}</p>}
           {l.sabores.map((s, sIdx) => (
@@ -61,14 +61,14 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
 function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <>
-      <div className="flex justify-between font-bold">
+      <div className="flex justify-between gap-2 font-bold">
         <span>A crédito (queda en su cuenta)</span>
-        <span className="tabular">{formatCurrency(ticket.fiado ?? 0)}</span>
+        <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.fiado ?? 0)}</span>
       </div>
       {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (
-        <div key={`${p.metodo}-${i}`} className="flex justify-between text-[10px]">
-          <span>{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-          <span className="tabular">{formatCurrency(p.monto)}</span>
+        <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-[10px]">
+          <span className="min-w-0 break-words">{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
+          <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(p.monto)}</span>
         </div>
       ))}
     </>
@@ -80,21 +80,21 @@ function PagosTicket({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <>
       {ticket.pagos.map((p, i) => (
-        <div key={`${p.metodo}-${i}`} className="flex justify-between text-[10px]">
-          <span>{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-          <span className="tabular">{formatCurrency(p.monto)}</span>
+        <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-[10px]">
+          <span className="min-w-0 break-words">{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
+          <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(p.monto)}</span>
         </div>
       ))}
       {ticket.efectivoRecibido !== null && (
         <>
-          <div className="mt-0.5 flex justify-between text-[10px]">
+          <div className="mt-0.5 flex justify-between gap-2 text-[10px]">
             <span>Efectivo recibido</span>
-            <span className="tabular">{formatCurrency(ticket.efectivoRecibido)}</span>
+            <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.efectivoRecibido)}</span>
           </div>
           {ticket.vuelto > 0 && (
-            <div className="flex justify-between font-semibold">
+            <div className="flex justify-between gap-2 font-semibold">
               <span>Vuelto entregado</span>
-              <span className="tabular">{formatCurrency(ticket.vuelto)}</span>
+              <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.vuelto)}</span>
             </div>
           )}
         </>
@@ -107,14 +107,14 @@ function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <section className="flex flex-col gap-1 border-b border-dashed border-black/40 py-2">
       {ticket.descuento > 0 && (
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-2">
           <span>Descuento</span>
-          <span className="tabular">-{formatCurrency(ticket.descuento)}</span>
+          <span className="tabular shrink-0 whitespace-nowrap">-{formatCurrency(ticket.descuento)}</span>
         </div>
       )}
-      <div className="flex justify-between text-sm font-bold">
+      <div className="flex justify-between gap-2 text-sm font-bold">
         <span>TOTAL</span>
-        <span className="tabular">{formatCurrency(ticket.total)}</span>
+        <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.total)}</span>
       </div>
       <PagosTicket ticket={ticket} />
     </section>
@@ -126,7 +126,7 @@ export function VistaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
     <article className="bg-white p-3 font-mono text-[11px] leading-snug text-black">
       <CabeceraTicket ticket={ticket} />
       <div className="border-b border-dashed border-black/40 py-1.5 text-left">
-        <p className="truncate"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
+        <p className="break-words"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
         <p><span className="font-semibold">NIT:</span> {ticket.clienteNit}</p>
       </div>
       <FilasTicket lineas={ticket.lineas} />

@@ -58,7 +58,7 @@ export function ListasPrecios({ listas, isLoading, enviando, onGuardar }: Listas
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
           <ArrowLeft size={16} aria-hidden /> Productos
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -57,7 +57,7 @@ function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
     <>
       <div className="rounded-card bg-surface p-5 shadow-card ring-1 ring-line">
         <p className="text-sm font-medium text-muted">Saldo consolidado en cuentas</p>
-        <p className="tabular text-3xl font-semibold tracking-tight">{formatCurrency(total)}</p>
+        <p className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight">{formatCurrency(total)}</p>
         {sinBanco && <p className="mt-1 text-sm font-normal text-gold-ink">Aún no hay una cuenta bancaria registrada. Los pagos con tarjeta, transferencia o a proveedores requieren una cuenta bancaria.</p>}
       </div>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -77,7 +77,7 @@ export function ListaCuentas(props: ListaCuentasProps) {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {!props.embebida && (
-            <Link href={RUTA_CAJA} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={14} aria-hidden /> Caja</Link>
+            <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Caja</Link>
           )}
           <h2 className={props.embebida ? 'text-lg font-semibold tracking-tight text-dark' : 'text-2xl font-semibold tracking-tight text-dark'}>
             Cuentas y bancos

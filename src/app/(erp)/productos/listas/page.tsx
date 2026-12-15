@@ -28,7 +28,7 @@ export default function ListasPreciosPage() {
   if (!esDueno && !activa.roles.includes('gerente')) {
     return <EstadoErp tipo="sin-empresa" titulo="Tu rol no cambia precios" mensaje="Las listas de precios las maneja el Gerente o el Dueño." />;
   }
-  if (listas.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las listas" mensaje={listas.error} />;
+  if (listas.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las listas" mensaje={listas.error} onReintentar={listas.recargar} />;
 
   const guardar = async (lista: { id?: string; nombre: string; archivada?: boolean }) => {
     try {

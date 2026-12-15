@@ -36,7 +36,7 @@ interface TarjetaPedidoProps {
   onMandar: (pedido: Pedido) => void;
 }
 
-const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition';
+const BOTON = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition lg:h-10 lg:min-h-0';
 
 function cuando(p: Pedido, hoy: string): string {
   if (atrasado(p, hoy)) return `Atrasado · debía llegar el ${textoDia(p.llega)}`;
@@ -107,14 +107,14 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
           <p className="font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
           <p className={cn('text-sm font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
         </div>
-        <p className="flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-medium text-muted">sin IVA</span></p>
+        <p className="tabular whitespace-nowrap flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-medium text-muted">sin IVA</span></p>
       </div>
       <div className="flex flex-col gap-1">
         <Barra parte={avance.parte} tarde={tarde} />
         <p className="text-xs font-medium text-muted">{avance.completos} de {avance.total} producto{avance.total === 1 ? '' : 's'} llegaron</p>
       </div>
       <details className="group rounded-tile bg-light px-3">
-        <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold lg:min-h-0">
           Qué se pidió <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <ul className="divide-y divide-line pb-2">{pedido.lineas.map((l) => <Linea key={l.id} l={l} porVariante={porVariante} />)}</ul>

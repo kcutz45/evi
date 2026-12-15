@@ -47,7 +47,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
             <Banknote size={18} className="text-mint-dark" aria-hidden /> Sale en efectivo del {cuenta?.nombre ?? 'Cajón'}.
           </p>
           {/* Sin cuenta de banco no hay transferencia ni cheque: se agrega una vez. */}
-          <Link href={RUTA_CUENTAS_DINERO} className="w-fit text-xs font-medium text-muted underline underline-offset-2 hover:text-dark">¿Pagás desde el banco? Agregá tu cuenta</Link>
+          <Link href={RUTA_CUENTAS_DINERO} className="inline-flex min-h-11 w-fit items-center text-xs font-medium text-muted underline underline-offset-2 hover:text-dark lg:min-h-0">¿Pagás desde el banco? Agregá tu cuenta</Link>
         </div>
       )}
       {metodos.length > 1 && (

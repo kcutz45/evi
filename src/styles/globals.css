@@ -38,6 +38,9 @@
     color-scheme: light;
   }
 
+  /* Solo en pantalla: al imprimir (o guardar PDF) siempre salen los colores claros,
+     aunque el tema oscuro esté activo; si no, quedaba texto claro sobre papel blanco. */
+  @media screen {
   .dark {
     /* Modo oscuro neutro estilo Apple / Vercel (sin tinte morado). */
     --c-fondo: 10 10 10;           /* #0A0A0A */
@@ -61,6 +64,7 @@
     --c-fuerte-soft: 228 228 231;  /* #E4E4E7 */
     --c-fuerte-ink: 10 10 10;      /* #0A0A0A */
     color-scheme: dark;
+  }
   }
 
   body {
@@ -135,6 +139,12 @@
 }
 
 @media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
   /* Solo oculta el resto cuando hay etiquetas (.zona-impresion) montadas;
      así /reportes-erp imprime completo y limpio. */
   body:has(.zona-impresion) > *:not(.zona-impresion) {
@@ -163,7 +173,12 @@
 
 .pagina-termica {
   page: termica;
+  break-inside: avoid;
   break-after: page;
+}
+
+.pagina-termica:last-child {
+  break-after: auto;
 }
 
 .pagina-hoja {

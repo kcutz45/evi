@@ -27,10 +27,10 @@ const FECHA = new Intl.DateTimeFormat('es-GT', {
 });
 
 function Cantidad({ fila }: { fila: Fila }) {
-  if (fila.traslado) return <p className="text-lg font-semibold text-muted">{fila.cantidad} movidas</p>;
-  if (fila.entrada > 0) return <p className="text-lg font-semibold text-mint-dark">+{fila.entrada}</p>;
-  if (fila.salida > 0) return <p className="text-lg font-semibold text-gold-dark">−{fila.salida}</p>;
-  return <p className="text-lg font-semibold text-muted">{fila.cantidad}</p>;
+  if (fila.traslado) return <p className="tabular whitespace-nowrap text-lg font-semibold text-muted">{fila.cantidad} movidas</p>;
+  if (fila.entrada > 0) return <p className="tabular whitespace-nowrap text-lg font-semibold text-mint-dark">+{fila.entrada}</p>;
+  if (fila.salida > 0) return <p className="tabular whitespace-nowrap text-lg font-semibold text-gold-dark">−{fila.salida}</p>;
+  return <p className="tabular whitespace-nowrap text-lg font-semibold text-muted">{fila.cantidad}</p>;
 }
 
 // Celda con título pequeño: en PC hace de encabezado de columna.
@@ -71,10 +71,10 @@ export function FilaKardex({ fila, base }: { fila: Fila; base: string }) {
       </Celda>
       <Celda titulo="Cantidad" className="lg:text-right"><Cantidad fila={fila} /></Celda>
       <Celda titulo="Quedan" className="lg:text-right">
-        <p className={cn('font-semibold', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-medium text-muted">{base}</span></p>
+        <p className={cn('tabular whitespace-nowrap font-semibold', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-medium text-muted">{base}</span></p>
       </Celda>
       <Celda titulo="Costo c/u" className="lg:text-right">
-        <p className="text-sm font-medium">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
+        <p className="tabular whitespace-nowrap text-sm font-medium">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
       </Celda>
     </li>
   );

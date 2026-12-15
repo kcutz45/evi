@@ -30,7 +30,7 @@ interface TarjetaCategoriaProps {
   onGuardar: Guardar;
 }
 
-const BOTON = 'grid h-10 w-10 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark disabled:opacity-40';
+const BOTON = 'grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark disabled:opacity-40 lg:size-10';
 
 type FilaProps = { c: Categoria; sub: boolean; editable: boolean; enviando: boolean; onGuardar: Guardar; onSub?: () => void };
 

@@ -30,7 +30,7 @@ function Renglon({ x, otroProducto }: { x: ParteUnidades; otroProducto: boolean 
           {otroProducto && ` de ${x.producto}`}{x.bonificacion && ' (bonificación)'}
         </span>
       </span>
-      <span className="flex-none font-semibold">= {textoUnidades(x.unidades, x.base)}</span>
+      <span className="tabular whitespace-nowrap flex-none font-semibold">= {textoUnidades(x.unidades, x.base)}</span>
     </li>
   );
 }
@@ -41,7 +41,7 @@ export function DesgloseUnidades({ partes, productoId }: { partes: ParteUnidades
   const totales = totalesPorProducto(partes);
   return (
     <section aria-label="Unidades que entran" className="flex flex-col gap-1.5 rounded-tile bg-primary-soft px-3 py-2.5 text-sm font-medium">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-primary">{pedir ? 'Vas a pedir' : 'Vas a recibir'}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-primary">{pedir ? 'Vas a pedir' : 'Vas a recibir'}</p>
       <ul className="flex flex-col gap-1">
         {partes.map((x, i) => <Renglon key={`${x.productoId}-${i}`} x={x} otroProducto={x.productoId !== productoId} />)}
       </ul>

@@ -50,7 +50,7 @@ function Papel({ f, puedeEditar, onAnotar }: Pick<FilaFacturaProps, 'f' | 'puede
         <FileText size={14} className="flex-none" aria-hidden />
         {f.sinNumero ? (
           <button type="button" disabled={!puedeEditar} onClick={onAnotar}
-            className={cn(ETIQUETA, 'bg-gold-soft text-gold-ink ring-1 ring-gold enabled:hover:ring-gold-dark')}>{TIPO[f.tipo]} · falta el número</button>
+            className={cn(ETIQUETA, 'min-h-11 bg-gold-soft text-gold-ink ring-1 ring-gold enabled:hover:ring-gold-dark lg:min-h-0')}>{TIPO[f.tipo]} · falta el número</button>
         ) : <span className="font-medium text-dark">{textoPapel}</span>}
         <span>· {fechaCorta(f.fecha)}</span>
       </span>
@@ -73,7 +73,7 @@ export function FilaFactura({ f, puedeEditar, puedeAnular, onPagar, onAnotar, on
         <Papel f={f} puedeEditar={puedeEditar} onAnotar={onAnotar} />
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end">
-        <p className="tabular text-lg font-semibold">{formatCurrency(f.total)}</p>
+        <p className="tabular whitespace-nowrap text-lg font-semibold">{formatCurrency(f.total)}</p>
         <Estado f={f} />
       </div>
       <div className="ml-auto flex flex-wrap justify-end gap-2">

@@ -60,7 +60,7 @@ export function LotesPendientes({ lotes, onCompletar }: LotesPendientesProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={16} aria-hidden /> Inventario</Link>
+        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={16} aria-hidden /> Inventario</Link>
         <h1 className="text-2xl font-semibold tracking-tight">Lotes pendientes <span className="text-base font-medium text-muted">{lotes.length}</span></h1>
         <p className="max-w-2xl text-sm font-normal text-muted">Mercadería que se recibió sin anotar lote ni vencimiento. Ya se puede vender; anotalos para que el control de fechas quede completo.</p>
       </header>

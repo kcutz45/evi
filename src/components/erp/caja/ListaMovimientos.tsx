@@ -35,7 +35,7 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
                 <span className="block text-xs font-normal text-muted">{m.destino ? `${m.cuenta} → ${m.destino}` : m.cuenta}</span>
               </p>
               <p className="col-span-2 row-start-3 truncate text-sm font-normal text-muted lg:col-span-1 lg:row-start-auto">{m.nota ?? '—'}</p>
-              <p className={cn('row-span-2 text-right font-semibold lg:row-span-1', m.entra ? 'text-mint-dark' : '')}>
+              <p className={cn('tabular whitespace-nowrap row-span-2 text-right font-semibold lg:row-span-1', m.entra ? 'text-mint-dark' : '')}>
                 {m.entra ? '+' : '−'}{formatCurrency(m.monto)}
               </p>
             </li>
