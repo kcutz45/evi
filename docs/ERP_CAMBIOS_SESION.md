@@ -794,3 +794,119 @@ Fecha: 15-dic-2026. Continuación desde «Estado al 15-dic» (puntos 50 a 56 de 
   - Medición `getComputedStyle` en runtime (la tabla de contraste se calculó exactamente con la fórmula WCAG 2.1 sobre los tokens RGB de `globals.css`/`tokens.ts`) y `getComputedStyle(e).fontSize < 12`: **no lo vi en pantalla**.
   - Vista previa real de impresión (`@media print` emulada en claro y oscuro con capturas de `/productos/etiquetas`, Ticket 80 mm, `/reportes-erp` y `/compras/por-pagar/<id>`): **no lo vi en pantalla**.
   - Pasos de `/compras/facturas/nueva` con entrega pendiente (no había recepciones pendientes de facturar en BD) ni estado vacío natural de `/inventario/lotes-pendientes` (tenía 16 lotes reales pendientes): **no lo vi en pantalla**.
+
+
+---
+
+## 17. Décima ronda (Aty)
+
+**Fecha:** 2026-12-15 / 2026-12-16
+**Ambiente usado:** navegador integrado (`webview_browser` sobre `http://localhost:3000`). Chrome DevTools MCP no estuvo disponible en esta sesión, por lo que **57.1 (`@media print`)** y **57.2 (`page.evaluate` en consola)** quedaron saltadas y documentadas en *No lo vi en pantalla*.
+
+### Resumen por punto
+
+- **Punto 57 (57.1 saltado, 57.2 saltado, 57.3 completado):**
+  - Se comprobó el comportamiento con datos reales de la base en `/caja` → `Registro de ventas` (`28` ventas) y `/compras/pedidos` en `320×568`, `375×812`, `768×1024` y `1280×900` (modos claro y oscuro), sin desbordes ni controles táctiles `< 44px` en móvil/tablet.
+- **Punto 58 (revisión Ronda 9 y retoques puros JSX/CSS):**
+  - `/inventario` en `320×568`: en `src/components/erp/inventario/ListaInventario.tsx` (`146` líneas) se cambió `truncate` por `line-clamp-2 leading-snug` en `Cifra` para evitar el corte de `VALE EL INVENTARIO` y `BAJOS O AGOTADOS`.
+  - Consistencia de `VacioErp` sin cambiar textos: en `src/components/erp/VacioErp.tsx` (`55` líneas) se extrajo `MarcoIcono` (cumpliendo `<= 40` líneas por función) y se agregaron íconos contextuales (`Search` para filtros sin resultados e íconos del módulo para estados vacíos iniciales) en `17` componentes de lista/estado vacío; verificado visualmente en `/clientes`, `/compras/facturas` y `/compras/proveedores`.
+  - `/vender` en `320×568`: en `src/components/erp/vender/BuscadorVenta.tsx` (`183` líneas) se agregó `usePlaceholderVenta()` con `matchMedia('(max-width: 639px)')` para mostrar `"Escaneá o buscá"` en pantallas chicas y mantener `"Escaneá o buscá · F2"` desde `640px` en adelante (`PantallaVender.tsx` quedó intacta).
+- **Punto 59 (Idea 11 de Alegra — Hoja de atajos de teclado):**
+  - Creado `src/lib/atajosErp.ts` (`65` líneas) con `AtajoTeclado`, `GrupoAtajos` y `ATAJOS_ERP`, documentando únicamente atajos verificados en `useBuscadorAbierto.ts`, `useAtajosVenta.ts`, `PasoPresentacion.tsx`, `BuscadorVenta.tsx` y `ListaPorPagar.tsx`.
+  - Creado `src/components/erp/HojaAtajos.tsx` (`85` líneas) usando `<Hoja tamano="medio" titulo="Atajos de teclado">` con etiquetas `<kbd>` redondeadas, todavía sin conectar a teclas ni botones.
+- **Punto 60 (auditoría del rol cajero en vivo, modo claro, sin mutaciones):**
+  - Comprobado con sesión real de **Cajero** en `Deposito Kandy` (`http://localhost:3000`) en `375×812`, `768×1024` y `1280×900`, revisando `/panel`, menú lateral, barra inferior, `HojaMasErp`, `+` (`MenuCrearErp`), `Ctrl+K` (`BuscadorErp`), `/caja`, `/vender` y acceso directo por URL a rutas restringidas (`/reportes-erp`, `/caja/cuentas`, `/compras/por-pagar`, `/compras/recibir`, `/productos/combos`, `/pendientes`, `/clientes`, `/clientes/[id]`, `/miembros`).
+
+### Archivos tocados o creados en décima ronda
+
+- Nuevos:
+  - `src/lib/atajosErp.ts` (`65` líneas)
+  - `src/components/erp/HojaAtajos.tsx` (`85` líneas)
+- Modificados (todos `<= 183` líneas):
+  - `src/components/erp/VacioErp.tsx` (`55`)
+  - `src/components/erp/inventario/ListaInventario.tsx` (`146`)
+  - `src/components/erp/vender/BuscadorVenta.tsx` (`183`)
+  - `src/components/erp/clientes/PantallaClientes.tsx` (`91`)
+  - `src/components/erp/productos/ListaProductos.tsx` (`140`)
+  - `src/components/erp/compras/registradas/TablaCompras.tsx` (`91`)
+  - `src/components/erp/compras/ListaFacturas.tsx` (`122`)
+  - `src/components/erp/compras/registradas/ListaAnuladas.tsx` (`48`)
+  - `src/components/erp/compras/ListaProveedores.tsx` (`124`)
+  - `src/components/erp/compras/ListaCompras.tsx` (`101`)
+  - `src/components/erp/compras/compra/ElegirRecepcion.tsx` (`56`)
+  - `src/components/erp/compras/pedidos/CalendarioPedidos.tsx` (`128`)
+  - `src/components/erp/etiquetas/ElegirProductos.tsx` (`81`)
+  - `src/components/erp/caja/turno/ListaVentasHistorial.tsx` (`125`)
+  - `src/components/erp/caja/turno/ListaVentasTurno.tsx` (`129`)
+  - `src/components/erp/caja/ListaMovimientos.tsx` (`49`)
+  - `src/components/erp/caja/transferencias/PanelTransferencias.tsx` (`95`)
+  - `src/components/erp/categorias/Categorias.tsx` (`116`)
+  - `src/components/erp/inventario/LotesPendientes.tsx` (`71`)
+
+### Tabla de estrés real (Punto 57.3)
+
+| Pantalla | Datos reales | 320×568 | 375×812 | 768×1024 | 1280×900 | Claro y oscuro |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `/caja` → `Registro de ventas` | `28` ventas | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, controles desktop `32–40px` (`chicos=87`) | Ambos verificados sin cortes |
+| `/compras/pedidos` | Pedidos reales | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, controles desktop (`chicos=27`) | Ambos verificados sin cortes |
+
+### Tabla de impresión (Punto 57.1)
+
+| Pantalla / documento | Estado | Motivo |
+| :--- | :--- | :--- |
+| Facturas, tickets, cuentas, inventario, etiquetas, reportes (`@media print`) | Saltado | Chrome DevTools MCP desconectado; `webview_browser` no expone `emulateMedia('print')`. |
+
+### Tabla del rol cajero (Punto 60)
+
+| Ruta / zona | Comportamiento observado como Cajero (`1280×900`, `768×1024`, `375×812`) | Estado |
+| :--- | :--- | :--- |
+| `/panel` | Muestra `Tu rol: Cajero` y `8` tarjetas simétricas (`4×2` en `1280`, `2×4` en `768` y `375`): `Vender`, `Caja`, `Productos`, `Inventario`, `Compras`, `Clientes`, `Pendientes`, `Reportes`. Sin `Miembros`. `scrollX=false`, `chicos=0` en `375` y `768`. | Pasa |
+| Navegación (`sidebar`, barra inferior, `HojaMasErp`, `+`, `Ctrl+K`) | `sidebar` y `HojaMasErp` omiten `Miembros`, `Por pagar` y `Cuentas de banco` (mantienen `Reportes`, `Pendientes`, `Compras`, `Proveedores`). Botón `+` muestra solo `Nueva venta`. `Ctrl+K` (`Pantallas y acciones`, `13` ítems) tampoco expone `Miembros`, `Por pagar` ni `Cuentas de banco`. | Pasa (con nota sobre `Reportes`) |
+| `/caja` (`Turno actual` y `Registro de ventas`) | Solo `2` pestañas (`Turno actual`, `Registro de ventas`; sin `Transferencias`, `Historial de turnos` ni `Cuentas de banco`). Cabecera muestra `1 venta`, `Q695.60 vendido en el turno`, `0 anuladas` sin desglose por método ni efectivo esperado; muestra aviso de arqueo a ciegas y lista `V-000028` sin botón `Anular`. En `Registro de ventas` muestra aviso de turno abierto y `"Sin ventas para mostrar con este filtro"` tanto en `Hoy` como en `Todo el tiempo`. `scrollX=false`, `chicos=0` en `375` y `768`. | Observación |
+| `/vender` | POS completo habilitado (`Cliente Consumidor final`, `Elegir cliente F8`, `+ NIT`, buscador con foco automático, `Promos 1 F6`, `Cobrar F9`). En `375×812`: placeholder `"Escaneá o buscá"`, `scrollX=false`, `chicos=0`, sin montajes. | Pasa |
+| `/miembros` | Bloqueado: `"Solo el Dueño de la empresa maneja el equipo"` / `"Si necesitás agregar a alguien, pedíselo al Dueño."` *(Nota: durante `"Cargando…"` de `/clientes`, `Miembros` apareció brevemente en el menú lateral y desapareció al terminar de cargar).* | Pasa (con flash transitorio) |
+| `/caja/cuentas` | Bloqueado: `"Tu rol no ve las cuentas"` / `"Las cuentas de dinero las maneja el Dueño o el Gerente."` | Pasa |
+| `/compras/por-pagar` | Bloqueado: `"No tenés permiso para ver esto"` / `"Para ver lo que se debe a proveedores necesitás el permiso «Pagar a proveedor». Pedíselo al Dueño."` | Pasa |
+| `/compras/recibir` | Bloqueado: `"Tu rol no recibe mercadería"` / `"Pedile al Dueño, al Gerente o al Bodeguero que la reciba."` | Pasa |
+| `/productos/combos` | Bloqueado: `"Tu rol no arma combos"` / `"Los combos los maneja el Gerente o el Dueño."` | Pasa |
+| `/reportes-erp` | Permite entrar al cascarón `"Reporte para el contador"` (`Diciembre 2026`) y falla debajo con alerta `"No pudimos cargar el reporte de este mes."` / `"Revisá el internet e intentá otra vez."` en vez de bloqueo por rol. | Observación |
+| `/pendientes` | Permite ver sus propias solicitudes (`"Decididas esta semana"`, 1 ítem de `Julia Prueba`) sin acciones de aprobar/rechazar/aplicar. | Pasa |
+| `/clientes` y `/clientes/[id]` | Muestra lista (`Q192.00 Por cobrar`, `Q80.00 Vencido`, `Cliente de prueba EVI`, `Julia Prueba`). En detalle de cuenta muestra saldo (`Q112.00 Debe`, `Q388.00 Crédito disponible`) y oculta montos de abonos con `"Los montos solo los ve quien supervisa la caja."` | Pasa |
+
+### Capturas guardadas en `docs/capturas/ronda10/`
+
+- `caja-registro-320-claro.png`
+- `cajero-caja-1280-claro.png`
+- `cajero-caja-375-claro.png`
+- `cajero-miembros-1280-claro.png`
+- `cajero-panel-1280-claro.png`
+- `cajero-panel-375-claro.png`
+- `cajero-vender-375-claro.png`
+- `clientes-vacio-375-claro-antes.png`
+- `clientes-vacio-375-claro-despues.png`
+- `inventario-320-claro-antes.png`
+- `inventario-320-claro-despues.png`
+- `pedidos-320-claro.png`
+- `vender-320-claro-antes.png`
+- `vender-320-claro-despues.png`
+
+### Comprobaciones finales
+
+- `npm run lint`: `✔ No ESLint warnings or errors`
+- `npx tsc --noEmit`: sin errores (código de salida `0`)
+- Sin `git commit` y sin tocar archivos protegidos ni de `hooks/`, `services/`, `lib/accesoErp.ts` o WIP de Alegra.
+
+### Pendientes para Claude
+
+1. **Conectar `HojaAtajos` (`src/components/erp/HojaAtajos.tsx`)**: enlazar el atajo `?` o `Ctrl + /` en `MarcoErp` (y opcionalmente un botón discreto en cabecera o `/vender`) para abrir la hoja de atajos.
+2. **Revisar `/reportes-erp` para rol `Cajero`**: decidir si `Reportes` debe ocultarse del menú/buscador/tarjetas para cajero o mostrar bloqueo de permiso claro en `/reportes-erp` en lugar del mensaje genérico `"No pudimos cargar el reporte de este mes."`.
+3. **Evitar flash de `Miembros` en barra lateral al cargar**: mientras la sesión/rol aún resuelve (`"Cargando…"`), el enlace `Miembros` apareció brevemente en el menú lateral durante la carga de `/clientes`.
+4. **Revisar `Registro de ventas` en `/caja` para rol `Cajero`**: actualmente en el turno abierto (`V-000028`, fecha `11 dic`), `Turno actual` muestra esa venta y `Q695.60 vendido en el turno` en cabecera, mientras `Registro de ventas` muestra `"Sin ventas para mostrar con este filtro"` tanto en `Hoy` como en `Todo el tiempo`. Confirmar también si en cierre a ciegas se desea seguir mostrando `Q695.60 vendido en el turno` en cabecera.
+5. **Confirmar comportamiento de `sticky bottom-0` en `/vender` a `320×568`**: con pantalla vacía, la barra fija de `Cobrar` se mantiene sobre la parte baja del área vacía; dejado intencionalmente según `d15d031`.
+
+### No lo vi en pantalla
+
+- **Punto 57.1 (`@media print`)**: no se pudo probar vista previa de impresión porque Chrome DevTools MCP no está disponible en esta sesión.
+- **Punto 57.2 (estrés consola / nombres largos inyectados)**: no se pudo ejecutar `page.evaluate` ni inyección DOM de estrés desde `webview_browser`.
+- **Render interactivo de `HojaAtajos.tsx`**: creado y verificado en tipos/lint, pendiente de conexión visual en `MarcoErp`.
+- **Mutaciones de cajero y modo oscuro específico de cajero**: por regla no se crearon ventas, cobros, aperturas/cierres de caja ni ingresos de PIN en la sesión de cajero.

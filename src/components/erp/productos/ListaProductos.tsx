@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { FolderTree, Gift, PackagePlus, Tags } from 'lucide-react';
+import { FolderTree, Gift, PackagePlus, Search, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -57,7 +57,7 @@ interface ListaProductosProps {
 function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEditar: boolean }) {
   return (
     <VacioErp
-      Icon={PackagePlus}
+      Icon={hayProductos ? Search : PackagePlus}
       titulo={hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
       mensaje={hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
       accion={!hayProductos && puedeEditar ? (

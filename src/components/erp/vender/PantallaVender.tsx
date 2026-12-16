@@ -20,6 +20,7 @@
 import { LockOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BotonAtajos } from '@/components/erp/BotonAtajos';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { Button } from '@/components/ui/Button';
 import { useAtajosVenta } from '@/hooks/useAtajosVenta';
@@ -113,6 +114,7 @@ function BarraBusqueda({ v, campo, viendoPromos, onAlternarPromos, onCerrarPromo
         enTicket={(c) => combosEnTicket(ticket.ticket, c)} maxVeces={(c) => maxVecesCombo(ticket.ticket, c)}
         error={v.combos.error} onAlternar={onAlternarPromos} onCerrar={onCerrarPromos}
         onAbrir={v.combos.abrir} onReintentar={v.combos.recargar} />
+      <BotonAtajos />
     </div>
   );
 }

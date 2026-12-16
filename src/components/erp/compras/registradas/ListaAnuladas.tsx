@@ -12,6 +12,7 @@
  * USADO EN:   components/erp/compras/ListaFacturas.tsx
  * ---------------------------------------------------------------
  */
+import { Ban } from 'lucide-react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
@@ -41,7 +42,7 @@ function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string })
 }
 
 export function ListaAnuladas({ anuladas, enCascada }: { anuladas: FacturaAnulada[]; enCascada: (i: number) => string }) {
-  if (anuladas.length === 0) return <VacioErp mensaje="No hay compras anuladas." />;
+  if (anuladas.length === 0) return <VacioErp Icon={Ban} mensaje="No hay compras anuladas." />;
   return (
     <ul className="flex flex-col gap-2" aria-label="Compras anuladas">
       {anuladas.map((f, i) => <FilaAnulada key={f.id} f={f} className={enCascada(i)} />)}

@@ -87,6 +87,7 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
   if (lista.length === 0) {
     return (
       <VacioErp
+        Icon={props.proveedores.length === 0 ? Truck : Search}
         mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
       />
     );

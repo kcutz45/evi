@@ -20,11 +20,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
+import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
 import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { BuscadorErp } from './BuscadorErp';
 import { EstadoErp } from './EstadoErp';
+import { HojaAtajos } from './HojaAtajos';
 import { NavInferiorErp } from './NavInferiorErp';
 import { NuevaEmpresaForm } from './NuevaEmpresaForm';
 import { ProveedorEmpresa, useEmpresaActual } from './ProveedorEmpresa';
@@ -33,6 +35,7 @@ import { SelectorEmpresa } from './SelectorEmpresa';
 function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => void }) {
   const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
   const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
+  const atajos = useHojaAtajos();
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
   if (error) return <EstadoErp tipo="error" mensaje={error} />;
@@ -55,6 +58,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
       </div>
       {children}
       <BuscadorErp companyId={activa.id} />
+      {atajos.abierta && <HojaAtajos onCerrar={atajos.cerrar} />}
     </>
   );
 }
@@ -63,6 +67,7 @@ function Marco({ children }: { children: ReactNode }) {
   const { empresas, activa, elegir } = useEmpresaActual();
   const { cerrarSesion } = useAuth();
   useAtajoBuscador();
+  useAtajoHojaAtajos();
   // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
   const principal = useRef<HTMLElement>(null);
   const pathname = usePathname();

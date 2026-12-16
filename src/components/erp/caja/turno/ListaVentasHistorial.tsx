@@ -16,7 +16,7 @@
  */
 'use client';
 
-import { Ban, Eye, Printer } from 'lucide-react';
+import { Ban, Eye, Printer, Search } from 'lucide-react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -109,6 +109,7 @@ export function ListaVentasHistorial(p: ListaVentasHistorialProps) {
   if (p.filtradas.length === 0) {
     return (
       <VacioErp
+        Icon={Search}
         titulo="Sin ventas para mostrar con este filtro"
         mensaje="Ajustá el período, el estado o el término de búsqueda."
         accion={p.periodo !== 'todas' ? <Button variant="soft" onClick={p.onTodos}>Ver todo el historial</Button> : undefined}

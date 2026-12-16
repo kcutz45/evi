@@ -180,3 +180,6 @@ export const USAN_CAJA = [...VENDEN, 'contador'];
 export const PAGAN_PROVEEDORES = ['gerente'];
 // clientes.editar: crear y cambiar clientes.
 export const EDITAN_CLIENTES = ['gerente', 'vendedor'];
+
+// Desde este ancho el buscador de Vender muestra « · F2» (tailwind `sm`).
+export const ANCHO_MIN_PLACEHOLDER_CON_TECLA = 640;

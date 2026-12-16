@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -66,7 +66,7 @@ export function LotesPendientes({ lotes, onCompletar }: LotesPendientesProps) {
         <p className="max-w-2xl text-sm font-normal text-muted">Mercadería que se recibió sin anotar lote ni vencimiento. Ya se puede vender; anotalos para que el control de fechas quede completo.</p>
       </header>
       {lotes.length === 0 ? (
-        <VacioErp mensaje="No hay lotes pendientes. Todo está al día." />
+        <VacioErp Icon={CheckCircle2} mensaje="No hay lotes pendientes. Todo está al día." />
       ) : (
         <ul className="flex flex-col gap-2">{lotes.map((l) => <Fila key={`${l.id}-${l.ubicacion}`} lote={l} onCompletar={onCompletar} />)}</ul>
       )}

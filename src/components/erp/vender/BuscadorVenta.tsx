@@ -18,6 +18,7 @@
 
 import { ChevronRight, Loader2, ScanBarcode } from 'lucide-react';
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
+import { usePlaceholderVenta } from '@/hooks/usePlaceholderVenta';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { existenciaTotal, precioDe } from '@/lib/lineasMadre';
@@ -153,6 +154,7 @@ function useNavegacionLista(lista: ProductoMadre[], props: BuscadorVentaProps, c
 }
 
 export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(function BuscadorVenta(props, ref) {
+  const placeholder = usePlaceholderVenta();
   const lista = props.resultado?.codigo ? [] : props.resultado?.productos ?? [];
   const campoLocal = useRef<HTMLInputElement | null>(null);
   const nav = useNavegacionLista(lista, props, campoLocal);
@@ -165,14 +167,14 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
 
   return (
     <div className="md:relative">
-      <label className="flex h-[52px] items-center gap-2 rounded-card bg-surface px-3 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte xl:gap-3 xl:px-4">
+      <label className="flex h-[52px] items-center gap-1.5 rounded-card bg-surface px-2.5 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte sm:gap-2 sm:px-3 xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (
           <span className="tabular flex-none rounded-full bg-fuerte px-2 py-0.5 text-xs font-medium text-fuerte-ink">×{props.cantidad}</span>
         )}
         <input ref={asignarCampo} value={props.texto} onChange={(e) => props.onTexto(e.target.value)}
           onFocus={() => nav.setActivo(-1)} onKeyDown={nav.teclasCampo}
-          aria-label="Código o nombre del producto" placeholder="Escaneá o buscá · F2" autoComplete="off"
+          aria-label="Código o nombre del producto" placeholder={placeholder} autoComplete="off"
           role="combobox" aria-expanded={lista.length > 0} aria-controls="resultados-venta"
           className="min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none placeholder:text-muted xl:text-base" />
         {props.buscando && <Loader2 size={17} className="animate-spin text-muted" aria-hidden />}

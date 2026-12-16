@@ -119,6 +119,7 @@ export const ListaVentasTurno = forwardRef<HTMLElement, ListaVentasTurnoProps>(f
       <h2 className="text-lg font-semibold tracking-tight">Ventas del turno</h2>
       {ventas.length === 0 ? (
         <VacioErp
+          Icon={ShoppingCart}
           mensaje="Aún no hay ventas registradas en este turno."
           accion={(
             <Link href={RUTA_VENDER} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:opacity-90">

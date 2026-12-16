@@ -31,9 +31,42 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-> **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
+> **Último estado (15-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
-> **RETOMAR AQUÍ (después de `/clear`):**
+> **RESUMEN PARA RETOMAR (15-dic, antes del `/clear`):**
+> - **Git:** `main` tiene todo hasta hoy (PR #10 fusionado, `5548109`). Seguimos en la rama `erp/punto-venta`
+>   (larga, la usa Aty; **no** crear otra): lo próximo se sube a esta rama y necesita **un PR nuevo** a `main`.
+>   Commit/push solo si el dueño lo pide; merge commit, nunca squash.
+> - **En curso:** Aty hace la **décima ronda** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 57–61; informe en §17 de
+>   `ERP_CAMBIOS_SESION.md`). Ya creó `HojaAtajos.tsx` y `lib/atajosErp.ts` (sin commit, no revisados).
+>   Cuando el dueño diga «Revisá la décima ronda»: Sonnet revisa código (`typescript-reviewer`), Haiku revisa
+>   pantallas en el navegador integrado (solo mirar; si sale el login, el dueño entra: nunca escribir contraseñas
+>   ni PIN), Claude corrige, lint + tsc, anota aquí y pregunta por commit.
+> - **Para Claude de la décima:** conectar `HojaAtajos` a una tecla («?» o Ctrl /) y botón en Vender (lógica).
+> - **Ya no hay archivos «de Alegra» protegidos**: las ideas 1 y 2 están en `main`.
+> - **Siguiente después de Aty** (§8.2): «Guardar y crear otro» en Inventario inicial → crear categoría desde el
+>   selector → atajos en la ficha del producto → Inicio en dos etapas → ventas en espera → devoluciones (SQL).
+> - **Decisiones pendientes del dueño:** qué hacer con V-000025 y el abono de Q2 de prueba; qué pasa con una
+>   transferencia «no llegó» (¿deuda del cliente o anular?). Falta probar el menú con una cuenta de cajero (punto 60).
+> - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
+>
+> **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0000000000000000. **15-dic: décima ronda de Aty REVISADA POR CLAUDE. SIN COMMIT.** Bien: Inventario a 320,
+>    íconos en 17 vacíos (textos intactos), placeholder de Vender, `HojaAtajos` + `lib/atajosErp.ts` (atajos
+>    comprobados contra el código), rol cajero recorrido. Saltó impresión (57.1) y estrés inyectado (57.2).
+>    - **Corregido por Claude:** el campo de Vender volvía a `text-xs` en celular (letra de 12 px al escribir e iOS
+>      hace zoom): queda `text-sm`; `usePlaceholderVenta` sale de `BuscadorVenta` (198 líneas) a `hooks/` con
+>      `ANCHO_MIN_PLACEHOLDER_CON_TECLA` en `constants.ts`; `HojaAtajos` sin `autoFocus` en «Cerrar» (abría a media
+>      lista).
+>    - **Conectado:** `hooks/useHojaAtajos.ts` (estado + «?» fuera de campos de texto y Ctrl+/) en `MarcoErp`, y
+>      `BotonAtajos` (teclado, solo `lg:`) junto a Promos en Vender. Visto en pantalla a 1280 y 320.
+>    - **Pendientes que dejó Aty:** `/reportes-erp` deja entrar al cajero y falla con «No pudimos cargar» (debería
+>      bloquear por rol o salir del menú); flash de «Miembros» en la barra mientras carga el rol; Registro de ventas
+>      del cajero vacío aunque el turno tiene V-000028; ¿el cajero debe ver «Q695.60 vendido» en cierre a ciegas?
+>      Impresión y estrés siguen sin verse.
+> 000000000000000. **15-dic: PR #10 FUSIONADO a `main`** (merge commit `5548109`, verificación de GitHub en verde).
+>    La rama `erp/punto-venta` sigue viva (Aty trabaja ahí la décima ronda): lo próximo que se suba necesita
+>    **un PR nuevo**.
 > 00000000000000. **15-dic: ideas 1 y 2 de Alegra SUBIDAS** (franja de números en detalle de venta y ficha de
 >    producto; «Guardar y crear otro» en Nuevo producto). Antes de subir: «Atrás / Seguir» de `BarraAccionesPaso`
 >    y dos enlaces de volver (FichaProducto, AsistenteProducto) pasan de `md:` a `lg:` → 44 px en tablet (visto: 768

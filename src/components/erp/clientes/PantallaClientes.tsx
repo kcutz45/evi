@@ -69,7 +69,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
   if (p.clientes.length === 0) {
     return (
       <VacioErp
-        Icon={Users}
+        Icon={p.texto.trim() ? Search : Users}
         mensaje={p.texto.trim() ? 'No hay clientes con ese nombre o NIT.' : 'Todavía no hay clientes. Agregá al primero con solo su nombre.'}
       />
     );

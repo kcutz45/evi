@@ -19,7 +19,7 @@
  */
 'use client';
 
-import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -95,7 +95,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   if (c.isLoading && c.proveedores.length === 0) return <EsqueletoLista />;
   if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{c.error}</p>;
   if (c.proveedores.length === 0) {
-    return <VacioErp mensaje="Todavía no tenés proveedores. Agregalos en Compras → Proveedores." />;
+    return <VacioErp Icon={Truck} mensaje="Todavía no tenés proveedores. Agregalos en Compras → Proveedores." />;
   }
   const numeros = {
     hoy: c.hoy, pedir: c.deHoy.filter((e) => e.tipo === 'pedir').length, llegan: c.deHoy.filter((e) => e.tipo === 'llega').length,
