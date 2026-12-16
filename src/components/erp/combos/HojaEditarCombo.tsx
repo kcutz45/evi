@@ -45,7 +45,7 @@ function Numero({ label, hint, valor, onCambiar }: { label: string; hint?: strin
 
 function Cantidades({ b, nuevo, poner }: { b: BorradorCombo; nuevo: boolean; poner: (c: Partial<BorradorCombo>) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
       <Numero label="Se pagan" hint="docenas, bolsas…" valor={b.paga} onCambiar={(paga) => poner({ paga })} />
       {b.modo === 'regalo'
         ? <Numero label="De regalo" valor={b.regalo} onCambiar={(regalo) => poner({ regalo })} />
@@ -81,7 +81,7 @@ export function HojaEditarCombo({ combo, productos, enviando, onGuardar, onCerra
         <ElegirPresentaciones titulo="Qué va de regalo" rol="regalo" productos={productos} elegidos={b.items} onAlternar={(i) => poner({ items: alternarItem(b, i).items })} />
       )}
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
-      <div className="flex items-center justify-end gap-3 border-t border-line pt-3">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-end gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>
         <Button type="submit" variant="primary" disabled={enviando}>{combo ? 'Guardar' : 'Crear combo'}</Button>
       </div>

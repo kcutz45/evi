@@ -1,0 +1,83 @@
+/**
+ * accesoErp.ts
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Dice si un rol puede entrar a una pantalla o acción del
+ *            ERP, para no mostrarle en el menú lo que le va a decir
+ *            «Tu rol no…» al entrar.
+ *
+ * POR QUÉ EXISTE: Pedido del dueño (sexta ronda, §13 de
+ *            ERP_CAMBIOS_SESION.md): la barra, «Más», el Panel, el «+»
+ *            y el buscador deben usar la MISMA regla que la pantalla.
+ *            Solo oculta; la base valida igual. Los permisos extra de
+ *            una persona no llegan al navegador: quien los tenga entra
+ *            por la dirección y la base lo deja.
+ *
+ * DEPENDE DE: lib/constants.ts, lib/routes.ts, lib/proveedores.ts,
+ *             lib/cuentasDinero.ts, lib/movimientoInventario.ts
+ * USADO EN:   hooks/useAccesoErp.ts, components/erp/PanelInicio.tsx
+ * ---------------------------------------------------------------
+ */
+import {
+  CARGAN_INVENTARIO,
+  EDITAN_CATALOGO,
+  EDITAN_CLIENTES,
+  PAGAN_PROVEEDORES,
+  USAN_CAJA,
+  VENDEN,
+} from './constants';
+import { editaCuentas } from './cuentasDinero';
+import { tiposPermitidos } from './movimientoInventario';
+import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from './proveedores';
+import {
+  RUTA_CAJA,
+  RUTA_CATEGORIAS,
+  RUTA_CLIENTES,
+  RUTA_COMBOS,
+  RUTA_CUENTAS_DINERO,
+  RUTA_ETIQUETAS,
+  RUTA_INVENTARIO_INICIAL,
+  RUTA_LISTAS_PRECIOS,
+  RUTA_LOTES_PENDIENTES,
+  RUTA_MIEMBROS,
+  RUTA_MOVIMIENTO,
+  RUTA_NUEVA_FACTURA,
+  RUTA_PEDIDO_NUEVO,
+  RUTA_POR_PAGAR,
+  RUTA_PRODUCTO_NUEVO,
+  RUTA_PROVEEDORES,
+  RUTA_RECIBIR,
+  RUTA_VENDER,
+} from './routes';
+
+type Regla = (esDueno: boolean, roles: string[]) => boolean;
+
+const conRol = (lista: string[]): Regla => (esDueno, roles) => esDueno || roles.some((r) => lista.includes(r));
+const soloGerente = conRol(['gerente']);
+
+// Solo las rutas con regla; las demás (listas que todos pueden leer) se ven siempre.
+const REGLAS: Record<string, Regla> = {
+  [RUTA_VENDER]: conRol(VENDEN),
+  [RUTA_CAJA]: conRol(USAN_CAJA),
+  [RUTA_CUENTAS_DINERO]: editaCuentas,
+  [RUTA_RECIBIR]: recibeCompras,
+  [RUTA_LOTES_PENDIENTES]: recibeCompras,
+  [RUTA_NUEVA_FACTURA]: facturaCompras,
+  [RUTA_PEDIDO_NUEVO]: pideCompras,
+  [RUTA_POR_PAGAR]: conRol(PAGAN_PROVEEDORES),
+  [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
+  [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
+  [RUTA_INVENTARIO_INICIAL]: conRol(CARGAN_INVENTARIO),
+  [RUTA_MOVIMIENTO]: (esDueno, roles) => tiposPermitidos(esDueno, roles).length > 0,
+  [RUTA_PRODUCTO_NUEVO]: conRol(EDITAN_CATALOGO),
+  [RUTA_CATEGORIAS]: conRol(EDITAN_CATALOGO),
+  [RUTA_ETIQUETAS]: conRol(EDITAN_CATALOGO),
+  [RUTA_COMBOS]: soloGerente,
+  [RUTA_LISTAS_PRECIOS]: soloGerente,
+  [RUTA_MIEMBROS]: (esDueno, roles) => esDueno || roles.includes('dueno'),
+};
+
+export function puedeEntrar(href: string, esDueno: boolean, roles: string[]): boolean {
+  const [ruta = href] = href.split('?');
+  const regla = REGLAS[href] ?? REGLAS[ruta];
+  return regla ? regla(esDueno, roles) : true;
+}

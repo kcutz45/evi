@@ -19,6 +19,7 @@
 
 import { ClipboardList, ShoppingBasket, Truck } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import { cn } from '@/lib/cn';
 import { DIAS_CORTOS, diaISO, type DiaCalendario, type EventoPedido } from '@/lib/calendarioPedidos';
 
@@ -42,13 +43,13 @@ function Dia({ d, hoy }: { d: DiaCalendario; hoy: string }) {
   const nombre = DIAS_CORTOS[diaISO(d.fecha) - 1];
   return (
     <section aria-label={`${nombre} ${Number(d.fecha.slice(8, 10))}${esHoy ? ', hoy' : ''}`} data-hoy={esHoy || undefined}
-      className={cn('flex min-h-24 w-40 flex-none snap-start flex-col overflow-hidden rounded-card bg-surface shadow-card ring-1 lg:w-auto',
-        esHoy ? 'ring-fuerte' : 'ring-line', pasado && 'opacity-60')}>
+      className={cn('flex min-h-24 w-40 flex-none snap-start flex-col overflow-hidden rounded-card shadow-card ring-1 lg:w-auto',
+        esHoy ? 'ring-fuerte' : 'ring-line', pasado ? 'bg-light text-muted' : 'bg-surface')}>
       <p className={cn('flex items-baseline gap-1.5 px-3 py-2', esHoy ? 'bg-fuerte text-fuerte-ink' : 'bg-light')}>
         <span className={cn('text-xs font-medium uppercase tracking-wide', esHoy ? 'opacity-80' : 'text-muted')}>{nombre}</span>
         <span className="tabular text-lg font-semibold tracking-tight">{Number(d.fecha.slice(8, 10))}</span>
-        {esHoy && <span className="ml-auto text-[11px] font-medium uppercase">Hoy</span>}
-        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-fuerte px-1.5 text-[11px] font-medium text-fuerte-ink">{d.eventos.length}</span>}
+        {esHoy && <span className="ml-auto text-xs font-medium uppercase">Hoy</span>}
+        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-fuerte px-1.5 text-xs font-medium text-fuerte-ink">{d.eventos.length}</span>}
       </p>
       <div className="flex flex-1 flex-col p-2">
         {d.eventos.length === 0
@@ -61,15 +62,19 @@ function Dia({ d, hoy }: { d: DiaCalendario; hoy: string }) {
 
 export function SemanaPedidos({ dias, hoy }: { dias: DiaCalendario[]; hoy: string }) {
   const fila = useRef<HTMLDivElement>(null);
+  const { hayMas, revisar } = useDesbordeDerecho(fila, dias.map((d) => d.fecha).join('|'));
   // Solo mueve la fila de lado (no la página): en PC no hay nada que mover.
   useEffect(() => {
     const el = fila.current;
     const dia = el?.querySelector<HTMLElement>('[data-hoy]');
     if (el && dia) el.scrollLeft = dia.offsetLeft - el.offsetLeft;
-  }, []);
+    revisar();
+  }, [revisar]);
   return (
-    <div ref={fila} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 motion-safe:animate-step-in lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
-      {dias.map((d) => <Dia key={d.fecha} d={d} hoy={hoy} />)}
+    <div className={cn('relative', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light lg:after:hidden')}>
+      <div ref={fila} onScroll={revisar} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 motion-safe:animate-step-in lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+        {dias.map((d) => <Dia key={d.fecha} d={d} hoy={hoy} />)}
+      </div>
     </div>
   );
 }

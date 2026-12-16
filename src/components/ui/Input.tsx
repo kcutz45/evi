@@ -37,7 +37,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {label && <label htmlFor={inputId} className="text-xs font-medium text-dark">{label}</label>}
       <div
         className={cn(
-          'flex h-10 items-center gap-2 rounded-tile bg-surface px-3.5 ring-1 ring-line transition-shadow',
+          // 44 px hasta PC (se toca con el dedo); el input estira todo el alto para que el toque caiga en él.
+          'flex h-11 items-center gap-2 rounded-tile bg-surface px-3.5 ring-1 ring-line transition-shadow lg:h-10',
           'focus-within:ring-2 focus-within:ring-fuerte',
           error && 'ring-gold-dark focus-within:ring-gold-dark',
         )}
@@ -49,8 +50,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-invalid={Boolean(error)}
           aria-describedby={hasMessage ? messageId : undefined}
           className={cn(
-            'min-w-0 flex-1 bg-transparent text-sm font-normal text-dark outline-none',
-            'placeholder:text-muted-faint',
+            'min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none',
+            'placeholder:text-muted-soft',
             className,
           )}
           {...rest}

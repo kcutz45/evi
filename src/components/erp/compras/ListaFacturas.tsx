@@ -15,14 +15,16 @@
  */
 'use client';
 
-import { ArrowLeft, RotateCw } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
 import { resumenCompras } from '@/lib/comprasRegistradas';
 import { RUTA_COMPRAS } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { HojaAnular } from './anular/HojaAnular';
 import { HojaAnularEntrega } from './anular/HojaAnularEntrega';
 import { HojaNumero } from './HojaNumero';
@@ -59,9 +61,7 @@ function ErrorCarga({ error, onReintentar }: { error: string; onReintentar: () =
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center ring-1 ring-gold">
       <p className="font-semibold text-gold-ink">No pudimos cargar tus compras.</p>
       <p className="text-sm font-normal text-gold-ink">{error}</p>
-      <button type="button" onClick={onReintentar} className="inline-flex h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft">
-        <RotateCw size={16} aria-hidden /> Reintentar
-      </button>
+      <Button variant="soft" onClick={onReintentar}>Reintentar</Button>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
       {facturas.length === 0 && anuladas.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">Todavía no hay compras registradas.</p>
+        <VacioErp mensaje="Todavía no hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
           onPagar={(f) => onAbrir({ hoja: 'pagar', factura: f })} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
@@ -102,7 +102,7 @@ export function ListaFacturas(props: ListaFacturasProps) {
       {/* Con datos, el título va en la cabecera violeta (ResumenCompras). */}
       {((props.isLoading && props.facturas.length === 0) || props.error) && (
         <header>
-          <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={14} aria-hidden /> Compras</Link>
+          <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Compras</Link>
           <h1 className="text-2xl font-semibold tracking-tight">Compras registradas</h1>
         </header>
       )}

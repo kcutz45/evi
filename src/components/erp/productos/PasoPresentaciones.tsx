@@ -53,7 +53,7 @@ function Fila({ fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<
       </div>
       <button type="button" onClick={() => acciones.onQuitar(fila.clave)} disabled={!puedeQuitar}
         aria-label={`Quitar ${fila.nombre || 'presentación'}`}
-        className="col-span-2 inline-flex h-10 items-center justify-center gap-2 justify-self-end rounded-tile px-3 text-xs font-medium text-muted hover:bg-surface hover:text-dark disabled:hidden md:col-span-1 md:mt-7 md:h-11 md:w-11 md:px-0">
+        className="col-span-2 inline-flex h-11 items-center justify-center gap-2 justify-self-end rounded-tile px-3 text-xs font-medium text-muted hover:bg-surface hover:text-dark disabled:hidden md:col-span-1 md:mt-7 lg:h-11 md:w-11 md:px-0">
         <Trash2 size={17} aria-hidden /><span className="md:hidden">Quitar</span>
       </button>
     </li>

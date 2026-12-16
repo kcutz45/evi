@@ -59,9 +59,9 @@ function Agregar({ p, onAgregar }: { p: PresentacionProducto; onAgregar: Accione
     <form onSubmit={enviar} className="flex flex-wrap gap-2">
       <input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Escaneá o escribí el código" aria-label={`Código para ${p.nombre}`}
         className="h-10 min-w-0 flex-1 rounded-tile bg-surface px-3 font-mono text-sm font-medium ring-1 ring-line placeholder:font-sans focus:outline-none focus:ring-primary" />
-      <button type="submit" className="min-h-11 rounded-tile bg-fuerte px-3 text-xs font-medium text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">Agregar</button>
+      <button type="submit" className="min-h-11 rounded-tile bg-fuerte px-3 text-xs font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">Agregar</button>
       <button type="button" onClick={() => void onAgregar(p.id, null).catch(() => undefined)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
         <Wand2 size={14} aria-hidden /> Generar interno
       </button>
     </form>
@@ -86,7 +86,7 @@ export function CodigosProducto({ producto, puedeEditar, onAgregar, onQuitar }: 
     <section className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line" aria-label="Códigos de barras">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold"><Barcode size={18} aria-hidden /> Códigos de barras</h2>
-        <Link href={rutaEtiquetasDe(producto.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <Link href={rutaEtiquetasDe(producto.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
           <Printer size={16} aria-hidden /> Imprimir etiquetas
         </Link>
       </div>

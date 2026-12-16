@@ -12,8 +12,8 @@
  * ---------------------------------------------------------------
  */
 export const MENSAJES_FIADO: Record<string, string> = {
-  CREDITO_SIN_CLIENTE: 'Para fiar elegí al cliente por su nombre (no se fía a Consumidor final).',
-  SIN_CREDITO: 'A este cliente no se le fía todavía: el Dueño le pone límite en Clientes.',
+  CREDITO_SIN_CLIENTE: 'Para vender a crédito elegí al cliente por su nombre (a Consumidor final no se le da crédito).',
+  SIN_CREDITO: 'Este cliente todavía no tiene crédito: el Dueño le pone límite en Clientes.',
   REQUIERE_AUTORIZACION: 'Esto pasa del límite de tu rol ({detalle}). Pedile al Dueño que lo haga él.',
   CLIENTE_GENERICO: 'Consumidor final es el cliente de las ventas sin nombre: no se cambia ni se archiva.',
   NIT_REPETIDO: 'Ya hay un cliente con el NIT {detalle}. Buscalo en la lista.',
@@ -23,5 +23,5 @@ export const MENSAJES_FIADO: Record<string, string> = {
   AUTORIZACION_NO_APROBADA: 'La autorización está {detalle} en Pendientes. Si la rechazaron, tocá de nuevo para pedir otra.',
   AUTORIZACION_NO_PENDIENTE: 'Esa solicitud ya se decidió. Volvé a cargar la lista.',
   AUTORIZACION_INVALIDA: 'Esa autorización no es de esta venta. Pedí una nueva.',
-  AUTORIZACION_INSUFICIENTE: 'Lo aprobado es menos de lo que se va a fiar. Pedí una autorización nueva.',
+  AUTORIZACION_INSUFICIENTE: 'Lo aprobado es menos de lo que se va a dar a crédito. Pedí una autorización nueva.',
 };

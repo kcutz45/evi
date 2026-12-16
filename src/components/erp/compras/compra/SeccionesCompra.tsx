@@ -38,7 +38,7 @@ function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
-  const chip = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1';
+  const chip = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 lg:min-h-0';
   return (
     <Bloque titulo={forma.proveedor?.nombre ?? 'Proveedor'}>
       <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function Monto({ forma }: { forma: FormaCompra }) {
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(datos.total)} />
       {datos.tipo === 'factura' && (descuento
         ? <Input label="Descuento que trae la factura" inputMode="decimal" value={datos.descuento} onChange={(e) => cambiar({ descuento: e.target.value })} hint="El total de arriba ya lo trae restado." />
-        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted hover:text-dark"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}
+        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex min-h-11 w-fit items-center gap-1 text-xs font-medium text-muted hover:text-dark lg:min-h-0"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}
     </Bloque>
   );
 }

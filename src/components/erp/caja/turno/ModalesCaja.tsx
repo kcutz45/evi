@@ -26,12 +26,14 @@ import { HojaAnularVenta } from './HojaAnularVenta';
 import { HojaCerrarCaja } from './HojaCerrarCaja';
 import { HojaDetalleTurno } from './HojaDetalleTurno';
 import { HojaDetalleVenta } from './HojaDetalleVenta';
+import { HojaElegirAbono } from './HojaElegirAbono';
 import { HojaMovimientoCaja } from './HojaMovimientoCaja';
 import { HojaTicketVenta } from './HojaTicketVenta';
 
 export type HojaCaja =
   | { tipo: 'abrir' }
   | { tipo: 'movimiento' }
+  | { tipo: 'abono' }
   | { tipo: 'cerrar' }
   | { tipo: 'ticket'; venta: VentaTurno }
   | { tipo: 'anular'; venta: VentaTurno }
@@ -52,6 +54,7 @@ interface ModalesCajaProps {
   onMoverEfectivo: (mov: MovimientoCajaValido) => Promise<boolean>;
   onCerrarCaja: (conteo: Conteo) => Promise<CierreCaja | null>;
   onAnularVenta: (ventaId: string, motivo: string) => Promise<boolean>;
+  onElegirAbono: (clienteId: string) => void;
   onCambiarHoja: (hoja: HojaCaja) => void;
   onCerrarHoja: () => void;
 }
@@ -63,6 +66,9 @@ export function ModalesCaja(p: ModalesCajaProps) {
   }
   if (p.hoja.tipo === 'movimiento' && p.turno) {
     return <HojaMovimientoCaja guardando={p.ocupado} errorServidor={p.errorAccion} onGuardar={p.onMoverEfectivo} onCerrar={p.onCerrarHoja} />;
+  }
+  if (p.hoja.tipo === 'abono' && p.turno) {
+    return <HojaElegirAbono companyId={p.companyId} onElegir={(id) => { p.onCerrarHoja(); p.onElegirAbono(id); }} onCerrar={p.onCerrarHoja} />;
   }
   if (p.hoja.tipo === 'cerrar') {
     return <HojaCerrarCaja nombreCaja={p.nombreCaja} cerrando={p.ocupado} error={p.errorAccion} onCerrarCaja={p.onCerrarCaja} onCerrar={p.onCerrarHoja} />;

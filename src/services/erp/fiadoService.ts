@@ -56,7 +56,7 @@ export async function ponerCredito(companyId: string, clienteId: string, c: Cred
   const { error } = await supabaseErp.rpc('set_customer_credit', {
     p_company: companyId, p_customer: clienteId, p_limit: c.limite, p_days: c.dias, p_blocked: c.bloqueado,
   });
-  if (error) falla(error, 'No pudimos cambiar el fiado.');
+  if (error) falla(error, 'No pudimos cambiar el crédito.');
 }
 
 // clave: la misma en cada reintento del mismo abono (no se cobra dos veces).

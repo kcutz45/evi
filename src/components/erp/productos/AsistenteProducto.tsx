@@ -42,9 +42,11 @@ interface AsistenteProductoProps {
   categorias: Categoria[];
   conPrecios: boolean;
   onCreado: (id: string) => void;
+  // «Guardar y crear otro»: el asistente vuelve a empezar con lo que se repite.
+  onCreadoYOtro: (id: string) => void;
 }
 
-function PasoActual({ asistente: a, unidades, categorias, conPrecios }: Omit<AsistenteProductoProps, 'onCreado'>) {
+function PasoActual({ asistente: a, unidades, categorias, conPrecios }: Omit<AsistenteProductoProps, 'onCreado' | 'onCreadoYOtro'>) {
   const unidad = nombreUnidad(unidades, a.forma.unidad).toLowerCase();
   if (a.paso === 0) {
     return <PasoQueEs forma={a.forma} errores={a.errores} unidades={unidades} categorias={categorias} onTipo={a.elegirTipo}
@@ -67,14 +69,15 @@ function useArribaAlCambiar(valor: number) {
   return inicio;
 }
 
-export function AsistenteProducto({ asistente: a, unidades, categorias, conPrecios, onCreado }: AsistenteProductoProps) {
+export function AsistenteProducto({ asistente: a, unidades, categorias, conPrecios, onCreado, onCreadoYOtro }: AsistenteProductoProps) {
   const ultimo = a.paso === PASOS_PRODUCTO.length - 1;
   const inicio = useArribaAlCambiar(a.paso);
-  const seguir = async () => {
-    if (!ultimo) return a.seguir();
+  // Crea y avisa a quien corresponde: ir a la lista o empezar otro.
+  const crearY = async (despues: (id: string) => void) => {
     const id = await a.crear();
-    if (id) onCreado(id);
+    if (id) despues(id);
   };
+  const seguir = () => (ultimo ? void crearY(onCreado) : a.seguir());
 
   return (
     <div className="flex flex-col gap-5">
@@ -83,7 +86,7 @@ export function AsistenteProducto({ asistente: a, unidades, categorias, conPreci
           <p className="text-sm font-medium text-muted">Productos</p>
           <h1 className="text-2xl font-semibold tracking-tight">Nuevo producto</h1>
         </div>
-        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
           <X size={16} aria-hidden /> Cancelar
         </Link>
       </header>
@@ -101,8 +104,8 @@ export function AsistenteProducto({ asistente: a, unidades, categorias, conPreci
             enviando={a.enviando}
             nota="Los campos sin “opcional” son obligatorios."
             onAtras={a.atras}
-            onSeguir={() => void seguir()}
-          />
+            onSeguir={seguir}
+            secundario={ultimo ? { texto: 'Guardar y crear otro', onClick: () => void crearY(onCreadoYOtro) } : undefined} />
         </div>
       </div>
     </div>

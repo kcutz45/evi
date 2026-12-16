@@ -81,6 +81,18 @@ export function fechaDeEvento(fechaIso: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+// Fecha de solo día con año: '2026-12-11' → '11 dic 2026'. No pasarle una
+// marca con hora: parseISO la leería en la zona del navegador.
+export function fechaConAnio(fechaIso: string): string {
+  return format(parseISO(fechaIso), 'd MMM yyyy', { locale: es }).replace(/\./g, '');
+}
+
+// Igual, pero sin el año si es el de hoy: '26 dic' o '3 ene 2027'.
+export function fechaCorta(fechaIso: string, hoy: string): string {
+  if (fechaIso.slice(0, 4) !== hoy.slice(0, 4)) return fechaConAnio(fechaIso);
+  return format(parseISO(fechaIso), 'd MMM', { locale: es }).replace(/\./g, '');
+}
+
 // Cuenta regresiva en hora de Guatemala: 'faltan 9 días', 'es mañana',
 // 'es hoy', 'fue ayer', 'fue hace 3 días'.
 export function cuentaRegresiva(fechaIso: string, ahora: Date = new Date()): string {

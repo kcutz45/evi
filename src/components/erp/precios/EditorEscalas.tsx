@@ -80,7 +80,7 @@ export function EditorEscalas({ presentacion, inicial, principal, onGuardar, onC
       {e.errorServidor && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink">{e.errorServidor}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={e.agregar} disabled={e.lleno}
-          className="inline-flex h-10 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-primary hover:bg-surface disabled:opacity-40">
+          className="inline-flex h-11 items-center lg:h-10 gap-1.5 rounded-tile px-3 text-sm font-semibold text-primary hover:bg-surface disabled:opacity-40">
           <Plus size={16} aria-hidden /> Agregar escala
         </button>
         <div className="flex gap-2">
@@ -88,7 +88,7 @@ export function EditorEscalas({ presentacion, inicial, principal, onGuardar, onC
             Cancelar
           </button>
           <button type="button" onClick={() => void guardar()} disabled={e.enviando}
-            className="inline-flex h-10 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-60">
+            className="inline-flex h-11 items-center lg:h-10 gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-60">
             {e.enviando && <Loader2 size={16} className="animate-spin" aria-hidden />} Guardar
           </button>
         </div>

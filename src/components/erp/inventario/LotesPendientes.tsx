@@ -16,6 +16,7 @@
 import { ArrowLeft, Check, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { RUTA_INVENTARIO } from '@/lib/routes';
@@ -60,12 +61,12 @@ export function LotesPendientes({ lotes, onCompletar }: LotesPendientesProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <Link href={RUTA_INVENTARIO} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={16} aria-hidden /> Inventario</Link>
+        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={16} aria-hidden /> Inventario</Link>
         <h1 className="text-2xl font-semibold tracking-tight">Lotes pendientes <span className="text-base font-medium text-muted">{lotes.length}</span></h1>
         <p className="max-w-2xl text-sm font-normal text-muted">Mercadería que se recibió sin anotar lote ni vencimiento. Ya se puede vender; anotalos para que el control de fechas quede completo.</p>
       </header>
       {lotes.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">No hay lotes pendientes. Todo está al día.</p>
+        <VacioErp mensaje="No hay lotes pendientes. Todo está al día." />
       ) : (
         <ul className="flex flex-col gap-2">{lotes.map((l) => <Fila key={`${l.id}-${l.ubicacion}`} lote={l} onCompletar={onCompletar} />)}</ul>
       )}

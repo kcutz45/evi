@@ -17,6 +17,7 @@
 'use client';
 
 import { Loader2, Printer } from 'lucide-react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { useDetalleTurno } from '@/hooks/useHistorialTurnos';
@@ -92,7 +93,7 @@ function BloqueMovimientos({ movimientos }: { movimientos: MovimientoTurnoDetall
     <section className="flex flex-col gap-1.5 text-left">
       <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Gestión de efectivo</h3>
       {movimientos.length === 0 ? (
-        <p className="rounded-tile bg-light px-3 py-2 text-xs text-muted ring-1 ring-line">Sin movimientos manuales en este turno.</p>
+        <VacioErp compacto mensaje="Sin movimientos manuales en este turno." className="ring-1 ring-line" />
       ) : (
         <ul className="divide-y divide-line rounded-tile bg-light px-3 text-xs ring-1 ring-line">
           {movimientos.map((m) => (
@@ -115,7 +116,7 @@ function BloqueVentas({ ventas, onVerTicket }: { ventas: VentaHistorial[]; onVer
     <section className="flex flex-col gap-1.5 text-left">
       <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Ventas del turno ({ventas.length})</h3>
       {ventas.length === 0 ? (
-        <p className="rounded-tile bg-light px-3 py-2 text-xs text-muted ring-1 ring-line">No hubo ventas en este turno.</p>
+        <VacioErp compacto mensaje="No hubo ventas en este turno." className="ring-1 ring-line" />
       ) : (
         <ul className="divide-y divide-line rounded-tile bg-light px-3 text-xs ring-1 ring-line">
           {ventas.map((v) => (
@@ -132,7 +133,7 @@ function BloqueVentas({ ventas, onVerTicket }: { ventas: VentaHistorial[]; onVer
                   {formatCurrency(v.total)}
                 </span>
                 <button type="button" onClick={() => onVerTicket(aVentaTurno(v))}
-                  className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line hover:bg-track md:min-h-8 md:px-2">
+                  className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line hover:bg-track lg:min-h-8 md:px-2">
                   <Printer size={12} aria-hidden /> Ticket
                 </button>
               </div>

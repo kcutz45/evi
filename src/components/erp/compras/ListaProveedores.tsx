@@ -14,16 +14,17 @@
  */
 'use client';
 
-import { Archive, ArchiveRestore, ArrowLeft, Pencil, Phone, Plus, Search, Truck, User } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, ChevronRight, Pencil, Phone, Plus, Search, Truck, User } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
 import { TEXTO_DOCUMENTO, textoCredito } from '@/lib/proveedores';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_COMPRAS, rutaCuentaProveedor } from '@/lib/routes';
 import { sinTildes as normalizar } from '@/lib/catalogo';
 import type { Proveedor } from '@/types/compras';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
 
 interface ListaProveedoresProps {
@@ -36,7 +37,7 @@ interface ListaProveedoresProps {
   onArchivar: (p: Proveedor) => void;
 }
 
-const BOTON = 'grid h-9 w-9 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark';
+const BOTON = 'grid size-11 place-items-center rounded-tile text-muted hover:bg-light hover:text-dark lg:size-9';
 
 // Iniciales del proveedor ("Distribuidora Prueba" → "DP") para reconocerlo de un vistazo.
 const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -45,7 +46,7 @@ const CHIP = 'rounded-full px-2.5 py-1 text-xs font-medium';
 function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Proveedor; puedeEditar: boolean; className: string } &
   Pick<ListaProveedoresProps, 'onEditar' | 'onArchivar'>) {
   return (
-    <li className={cn('flex flex-col rounded-card bg-surface ring-1 ring-line', p.archivado && 'opacity-60', className)}>
+    <li className={cn('flex flex-col rounded-card ring-1 ring-line', p.archivado ? 'bg-light text-muted' : 'bg-surface', className)}>
       <div className="flex items-start gap-3 p-4">
         <span className="grid size-12 flex-none place-items-center rounded-tile bg-fuerte text-lg font-semibold text-fuerte-ink" aria-hidden>{iniciales(p.nombre) || <Truck size={20} />}</span>
         <div className="min-w-0 flex-1">
@@ -65,9 +66,13 @@ function Tarjeta({ p, puedeEditar, onEditar, onArchivar, className }: { p: Prove
           </div>
         )}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm font-medium text-muted">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-sm font-medium text-muted">
         {p.contacto ? <span className="inline-flex items-center gap-1.5"><User size={14} aria-hidden />{p.contacto}</span> : <span>Sin contacto</span>}
-        {p.telefono && <a href={`tel:${p.telefono}`} className="inline-flex items-center gap-1.5 hover:text-dark"><Phone size={14} aria-hidden />{p.telefono}</a>}
+        {p.telefono && <a href={`tel:${p.telefono}`} className="inline-flex min-h-11 items-center gap-1.5 hover:text-dark lg:min-h-0"><Phone size={14} aria-hidden />{p.telefono}</a>}
+        <Link href={rutaCuentaProveedor(p.id)}
+          className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-dark hover:underline lg:min-h-0">
+          Ver cuenta <ChevronRight size={15} aria-hidden />
+        </Link>
       </div>
     </li>
   );
@@ -81,9 +86,9 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
     (!buscado || normalizar(`${p.nombre} ${p.nit} ${p.contacto ?? ''}`).includes(buscado)));
   if (lista.length === 0) {
     return (
-      <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">
-        {props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
-      </p>
+      <VacioErp
+        mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
+      />
     );
   }
   return (
@@ -101,7 +106,7 @@ export function ListaProveedores(props: ListaProveedoresProps) {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={RUTA_COMPRAS} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-dark"><ArrowLeft size={16} aria-hidden /> Compras</Link>
+          <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={16} aria-hidden /> Compras</Link>
           <h1 className="text-2xl font-semibold tracking-tight">Proveedores <span className="text-base font-medium text-muted">{activos}</span></h1>
         </div>
         {props.puedeEditar && (

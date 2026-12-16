@@ -26,8 +26,8 @@ export const difiere = (papel: number | null, bodega: number) => papel !== null 
 function Celda({ titulo, valor, clase }: { titulo: string; valor: string; clase?: string }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="text-[11px] font-medium uppercase tracking-wide opacity-80">{titulo}</span>
-      <span className={cn('truncate text-base font-semibold', clase)}>{valor}</span>
+      <span className="text-xs font-medium uppercase tracking-wide opacity-80">{titulo}</span>
+      <span className={cn('tabular whitespace-nowrap text-sm font-semibold sm:text-base', clase)}>{valor}</span>
     </div>
   );
 }

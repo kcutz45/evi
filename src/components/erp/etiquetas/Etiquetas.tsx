@@ -34,8 +34,8 @@ interface EtiquetasProps extends ColaEtiquetasProps {
 export function Etiquetas({ productos, isLoading, onAgregar, onGenerar, onVaciar, ...cola }: EtiquetasProps) {
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark">
+      <header className="flex flex-col gap-2 print:hidden">
+        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
           <ArrowLeft size={16} aria-hidden /> Productos
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -44,13 +44,13 @@ export function Etiquetas({ productos, isLoading, onAgregar, onGenerar, onVaciar
             <h1 className="text-2xl font-semibold tracking-tight">Etiquetas</h1>
           </div>
           {cola.cola.length > 0 && (
-            <button type="button" onClick={onVaciar} className="h-10 rounded-tile px-3 text-sm font-semibold text-muted hover:bg-line hover:text-dark">
+            <button type="button" onClick={onVaciar} className="min-h-11 rounded-tile px-3 text-sm font-semibold text-muted hover:bg-line hover:text-dark lg:h-10 lg:min-h-0">
               Vaciar cola
             </button>
           )}
         </div>
       </header>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:hidden">
         <div className="order-2 lg:order-1">
           {isLoading ? <EsqueletoLista /> : <ElegirProductos productos={productos} enviando={cola.enviando} onAgregar={onAgregar} onGenerar={onGenerar} />}
         </div>

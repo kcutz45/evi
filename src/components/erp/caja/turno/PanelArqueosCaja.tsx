@@ -19,6 +19,7 @@
 import { CheckCircle2, Eye } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { useHistorialTurnos } from '@/hooks/useHistorialTurnos';
 import { cn } from '@/lib/cn';
@@ -67,7 +68,7 @@ function FilaTurnoAprobado({ turno, onVer }: { turno: TurnoAprobado; onVer: () =
           {est.etiqueta}
         </span>
         <button type="button" onClick={onVer}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track md:min-h-9 md:px-2.5">
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:min-h-9 md:px-2.5">
           <Eye size={14} aria-hidden /> Ver arqueo
         </button>
       </div>
@@ -89,9 +90,8 @@ function ContenidoHistorial({ turnos, visibles, isLoading, error, onRecargar, on
   }
   if (visibles.length === 0) {
     return (
-      <p className="rounded-tile bg-light px-4 py-6 text-center text-xs text-muted ring-1 ring-line">
-        {turnos.length === 0 ? 'Aún no hay arqueos aprobados en esta empresa.' : 'Ningún arqueo coincide con este filtro.'}
-      </p>
+      <VacioErp compacto className="ring-1 ring-line"
+        mensaje={turnos.length === 0 ? 'Aún no hay arqueos aprobados en esta empresa.' : 'Ningún arqueo coincide con este filtro.'} />
     );
   }
   return (
@@ -117,7 +117,7 @@ function HistorialAprobados({ companyId, version, onVerTurno }: {
         <div className="flex flex-wrap gap-1.5">
           {FILTROS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFiltro(f.id)}
-              className={cn('min-h-11 rounded-tile px-3 text-xs font-medium transition-colors md:min-h-9 md:px-2.5',
+              className={cn('min-h-11 rounded-tile px-3 text-xs font-medium transition-colors lg:min-h-9 md:px-2.5',
                 filtro === f.id ? 'bg-fuerte text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line hover:bg-track hover:text-dark')}>
               {f.label}
             </button>

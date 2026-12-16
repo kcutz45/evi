@@ -13,7 +13,7 @@
 export function BotonFiar({ nombre, onClick }: { nombre: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="min-h-11 self-start text-sm font-medium text-primary underline-offset-2 hover:underline">
-      Fiar a {nombre}
+      Dar crédito a {nombre}
     </button>
   );
 }

@@ -47,7 +47,7 @@ function DetalleCobro({ venta, cliente, fiado }: { venta: VentaHecha; cliente: C
       </div>
       {fiado !== undefined && (
         <div className="flex items-baseline justify-between gap-3 py-2">
-          <dt className="text-xs font-medium text-muted">Queda fiado (en su cuenta)</dt>
+          <dt className="text-xs font-medium text-muted">Queda a crédito (en su cuenta)</dt>
           <dd className="tabular text-sm font-semibold text-gold-ink">{formatCurrency(fiado)}</dd>
         </div>
       )}

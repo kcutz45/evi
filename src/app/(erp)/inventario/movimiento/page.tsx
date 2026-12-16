@@ -35,7 +35,7 @@ function Formulario({ companyId, tipos, inicial, yaElegido, productoId }: Formul
   const inventario = useInventario(companyId);
   const forma = useMovimientoInventario(companyId, inventario.data, inicial, yaElegido, productoId);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el inventario" mensaje={inventario.error} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el inventario" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const seguir = () => {
     void forma.seguir().then((ok) => { if (ok) router.push(`${RUTA_INVENTARIO}?listo=${forma.tipo}`); });

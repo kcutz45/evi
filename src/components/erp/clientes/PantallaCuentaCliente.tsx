@@ -17,13 +17,14 @@
 'use client';
 
 import { AlertTriangle, HandCoins, PencilLine, ShieldCheck, UserRound, Wallet } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import {
   datosQueFaltan, disponible, esSinNit, estaVencida, sumarMontos, formaDesdeCliente, formaDesdeCredito, type FormaAbono, type FormaCredito,
 } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_CLIENTES } from '@/lib/routes';
+import { RUTA_CLIENTES, rutaCliente } from '@/lib/routes';
 import type { EstadoCuenta, FormaCliente } from '@/types/clientes';
 import type { CuentaDinero } from '@/types/facturas';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
@@ -39,6 +40,7 @@ export interface PantallaCuentaClienteProps {
   errorCuentas: string | null;
   enviando: boolean;
   esDueno: boolean;
+  abrirAbono?: boolean;
   onAbonar: (f: FormaAbono) => Promise<string | null>;
   onGuardarDatos: (f: FormaCliente) => Promise<string | null>;
   onCambiarCredito: (f: FormaCredito) => Promise<string | null>;
@@ -51,18 +53,19 @@ function numeros({ estado, debe, esDueno }: PantallaCuentaClienteProps, abrir: (
   const vencido = sumarMontos(estado.pendientes.filter((v) => estaVencida(v.vence)).map((v) => v.pendiente));
   const lista: NumeroCabecera[] = [{ Icon: Wallet, valor: formatCurrency(debe), texto: 'Debe', onClick: () => abrir('abono') }];
   if (vencido > 0) lista.push({ Icon: AlertTriangle, valor: formatCurrency(vencido), texto: 'Vencido', alerta: true, onClick: () => abrir('abono') });
-  const fiado = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(disponible({ ...c, debe })) : 'Sin fiado';
-  const texto = c.limite > 0 && !c.bloqueado ? `Le queda de ${formatCurrency(c.limite)}` : 'Fiado';
-  // El número del fiado abre su hoja: solo el Dueño la tiene; los demás lo ven sin tocar.
-  lista.push({ Icon: ShieldCheck, valor: fiado, texto, alerta: c.bloqueado, onClick: () => abrir(esDueno ? 'credito' : 'abono') });
+  const credito = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(disponible({ ...c, debe })) : 'Sin crédito';
+  // «Disponible de Q500» se leía como si Q500 fuera lo disponible (y se cortaba en celular).
+  const texto = c.limite > 0 && !c.bloqueado ? 'Crédito disponible' : 'Crédito';
+  // El número del crédito abre su hoja: solo el Dueño la tiene; los demás lo ven sin tocar.
+  lista.push({ Icon: ShieldCheck, valor: credito, texto, alerta: c.bloqueado, onClick: () => abrir(esDueno ? 'credito' : 'abono') });
   return lista;
 }
 
 function frase(e: EstadoCuenta): string {
   const c = e.cliente;
   const faltan = datosQueFaltan(c);
-  const base = [esSinNit(c.nit) ? 'Sin NIT (factura a CF)' : `NIT ${c.nit}`, c.telefono ? `Tel. ${c.telefono}` : null].filter(Boolean).join(' · ');
-  return faltan.length ? `${base} · Le falta: ${faltan.join(', ')}` : base;
+  const base = [esSinNit(c.nit) ? 'Sin NIT (CF)' : `NIT ${c.nit}`, c.telefono ? `Tel. ${c.telefono}` : null].filter(Boolean).join(' · ');
+  return faltan.length ? `${base} · Falta: ${faltan.join(', ')}` : base;
 }
 
 function Acciones({ p, abrir }: { p: PantallaCuentaClienteProps; abrir: (h: HojaAbierta) => void }) {
@@ -70,7 +73,7 @@ function Acciones({ p, abrir }: { p: PantallaCuentaClienteProps; abrir: (h: Hoja
     <div className="flex flex-wrap gap-2">
       <Button variant="mint" icon={<HandCoins size={16} aria-hidden />} disabled={p.debe <= 0} onClick={() => abrir('abono')}>Abonar</Button>
       <Button variant="soft" icon={<PencilLine size={16} aria-hidden />} onClick={() => abrir('datos')}>Datos</Button>
-      {p.esDueno && <Button variant="soft" icon={<ShieldCheck size={16} aria-hidden />} onClick={() => abrir('credito')}>Fiado</Button>}
+      {p.esDueno && <Button variant="soft" icon={<ShieldCheck size={16} aria-hidden />} onClick={() => abrir('credito')}>Crédito</Button>}
     </div>
   );
 }
@@ -91,9 +94,14 @@ function Hojas({ p, hoja, cerrar }: { p: PantallaCuentaClienteProps; hoja: HojaA
 }
 
 export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
-  const [hoja, setHoja] = useState<HojaAbierta>(null);
+  const router = useRouter();
+  const [hoja, setHoja] = useState<HojaAbierta>(() => (p.abrirAbono && p.debe > 0 ? 'abono' : null));
   // Sin deuda no hay abono que registrar (la base lo rechazaría).
   const abrir = (h: HojaAbierta) => setHoja(h === 'abono' && p.debe <= 0 ? null : h);
+  const cerrar = () => {
+    setHoja(null);
+    if (p.abrirAbono) router.replace(rutaCliente(p.estado.cliente.id), { scroll: false });
+  };
   return (
     <div className="flex flex-col gap-5">
       <CabeceraPantalla volver={{ href: RUTA_CLIENTES, texto: 'Clientes' }} Icon={UserRound} titulo={p.estado.cliente.nombre}
@@ -103,7 +111,7 @@ export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
         <VentasPendientes ventas={p.estado.pendientes} />
         <ListaAbonos abonos={p.estado.abonos} veMontos={p.estado.veMontos} />
       </div>
-      <Hojas p={p} hoja={hoja} cerrar={() => setHoja(null)} />
+      <Hojas p={p} hoja={hoja} cerrar={cerrar} />
     </div>
   );
 }

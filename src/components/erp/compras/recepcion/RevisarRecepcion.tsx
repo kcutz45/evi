@@ -52,7 +52,7 @@ function Destino({ nombre, vendible }: { nombre: string; vendible: boolean }) {
     <div className="flex items-center gap-3 rounded-tile bg-primary-soft px-4 py-3">
       <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-primary text-white"><Icon size={22} aria-hidden /></span>
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-primary">Entra a</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-primary">Entra a</p>
         <p className="text-xl font-semibold leading-tight">{nombre}</p>
         <p className="text-xs font-normal text-muted">{vendible ? 'Se puede vender desde ya.' : 'Solo se guarda; para venderlo, después hacés un traslado.'}</p>
       </div>
@@ -66,7 +66,7 @@ function ConfirmarCostos({ forma, avisos }: { forma: FormaRecepcion; avisos: str
     <div className={cn('flex flex-col gap-2 rounded-tile bg-gold-soft px-3 py-3 text-gold-ink ring-1', forma.marcar && !forma.costosOk ? 'ring-2 ring-gold-dark' : 'ring-gold')}>
       <p className="inline-flex items-center gap-2 text-sm font-semibold"><AlertTriangle size={16} aria-hidden /> Revisá estos costos antes de guardar</p>
       <ul className="flex list-disc flex-col gap-1 pl-6 text-sm font-normal">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold lg:min-h-0">
         <input type="checkbox" checked={forma.costosOk} onChange={(e) => forma.confirmarCostos(e.target.checked)} className="h-5 w-5 accent-primary" />
         Sí, los revisé y están bien
       </label>

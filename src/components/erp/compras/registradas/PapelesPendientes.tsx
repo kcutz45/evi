@@ -33,8 +33,8 @@ interface PapelesPendientesProps {
   onAnularEntrega: (r: Recepcion) => void;
 }
 
-const SECUNDARIA = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-medium text-muted ring-1 ring-line hover:bg-light hover:text-dark';
-const ACCION = 'inline-flex h-10 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft';
+const SECUNDARIA = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-medium text-muted ring-1 ring-line hover:bg-light hover:text-dark lg:h-10 lg:min-h-0';
+const ACCION = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0';
 
 interface PapelProps {
   Icon: LucideIcon;

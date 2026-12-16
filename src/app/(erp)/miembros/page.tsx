@@ -13,6 +13,7 @@
  */
 'use client';
 
+import { EstadoErp } from '@/components/erp/EstadoErp';
 import { PantallaMiembros } from '@/components/erp/miembros/PantallaMiembros';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useMiembros } from '@/hooks/useMiembros';
@@ -32,7 +33,7 @@ export default function MiembrosPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   if (!esDueno && !activa.roles.includes('dueno')) {
-    return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">Solo el Dueño de la empresa maneja el equipo.</p>;
+    return <EstadoErp tipo="sin-empresa" titulo="Solo el Dueño de la empresa maneja el equipo" mensaje="Si necesitás agregar a alguien, pedíselo al Dueño." />;
   }
   return <Miembros key={activa.id} companyId={activa.id} />;
 }

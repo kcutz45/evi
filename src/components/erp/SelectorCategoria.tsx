@@ -36,7 +36,7 @@ interface SelectorCategoriaProps {
   hint?: string;
 }
 
-const COMPACTO = 'w-full rounded-tile bg-surface px-3.5 py-3 text-sm font-normal text-dark ring-1 ring-line outline-none focus:ring-2 focus:ring-fuerte disabled:opacity-60 md:py-2.5';
+const COMPACTO = 'min-h-11 w-full rounded-tile bg-surface px-3.5 py-3 text-sm font-normal text-dark ring-1 ring-line outline-none focus:ring-2 focus:ring-fuerte disabled:opacity-60 lg:min-h-0 lg:py-2.5';
 
 function Compacto({ etiqueta, value, opciones, disabled, onChange }: {
   etiqueta: string; value: string; opciones: { valor: string; texto: string }[]; disabled?: boolean; onChange: (v: string) => void;

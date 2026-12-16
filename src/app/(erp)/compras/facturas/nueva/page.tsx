@@ -63,7 +63,7 @@ function Cargar({ companyId }: { companyId: string }) {
   const carga = useAsyncData<Datos>(() => cargar(companyId), VACIO, companyId);
   const recepcionId = useSearchParams().get('recepcion');
   if (carga.isLoading) return <EstadoErp tipo="cargando" />;
-  if (carga.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las compras" mensaje={carga.error} />;
+  if (carga.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las compras" mensaje={carga.error} onReintentar={carga.recargar} />;
   // Sin recepción, o una que ya tiene su compra (p. ej. al volver atrás): elegir otra.
   const pendiente = carga.data.recepciones.some((r) => r.id === recepcionId && !r.facturada);
   if (!recepcionId || !pendiente) return <ElegirRecepcion recepciones={carga.data.recepciones} />;

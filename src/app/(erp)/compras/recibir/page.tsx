@@ -44,7 +44,7 @@ function Formulario({ companyId, puedeCrear, pedido }: FormularioProps) {
   const forma = useRecepcion(companyId, inventario.data, proveedores.data, pedido);
   const recientes = useRecepcionesRecientes(companyId, proveedores.data);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const seguir = () => {
     void forma.seguir().then((ok) => { if (ok) router.push(`${RUTA_COMPRAS}?listo=recepcion`); });
@@ -63,7 +63,7 @@ function ConPedido({ companyId, puedeCrear }: Omit<FormularioProps, 'pedido'>) {
   const pedido = usePedido(companyId, pedidoId);
   if (!pedidoId) return <Formulario companyId={companyId} puedeCrear={puedeCrear} pedido={null} />;
   if (pedido.isLoading && !pedido.data) return <EstadoErp tipo="cargando" />;
-  if (pedido.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el pedido" mensaje={pedido.error} />;
+  if (pedido.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el pedido" mensaje={pedido.error} onReintentar={pedido.recargar} />;
   if (!pedido.data) return <EstadoErp tipo="error" titulo="Ese pedido no existe" mensaje="Volvé a Pedidos y elegilo de la lista." />;
   if (!estaAbierto(pedido.data)) {
     return <EstadoErp tipo="error" titulo={`El pedido ${pedido.data.numero} ya no está por llegar`}

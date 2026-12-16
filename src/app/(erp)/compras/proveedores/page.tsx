@@ -13,11 +13,12 @@
  */
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { HojaProveedor } from '@/components/erp/compras/HojaProveedor';
 import { ListaProveedores } from '@/components/erp/compras/ListaProveedores';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
 import { useProveedores } from '@/hooks/useProveedores';
 import { editaProveedores } from '@/lib/proveedores';
 import type { Proveedor } from '@/types/compras';
@@ -25,10 +26,12 @@ import type { Proveedor } from '@/types/compras';
 // undefined = hoja cerrada; null = proveedor nuevo.
 type Hoja = Proveedor | null | undefined;
 
-export default function ProveedoresPage() {
+function Proveedores() {
   const { activa, esDueno } = useEmpresaActual();
   const proveedores = useProveedores(activa?.id ?? null);
   const [hoja, setHoja] = useState<Hoja>(undefined);
+  // ?nuevo=1 (desde el «+» o el buscador): abre la hoja de proveedor nuevo.
+  useAbrirNuevoDesdeUrl(() => setHoja(null));
   const [aviso, setAviso] = useState<string | null>(null);
   if (!activa) return null;
 
@@ -51,4 +54,9 @@ export default function ProveedoresPage() {
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
     </>
   );
+}
+
+// useSearchParams pide un límite de Suspense en Next 14.
+export default function ProveedoresPage() {
+  return <Suspense><Proveedores /></Suspense>;
 }

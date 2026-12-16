@@ -14,6 +14,7 @@
  */
 import { MENSAJES_EQUIPO } from './erpErroresEquipo';
 import { MENSAJES_FIADO } from './erpErroresFiado';
+import { MENSAJES_POR_PAGAR } from './erpErroresPorPagar';
 
 const MENSAJES: Record<string, string> = {
   SIN_SESION: 'Tu sesión venció. Volvé a entrar.',
@@ -143,6 +144,7 @@ const MENSAJES: Record<string, string> = {
   COMBO_ESTADO_INVALIDO: 'El combo no puede pasar a ese estado.',
   COMBO_CUPO_INVALIDO: 'El cupo de regalos no puede quedar en negativo.',
   ...MENSAJES_FIADO,
+  ...MENSAJES_POR_PAGAR,
 };
 
 const GENERAL = 'No se pudo completar. Intentá de nuevo.';

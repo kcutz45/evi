@@ -31,7 +31,7 @@ export function ChipsUbicacion({ etiqueta, ubicaciones, elegida, onElegir, excep
       <span className="text-sm font-medium text-muted">{etiqueta}</span>
       {ubicaciones.map((u) => (
         <button key={u.id} type="button" aria-pressed={elegida === u.id} disabled={u.id === excepto} onClick={() => onElegir(u.id)}
-          className={cn('h-10 rounded-tile px-4 text-sm font-semibold ring-1 disabled:opacity-40',
+          className={cn('min-h-11 rounded-tile px-4 text-sm font-semibold ring-1 disabled:opacity-40 lg:h-10 lg:min-h-0',
             elegida === u.id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
           {u.nombre}
         </button>

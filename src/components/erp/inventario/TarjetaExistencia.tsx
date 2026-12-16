@@ -40,7 +40,7 @@ function Pie({ e }: { e: Existencia }) {
         <p>{e.costo > 0 ? `Cuesta ${formatCurrency(e.costo)}` : 'Sin costo'}</p>
       </div>
       <div className="text-right">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Vale</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
         <p className="font-semibold">{formatCurrency(e.valor)}</p>
       </div>
     </div>

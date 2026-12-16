@@ -27,7 +27,7 @@ interface FilaListaProps {
   onGuardar: (cambio: { nombre: string; archivada: boolean }) => Promise<boolean>;
 }
 
-const BOTON = 'grid h-10 w-10 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark disabled:opacity-40';
+const BOTON = 'grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark disabled:opacity-40 lg:size-10';
 
 function Renombrar({ lista, enviando, onGuardar, onCerrar }: Omit<FilaListaProps, 'className'> & { onCerrar: () => void }) {
   const [nombre, setNombre] = useState(lista.nombre);

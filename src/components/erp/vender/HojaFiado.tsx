@@ -53,7 +53,7 @@ const sinCerrar = () => undefined;
 function Espera() {
   return (
     <div role="status" className="rounded-tile bg-gold-soft px-3.5 py-3 text-sm text-gold-ink ring-1 ring-gold-dark/20">
-      <p className="font-semibold">Pasa el límite de fiado: le pedimos permiso al Dueño.</p>
+      <p className="font-semibold">Pasa el límite de crédito: le pedimos permiso al Dueño.</p>
       <p>Cuando lo apruebe en Pendientes, tocá «Ya aprobó». No cambies el ticket mientras tanto.</p>
     </div>
   );
@@ -74,11 +74,11 @@ export function HojaFiado(p: HojaFiadoProps) {
   };
   if (hecha) {
     const ticket = armarTicketDesdeCobro({ empresa: p.empresa, numero: hecha.numero ?? 'Guardada', total: hecha.total,
-      pagos: hecha.pagos, vuelto: 0, cliente: p.cliente, resumen: p.resumen });
-    return <Hoja titulo="Fiado listo" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} /></Hoja>;
+      pagos: hecha.pagos, vuelto: 0, fiado: debe, cliente: p.cliente, resumen: p.resumen });
+    return <Hoja centrada titulo="Venta a crédito lista" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} /></Hoja>;
   }
   return (
-    <Hoja titulo={`Fiar a ${p.cliente.nombre}`} subtitulo="Lo que no da ahora queda en su cuenta (Clientes)."
+    <Hoja titulo={`Dar crédito a ${p.cliente.nombre}`} subtitulo="Lo que no da ahora queda en su cuenta (Clientes)."
       onCerrar={p.cobrando ? sinCerrar : p.onVolver} onEnviar={() => void fiar()}>
       <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
         <span className="text-sm font-medium text-muted">Queda debiendo</span>
@@ -86,13 +86,13 @@ export function HojaFiado(p: HojaFiadoProps) {
       </div>
       <CampoMonto etiqueta={`Da ahora en efectivo (opcional, de ${formatCurrency(p.total)})`} valor={texto} autoFocus
         onCambiar={(t) => { setTexto(escribirMonto(t, texto)); setEspera(false); }} />
-      {!valido && <p role="alert" className="text-sm font-medium text-gold-ink">Si paga todo, cobralo normal (no es fiado).</p>}
+      {!valido && <p role="alert" className="text-sm font-medium text-gold-ink">Si paga todo, cobralo normal (no es a crédito).</p>}
       {espera && <Espera />}
       {p.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{p.error}</p>}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button type="button" variant="ghost" onClick={p.onVolver} disabled={p.cobrando}>Volver al cobro</Button>
         <Button type="submit" variant="mint" size="lg" disabled={!valido || p.cobrando}>
-          {p.cobrando ? 'Guardando…' : espera ? 'Ya aprobó: guardar venta' : `Fiar ${formatCurrency(debe)}`}
+          {p.cobrando ? 'Guardando…' : espera ? 'Ya aprobó: guardar venta' : `Dar ${formatCurrency(debe)} a crédito`}
         </Button>
       </div>
     </Hoja>

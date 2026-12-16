@@ -16,6 +16,7 @@
 
 import { Plus, Search, Wand2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Input } from '@/components/ui/Input';
 import { itemDe } from '@/hooks/useEtiquetas';
 import { filtrarProductos } from '@/lib/catalogo';
@@ -30,7 +31,7 @@ interface ElegirProductosProps {
   onGenerar: (presentacionId: string) => void;
 }
 
-const BOTON = 'inline-flex h-9 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium disabled:opacity-50';
+const BOTON = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-medium disabled:opacity-50 lg:h-9 lg:min-h-0';
 
 function Presentaciones({ producto, enviando, onAgregar, onGenerar }: Omit<ElegirProductosProps, 'productos'> & { producto: Producto }) {
   return (
@@ -68,7 +69,7 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
     <section className="flex flex-col gap-3" aria-label="Elegir productos">
       <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá o escaneá un código" value={texto}
         onChange={(e) => setTexto(e.target.value)} aria-label="Buscar producto" />
-      {visibles.length === 0 && <p className="rounded-card bg-surface p-6 text-center text-sm font-medium text-muted ring-1 ring-line">Nada coincide con tu búsqueda.</p>}
+      {visibles.length === 0 && <VacioErp mensaje="Nada coincide con tu búsqueda." />}
       <ul className="flex flex-col gap-2">
         {visibles.map((producto) => (
           <li key={producto.id} className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-line">

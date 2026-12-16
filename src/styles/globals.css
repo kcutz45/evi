@@ -19,7 +19,8 @@
     --c-ink: 23 23 23;             /* #171717 */
     --c-muted: 82 82 91;           /* #52525B */
     --c-muted-soft: 113 113 122;   /* #71717A */
-    --c-muted-faint: 161 161 170;  /* #A1A1AA */
+    /* Íconos y separadores: ≥ 3:1 sobre superficie y fondo (WCAG). Para texto usá muted-soft. */
+    --c-muted-faint: 132 132 140;  /* #84848C */
     --c-line: 234 234 234;         /* #EAEAEA */
     --c-track: 244 244 245;        /* #F4F4F5 */
     --c-primary-soft: 243 240 255; /* #F3F0FF */
@@ -38,6 +39,9 @@
     color-scheme: light;
   }
 
+  /* Solo en pantalla: al imprimir (o guardar PDF) siempre salen los colores claros,
+     aunque el tema oscuro esté activo; si no, quedaba texto claro sobre papel blanco. */
+  @media screen {
   .dark {
     /* Modo oscuro neutro estilo Apple / Vercel (sin tinte morado). */
     --c-fondo: 10 10 10;           /* #0A0A0A */
@@ -45,7 +49,7 @@
     --c-ink: 250 250 250;          /* #FAFAFA */
     --c-muted: 161 161 170;        /* #A1A1AA */
     --c-muted-soft: 130 130 140;   /* #82828C */
-    --c-muted-faint: 98 98 108;    /* #62626C */
+    --c-muted-faint: 120 120 130;  /* #787882: ≥ 3:1 sobre carbón */
     --c-line: 38 38 42;            /* #26262A */
     --c-track: 28 28 32;           /* #1C1C20 */
     --c-primary-soft: 36 28 64;    /* acento suave sobre carbón */
@@ -62,9 +66,10 @@
     --c-fuerte-ink: 10 10 10;      /* #0A0A0A */
     color-scheme: dark;
   }
+  }
 
   body {
-    @apply bg-light text-dark antialiased transition-colors duration-200;
+    @apply bg-light text-dark antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
   }
@@ -113,6 +118,16 @@
     mask: radial-gradient(circle 12px at 0 var(--muesca, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
       radial-gradient(circle 12px at 100% var(--muesca, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
   }
+
+  /* Oculta barras de desplazamiento en filas horizontales de celular. */
+  .sin-barra {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Etiquetas (components/erp/etiquetas): en pantalla la zona de impresión
@@ -125,6 +140,12 @@
 }
 
 @media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
   /* Solo oculta el resto cuando hay etiquetas (.zona-impresion) montadas;
      así /reportes-erp imprime completo y limpio. */
   body:has(.zona-impresion) > *:not(.zona-impresion) {
@@ -153,7 +174,12 @@
 
 .pagina-termica {
   page: termica;
+  break-inside: avoid;
   break-after: page;
+}
+
+.pagina-termica:last-child {
+  break-after: auto;
 }
 
 .pagina-hoja {

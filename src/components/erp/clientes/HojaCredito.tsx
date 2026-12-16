@@ -42,9 +42,9 @@ export function HojaCredito({ nombre, inicial, enviando, onGuardar, onCerrar }: 
     if (e) setError(e); else onCerrar();
   };
   return (
-    <Hoja titulo={`Fiado de ${nombre}`} subtitulo="Límite en 0 = no se le fía. Si una venta pasa el límite, te llega a Pendientes para que la autorices."
+    <Hoja titulo={`Crédito de ${nombre}`} subtitulo="Límite en 0 = sin crédito. Si una venta pasa el límite, te llega a Pendientes para autorizarla."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
-      <CampoMonto etiqueta="¿Hasta cuánto se le fía?" valor={f.limite} autoFocus
+      <CampoMonto etiqueta="¿Cuál es su límite de crédito?" valor={f.limite} autoFocus
         onCambiar={(t) => setF((x) => ({ ...x, limite: escribirMonto(t, x.limite) }))} />
       <Input label="Días para pagar" type="number" inputMode="numeric" min={0} max={MAX_DIAS_CREDITO} value={f.dias}
         onChange={(e) => setF((x) => ({ ...x, dias: e.target.value }))} hint="0 = sin plazo fijo. Después de estos días, la venta sale como vencida." />
@@ -52,7 +52,7 @@ export function HojaCredito({ nombre, inicial, enviando, onGuardar, onCerrar }: 
         f.bloqueado ? 'bg-gold-soft text-gold-ink ring-gold-dark/25' : 'bg-surface text-dark ring-line')}>
         <input type="checkbox" checked={f.bloqueado} onChange={(e) => setF((x) => ({ ...x, bloqueado: e.target.checked }))}
           className="size-5 accent-current" />
-        <span className="text-sm font-medium">Bloquear el fiado (puede seguir comprando al contado)</span>
+        <span className="text-sm font-medium">Bloquear crédito (puede seguir comprando al contado)</span>
       </label>
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <div className="flex justify-end gap-2">

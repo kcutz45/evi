@@ -50,7 +50,7 @@ function Elegidos({ items, onQuitar }: { items: ItemBorrador[]; onQuitar: (i: It
       {items.map((i) => (
         <li key={`${i.presentacionId}:${i.varianteId ?? ''}`}>
           <button type="button" onClick={() => onQuitar(i)} aria-label={`Quitar ${i.etiqueta}`}
-            className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3 text-xs font-medium text-white">
+            className="inline-flex min-h-11 items-center gap-1 rounded-full bg-primary px-3 text-xs font-medium text-white lg:h-8 lg:min-h-0">
             {i.etiqueta} <X size={14} aria-hidden />
           </button>
         </li>
@@ -81,7 +81,7 @@ export function ElegirPresentaciones({ titulo, rol, productos, elegidos, onAlter
             {p.presentaciones.map((x) => (
               <button key={x.id} type="button" aria-pressed={elegido(x.id)}
                 onClick={() => onAlternar({ presentacionId: x.id, varianteId: null, rol, etiqueta: `${p.nombre} · ${x.nombre}` })}
-                className={cn('h-8 rounded-full px-3 text-xs font-medium ring-1 transition',
+                className={cn('min-h-11 rounded-full px-3 text-xs font-medium ring-1 transition lg:h-8 lg:min-h-0',
                   elegido(x.id) ? 'bg-primary text-white ring-primary' : 'bg-light ring-line hover:bg-primary-soft')}>
                 {x.nombre}
               </button>

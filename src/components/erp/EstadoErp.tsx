@@ -8,10 +8,12 @@
  *            (AGENTS.md). Un solo componente los pinta igual en todo
  *            el ERP.
  *
- * USADO EN:   components/erp/MarcoErp.tsx, ModuloEnConstruccion.tsx
+ * USADO EN:   components/erp/MarcoErp.tsx, ModuloEnConstruccion.tsx y las
+ *             pantallas de app/(erp) (error con «Reintentar»)
  * ---------------------------------------------------------------
  */
 import { AlertTriangle, Hammer, Loader2, UserX, type LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 type TipoEstado = 'cargando' | 'error' | 'sin-empresa' | 'construccion';
 
@@ -34,9 +36,11 @@ interface EstadoErpProps {
   tipo: TipoEstado;
   titulo?: string;
   mensaje?: string;
+  // Si la falla fue de red, volver a pedir los datos sin recargar toda la página.
+  onReintentar?: () => void;
 }
 
-export function EstadoErp({ tipo, titulo, mensaje }: EstadoErpProps) {
+export function EstadoErp({ tipo, titulo, mensaje, onReintentar }: EstadoErpProps) {
   const { Icon, titulo: tituloBase, texto } = BASE[tipo];
   return (
     <div role={tipo === 'error' ? 'alert' : 'status'} className="flex flex-col items-center gap-3 px-4 pt-20 text-center">
@@ -45,6 +49,7 @@ export function EstadoErp({ tipo, titulo, mensaje }: EstadoErpProps) {
       </div>
       <h2 className="text-lg font-semibold tracking-tight">{titulo ?? tituloBase}</h2>
       {(mensaje ?? texto) && <p className="max-w-md text-sm font-normal leading-relaxed text-muted">{mensaje ?? texto}</p>}
+      {onReintentar && <Button type="button" variant="soft" onClick={onReintentar}>Reintentar</Button>}
     </div>
   );
 }

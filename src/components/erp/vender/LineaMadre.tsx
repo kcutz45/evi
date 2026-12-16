@@ -129,7 +129,7 @@ function ChipsSabores({ p, factor, sabores, abierto, onElegir }: {
   );
 }
 
-function Fila({ p, linea, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas }: { p: ProductoMadre; linea: LineaCobro } & Omit<LineaMadreProps, 'producto' | 'lineas'>) {
+function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas }: { p: ProductoMadre; linea: LineaCobro; simple: boolean } & Omit<LineaMadreProps, 'producto' | 'lineas'>) {
   const [panel, setPanel] = useState<'fila' | string | null>(null);
   const [sinStock, setSinStock] = useState(false);
   const sabores = Object.entries(linea.sabores).filter(([, n]) => n > 0);
@@ -137,7 +137,7 @@ function Fila({ p, linea, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiar
   const alternar = (clave: 'fila' | string) => { setSinStock(false); setPanel((a) => (a === clave ? null : clave)); };
   const puedeCambiarPres = p.presentaciones.length > 1;
   return (
-    <li className="flex flex-col gap-2 py-2.5">
+    <li className="flex flex-col gap-2 py-2">
       <div className="flex flex-wrap items-center gap-2">
         {!variosSabores && (
           <ControlesUnSabor p={p} linea={linea} onQuitar={(id) => { setSinStock(false); onQuitar(id); }}
@@ -152,9 +152,11 @@ function Fila({ p, linea, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiar
           </span>
           <span className="tabular text-xs font-normal text-muted">{linea.precio === null ? '' : `a ${formatCurrency(linea.precio)}`}</span>
         </button>
-        <span className={cn('tabular text-sm font-semibold', linea.precio === null ? 'text-gold-ink' : 'text-dark')}>
-          {linea.precio === null ? 'Sin precio' : formatCurrency(totalDeLineas([linea]))}
-        </span>
+        {(!simple || linea.precio === null) && (
+          <span className={cn('tabular text-sm font-semibold', linea.precio === null ? 'text-gold-ink' : 'text-dark')}>
+            {linea.precio === null ? 'Sin precio' : formatCurrency(totalDeLineas([linea]))}
+          </span>
+        )}
       </div>
       {sinStock && <span role="alert" className="text-xs font-medium text-gold-ink">No alcanza la existencia para sumar más.</span>}
       {variosSabores && <ChipsSabores p={p} factor={linea.presentacion.factor} sabores={sabores} abierto={panel === 'fila' ? null : panel} onElegir={alternar} />}
@@ -169,19 +171,21 @@ function Fila({ p, linea, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiar
 
 export function LineaMadre({ producto: p, lineas, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas }: LineaMadreProps) {
   const todasIds = lineas.flatMap((l) => l.piezas.map((x) => x.id));
+  const filas = porPresentacion(lineas);
+  const simple = filas.length === 1 && p.variantes.length === 1;
   return (
-    <li className="rounded-card bg-surface px-4 py-3 shadow-card ring-1 ring-line">
-      <div className="flex items-center gap-2 border-b border-line pb-2">
-        <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-dark">{p.nombre}</span>
-        <span className="tabular text-base font-semibold tracking-tight text-dark">{formatCurrency(totalDeLineas(lineas))}</span>
+    <li className="rounded-card bg-surface px-3.5 py-2.5 shadow-card ring-1 ring-line">
+      <div className="flex items-center gap-2 border-b border-line/70 pb-2">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-dark sm:text-base">{p.nombre}</span>
+        <span className="tabular text-sm font-semibold tracking-tight text-dark sm:text-base">{formatCurrency(totalDeLineas(lineas))}</span>
         <button type="button" aria-label={`Eliminar ${p.nombre} del ticket`} onClick={() => onQuitarTodas(todasIds)}
-          className="grid size-7 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark">
+          className="grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark">
           <Trash2 size={14} aria-hidden />
         </button>
       </div>
-      <ul className="divide-y divide-line">
-        {porPresentacion(lineas).map((l, i) => (
-          <Fila key={`${l.presentacion.id}:${l.precio ?? 'x'}:${i}`} p={p} linea={l}
+      <ul className="divide-y divide-line/70">
+        {filas.map((l, i) => (
+          <Fila key={`${l.presentacion.id}:${l.precio ?? 'x'}:${i}`} p={p} linea={l} simple={simple}
             onQuitar={onQuitar} onQuitarTodas={onQuitarTodas} onSumar={onSumar} onCambiar={onCambiar} onCambiarTodas={onCambiarTodas} />
         ))}
       </ul>

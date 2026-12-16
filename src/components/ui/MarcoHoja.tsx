@@ -27,21 +27,26 @@ interface MarcoHojaProps {
   tituloId?: string;
   etiqueta?: string;
   clasePanel?: string;
+  centrada?: boolean;
   children: ReactNode;
 }
 
-export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqueta, clasePanel, children }: MarcoHojaProps) {
+export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqueta, clasePanel, centrada = false, children }: MarcoHojaProps) {
   const panel = useVentana<HTMLDivElement>(onCerrar);
   // Va directo al <body>: si el padre tiene una animación con transform
   // (los pasos del asistente), un `fixed` quedaría encerrado en ese recuadro.
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className="hoja-marco">
+    <div className={cn('hoja-marco', centrada && 'items-center justify-center p-4')}>
       <button type="button" tabIndex={-1} aria-label={etiquetaCerrar} onClick={onCerrar}
         className="absolute inset-0 bg-black/45 backdrop-blur-sm" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-label={etiqueta}
-        className={cn('hoja-panel scroll-pb-24 overflow-y-auto px-5 pb-6 pt-3 outline-none md:p-6', clasePanel)}>
-        <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line md:hidden" />
+        className={cn(
+          'hoja-panel scroll-pb-24 overflow-y-auto px-5 pb-6 outline-none md:p-6',
+          centrada ? 'max-h-[85dvh] rounded-sheet pt-5' : 'pt-3',
+          clasePanel,
+        )}>
+        {!centrada && <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line md:hidden" />}
         {children}
       </div>
     </div>,

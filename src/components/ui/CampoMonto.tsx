@@ -28,7 +28,7 @@ export function CampoMonto({ etiqueta, valor, onCambiar, autoFocus = false }: Ca
         <span className="text-xl font-medium text-muted-soft" aria-hidden>Q</span>
         <input id={id} type="text" inputMode="decimal" autoComplete="off" value={valor} autoFocus={autoFocus}
           onChange={(e) => onCambiar(e.target.value)} placeholder="0.00"
-          className="tabular min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-tight text-dark outline-none placeholder:text-muted-faint" />
+          className="tabular min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-tight text-dark outline-none placeholder:text-muted-soft" />
       </div>
     </div>
   );

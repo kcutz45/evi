@@ -12,7 +12,7 @@
  *            el pago falla, la compra ya quedó: reintentar solo paga.
  *
  * DEPENDE DE: lib/facturas.ts, lib/pagos.ts, lib/proveedores.ts,
- *             services/erp/facturaService.ts, services/erp/pagoService.ts
+ *             services/erp/facturaService.ts, services/erp/porPagarService.ts
  * USADO EN:   app/(erp)/compras/facturas/nueva/page.tsx
  * ---------------------------------------------------------------
  */
@@ -20,10 +20,10 @@
 
 import { useCallback, useState } from 'react';
 import { aPayloadCompra, datosCompraIniciales, faltaEnCompra, montosCompra, numeroPendiente, sinFactura, valorDe, venceSugerido } from '@/lib/facturas';
-import { aPayloadPago, cambiarCuenta, faltaEnPago, pagoInicial } from '@/lib/pagos';
+import { aPagoFactura, cambiarCuenta, faltaEnPago, pagoInicial } from '@/lib/pagos';
 import { separaIva } from '@/lib/proveedores';
 import { confirmarFactura } from '@/services/erp/facturaService';
-import { registrarPago } from '@/services/erp/pagoService';
+import { pagarProveedor } from '@/services/erp/porPagarService';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosCompra, DatosPago } from '@/types/facturas';
 import { nuevoUuid } from '@/lib/uuid';
@@ -90,7 +90,7 @@ export function useCompra(companyId: string, inicio: Inicio) {
       id ??= await confirmarFactura(companyId, claves.compra, aPayloadCompra(proveedorId, d.elegidas, d.datos, separa, claves.pendiente));
       setFacturaId(id);
       if (d.datos.credito) return 'credito';
-      await registrarPago(companyId, claves.pago, aPayloadPago(proveedorId, id, montos.total, d.pago));
+      await pagarProveedor(companyId, claves.pago, aPagoFactura(proveedorId, id, montos.total, d.pago));
       return 'pagada';
     } catch (err) {
       const texto = err instanceof Error ? err.message : 'No se pudo guardar.';

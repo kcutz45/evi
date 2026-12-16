@@ -26,7 +26,7 @@ import { SeccionErp } from '../SeccionErp';
 function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
   return (
     <div className="rounded-tile bg-light p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
       <p className="text-lg font-semibold">{valor}</p>
       {detalle && <p className="text-xs font-normal text-muted">{detalle}</p>}
     </div>
@@ -84,7 +84,7 @@ export function CostoProducto({ ficha }: { ficha: FichaProducto }) {
         </p>
       )}
       {p.minimo > 0 && total < p.minimo && <p className="text-sm font-medium text-gold-dark">Hay menos del mínimo ({p.minimo} {base}): toca pedir.</p>}
-      <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light md:min-h-9">
+      <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light lg:min-h-9">
         Ver movimientos (Kardex)
       </Link>
     </SeccionErp>

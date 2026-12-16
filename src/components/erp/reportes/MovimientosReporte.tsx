@@ -18,7 +18,7 @@ import { nombreMotivo, type ReporteMes } from '@/lib/reporteContador';
 
 const esTraslado = (motivo: string) => motivo === 'traslado';
 const monto = (entra: boolean, neutro: boolean) =>
-  cn('text-right font-semibold tabular-nums', neutro ? 'text-muted' : entra && 'text-mint-ink dark:text-mint-dark');
+  cn('shrink-0 whitespace-nowrap text-right font-semibold tabular-nums', neutro ? 'text-muted print:text-black/75' : entra && 'text-mint-ink dark:text-mint-dark print:text-black');
 const cifra = (total: number, entra: boolean, neutro: boolean) => (neutro ? formatCurrency(total) : formatSignedCurrency(total, entra));
 
 export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'dinero' | 'movimientos'>) {
@@ -30,26 +30,26 @@ export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'di
           Este mes no hubo movimientos de dinero.
         </p>
       ) : (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
-          <ul className="flex flex-col divide-y divide-line">
+        <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
+          <ul className="flex flex-col divide-y divide-line print:divide-black/15">
             {dinero.map((d) => (
-              <li key={`${d.motivo}-${d.entra}`} className="flex items-center justify-between gap-3 py-2">
-                <p className="font-semibold">{nombreMotivo(d.motivo)}
-                  <span className="ml-2 text-xs font-normal text-muted">{d.cantidad} {d.cantidad === 1 ? 'movimiento' : 'movimientos'}</span>
+              <li key={`${d.motivo}-${d.entra}`} className="flex items-center justify-between gap-3 py-2 print:break-inside-avoid">
+                <p className="min-w-0 font-semibold">{nombreMotivo(d.motivo)}
+                  <span className="ml-2 text-xs font-normal text-muted print:text-black/75">{d.cantidad} {d.cantidad === 1 ? 'movimiento' : 'movimientos'}</span>
                 </p>
                 <p className={monto(d.entra, esTraslado(d.motivo))}>{cifra(d.total, d.entra, esTraslado(d.motivo))}</p>
               </li>
             ))}
           </ul>
-          <h3 className="border-t border-line pt-3 text-sm font-semibold text-muted">Detalle</h3>
-          <ul className="flex flex-col divide-y divide-line">
+          <h3 className="border-t border-line pt-3 text-sm font-semibold text-muted print:border-black/20 print:text-black/75">Detalle</h3>
+          <ul className="flex flex-col divide-y divide-line print:divide-black/15">
             {movimientos.map((m, i) => (
-              <li key={`${m.fecha}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 py-2">
+              <li key={`${m.fecha}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 py-2 print:break-inside-avoid">
                 <p className="truncate text-sm font-semibold">{nombreMotivo(m.motivo)}
-                  <span className="block text-xs font-normal text-muted">{fechaCorta(m.fecha)} · {m.destino ? `${m.cuenta} → ${m.destino}` : m.cuenta}</span>
+                  <span className="block text-xs font-normal text-muted print:text-black/75">{fechaCorta(m.fecha)} · {m.destino ? `${m.cuenta} → ${m.destino}` : m.cuenta}</span>
                 </p>
                 <p className={cn(monto(m.entra, esTraslado(m.motivo)), 'row-span-2')}>{cifra(m.monto, m.entra, esTraslado(m.motivo))}</p>
-                {m.nota && <p className="truncate text-xs font-normal text-muted">{m.nota}</p>}
+                {m.nota && <p className="truncate text-xs font-normal text-muted print:text-black/75">{m.nota}</p>}
               </li>
             ))}
           </ul>

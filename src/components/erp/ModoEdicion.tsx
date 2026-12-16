@@ -32,7 +32,7 @@ export function BotonEditar({ editando, onCambiar }: Omit<ModoEdicionProps, 'que
   if (editando) return null;
   return (
     <button type="button" onClick={() => onCambiar(true)}
-      className="inline-flex min-h-11 flex-none items-center gap-2 rounded-tile bg-surface px-4 text-sm font-medium text-dark shadow-card ring-1 ring-line transition-colors hover:bg-track md:h-10 md:min-h-0">
+      className="inline-flex min-h-11 flex-none items-center gap-2 rounded-tile bg-surface px-4 text-sm font-medium text-dark shadow-card ring-1 ring-line transition-colors hover:bg-track lg:h-10 lg:min-h-0">
       <Pencil size={15} strokeWidth={1.75} aria-hidden /> Editar
     </button>
   );
@@ -46,7 +46,7 @@ export function AvisoEdicion({ editando, onCambiar, que }: ModoEdicionProps) {
         <Pencil size={15} strokeWidth={1.75} aria-hidden /> Estás editando {que}. Cada cambio se guarda al momento y queda en la bitácora.
       </p>
       <button type="button" onClick={() => onCambiar(false)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-fuerte px-3.5 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft md:h-9 md:min-h-0">
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-fuerte px-3.5 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft lg:h-9 lg:min-h-0">
         <Check size={15} aria-hidden /> Terminar
       </button>
     </div>

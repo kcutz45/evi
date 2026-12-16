@@ -15,6 +15,7 @@
  */
 import { ArrowRight, ClipboardList, ShoppingBasket, Sun, Truck } from 'lucide-react';
 import Link from 'next/link';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { TEXTO_FORMA, type EventoPedido } from '@/lib/calendarioPedidos';
 import { RUTA_RECIBIR, rutaPedidoNuevo, rutaRecibirPedido } from '@/lib/routes';
@@ -28,7 +29,7 @@ interface HoyPedidosProps {
   puedeRecibir: boolean;
 }
 
-const ACCION = 'inline-flex h-10 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition';
+const ACCION = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition lg:h-10 lg:min-h-0';
 
 function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {
   if (e.tipo === 'llega') {
@@ -60,9 +61,14 @@ export function HoyPedidos(props: HoyPedidosProps) {
     <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
       <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-semibold"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
       {eventos.length === 0 && (
-        <p className="rounded-tile bg-light px-4 py-6 text-center text-sm font-medium text-muted">
-          Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tenés <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
-        </p>
+        <VacioErp
+          compacto
+          mensaje={(
+            <>
+              Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tenés <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
+            </>
+          )}
+        />
       )}
       <ul className="flex flex-col gap-2">
         {eventos.map((e) => {

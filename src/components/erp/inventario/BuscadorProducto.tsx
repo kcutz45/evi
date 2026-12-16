@@ -15,8 +15,10 @@
 'use client';
 
 import { Plus, Search } from 'lucide-react';
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useCallback, useId, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/Input';
+import { useEleccionConFlechas } from '@/hooks/useEleccionConFlechas';
+import { cn } from '@/lib/cn';
 import { filtrarProductos } from '@/lib/catalogo';
 import { MAX_RESULTADOS_BUSCADOR } from '@/lib/constants';
 import type { Producto } from '@/types/catalogo';
@@ -27,6 +29,25 @@ interface BuscadorProductoProps {
   onElegir: (p: Producto, presentacionId?: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
+}
+
+function ListaEncontrados({ id, encontrados, actual, idDe, onElegir }: {
+  id: string; encontrados: Producto[]; actual: Producto | undefined; idDe: (p: Producto) => string; onElegir: (p: Producto) => void;
+}) {
+  return (
+    <ul id={id} role="listbox" aria-label="Productos encontrados" className="absolute inset-x-0 top-full z-20 mt-1 flex max-h-80 flex-col overflow-auto rounded-card bg-surface p-1.5 shadow-float ring-1 ring-line">
+      {encontrados.length === 0 && <li className="px-3 py-2 text-sm font-medium text-muted">Nada coincide.</li>}
+      {encontrados.map((p) => (
+        <li key={p.id} id={idDe(p)} role="option" aria-selected={p === actual}>
+          <button type="button" tabIndex={-1} onClick={() => onElegir(p)}
+            className={cn('flex min-h-11 w-full items-center justify-between gap-2 rounded-tile px-3 py-2.5 text-left text-sm font-medium hover:bg-light focus-visible:bg-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-0', p === actual && 'bg-light')}>
+            <span className="truncate">{p.nombre}</span>
+            <Plus size={16} className="flex-none text-muted" aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function BuscadorProducto({ productos, onElegir, placeholder = 'Buscá o escaneá un producto para agregarlo', autoFocus }: BuscadorProductoProps) {
@@ -40,29 +61,26 @@ export function BuscadorProducto({ productos, onElegir, placeholder = 'Buscá o 
     onElegir(p, p.presentaciones.find((x) => x.codigos.includes(codigo))?.id);
     setTexto('');
   };
+  // ↑ ↓ eligen, Enter agrega el elegido (el primero si no se movió: así sigue andando el lector
+  // de código, que escribe y manda Enter) y Esc cierra la lista.
+  const idLista = useId();
+  const idDe = useCallback((p: Producto) => `${idLista}-${p.id}`, [idLista]);
+  const { actual, alTeclear } = useEleccionConFlechas({ lista: encontrados, clave: texto, idDe, onAbrir: elegir });
+  const teclear = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape' && texto) { e.preventDefault(); e.stopPropagation(); setTexto(''); return; }
+    alTeclear(e);
+  };
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    if (encontrados[0]) elegir(encontrados[0]);
+    if (actual) elegir(actual);
   };
 
   return (
     <form onSubmit={enviar} className="relative">
       <Input icon={<Search size={18} aria-hidden />} placeholder={placeholder} autoFocus={autoFocus} value={texto}
-        onChange={(e) => setTexto(e.target.value)} aria-label="Agregar producto" autoComplete="off" />
-      {texto.trim() && (
-        <ul className="absolute inset-x-0 top-full z-20 mt-1 flex max-h-80 flex-col overflow-auto rounded-card bg-surface p-1.5 shadow-float ring-1 ring-line">
-          {encontrados.length === 0 && <li className="px-3 py-2 text-sm font-medium text-muted">Nada coincide.</li>}
-          {encontrados.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => elegir(p)}
-                className="flex w-full items-center justify-between gap-2 rounded-tile px-3 py-2.5 text-left text-sm font-medium hover:bg-light focus:bg-light focus:outline-none">
-                <span className="truncate">{p.nombre}</span>
-                <Plus size={16} className="flex-none text-muted" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+        onChange={(e) => setTexto(e.target.value)} onKeyDown={teclear} aria-label="Agregar producto" autoComplete="off"
+        role="combobox" aria-expanded={encontrados.length > 0} aria-controls={idLista} aria-activedescendant={actual ? idDe(actual) : undefined} />
+      {texto.trim() && <ListaEncontrados id={idLista} encontrados={encontrados} actual={actual} idDe={idDe} onElegir={elegir} />}
     </form>
   );
 }

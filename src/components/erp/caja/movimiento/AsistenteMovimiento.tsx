@@ -44,7 +44,7 @@ const PREGUNTA: Record<Paso, string> = {
   listo: 'Movimiento registrado',
 };
 const NUMERO: Partial<Record<Paso, number>> = { tipo: 1, motivo: 2, monto: 3, confirmar: 4 };
-const MIGA = 'rounded-full bg-light px-3 py-1 text-xs font-medium text-muted hover:text-dark';
+const MIGA = 'inline-flex min-h-11 items-center rounded-full bg-light px-3.5 text-xs font-medium text-muted hover:text-dark lg:min-h-0 lg:px-3 lg:py-1';
 const ATRAS: Partial<Record<Paso, Paso>> = { motivo: 'tipo', monto: 'motivo', confirmar: 'monto' };
 
 function Cabecera({ cuenta, paso, grupo, d, ir }: {
@@ -100,7 +100,7 @@ function ComprobanteListo({ cuenta, d, destino }: { cuenta: CuentaConSaldo; d: D
         )}
         <div className="flex items-baseline justify-between gap-3 py-2.5">
           <dt className="text-xs font-medium text-muted">Nuevo saldo en {cuenta.nombre}</dt>
-          <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(cuenta.saldo)}</dd>
+          <dd className="tabular whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(cuenta.saldo)}</dd>
         </div>
       </dl>
     </div>

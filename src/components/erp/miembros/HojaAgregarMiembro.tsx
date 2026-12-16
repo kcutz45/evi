@@ -56,9 +56,9 @@ function Listo({ datos, onCerrar }: { datos: DatosPersonal; onCerrar: () => void
   const tel = normalizarTelefono(datos.telefono);
   return (
     <Hoja titulo="Listo" subtitulo="Pasale estos datos. El PIN no se vuelve a mostrar; si se le olvida, le das uno nuevo." onCerrar={onCerrar}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-card bg-mint-soft p-4 text-mint-ink dark:text-mint-dark">
-        <dt className="text-sm">Nombre</dt><dd className="font-semibold">{datos.nombre.trim()}</dd>
-        <dt className="text-sm">Teléfono</dt><dd className="font-semibold">{tel ? telefonoLegible(tel) : datos.telefono}</dd>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-card bg-mint-soft p-4 text-mint-ink dark:text-mint-dark">
+        <dt className="text-sm">Nombre</dt><dd className="min-w-0 break-words font-semibold">{datos.nombre.trim()}</dd>
+        <dt className="text-sm">Teléfono</dt><dd className="min-w-0 break-words font-semibold">{tel ? telefonoLegible(tel) : datos.telefono}</dd>
         <dt className="text-sm">PIN</dt><dd className="font-mono text-xl font-bold tracking-widest">{datos.pin}</dd>
       </dl>
       <p className="text-sm text-muted">Entra en EVI con «Soy personal de tienda: entrar con teléfono y PIN».</p>

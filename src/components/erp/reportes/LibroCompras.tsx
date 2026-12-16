@@ -7,17 +7,25 @@
  *
  * POR QUÉ EXISTE: Es lo que el contador revisa línea por línea para el
  *            crédito fiscal. En PC entra completa sin cortar IVA; en
- *            tablet indica desplazamiento lateral y en celular usa tarjetas.
+ *            tablet indica desplazamiento lateral si hay desborde real
+ *            y en celular usa tarjetas.
  *
- * DEPENDE DE: lib/reporteContador.ts, lib/comprasRegistradas.ts
+ * DEPENDE DE: hooks/useDesbordeDerecho.ts, lib/reporteContador.ts,
+ *             lib/comprasRegistradas.ts, lib/cn.ts
  * USADO EN:   components/erp/reportes/ReporteContador.tsx
  * ---------------------------------------------------------------
  */
+'use client';
+
+import { useRef } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
+import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
+import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { facturaSinIva, TEXTO_DOCUMENTO, totalesCompras, type CompraReporte } from '@/lib/reporteContador';
 
-const TH = 'px-2 py-2 text-xs font-medium uppercase tracking-wide text-muted xl:px-3';
+const TH = 'px-2 py-2 text-xs font-medium uppercase tracking-wide text-muted xl:px-3 print:text-black/75';
 const CEL = 'px-2 py-2.5 xl:px-3';
 const NUM = `${CEL} whitespace-nowrap text-right tabular-nums`;
 const COLUMNAS = ['Fecha', 'Documento', 'Serie y número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'];
@@ -29,7 +37,7 @@ function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
   if (!onCorregir) return <span title={AYUDA_SIN_IVA} className={CHIP}>Sin IVA</span>;
   return (
     <button type="button" onClick={onCorregir} title={AYUDA_SIN_IVA}
-      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon md:min-h-8`}>
+      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8`}>
       Sin IVA<span className="print:hidden"> · Corregir</span>
     </button>
   );
@@ -37,15 +45,15 @@ function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
 
 function FilaCompra({ c, onCorregir }: { c: CompraReporte; onCorregir?: (c: CompraReporte) => void }) {
   return (
-    <tr>
-      <td className={`${CEL} whitespace-nowrap font-normal text-muted`}>{fechaCorta(c.fecha)}</td>
+    <tr className="print:break-inside-avoid">
+      <td className={`${CEL} whitespace-nowrap font-normal text-muted print:text-black/75`}>{fechaCorta(c.fecha)}</td>
       <td className={`${CEL} whitespace-nowrap font-medium`}>{TEXTO_DOCUMENTO[c.tipo]}</td>
       <td className={`${CEL} min-w-0 font-normal`}>
         <span>{[c.serie, c.numero].filter(Boolean).join(' ') || '—'}</span>
         {c.pendiente_papel && <span className={CHIP}>Falta papel</span>}
         {facturaSinIva(c) && <ChipSinIva onCorregir={onCorregir ? () => onCorregir(c) : undefined} />}
       </td>
-      <td className={`${CEL} whitespace-nowrap font-normal text-muted`}>{c.nit ?? '—'}</td>
+      <td className={`${CEL} whitespace-nowrap font-mono font-normal text-muted print:text-black/75`}>{c.nit ?? '—'}</td>
       <td className={`${CEL} min-w-0 font-semibold`}>{c.proveedor}</td>
       <td className={NUM}>{formatCurrency(c.base)}</td>
       <td className={NUM}>{formatCurrency(c.iva)}</td>
@@ -79,16 +87,16 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
             )}
             <dl className="grid grid-cols-3 gap-2 border-t border-line pt-2 text-xs">
               <div><dt className="text-muted">NIT</dt><dd className="truncate font-mono text-dark">{c.nit ?? '—'}</dd></div>
-              <div><dt className="text-muted">Base</dt><dd className="tabular text-dark">{formatCurrency(c.base)}</dd></div>
-              <div><dt className="text-muted">IVA</dt><dd className="tabular text-dark">{formatCurrency(c.iva)}</dd></div>
+              <div><dt className="text-muted">Base</dt><dd className="tabular whitespace-nowrap text-dark">{formatCurrency(c.base)}</dd></div>
+              <div><dt className="text-muted">IVA</dt><dd className="tabular whitespace-nowrap text-dark">{formatCurrency(c.iva)}</dd></div>
             </dl>
           </li>
         ))}
       </ul>
       <div className="grid grid-cols-3 gap-2 rounded-card bg-light p-3.5 text-xs font-semibold ring-1 ring-line">
-        <div><p className="text-muted">Base total</p><p className="tabular text-dark">{formatCurrency(totales.base)}</p></div>
-        <div><p className="text-muted">IVA total</p><p className="tabular text-dark">{formatCurrency(totales.iva)}</p></div>
-        <div className="text-right"><p className="text-muted">Total</p><p className="tabular text-dark">{formatCurrency(totales.total)}</p></div>
+        <div><p className="text-muted">Base total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.base)}</p></div>
+        <div><p className="text-muted">IVA total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.iva)}</p></div>
+        <div className="text-right"><p className="text-muted">Total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.total)}</p></div>
       </div>
     </div>
   );
@@ -97,22 +105,23 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
 function TablaEscritorio({ compras, totales, onCorregir }: {
   compras: CompraReporte[]; totales: { base: number; iva: number; total: number }; onCorregir?: (c: CompraReporte) => void;
 }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { hayMas, revisar } = useDesbordeDerecho(scrollRef, compras.length);
   return (
     <div className="hidden md:block print:block">
-      <p className="mb-1.5 hidden justify-end text-xs font-medium text-muted md:flex lg:hidden print:hidden">
-        Deslizá de lado para ver Base, IVA y Total →
-      </p>
-      <div className="relative rounded-card bg-surface ring-1 ring-line">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-xs lg:min-w-0 xl:text-sm">
-            <thead className="border-b border-line text-left">
+      {hayMas && <p className="mb-1.5 flex justify-end text-xs font-medium text-muted print:hidden">Deslizá de lado para ver Base, IVA y Total →</p>}
+      <div className={cn('relative rounded-card bg-surface ring-1 ring-line print:bg-white print:text-black print:ring-black/20',
+        hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-12 after:rounded-r-card after:bg-gradient-to-l after:from-track/90 after:via-surface/75 after:to-transparent print:after:hidden')}>
+        <div ref={scrollRef} onScroll={revisar} className="overflow-x-auto print:overflow-visible">
+          <table className="w-full min-w-[44rem] text-xs lg:min-w-0 xl:text-sm print:min-w-0">
+            <thead className="border-b border-line text-left print:border-black/25">
               <tr>{COLUMNAS.map((c) => <th key={c} scope="col" className={`${TH} ${DERECHA.includes(c) ? 'text-right' : ''}`}>{c}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line print:divide-black/15">
               {compras.map((c, i) => <FilaCompra key={`${c.fecha}-${c.numero ?? ''}-${i}`} c={c} onCorregir={onCorregir} />)}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-line bg-light font-semibold">
+              <tr className="border-t-2 border-line bg-light font-semibold print:border-black/30 print:bg-white">
                 <th scope="row" colSpan={5} className={`${CEL} text-left`}>Totales</th>
                 <td className={NUM}>{formatCurrency(totales.base)}</td>
                 <td className={NUM}>{formatCurrency(totales.iva)}</td>
@@ -121,7 +130,6 @@ function TablaEscritorio({ compras, totales, onCorregir }: {
             </tfoot>
           </table>
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-12 rounded-r-card bg-gradient-to-l from-track/90 via-surface/75 to-transparent lg:hidden print:hidden" />
       </div>
     </div>
   );
@@ -136,9 +144,7 @@ export function LibroCompras({ compras, puedeCorregir, onCorregir }: LibroProps)
     <section aria-labelledby="libro" className="flex flex-col gap-2">
       <h2 id="libro" className="text-lg font-semibold">Libro de compras</h2>
       {compras.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line">
-          Este mes no hay compras registradas.
-        </p>
+        <VacioErp compacto mensaje="Este mes no hay compras registradas." />
       ) : (
         <>
           <TarjetasMovil compras={compras} totales={t} onCorregir={corregir} />

@@ -30,7 +30,7 @@ interface TarjetaMiembroProps {
   onCambiarPin: () => void;
 }
 
-const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-soft md:min-h-9';
+const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-soft lg:min-h-9';
 
 // Permisos extra y PIN: no a uno mismo ni a un Dueño (ya puede todo).
 function Acciones({ miembro, onPermisos, onCambiarPin }: Pick<TarjetaMiembroProps, 'miembro' | 'onPermisos' | 'onCambiarPin'>) {
@@ -48,7 +48,7 @@ function Acciones({ miembro, onPermisos, onCambiarPin }: Pick<TarjetaMiembroProp
   );
 }
 
-const CHIP = 'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium ring-1 md:min-h-9';
+const CHIP = 'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium ring-1 lg:min-h-9';
 
 function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre: string; propio: boolean; onCambiar: (activo: boolean) => void }) {
   const [seguro, setSeguro] = useState(false);
@@ -57,10 +57,10 @@ function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre
   const fijo = propio && rol.codigo === 'dueno';
   if (seguro) {
     return (
-      <span className={cn(CHIP, 'bg-gold-soft text-gold-ink ring-gold-dark/25')}>
+      <span className={cn(CHIP, 'flex-wrap py-1 bg-gold-soft text-gold-ink ring-gold-dark/25')}>
         ¿Quitar {nombre}?
-        <button type="button" onClick={() => { setSeguro(false); onCambiar(false); }} className="min-h-11 rounded-full bg-gold px-3 font-semibold text-carbon md:min-h-9">Sí</button>
-        <button type="button" autoFocus onClick={() => setSeguro(false)} className="min-h-11 px-2 text-gold-ink md:min-h-9">No</button>
+        <button type="button" onClick={() => { setSeguro(false); onCambiar(false); }} className="min-h-11 rounded-full bg-gold px-3 font-semibold text-carbon lg:min-h-9">Sí</button>
+        <button type="button" autoFocus onClick={() => setSeguro(false)} className="min-h-11 px-2 text-gold-ink lg:min-h-9">No</button>
       </span>
     );
   }
@@ -69,7 +69,7 @@ function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre
       {nombre}{!activo && ' · sin acceso'}
       {!fijo && (
         <button type="button" onClick={() => (activo ? setSeguro(true) : onCambiar(true))}
-          className="min-h-11 rounded-full px-2 text-xs font-semibold underline-offset-2 hover:underline md:min-h-9">
+          className="min-h-11 rounded-full px-2 text-xs font-semibold underline-offset-2 hover:underline lg:min-h-9">
           {activo ? 'Quitar' : 'Reactivar'}
         </button>
       )}
@@ -81,7 +81,7 @@ export function TarjetaMiembro({ miembro, nombreRol, onCambiar, onPermisos, onCa
   const contacto = miembro.personal && miembro.telefono ? `Tel. ${telefonoLegible(miembro.telefono)} · con PIN` : miembro.correo;
   const activo = estaActivo(miembro.roles);
   return (
-    <li className={cn('flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line', !activo && 'opacity-70')}>
+    <li className={cn('flex flex-col gap-3 rounded-card p-4 ring-1 ring-line', activo ? 'bg-surface' : 'bg-light text-muted')}>
       <div className="flex items-start gap-3">
         <span className="grid size-11 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={20} /></span>
         <div className="min-w-0 flex-1">

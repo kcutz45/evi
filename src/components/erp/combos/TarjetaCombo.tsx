@@ -28,7 +28,8 @@ interface TarjetaComboProps {
   onSumarRegalos: (n: number) => void;
 }
 
-const BOTON = 'inline-flex h-10 items-center gap-1.5 rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:bg-light disabled:opacity-60';
+const BOTON_BASE = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold ring-1 disabled:opacity-60 lg:h-10 lg:min-h-0';
+const BOTON = cn(BOTON_BASE, 'bg-surface ring-line hover:bg-light');
 
 function Quedan({ c }: { c: Combo }) {
   const quedan = combosQueQuedan(c);
@@ -45,7 +46,7 @@ function SumarRegalos({ enviando, onSumar }: { enviando: boolean; onSumar: (n: n
     <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (Number.isInteger(valor) && valor !== 0) { onSumar(valor); setN(''); } }}>
       <label className="sr-only" htmlFor={id}>Regalos que llegaron</label>
       <input id={id} inputMode="numeric" value={n} onChange={(e) => setN(e.target.value)} placeholder="+18"
-        className="h-10 w-20 rounded-tile bg-light px-2 text-center font-semibold outline-none ring-1 ring-line focus:ring-2 focus:ring-primary" />
+        className="min-h-11 w-20 rounded-tile bg-light px-2 text-center font-semibold outline-none ring-1 ring-line focus:ring-2 focus:ring-primary lg:h-10 lg:min-h-0" />
       <button type="submit" className={BOTON} disabled={enviando}><Plus size={16} aria-hidden /> Regalos</button>
     </form>
   );
@@ -56,7 +57,7 @@ function Terminar({ enviando, onTerminar }: { enviando: boolean; onTerminar: () 
   const [seguro, setSeguro] = useState(false);
   return (
     // Ancho fijo: el segundo toque cae en el mismo lugar aunque cambie el texto.
-    <button type="button" className={cn(BOTON, 'ml-auto w-40 justify-center', seguro ? 'bg-gold-soft text-gold-ink' : 'text-muted')} disabled={enviando}
+    <button type="button" className={cn(BOTON_BASE, 'ml-auto w-40 justify-center', seguro ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80' : 'bg-surface text-muted ring-line hover:bg-light')} disabled={enviando}
       onClick={() => (seguro ? onTerminar() : setSeguro(true))} onBlur={() => setSeguro(false)}
       aria-label={seguro ? 'Confirmar: terminar el combo, no se puede deshacer' : 'Terminar el combo'}>
       <Square size={16} aria-hidden /> {seguro ? 'Sí, terminar' : 'Terminar'}
@@ -74,7 +75,7 @@ export function TarjetaCombo({ combo: c, enviando, onEditar, onEstado, onSumarRe
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', activo ? 'bg-mint-soft text-mint-dark' : 'bg-light text-muted')}>
           {activo ? 'Activo' : c.estado === 'pausada' ? 'Pausado' : 'Borrador'}
         </span>
-        <span className="ml-auto text-sm font-semibold text-primary">{queEs(c)}</span>
+        <span className="tabular whitespace-nowrap ml-auto text-sm font-semibold text-primary">{queEs(c)}</span>
       </div>
       <p className="text-sm font-normal text-muted">Se paga: {nombres('paga')}</p>
       {c.modo === 'regalo' && <p className="flex items-center gap-1.5 text-sm font-normal text-muted"><Gift size={14} aria-hidden /> De regalo: {nombres('regalo')}</p>}
@@ -82,7 +83,7 @@ export function TarjetaCombo({ combo: c, enviando, onEditar, onEstado, onSumarRe
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2">
         {activo
           ? <button type="button" className={BOTON} disabled={enviando} onClick={() => onEstado('pausada')}><Pause size={16} aria-hidden /> Pausar</button>
-          : <button type="button" className={cn(BOTON, 'bg-primary text-white ring-primary hover:bg-primary-dark')} disabled={enviando} onClick={() => onEstado('activa')}><Play size={16} aria-hidden /> Activar</button>}
+          : <button type="button" className={cn(BOTON_BASE, 'bg-primary text-white ring-primary hover:bg-primary-dark')} disabled={enviando} onClick={() => onEstado('activa')}><Play size={16} aria-hidden /> Activar</button>}
         {!activo && <button type="button" className={BOTON} disabled={enviando} onClick={onEditar}><Pencil size={16} aria-hidden /> Cambiar</button>}
         {c.modo === 'regalo' && <SumarRegalos enviando={enviando} onSumar={onSumarRegalos} />}
         <Terminar enviando={enviando} onTerminar={() => onEstado('terminada')} />

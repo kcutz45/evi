@@ -29,7 +29,7 @@ export function Etiqueta({ item, formato, conPrecio }: { item: ItemEtiqueta; for
         <p className="line-clamp-2 text-[7pt] font-medium">
           {item.producto} <span className="font-normal">· {item.presentacion}</span>
         </p>
-        {conPrecio && item.precio !== null && <p className="flex-none text-[10pt] font-semibold">{formatCurrency(item.precio)}</p>}
+        {conPrecio && item.precio !== null && <p className="tabular whitespace-nowrap flex-none text-[10pt] font-semibold">{formatCurrency(item.precio)}</p>}
       </div>
       <CodigoBarras codigo={item.codigo} className="mt-auto h-[10mm]" />
       <p className="text-center font-mono text-[7pt] leading-none tracking-wider">{item.codigo}</p>

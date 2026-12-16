@@ -27,17 +27,17 @@ const FECHA = new Intl.DateTimeFormat('es-GT', {
 });
 
 function Cantidad({ fila }: { fila: Fila }) {
-  if (fila.traslado) return <p className="text-lg font-semibold text-muted">{fila.cantidad} movidas</p>;
-  if (fila.entrada > 0) return <p className="text-lg font-semibold text-mint-dark">+{fila.entrada}</p>;
-  if (fila.salida > 0) return <p className="text-lg font-semibold text-gold-dark">−{fila.salida}</p>;
-  return <p className="text-lg font-semibold text-muted">{fila.cantidad}</p>;
+  if (fila.traslado) return <p className="tabular whitespace-nowrap text-lg font-semibold text-muted">{fila.cantidad} movidas</p>;
+  if (fila.entrada > 0) return <p className="tabular whitespace-nowrap text-lg font-semibold text-mint-dark">+{fila.entrada}</p>;
+  if (fila.salida > 0) return <p className="tabular whitespace-nowrap text-lg font-semibold text-gold-dark">−{fila.salida}</p>;
+  return <p className="tabular whitespace-nowrap text-lg font-semibold text-muted">{fila.cantidad}</p>;
 }
 
 // Celda con título pequeño: en PC hace de encabezado de columna.
 function Celda({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted lg:hidden">{titulo}</p>
       {children}
     </div>
   );
@@ -46,7 +46,7 @@ function Celda({ titulo, children, className }: { titulo: string; children: Reac
 // Encabezado de las columnas (solo en PC; en el celular cada celda trae el suyo).
 export function EncabezadoKardex() {
   return (
-    <div className={cn(COLUMNAS, 'hidden px-4 text-[11px] font-medium uppercase tracking-wide text-muted lg:grid')}>
+    <div className={cn(COLUMNAS, 'hidden px-4 text-xs font-medium uppercase tracking-wide text-muted lg:grid')}>
       <span>Documento</span><span>De → a</span><span>Motivo</span><span className="text-right">Cantidad</span>
       <span className="text-right">Quedan</span><span className="text-right">Costo c/u</span>
     </div>
@@ -71,10 +71,10 @@ export function FilaKardex({ fila, base }: { fila: Fila; base: string }) {
       </Celda>
       <Celda titulo="Cantidad" className="lg:text-right"><Cantidad fila={fila} /></Celda>
       <Celda titulo="Quedan" className="lg:text-right">
-        <p className={cn('font-semibold', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-medium text-muted">{base}</span></p>
+        <p className={cn('tabular whitespace-nowrap font-semibold', fila.saldo > 0 ? 'text-dark' : 'text-muted')}>{fila.saldo} <span className="text-xs font-medium text-muted">{base}</span></p>
       </Celda>
       <Celda titulo="Costo c/u" className="lg:text-right">
-        <p className="text-sm font-medium">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
+        <p className="tabular whitespace-nowrap text-sm font-medium">{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</p>
       </Celda>
     </li>
   );

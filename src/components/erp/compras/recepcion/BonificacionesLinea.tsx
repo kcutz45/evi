@@ -48,8 +48,8 @@ function ConfirmarQuitar({ texto, onSi, onNo }: { texto: string; onSi: () => voi
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">
       <span className="mr-auto min-w-[12rem]">{texto}</span>
-      <button type="button" onClick={onNo} autoFocus className="h-9 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-line hover:ring-dark">No, dejarla</button>
-      <button type="button" onClick={onSi} className="h-9 rounded-tile bg-dark px-3 font-semibold text-surface hover:opacity-90">Sí, quitar</button>
+      <button type="button" onClick={onNo} autoFocus className="min-h-11 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-line hover:ring-dark lg:h-9 lg:min-h-0">No, dejarla</button>
+      <button type="button" onClick={onSi} className="min-h-11 rounded-tile bg-dark px-3 font-semibold text-surface hover:opacity-90 lg:h-9 lg:min-h-0">Sí, quitar</button>
     </div>
   );
 }
@@ -68,7 +68,7 @@ function FilaBonificacion({ b, producto, onCambiar, onQuitar }: { b: Bonificacio
         </select>
         <input inputMode="decimal" value={b.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="Cuántas" aria-label={pedir ? 'Cuántas te da de bonificación' : 'Cuántas vinieron de bonificación'} className={CAMPO} />
         <button type="button" onClick={() => setSeguro(true)} aria-label={`Quitar bonificación de ${producto.nombre}`} aria-expanded={seguro}
-          className="grid h-9 w-9 place-items-center rounded-tile text-muted hover:bg-surface hover:text-dark"><X size={16} aria-hidden /></button>
+          className="grid size-11 place-items-center rounded-tile text-muted hover:bg-surface hover:text-dark lg:size-9"><X size={16} aria-hidden /></button>
       </div>
       <div className="xl:max-w-xs"><SelectorSabor producto={producto} valor={b.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>
       {seguro && <ConfirmarQuitar texto={avisoQuitar(b, pedir)} onSi={onQuitar} onNo={() => setSeguro(false)} />}
@@ -107,7 +107,7 @@ export function BonificacionesLinea(props: BonificacionesLineaProps) {
   }
   return (
     <div className="flex basis-full flex-col gap-2 rounded-tile bg-light p-3 ring-1 ring-line">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-mint-dark">{pedir ? 'Te da de bonificación' : 'Vino de bonificación'} · sin costo</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-mint-dark">{pedir ? 'Te da de bonificación' : 'Vino de bonificación'} · sin costo</p>
       {hay && (
         <ul className="flex flex-col gap-2">
           {props.linea.bonificaciones.map((b) => {
@@ -117,7 +117,7 @@ export function BonificacionesLinea(props: BonificacionesLineaProps) {
         </ul>
       )}
       {buscando ? <Agregar producto={props.producto} productos={props.productos} onAgregar={props.onAgregar} onListo={() => setBuscando(false)} varianteId={props.linea.varianteId} /> : (
-        <button type="button" onClick={() => setBuscando(true)} className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-mint-dark hover:underline">
+        <button type="button" onClick={() => setBuscando(true)} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-xs font-medium text-mint-dark hover:underline lg:min-h-0">
           <Plus size={14} aria-hidden /> Otra bonificación
         </button>
       )}

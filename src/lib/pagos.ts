@@ -2,8 +2,8 @@
  * pagos.ts (lib)
  * ---------------------------------------------------------------
  * PROPÓSITO: Reglas del pago a un proveedor: de qué cuenta sale, con qué
- *            método (según la cuenta), qué falta y el payload de
- *            register_payment.
+ *            método (según la cuenta), qué falta y el pedido para
+ *            pay_supplier (39_cuentas_por_pagar.sql).
  *
  * POR QUÉ EXISTE: De contado se paga al registrar la compra; al crédito,
  *            después desde Facturas, completo o en abonos. Del Cajón solo
@@ -17,7 +17,7 @@
  */
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { CuentaDinero, DatosPago, MetodoPago } from '@/types/facturas';
-import type { Json } from '@/types/supabaseErp';
+import type { NuevoPagoProveedor } from '@/types/porPagar';
 
 export const TEXTO_METODO: Record<MetodoPago, string> = {
   efectivo: 'Efectivo', transferencia: 'Transferencia', deposito: 'Depósito', cheque: 'Cheque',
@@ -42,13 +42,15 @@ export function faltaEnPago(p: DatosPago, monto: number | null, saldo: number): 
   if (!p.cuentaId) return 'Elegí de dónde sale el dinero.';
   if (!monto) return 'Escribí cuánto pagás (solo números).';
   if (monto > saldo) return `No podés pagar más de lo que se debe (${formatCurrency(saldo)}).`;
+  if (p.metodo !== 'efectivo' && !p.referencia.trim()) return 'Escribí el número de la boleta o del cheque.';
   return null;
 }
 
-// p_payload como lo espera register_payment (11_rpc_compras_inventario.sql).
-export function aPayloadPago(proveedorId: string, facturaId: string, monto: number, p: DatosPago): Json {
+// Pago de una sola factura (de contado o desde Facturas). pay_supplier liga el
+// efectivo al turno abierto de la caja y pide permiso si pasa el límite.
+export function aPagoFactura(proveedorId: string, facturaId: string, monto: number, p: DatosPago): NuevoPagoProveedor {
   return {
-    direction: 'saliente', supplier_id: proveedorId, money_account_id: p.cuentaId, method: p.metodo,
-    reference: p.referencia.trim() || null, amount: monto, allocations: [{ document_id: facturaId, amount: monto }],
+    proveedorId, monto, metodo: p.metodo, cuentaId: p.cuentaId, referencia: p.referencia.trim() || null,
+    reparto: [{ documentoId: facturaId, monto }],
   };
 }

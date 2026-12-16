@@ -39,7 +39,7 @@ export function FilaInicial({ linea, producto, falta, avisos, onCambiar, onQuita
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold">{producto.nombre}</p>
         <button type="button" onClick={onQuitar} aria-label={`Quitar ${producto.nombre}`}
-          className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark"><X size={18} aria-hidden /></button>
+          className="grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark lg:size-9"><X size={18} aria-hidden /></button>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Campo etiqueta="Presentación">
@@ -56,8 +56,8 @@ export function FilaInicial({ linea, producto, falta, avisos, onCambiar, onQuita
           {costoPorBase(linea, producto) && <span className="text-xs font-medium text-muted">{costoPorBase(linea, producto)}</span>}
         </Campo>
         <div className="flex flex-col justify-end gap-1 text-right">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-muted">Subtotal</span>
-          <span className="flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalLinea(linea))}</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-muted">Subtotal</span>
+          <span className="tabular whitespace-nowrap flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalLinea(linea))}</span>
         </div>
         {producto.vence && (
           <>

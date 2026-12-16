@@ -46,10 +46,13 @@ export function useVentana<T extends HTMLElement>(onEscape?: () => void) {
   const ref = useRef<T>(null);
   const escapar = useRef(onEscape);
   escapar.current = onEscape;
+  // El botón que abrió la ventana se guarda al primer render: si se lee en el efecto, un
+  // autoFocus de adentro ya movió el foco y al cerrar no había a dónde volver.
+  const abridor = useRef(typeof document === 'undefined' ? null : document.activeElement);
 
   useEffect(() => {
     const panel = ref.current;
-    const previo = document.activeElement as HTMLElement | null;
+    const previo = abridor.current instanceof HTMLElement ? abridor.current : null;
     if (panel && !panel.contains(previo)) panel.focus({ preventScroll: true });
 
     const alTeclear = (e: KeyboardEvent) => {

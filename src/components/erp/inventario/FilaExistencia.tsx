@@ -48,7 +48,7 @@ export function AvisosExistencia({ e }: { e: Existencia }) {
 function Celda({ titulo, children, className }: { titulo: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
       <div className="text-sm font-medium">{children}</div>
     </div>
   );
@@ -82,7 +82,7 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
         <Celda titulo={`Precio / ${base}`} className="tabular">{precio !== null ? formatCurrency(precio) : <span className="text-muted">Sin precio</span>}</Celda>
         <div className="flex items-center justify-end gap-2 text-right">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Vale</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
             <p className="tabular text-lg font-semibold tracking-tight text-dark">{formatCurrency(e.valor)}</p>
           </div>
           <ChevronRight size={17} className="flex-none text-muted-soft" aria-hidden />

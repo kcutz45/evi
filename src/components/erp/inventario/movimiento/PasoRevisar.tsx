@@ -33,10 +33,10 @@ function Dato({ titulo, valor, paso, forma }: { titulo: string; valor: string; p
   return (
     <div className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0">
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
         <p className="font-semibold">{valor}</p>
       </div>
-      <button type="button" onClick={() => forma.irA(forma.pasos.indexOf(paso))} className="text-sm font-semibold text-primary hover:underline">Cambiar</button>
+      <button type="button" onClick={() => forma.irA(forma.pasos.indexOf(paso))} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-primary hover:underline lg:min-h-0 lg:px-0">Cambiar</button>
     </div>
   );
 }
@@ -63,7 +63,7 @@ function Fila({ f, origen, destino }: { f: FilaResumen; origen: string; destino:
         </div>
         <p className="text-xs font-normal text-muted">En {enPlural(2, nombreBase(f.producto).toLowerCase())}</p>
       </div>
-      <p className="flex-none font-semibold">{formatCurrency(f.valor)}</p>
+      <p className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(f.valor)}</p>
     </li>
   );
 }
@@ -87,7 +87,7 @@ export function PasoRevisar({ forma, datos }: PasoRevisarProps) {
       <ul className="divide-y divide-line">{filas.map((f) => <Fila key={f.clave} f={f} origen={nombre(forma.origen)} destino={nombre(forma.destino)} />)}</ul>
       <div className="flex items-center justify-between rounded-card bg-light px-4 py-3">
         <p className="text-sm font-medium text-muted">{traslado ? 'Vale lo que se mueve' : forma.tipo === 'merma' ? 'Pérdida' : 'Valor del ajuste'}</p>
-        <p className="text-2xl font-semibold tracking-tight">{formatCurrency(forma.valor)}</p>
+        <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight">{formatCurrency(forma.valor)}</p>
       </div>
       {sinCosto && <p className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">Hay productos sin costo: valen Q0.00 hasta su primera compra.</p>}
       {traslado && (

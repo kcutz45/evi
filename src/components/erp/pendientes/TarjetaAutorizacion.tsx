@@ -24,7 +24,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import type { Autorizacion } from '@/types/clientes';
 
 const TIPOS: Record<string, string> = {
-  credito: 'Fiar más del límite', descuento: 'Descuento', bajo_costo: 'Vender bajo el costo', anulacion: 'Anular',
+  credito: 'Crédito arriba del límite', descuento: 'Descuento', bajo_costo: 'Vender bajo el costo', anulacion: 'Anular',
   devolucion: 'Devolución', precio: 'Cambio de precio', merma: 'Merma', diferencia_caja: 'Diferencia de caja',
   liquidacion: 'Liquidación', pago_proveedor: 'Pago a proveedor', promocion: 'Promoción', intercompania: 'Entre empresas',
 };
@@ -36,10 +36,19 @@ function Detalle({ a }: { a: Autorizacion }) {
   const partes = [
     a.cliente ? `Cliente: ${a.cliente}` : null,
     a.total !== null ? `Venta de ${formatCurrency(a.total)}` : null,
-    a.monto !== null ? `${a.tipo === 'credito' ? 'Se fía' : 'Monto'}: ${formatCurrency(a.monto)}` : null,
+    a.monto !== null ? `${a.tipo === 'credito' ? 'A crédito' : 'Monto'}: ${formatCurrency(a.monto)}` : null,
     a.porcentaje !== null ? `${a.porcentaje} %` : null,
-  ].filter(Boolean);
-  return <p className="text-sm text-dark">{partes.join(' · ')}</p>;
+  ].filter((x): x is string => Boolean(x));
+  return (
+    <p className="grid grid-cols-1 gap-0.5 text-sm text-dark sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-1.5">
+      {partes.map((p, i) => (
+        <span key={`${i}-${p}`} className="max-w-full truncate">
+          {i > 0 && <span className="mr-1.5 hidden text-muted sm:inline" aria-hidden>·</span>}
+          {p}
+        </span>
+      ))}
+    </p>
+  );
 }
 
 interface DecisionProps {

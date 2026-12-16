@@ -13,13 +13,15 @@
  */
 'use client';
 
-import { FolderTree, Gift, PackagePlus, RotateCw, Tags } from 'lucide-react';
+import { FolderTree, Gift, PackagePlus, Tags } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
+import { cn } from '@/lib/cn';
 import { RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -27,6 +29,7 @@ import { EsqueletoLista } from '../EsqueletoLista';
 import { BotonAgrupar, GruposCategoria } from '../GruposCategoria';
 import { enCascada } from '../movimiento';
 import { SelectorVista } from '../SelectorVista';
+import { VacioErp } from '../VacioErp';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { EncabezadoProductos, FilaProducto } from './FilaProducto';
 import { FiltrosProductos } from './FiltrosProductos';
@@ -53,14 +56,14 @@ interface ListaProductosProps {
 
 function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEditar: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
-      <PackagePlus size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <h2 className="text-lg font-semibold">{hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
-      <p className="max-w-sm text-sm font-normal text-muted">
-        {hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
-      </p>
-      {!hayProductos && puedeEditar && <Link href={RUTA_PRODUCTO_NUEVO} className="font-semibold text-primary">Crear producto</Link>}
-    </div>
+    <VacioErp
+      Icon={PackagePlus}
+      titulo={hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
+      mensaje={hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
+      accion={!hayProductos && puedeEditar ? (
+        <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary">Crear producto</Link>
+      ) : undefined}
+    />
   );
 }
 
@@ -68,7 +71,7 @@ function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () =>
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center">
       <p className="font-semibold text-gold-ink">{mensaje}</p>
-      <Button variant="ghost" icon={<RotateCw size={16} aria-hidden />} onClick={onReintentar}>Reintentar</Button>
+      <Button variant="soft" onClick={onReintentar}>Reintentar</Button>
     </div>
   );
 }
@@ -91,22 +94,23 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
   return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
 }
 
-function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
+function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { hayMas, revisar } = useDesbordeDerecho(ref, editando);
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <FolderTree size={18} aria-hidden /> Categorías
-      </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <Tags size={18} aria-hidden /> Etiquetas
-      </Link>
-      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark md:h-10 md:min-h-0">
-        <Gift size={18} aria-hidden /> Combos
-      </Link>
-      <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft md:h-10 md:min-h-0">
-        <PackagePlus size={18} aria-hidden /> Nuevo producto
-      </Link>
+    <div className={cn('relative -mx-1', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-1 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light')}>
+      <div ref={ref} onScroll={revisar} className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto px-1 py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
+        <BotonEditar editando={editando} onCambiar={onEditar} />
+        <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <FolderTree size={17} aria-hidden /> Categorías
+        </Link>
+        <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <Tags size={17} aria-hidden /> Etiquetas
+        </Link>
+        <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <Gift size={17} aria-hidden /> Combos
+        </Link>
+      </div>
     </div>
   );
 }
@@ -114,22 +118,29 @@ function Acciones({ editando, onEditar }: { editando: boolean; onEditar: (e: boo
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-muted">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
+    <div className={cn('flex flex-col gap-3 md:gap-4 lg:gap-5', props.vista === 'lista' && 'mx-auto w-full max-w-6xl')}>
+      <header className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-medium text-muted md:text-sm">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Productos</h1>
+          </div>
+          {props.puedeEditar && (
+            <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-auto lg:h-10 lg:min-h-0">
+              <PackagePlus size={18} aria-hidden /> Nuevo producto
+            </Link>
+          )}
         </div>
-        {props.puedeEditar && <Acciones editando={editando} onEditar={setEditando} />}
+        {props.puedeEditar && <AccionesSecundarias editando={editando} onEditar={setEditando} />}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:gap-2">
-        <div className="min-w-0 flex-1"><FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro} /></div>
-        <div className="flex flex-none items-center justify-end gap-2">
-          {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
-          <SelectorVista vista={props.vista} onCambiar={props.onVista} />
-        </div>
-      </div>
+      <FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro}
+        acciones={(
+          <>
+            {props.categorias.length > 0 && <BotonAgrupar activo={props.agrupar} onCambiar={props.onAgrupar} />}
+            <SelectorVista vista={props.vista} onCambiar={props.onVista} />
+          </>
+        )} />
       <Cuerpo {...props} editando={editando} />
     </div>
   );

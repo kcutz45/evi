@@ -56,7 +56,7 @@ interface FilaRecepcionProps {
 function Celda({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-[11px] font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
       {children}
     </label>
   );
@@ -105,20 +105,20 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
   const { linea, producto, falta, avisos, onCambiar } = props;
   if (!props.abierta) return <TicketRecepcion linea={linea} producto={producto} falta={falta} onAbrir={props.onAbrir} />;
   const quitar = <button type="button" onClick={props.onQuitar} aria-label={`Quitar ${producto.nombre}`}
-    className="grid h-9 w-9 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark"><X size={18} aria-hidden /></button>;
+    className="grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-light hover:text-dark lg:size-9"><X size={18} aria-hidden /></button>;
   const porBase = costoPorBase(linea, producto);
   const partes = partesLinea(linea, producto, new Map(props.productos.map((p) => [p.id, p])));
   return (
     <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
       <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
         <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:h-11">
-          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary">
+          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-h-11 min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary lg:min-h-0">
             <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
           </button>
           <span className="xl:hidden">{quitar}</span>
         </div>
         <Campos linea={linea} producto={producto} onCambiar={onCambiar} />
-        <p className="flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalRecepcion(linea))}</p>
+        <p className="tabular whitespace-nowrap flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalRecepcion(linea))}</p>
         <span className="hidden h-11 items-center xl:flex">{quitar}</span>
       </div>
       <div className="xl:max-w-xs"><SelectorSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>

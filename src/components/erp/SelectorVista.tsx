@@ -28,7 +28,7 @@ export function SelectorVista({ vista, onCambiar }: { vista: Vista; onCambiar: (
       {OPCIONES.map(({ valor, texto, Icon }) => (
         <button key={valor} type="button" role="radio" aria-checked={vista === valor} onClick={() => onCambiar(valor)}
           title={texto}
-          className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-3 text-xs transition-colors md:min-h-8',
+          className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-[8px] px-3 text-xs transition-colors lg:min-h-8',
             vista === valor ? 'bg-surface font-medium text-dark shadow-card ring-1 ring-line' : 'font-normal text-muted hover:text-dark')}>
           <Icon size={15} strokeWidth={1.75} aria-hidden /> <span className="hidden sm:inline">{texto}</span>
         </button>

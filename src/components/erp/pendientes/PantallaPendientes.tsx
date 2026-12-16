@@ -20,6 +20,7 @@ import { RUTA_INICIO } from '@/lib/routes';
 import type { Autorizacion, ListaAutorizaciones } from '@/types/clientes';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { TarjetaAutorizacion } from './TarjetaAutorizacion';
 
 interface PantallaPendientesProps {
@@ -57,7 +58,7 @@ function Contenido({ p }: { p: PantallaPendientesProps }) {
     );
   }
   if (lista.length === 0) {
-    return <p className="rounded-card bg-surface px-6 py-10 text-center text-muted ring-1 ring-line">No hay nada pendiente. Todo al día.</p>;
+    return <VacioErp Icon={ClipboardCheck} mensaje="No hay nada pendiente. Todo al día." />;
   }
   return (
     <>
@@ -70,7 +71,7 @@ function Contenido({ p }: { p: PantallaPendientesProps }) {
 export function PantallaPendientes(p: PantallaPendientesProps) {
   const esperando = p.datos.lista.filter((a) => a.estado === 'pendiente').length;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={ClipboardCheck} titulo="Pendientes"
         frase={p.datos.puedeDecidir ? 'Lo que el equipo te pide autorizar.' : 'Lo que pediste autorizar y qué te respondieron.'}
         detalle={p.isLoading || p.error ? undefined : `${esperando} esperando`} numeros={[]}

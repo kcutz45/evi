@@ -16,6 +16,7 @@
 
 import { Printer, Tags, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { MAX_ETIQUETAS } from '@/lib/constants';
@@ -53,9 +54,9 @@ function Fila({ item, onCantidad, onQuitar }: { item: ItemEtiqueta } & Pick<Cola
       <input type="text" inputMode="numeric" value={texto} aria-label={`Cantidad de ${item.producto}`}
         onFocus={(e) => e.target.select()} onChange={(e) => cambiar(e.target.value)}
         onBlur={() => setTexto(String(item.cantidad))}
-        className="tabular h-10 w-20 rounded-tile bg-surface px-2 text-center text-sm font-semibold ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte" />
+        className="tabular min-h-11 w-20 rounded-tile bg-surface px-2 text-center text-sm font-semibold ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte lg:h-10 lg:min-h-0" />
       <button type="button" onClick={() => onQuitar(item.barcodeId)} aria-label={`Quitar ${item.producto}`}
-        className="grid h-10 w-10 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark"><X size={18} aria-hidden /></button>
+        className="grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark lg:size-10"><X size={18} aria-hidden /></button>
     </li>
   );
 }
@@ -66,13 +67,13 @@ function Opciones({ formato, conPrecio, onFormato, onConPrecio }: Pick<ColaEtiqu
       <div className="flex flex-wrap gap-2" role="group" aria-label="Formato del papel">
         {(Object.keys(NOMBRE_FORMATO) as FormatoEtiqueta[]).map((f) => (
           <button key={f} type="button" aria-pressed={formato === f} onClick={() => onFormato(f)}
-            className={cn('h-10 rounded-tile px-3 text-xs font-medium ring-1',
+            className={cn('min-h-11 rounded-tile px-3 text-xs font-medium ring-1 lg:h-10 lg:min-h-0',
               formato === f ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
             {NOMBRE_FORMATO[f]}
           </button>
         ))}
       </div>
-      <label className="flex items-center gap-2 text-sm font-medium">
+      <label className="flex min-h-11 items-center gap-2 text-sm font-medium lg:min-h-0">
         <input type="checkbox" checked={conPrecio} onChange={(e) => onConPrecio(e.target.checked)} className="h-5 w-5 accent-fuerte" />
         Mostrar precio
       </label>
@@ -82,11 +83,11 @@ function Opciones({ formato, conPrecio, onFormato, onConPrecio }: Pick<ColaEtiqu
 
 function Vacia() {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-10 text-center ring-1 ring-line">
-      <Tags size={28} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <p className="font-semibold">Todavía no hay etiquetas</p>
-      <p className="max-w-xs text-sm font-normal text-muted">Agregá productos desde la lista o escaneá su código.</p>
-    </div>
+    <VacioErp
+      Icon={Tags}
+      titulo="Todavía no hay etiquetas"
+      mensaje="Agregá productos desde la lista o escaneá su código."
+    />
   );
 }
 
@@ -100,7 +101,7 @@ export function ColaEtiquetas(props: ColaEtiquetasProps) {
       </ul>
       <Opciones {...props} />
       <div className="flex flex-col items-center gap-2 rounded-tile bg-light p-4">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">Así se ve</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Así se ve</p>
         <div className="shadow-sm ring-1 ring-line"><Etiqueta item={primera} formato={props.formato} conPrecio={props.conPrecio} /></div>
       </div>
       <Button size="lg" fullWidth disabled={props.enviando || props.total > MAX_ETIQUETAS} onClick={props.onImprimir}
