@@ -10,7 +10,8 @@
  *            documentos confirmados (07_ventas.sql) reutilizando
  *            useTicketVenta.
  *
- * DEPENDE DE: Hoja, Button, hooks/useTicketVenta.ts, lib/ticketImpresion.ts,
+ * DEPENDE DE: Hoja, Button, FranjaNumeros, hooks/useTicketVenta.ts, lib/ticketImpresion.ts,
+ *             lib/cifrasDetalle.ts,
  *             lib/formatCurrency.ts
  * USADO EN:   components/erp/caja/turno/ModalesCaja.tsx
  * ---------------------------------------------------------------
@@ -21,10 +22,12 @@ import { Ban, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { useTicketVenta } from '@/hooks/useTicketVenta';
+import { cifrasDeVenta } from '@/lib/cifrasDetalle';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
 import type { VentaTurno } from '@/lib/ventaSchemas';
+import { FranjaNumeros } from '../../FranjaNumeros';
 
 interface HojaDetalleVentaProps {
   companyId: string;
@@ -123,6 +126,7 @@ export function HojaDetalleVenta(props: HojaDetalleVentaProps) {
       {!isLoading && !error && ticket && (
         <>
           <CabeceraDetalle ticket={ticket} />
+          <FranjaNumeros cifras={cifrasDeVenta(ticket)} etiqueta="Cifras de la venta" />
           <LineasDetalle ticket={ticket} />
           <PagosDetalle ticket={ticket} />
           <p className="text-xs text-muted">

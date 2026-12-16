@@ -26,13 +26,14 @@ import {
   type Errores,
 } from '@/lib/productoSchema';
 import { crearProducto } from '@/services/erp/productoService';
-import { useFormaProducto } from './useFormaProducto';
+import { useFormaProducto, type BaseProducto } from './useFormaProducto';
 import { nuevoUuid } from '@/lib/uuid';
 
 export const TOTAL_PASOS = 4;
 
-export function useNuevoProducto(companyId: string, conPrecios: boolean) {
-  const borrador = useFormaProducto();
+// base: tipo, unidad, categoría y presentación del producto anterior, al crear varios seguidos.
+export function useNuevoProducto(companyId: string, conPrecios: boolean, base?: BaseProducto) {
+  const borrador = useFormaProducto(base);
   const [paso, setPaso] = useState(0);
   const [hecho, setHecho] = useState(0);
   const [errores, setErrores] = useState<Errores>({});

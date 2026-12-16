@@ -34,6 +34,14 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 00000000000000. **15-dic: ideas 1 y 2 de Alegra SUBIDAS** (franja de números en detalle de venta y ficha de
+>    producto; «Guardar y crear otro» en Nuevo producto). Antes de subir: «Atrás / Seguir» de `BarraAccionesPaso`
+>    y dos enlaces de volver (FichaProducto, AsistenteProducto) pasan de `md:` a `lg:` → 44 px en tablet (visto: 768
+>    = 44, 1280 = 40). Ya no hay archivos «de Alegra» protegidos para Aty.
+> 0000000000000. **15-dic: novena ronda en commit `d15d031` (PR #10). Décima ronda para Aty escrita**
+>    (`ANTIGRAVITY_TAREAS.md`, puntos 57–61): impresión y estrés que nadie vio, Registro de ventas y Pedidos, pulido
+>    (Inventario a 320, vacíos parejos, placeholder de Vender), diseño de `HojaAtajos` (sin conectar: lo conecta
+>    Claude) y prueba en pantalla con una cuenta de cajero (el dueño entra; Aty no escribe el PIN).
 > 000000000000. **15-dic: novena ronda de Aty TERMINADA Y REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.**
 >    Informe en `ERP_CAMBIOS_SESION.md` §16. Aty: Vender en pantallas bajas, Productos/Caja a 320, 7 asistentes
 >    recorridos sin guardar, Tab sin focos ocultos, contraste medido, `VacioErp` con 32 vacíos (Sonnet: ningún

@@ -994,7 +994,7 @@ quedan pendientes desde la séptima ronda. **Esta ronda es sobre todo de comprob
 - Las reglas de diseño de la sexta ronda. Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función,
   sin `style`, sin hex, voseo, `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
 
-## Estado al 15-dic (revisión de Claude): la ronda quedó a medias — seguí desde acá
+## Estado al 15-dic (revisión de Claude) — **ya terminada y revisada, ver la décima ronda**
 
 - **Hecho:** punto 49 (las 73 capturas del «después» en `docs/capturas/ronda8/`, completas) y una parte del 50
   (10 capturas en `docs/capturas/ronda9/`: Caja, Productos y Panel a 320/360/414, Caja y Vender a 812 × 375).
@@ -1095,4 +1095,96 @@ Con la vista previa del navegador (Ctrl P, **sin imprimir**), en tema claro **y*
   - **tabla de contraste**: par de colores × tema con la medida;
   - **tabla de asistentes**: asistente × paso con ✅ o lo que falló;
   - «Pendientes para Claude».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Décima ronda (Aty) — lo que nadie vio todavía, pulido final y una pieza nueva
+
+Fecha: 15-dic-2026. Claude revisó la novena ronda: **quedó bien** y está en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10) (commit `d15d031`). Sonnet comprobó que la migración a
+`VacioErp` no perdió ningún texto ni condición; Haiku recorrió Vender, Productos, Caja, combos, transferencias y el
+foco de las hojas con la sesión del dueño.
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `PantallaVender.tsx`: la barra de Cobrar **vuelve a ser `sticky`** en todas las alturas. Tu `static` en
+  `max-height:580px` también pegaba en PC con ventana baja (laptop con zoom) y el botón Cobrar (F9) se iba con el
+  scroll. Con `min-h-0` y `content-start` ya no flota sobre el ticket vacío. **Nunca dejes Cobrar fuera de alcance.**
+- `BarraClienteVenta.tsx`: en pantallas bajas solo se esconde la palabra «Cliente»; la marca verde de confirmado
+  queda visible.
+- `CabeceraPantalla.tsx`: el texto de cada número lleva `line-clamp-2` (sin `truncate`, pero sin crecer sin fin).
+- `globals.css`: `--c-muted-faint` es solo para **íconos y separadores** (≥ 3:1). Para texto, incluidos los
+  placeholders, usá `muted-soft`. `Input` y `CampoMonto` ya lo hacen.
+- `useVentana.ts` (Claude): el foco vuelve al botón que abrió la hoja. Si una hoja tuya no devuelve el foco, anotalo.
+
+## Reglas de esta ronda (las mismas de la novena, más estas)
+
+- **Si el navegador no funciona o no hay sesión, pará y avisale al dueño.** No escribas contraseñas ni PIN.
+- Si una prueba **no se puede hacer** con tus herramientas (por ejemplo, la vista previa de impresión), decilo al
+  **empezar** la ronda y saltala; no la marques como hecha.
+- **Solo diseño** (`src/components/`, `src/app/(erp)/`, archivos nuevos en `src/lib/`). No toques `supabase/`,
+  `src/services/`, `src/hooks/`, `src/app/api/`, `lib/accesoErp.ts`, `lib/cn.ts`, `tokens.ts`, `globals.css`, ni las
+  ideas de Alegra sin commit (`FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`, `caja/turno/HojaDetalleVenta.tsx`,
+  `precios/FichaProducto.tsx`, `productos/AsistenteProducto.tsx`, `BarraAccionesPaso.tsx`,
+  `app/(erp)/productos/nuevo/page.tsx`, `hooks/useFormaProducto.ts`, `hooks/useNuevoProducto.ts`).
+- **No crees datos**: nada de vender, cobrar, abonar, pagar, anular, recibir ni guardar. En asistentes, nunca el
+  botón final.
+- Reglas de diseño de siempre: 44 px hasta `lg` (nunca `md:h-*`), texto ≥ 12 px, `cn()` no resuelve conflictos
+  (ternario), sin `style`, sin hex, 200 líneas por archivo, 40 por función, cabecera, voseo, `Q1,250.00`.
+  `npm run lint` y `npx tsc --noEmit` en verde.
+
+## 57. Lo que quedó sin ver en la novena (ALTO)
+
+1. **Vista previa de impresión** (Ctrl P, **sin imprimir**; o DevTools → Rendering → «Emulate CSS media: print»),
+   en claro **y en oscuro**: etiquetas con 3 productos en la cola, ticket de 80 mm de una venta ya hecha,
+   `/reportes-erp` y el estado de cuenta de un proveedor. Que no salgan barras ni botones, que nada se corte entre
+   páginas y que el oscuro imprima igual que el claro. Capturas en `docs/capturas/ronda10/`.
+2. **Estrés con datos inyectados** desde la consola (solo en tu navegador): nombres de 60 letras,
+   `Q1,234,567.89`, `V-001234567`, 50 filas, zoom 200 % a 1280, Panel con 4–8 tarjetas y menú con 3 entradas.
+   En Caja, Productos, Vender, Clientes, Compras, Inventario y Pendientes.
+3. Pantallas que no llegó a ver nadie: **Caja → Registro de ventas** y **/compras/pedidos** (lista y semana), a
+   320, 375, 768 y 1280, claro y oscuro.
+
+## 58. Pulido que encontró la revisión (MEDIO)
+
+- **/inventario a 320 px:** las etiquetas de los números se cortan («VALE EL INVENTA…», «BAJOS O AGOTA…»). Que se
+  lean completas (dos renglones está bien) sin romper las tarjetas.
+- **Vacíos parejos:** en /clientes, /compras/facturas y /compras/proveedores el «no hay…» de búsqueda es una línea
+  suelta, mientras que /productos, /inventario y /etiquetas usan ícono + título + texto. Elegí **una** jerarquía por
+  caso (vacío de búsqueda vs. todavía no hay nada) y aplicala igual en todas. **Los textos no cambian.**
+- **Vender a 320 × 568:** el placeholder «Escaneá o buscá · F2» se corta («Escaneá o busc…»). Buscá una forma de que
+  se lea (por ejemplo, ocultar « · F2» en celular, donde no hay teclas F) — **el texto en PC no cambia**.
+
+## 59. Hoja de atajos de teclado — solo el diseño (MEDIO)
+
+Pieza nueva de la idea 11 de Alegra (ver `docs/ERP_PROGRESO.md` §8.2). Hoy Vender usa F2 (buscar), F6, F7, F8, F9
+(cobrar) y en todo el ERP Ctrl K (buscador) y flechas; nadie los recuerda.
+
+- Creá `components/erp/HojaAtajos.tsx`: una `Hoja` (de `components/ui`) titulada «Atajos de teclado» que recibe
+  por props la lista agrupada (`{ grupo: string; atajos: { teclas: string[]; que: string }[] }[]`) y la pinta con
+  cada tecla como un `<kbd>` redondeado (estilo de la marca, claro y oscuro).
+- Creá en un archivo **nuevo** `src/lib/atajosErp.ts` la lista (función pura o constante). **Leé el código** para
+  saber qué hace cada tecla (`grep -rn "F6\|F7\|F8\|F9\|'F2'" src/components/erp/vender src/hooks`); no inventes
+  atajos que no existen. Textos con voseo.
+- En celular no tiene sentido (no hay teclado): el diseño debe verse bien a 768 y 1280; a 375 que al menos no se
+  rompa.
+- **No la conectes** a ninguna tecla ni botón (eso es lógica): dejala lista y anotá en «Pendientes para Claude» dónde
+  proponés abrirla («?» o Ctrl / en todo el ERP, y un botón en Vender).
+
+## 60. Prueba con un rol que no es Dueño (MEDIO, con el dueño)
+
+- **Pedile al dueño** que inicie sesión en el navegador con una cuenta de **cajero** (teléfono y PIN). Vos no
+  escribas el PIN.
+- Revisá: el menú (barra lateral, barra de abajo y «Más») muestra solo lo que el cajero puede usar; el Panel no
+  deja huecos raros con menos tarjetas; el botón «+» y el buscador Ctrl K solo ofrecen lo permitido; Caja sin
+  totales del turno a la vista (cierre a ciegas); Vender completo. A 375, 768 y 1280.
+- Si entrás a una dirección que el cajero no puede usar (por ejemplo `/miembros`, `/reportes-erp`), anotá qué ve.
+- **Nada de vender ni cobrar.** Al terminar, avisale al dueño para que vuelva a entrar como Dueño.
+
+## 61. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda10/` (antes y después de lo que cambies, vistas de impresión, rol cajero).
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«17. Décima ronda (Aty)»**: por punto qué probaste, en qué tamaños,
+  qué encontraste y qué arreglaste (archivos); tabla de estrés; tabla de impresión; tabla del rol cajero (pantalla ×
+  qué ve); «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

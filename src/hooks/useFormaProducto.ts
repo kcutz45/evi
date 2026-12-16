@@ -27,17 +27,32 @@ const FORMA_INICIAL: FormaProducto = {
   principioActivo: '', concentracion: '', forma: '', laboratorio: '', registro: '', receta: false,
 };
 
+// Lo que se repite al cargar productos seguidos («Guardar y crear otro»).
+export interface BaseProducto {
+  tipo: FormaProducto['tipo'];
+  unidad: string;
+  categoria: string;
+  // Nombre de la presentación de 1 unidad (Bolsa, Libra…).
+  presentacion: string;
+}
+
+export function baseDe(forma: FormaProducto, filas: FilaPresentacion[]): BaseProducto {
+  const una = filas.find((f) => f.factor.trim() === '1');
+  return { tipo: forma.tipo, unidad: forma.unidad, categoria: forma.categoria, presentacion: una?.nombre.trim() || 'Unidad' };
+}
+
 type CampoTexto = { [K in keyof FormaProducto]: FormaProducto[K] extends string ? K : never }[keyof FormaProducto];
 export type CampoFila = Exclude<keyof FilaPresentacion, 'clave'>;
 
-export function useFormaProducto() {
+export function useFormaProducto(base?: BaseProducto) {
   const siguiente = useRef(1);
   const nuevaFila = (nombre = '', factor = ''): FilaPresentacion => ({
     clave: `f${siguiente.current++}`, nombre, factor, codigo: '', precio: '',
   });
 
-  const [forma, setForma] = useState<FormaProducto>(FORMA_INICIAL);
-  const [filas, setFilas] = useState<FilaPresentacion[]>(() => [nuevaFila('Unidad', '1')]);
+  const [forma, setForma] = useState<FormaProducto>(() => (base
+    ? { ...FORMA_INICIAL, tipo: base.tipo, unidad: base.unidad, categoria: base.categoria } : FORMA_INICIAL));
+  const [filas, setFilas] = useState<FilaPresentacion[]>(() => [nuevaFila(base?.presentacion ?? 'Unidad', '1')]);
 
   const cambiar = (campo: CampoTexto, valor: string) => setForma((f) => ({ ...f, [campo]: valor }));
   const marcar = (campo: 'vence' | 'receta', valor: boolean) => setForma((f) => ({ ...f, [campo]: valor }));

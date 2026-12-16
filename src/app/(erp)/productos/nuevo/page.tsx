@@ -13,10 +13,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
+import { AvisoErp } from '@/components/erp/AvisoErp';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { AsistenteProducto } from '@/components/erp/productos/AsistenteProducto';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
+import { baseDe, type BaseProducto } from '@/hooks/useFormaProducto';
 import { useNuevoProducto } from '@/hooks/useNuevoProducto';
 import { useUnidades } from '@/hooks/useUnidades';
 import { EDITAN_CATALOGO } from '@/lib/constants';
@@ -24,9 +27,16 @@ import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { Empresa } from '@/types/erp';
 
 
-function Asistente({ empresa, conPrecios }: { empresa: Empresa; conPrecios: boolean }) {
+interface AsistenteProps {
+  empresa: Empresa;
+  conPrecios: boolean;
+  base?: BaseProducto;
+  onOtro: (base: BaseProducto, nombre: string) => void;
+}
+
+function Asistente({ empresa, conPrecios, base, onOtro }: AsistenteProps) {
   const router = useRouter();
-  const asistente = useNuevoProducto(empresa.id, conPrecios);
+  const asistente = useNuevoProducto(empresa.id, conPrecios, base);
   const unidades = useUnidades();
   // Si las categorías fallan, se crea igual sin categoría.
   const categorias = useCategorias(empresa.id);
@@ -34,7 +44,28 @@ function Asistente({ empresa, conPrecios }: { empresa: Empresa; conPrecios: bool
   if (unidades.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las unidades" mensaje={unidades.error} />;
   return (
     <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} conPrecios={conPrecios}
-      onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)} />
+      onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)}
+      onCreadoYOtro={() => onOtro(baseDe(asistente.forma, asistente.filas), asistente.forma.nombre.trim())} />
+  );
+}
+
+// Cada producto es una vuelta nueva del asistente (key): estado limpio y clave de intento nueva,
+// así el siguiente no se confunde con el que se acaba de guardar.
+function CargaDeProductos({ empresa, conPrecios }: { empresa: Empresa; conPrecios: boolean }) {
+  const [vuelta, setVuelta] = useState(0);
+  const [base, setBase] = useState<BaseProducto>();
+  const [aviso, setAviso] = useState<string | null>(null);
+  const cerrarAviso = useCallback(() => setAviso(null), []);
+  const otro = (b: BaseProducto, nombre: string) => {
+    setBase(b);
+    setVuelta((v) => v + 1);
+    setAviso(`«${nombre}» quedó creado. Seguí con el siguiente.`);
+  };
+  return (
+    <>
+      <Asistente key={vuelta} empresa={empresa} conPrecios={conPrecios} base={base} onOtro={otro} />
+      <AvisoErp texto={aviso} onCerrar={cerrarAviso} />
+    </>
   );
 }
 
@@ -46,5 +77,5 @@ export default function NuevoProductoPage() {
     return <EstadoErp tipo="sin-empresa" titulo="Tu rol no crea productos" mensaje="Pedile al Gerente o al Bodeguero que lo agregue." />;
   }
   // key: si cambia la empresa activa, el asistente empieza de cero.
-  return <Asistente key={activa.id} empresa={activa} conPrecios={esDueno || activa.roles.includes('gerente')} />;
+  return <CargaDeProductos key={activa.id} empresa={activa} conPrecios={esDueno || activa.roles.includes('gerente')} />;
 }
