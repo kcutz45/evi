@@ -19,6 +19,7 @@
 import { CheckCircle2, Eye } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { useHistorialTurnos } from '@/hooks/useHistorialTurnos';
 import { cn } from '@/lib/cn';
@@ -89,9 +90,8 @@ function ContenidoHistorial({ turnos, visibles, isLoading, error, onRecargar, on
   }
   if (visibles.length === 0) {
     return (
-      <p className="rounded-tile bg-light px-4 py-6 text-center text-xs text-muted ring-1 ring-line">
-        {turnos.length === 0 ? 'Aún no hay arqueos aprobados en esta empresa.' : 'Ningún arqueo coincide con este filtro.'}
-      </p>
+      <VacioErp compacto className="ring-1 ring-line"
+        mensaje={turnos.length === 0 ? 'Aún no hay arqueos aprobados en esta empresa.' : 'Ningún arqueo coincide con este filtro.'} />
     );
   }
   return (

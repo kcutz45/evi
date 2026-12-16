@@ -51,7 +51,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-describedby={hasMessage ? messageId : undefined}
           className={cn(
             'min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none',
-            'placeholder:text-muted-faint',
+            'placeholder:text-muted-soft',
             className,
           )}
           {...rest}

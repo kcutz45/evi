@@ -12,6 +12,7 @@
  * USADO EN:   components/erp/caja/ListaCuentas.tsx
  * ---------------------------------------------------------------
  */
+import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -23,9 +24,9 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
     <section aria-labelledby="movimientos" className="flex flex-col gap-2">
       <h2 id="movimientos" className="text-lg font-semibold">Últimos movimientos</h2>
       {movimientos.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line">
-          Todavía no hay movimientos. Cuando el banco cobre algo, pagués un gasto o pasés dinero de una cuenta a otra, registralo con «Movimiento».
-        </p>
+        <VacioErp
+          mensaje="Todavía no hay movimientos. Cuando el banco cobre algo, pagués un gasto o pasés dinero de una cuenta a otra, registralo con «Movimiento»."
+        />
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-card bg-surface ring-1 ring-line">
           {movimientos.map((m) => (

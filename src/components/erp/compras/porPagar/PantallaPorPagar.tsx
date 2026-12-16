@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { CabeceraPantalla, type NumeroCabecera } from '@/components/erp/CabeceraPantalla';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { EstadoErp } from '@/components/erp/EstadoErp';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { hoyGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -72,9 +73,7 @@ export function PantallaPorPagar({
         </div>
       )}
       {!isLoading && !error && deudas.length === 0 && (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">
-          No le debés nada a ningún proveedor.
-        </p>
+        <VacioErp Icon={HandCoins} mensaje="No le debés nada a ningún proveedor." />
       )}
       {!error && deudas.length > 0 && (
         <ListaPorPagar deudas={deudas} hoy={hoy} onAbrir={onAbrir} onPagar={setAPagar} />

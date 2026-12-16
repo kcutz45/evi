@@ -145,17 +145,17 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
     onResumen: abrirResumen, onCliente: () => abrirCliente(false), onCobrar: abrirCobro,
   });
   return (
-    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col gap-3 lg:min-h-0">
+    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col gap-3 lg:min-h-0 [@media(max-height:580px)]:min-h-0 [@media(max-height:480px)]:gap-2">
       <BarraClienteVenta cliente={v.cliente} confirmado={v.clienteConfirmado}
         onBuscar={() => abrirCliente(false)} onNuevo={() => abrirCliente(true)} onLimpiar={() => v.seleccionarCliente(null)} />
-      <div className="grid flex-1 grid-cols-1 content-between gap-4 lg:flex-none lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid flex-1 grid-cols-1 content-between gap-4 lg:flex-none lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem] [@media(max-height:580px)]:content-start [@media(max-height:480px)]:gap-2.5">
         <div className="flex min-w-0 flex-col gap-3">
           <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos}
             onAlternarPromos={() => setViendoPromos((x) => !x)} onCerrarPromos={() => { setViendoPromos(false); window.setTimeout(enfocar); }} />
           <TicketVenta grupos={ticket.grupos} combos={ticket.combos} onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar}
             onQuitarTodas={ticket.quitarPiezas} onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} />
         </div>
-        <div className="sticky bottom-0 z-10 pb-1 lg:bottom-auto lg:top-6 lg:pb-0">
+        <div className="sticky bottom-0 z-10 pb-1 lg:bottom-auto lg:top-6 lg:pb-0 [@media(max-height:580px)]:pb-0">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar} hayLineas={ticket.piezas > 0}
             onCobrar={abrirCobro} onAbrirResumen={abrirResumen} onVaciar={() => { v.terminarVenta(); enfocar(); }} />
         </div>

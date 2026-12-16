@@ -14,6 +14,7 @@
  */
 import { ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { sinFactura } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -34,7 +35,7 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
         </Link>
       </header>
       {pendientes.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra.</p>
+        <VacioErp mensaje="Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra." />
       ) : (
         <ul className="flex flex-col gap-2">
           {pendientes.map((r) => (

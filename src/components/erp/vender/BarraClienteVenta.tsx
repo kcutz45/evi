@@ -60,17 +60,18 @@ export function BarraClienteVenta({ cliente, confirmado, onBuscar, onNuevo, onLi
   return (
     <section aria-label="Cliente de la venta"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2.5 rounded-card bg-surface px-4 py-2.5 shadow-card ring-1 transition-colors',
+        'flex flex-wrap items-center justify-between gap-2.5 rounded-card bg-surface px-4 py-2.5 shadow-card ring-1 transition-colors [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:px-3 [@media(max-height:480px)]:py-1.5',
         tieneNombre ? 'ring-fuerte/35' : 'ring-fuerte/20',
       )}>
       <button type="button" tabIndex={-1} onClick={onBuscar} className="flex min-h-11 min-w-[12rem] flex-1 items-center gap-3 text-left lg:min-h-0">
-        <span className={cn('grid size-9 flex-none place-items-center rounded-tile ring-1',
+        <span className={cn('grid size-9 flex-none place-items-center rounded-tile ring-1 [@media(max-height:480px)]:size-8',
           tieneNombre ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-dark ring-line')}>
           <UserRound size={17} strokeWidth={1.85} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
-            <span>Cliente</span>
+            {/* En pantallas bajas se esconde solo la palabra; la marca de confirmado se queda. */}
+            <span className="[@media(max-height:480px)]:sr-only">Cliente</span>
             {confirmado && <CheckCircle2 size={12} className="text-mint-dark" aria-hidden />}
           </span>
           <span className="flex flex-wrap items-baseline gap-x-2 text-sm">

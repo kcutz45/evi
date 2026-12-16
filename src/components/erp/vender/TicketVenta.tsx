@@ -32,7 +32,7 @@ interface TicketVentaProps {
 export function TicketVenta({ grupos, combos, onQuitarCombo, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas }: TicketVentaProps) {
   if (grupos.length === 0 && combos.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2.5 rounded-card bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
+      <div className="flex flex-col items-center gap-2.5 rounded-card bg-surface px-5 py-6 text-center shadow-card ring-1 ring-line sm:px-6 sm:py-12">
         <span className="grid size-11 place-items-center rounded-tile bg-track text-muted"><ScanBarcode size={22} strokeWidth={1.75} aria-hidden /></span>
         <p className="text-base font-semibold tracking-tight text-dark">Escaneá o buscá un producto</p>
         <p className="max-w-lg text-sm font-normal text-muted">Los productos con código o presentación única se suman directo al ticket. Si tiene sabores o presentaciones, elegís cuántas lleva.</p>

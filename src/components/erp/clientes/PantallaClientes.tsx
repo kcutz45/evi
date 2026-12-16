@@ -23,6 +23,7 @@ import { RUTA_INICIO } from '@/lib/routes';
 import type { CuentaCliente, FormaCliente } from '@/types/clientes';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { HojaDatosCliente } from './HojaDatosCliente';
 import { TarjetaCliente } from './TarjetaCliente';
 
@@ -67,9 +68,10 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
   }
   if (p.clientes.length === 0) {
     return (
-      <p className="rounded-card bg-surface px-6 py-10 text-center text-muted ring-1 ring-line">
-        {p.texto.trim() ? 'No hay clientes con ese nombre o NIT.' : 'Todavía no hay clientes. Agregá al primero con solo su nombre.'}
-      </p>
+      <VacioErp
+        Icon={Users}
+        mensaje={p.texto.trim() ? 'No hay clientes con ese nombre o NIT.' : 'Todavía no hay clientes. Agregá al primero con solo su nombre.'}
+      />
     );
   }
   return (

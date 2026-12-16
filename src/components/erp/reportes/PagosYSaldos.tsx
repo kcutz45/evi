@@ -11,18 +11,17 @@
  * USADO EN:   components/erp/reportes/ReporteContador.tsx
  * ---------------------------------------------------------------
  */
+import { VacioErp } from '@/components/erp/VacioErp';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { ReporteMes } from '@/lib/reporteContador';
-
-const VACIO = 'rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line';
 
 export function PagosProveedores({ pagos }: Pick<ReporteMes, 'pagos'>) {
   return (
     <section aria-labelledby="pagos" className="flex flex-col gap-2">
       <h2 id="pagos" className="text-lg font-semibold">Pagos a proveedores</h2>
       {pagos.length === 0 ? (
-        <p className={VACIO}>Este mes no se pagó a ningún proveedor.</p>
+        <VacioErp compacto mensaje="Este mes no se pagó a ningún proveedor." />
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {pagos.map((p, i) => (
@@ -45,7 +44,7 @@ export function SaldosCierre({ saldos }: Pick<ReporteMes, 'saldos'>) {
     <section aria-labelledby="saldos" className="flex flex-col gap-2">
       <h2 id="saldos" className="text-lg font-semibold">Saldos al cierre</h2>
       {saldos.length === 0 ? (
-        <p className={VACIO}>No hay cuentas de dinero.</p>
+        <VacioErp compacto mensaje="No hay cuentas de dinero." />
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {saldos.map((s) => (

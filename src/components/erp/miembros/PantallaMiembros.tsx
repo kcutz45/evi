@@ -23,6 +23,7 @@ import { RUTA_INICIO } from '@/lib/routes';
 import type { EquipoEmpresa, Miembro } from '@/types/miembros';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import type { DatosPersonal } from './CamposPersonal';
 import { HojaAgregarMiembro } from './HojaAgregarMiembro';
 import { HojaCambiarPin } from './HojaCambiarPin';
@@ -100,7 +101,7 @@ export function PantallaMiembros(props: PantallaMiembrosProps) {
           <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
         </div>
       ) : equipo.miembros.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-10 text-center text-muted ring-1 ring-line">Todavía no hay nadie más en el equipo. Agregá a tu primer cajero.</p>
+        <VacioErp Icon={UserCog} mensaje="Todavía no hay nadie más en el equipo. Agregá a tu primer cajero." />
       ) : <Lista equipo={equipo} onCambiar={(u, r, a) => void cambiar(u, r, a)} onAbrir={setHoja} />}
       {agregando && <HojaAgregarMiembro roles={equipo.roles} enviando={props.enviando || props.personal.enviando}
         onAgregar={props.onAgregar} onAgregarPersonal={props.personal.agregar} onCerrar={() => setAgregando(false)} />}

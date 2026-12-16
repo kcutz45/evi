@@ -18,6 +18,7 @@
 
 import { PackageOpen, Plus, RotateCw } from 'lucide-react';
 import Link from 'next/link';
+import { VacioErp } from '@/components/erp/VacioErp';
 import type { usePedidos } from '@/hooks/usePedidos';
 import { TEXTO_ESTADO_PEDIDO } from '@/lib/pedidos';
 import { rutaPedidoNuevo } from '@/lib/routes';
@@ -53,15 +54,15 @@ function Anteriores({ pedidos }: { pedidos: Pedido[] }) {
 
 function Vacio({ puedePedir }: { puedePedir: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-4 py-8 text-center ring-1 ring-line">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary"><PackageOpen size={26} aria-hidden /></span>
-      <p className="text-sm font-medium text-muted">No hay pedidos por llegar.</p>
-      {puedePedir && (
+    <VacioErp
+      Icon={PackageOpen}
+      mensaje="No hay pedidos por llegar."
+      accion={puedePedir ? (
         <Link href={rutaPedidoNuevo()} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark lg:h-10 lg:min-h-0">
           <Plus size={16} aria-hidden /> Hacer un pedido
         </Link>
-      )}
-    </div>
+      ) : undefined}
+    />
   );
 }
 

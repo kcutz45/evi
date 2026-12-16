@@ -948,3 +948,151 @@ En la séptima ronda no se hicieron. Esta vez van:
   - «Pendientes para Claude» (estados que faltan, teclas que no responden, campos sin `inputMode`);
   - lo que no viste en pantalla, dicho así: «no lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Novena ronda (Aty) — comprobar en pantalla lo que quedó a ciegas
+
+Fecha: 15-dic-2026. Claude revisó la octava ronda: **quedó bien** y está en el PR
+[kcutz45/evi#10](https://github.com/kcutz45/evi/pull/10) (commit `e4e0f67`). Haiku recorrió las 25 pantallas a
+375, 768 y 1280 px (también en oscuro) y no encontró ninguna rota.
+
+Pero en la octava **no pudiste ver nada en el navegador**: no hay capturas del «después» y las pruebas de estrés
+quedan pendientes desde la séptima ronda. **Esta ronda es sobre todo de comprobar**, con pocos cambios.
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `components/ui/Input.tsx`: el contenedor mide `h-11 … lg:h-10` y el `<input>` lleva `self-stretch` (el toque
+  cae en todo el alto). No vuelvas a `h-10`.
+- Fondos condicionales con **ternario**, nunca pisando una clase con otra: `cn()` del proyecto **no** resuelve
+  conflictos de Tailwind (`bg-surface` + `bg-light` gana el que el CSS genere después, no el último escrito).
+  Escribí `x ? 'bg-light text-muted' : 'bg-surface'`.
+- `RegistrarCompra.tsx`: se quitó la barra fija de abajo porque repetía el botón de guardar de `Cierre`.
+- `globals.css`: el tema oscuro va dentro de `@media screen`; al imprimir siempre salen los colores claros. No
+  agregues `print:text-black` por componente: ya no hace falta.
+- `PanelVentasCaja.tsx`: el chip elegido se acomoda con `scrollLeft` (solo mueve la fila); no uses
+  `scrollIntoView` en filas con scroll lateral, porque mueve toda la página.
+- Lógica nueva de Claude (no la cambies): `EstadoErp` con `onReintentar` («Reintentar» en 14 pantallas),
+  `Segmentado` con ← → y `tabIndex` de grupo de radios, `BuscadorProducto` con ↑ ↓ Enter Esc y roles de
+  `combobox`.
+
+## Reglas de esta ronda (además de «Antes de empezar»)
+
+- **Si el navegador no funciona, pará y avisale al dueño.** No hagas cambios de diseño que no podés ver. Esta
+  vez «no lo vi en pantalla» no alcanza.
+- **Solo diseño**: `src/components/` y `src/app/(erp)/` (JSX y clases). Funciones puras nuevas, solo en archivos
+  **nuevos** de `src/lib/`.
+- **No toques:** `supabase/`, `src/services/`, `src/hooks/` (podés **usar** `useDesbordeDerecho`), `src/app/api/`,
+  `lib/accesoErp.ts`, `lib/cn.ts`, los textos de «Crédito», ni las ideas de Alegra que siguen sin commit
+  (`FranjaNumeros.tsx`, `lib/cifrasDetalle.ts`, `caja/turno/HojaDetalleVenta.tsx`, `precios/FichaProducto.tsx`,
+  `productos/AsistenteProducto.tsx`, `BarraAccionesPaso.tsx`, `app/(erp)/productos/nuevo/page.tsx`,
+  `hooks/useFormaProducto.ts`, `hooks/useNuevoProducto.ts`). `/productos/nuevo` y `/productos/[id]` siguen
+  fuera. **Ya se sabe** que «Atrás / Seguir» de `BarraAccionesPaso` miden 40 px en tablet; no lo reportes.
+- **No cambies textos, permisos ni lo que hace un botón.** Lo que necesite lógica, anotalo para Claude.
+- **No crees datos.** No vendas, no cobres, no abones, no pagues, no anules, no recibas, no guardes. En los
+  asistentes podés **avanzar pasos** llenando campos, pero **nunca toques el botón final** (Guardar, Registrar,
+  Confirmar, Pagar) y salí con «Cancelar» o Esc.
+- Las reglas de diseño de la sexta ronda. Capas, cabecera obligatoria, 200 líneas por archivo, 40 por función,
+  sin `style`, sin hex, voseo, `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## Estado al 15-dic (revisión de Claude): la ronda quedó a medias — seguí desde acá
+
+- **Hecho:** punto 49 (las 73 capturas del «después» en `docs/capturas/ronda8/`, completas) y una parte del 50
+  (10 capturas en `docs/capturas/ronda9/`: Caja, Productos y Panel a 320/360/414, Caja y Vender a 812 × 375).
+- **Sin hacer:** el resto del 50 y los puntos 51 a 56. **No hay informe** (§16) ni cambios de código.
+- **Lo que muestran tus capturas (arreglalo dentro del punto 50):**
+  1. **Vender con el celular acostado (812 × 375), MEDIO:** la barra del carrito («Q0.00 · Cobrar») flota justo
+     debajo del buscador y tapa la zona de productos: entre la cabecera, el cliente, el buscador, la barra del
+     carrito y la barra de abajo no queda lugar para vender. En pantallas bajas (`max-height` chico, por ejemplo
+     con la variante `[@media(max-height:480px)]:`), compactá cabecera y cliente o hacé que la barra del carrito
+     no flote encima del contenido. Probalo también a 667 × 375.
+  2. **Productos a 320 px, BAJO:** el selector «Todas las categorías» se parte en dos renglones y la fila
+     Editar / Categorías / Etiquetas se corta sin pista de que hay más (usá `useDesbordeDerecho`).
+  3. **Caja a 320 px, BAJO:** «vendido en el turno» se corta («vendido en el…»).
+  4. `ronda9-vender-320-claro-estr.png` salió con «Cargando…»: esperá a que cargue antes de capturar.
+
+## 49. Capturas del «después» de la octava ronda (ALTO)
+
+- Antes de cambiar nada, sacá las capturas que faltaron en `docs/capturas/ronda8/` (hoy hay 1): las pantallas
+  del punto 42 a 375 y 1280 px, en claro, y 375 en oscuro. Nombre: `pantalla-ancho-tema-despues.png`.
+- Si al verlas algo se ve mal, arreglalo con clases y sacá la captura de nuevo.
+
+## 50. Pruebas de estrés pendientes desde la séptima ronda (ALTO)
+
+Las mismas del punto 47, **hechas de verdad** y con medida, en Caja, Panel, Productos, Vender, Clientes,
+Compras (facturas, pedidos, por pagar), Inventario y Pendientes:
+
+1. Anchos **320, 360, 414, 812 × 375, 1024 × 768, 1440 y 2560**.
+2. **Datos largos** desde la consola: nombres de 60 letras, `Q1,234,567.89`, `V-001234567` (solo en tu
+   navegador).
+3. **50 filas** clonadas: el scroll anda, nada fijo tapa la última fila.
+4. **Zoom 200 %** a 1280 px.
+5. **Panel** con 4, 5, 6, 7 y 8 tarjetas (borrá `li` en la consola) y **menú con 3 entradas** (borrá enlaces de
+   `nav[aria-label="Módulos"]`): barra lateral, barra de abajo y «Más».
+6. El script de medida del punto 34 en cada combinación. En celular y tablet: `false`, `0`, `0`.
+
+## 51. Asistentes completos, sin guardar (MEDIO)
+
+Hasta ahora solo se vio el **primer paso** de los asistentes. Recorré **todos los pasos** a 375 y 1280 px,
+llenando lo necesario y **sin tocar el botón final**:
+
+| Asistente | Ruta |
+|---|---|
+| Recibir mercadería | `/compras/recibir` |
+| Factura de compra | `/compras/facturas/nueva` |
+| Pedido a proveedor | `/compras/pedidos/nuevo` |
+| Movimiento de inventario | `/inventario/movimiento` |
+| Inventario inicial | `/inventario/inicial` (agregá 3 productos y no confirmes) |
+| Pago a proveedor | `/compras/por-pagar/<id>` → «Pagar» (hasta la revisión, sin pagar) |
+| Combo | `/productos/combos` → editar uno (sin guardar) |
+
+- En cada paso: el botón de seguir a la vista, nada fijo tapa el último campo, y con el **teclado del celular
+  abierto** (812 × 375 acostado es lo más justo) se puede llegar al botón.
+- Campos de número: que muestren el teclado numérico (`inputMode="decimal"`). Si falta, anotalo para Claude.
+
+## 52. Orden de Tab y cosas ocultas que reciben foco (MEDIO)
+
+- La revisión vio que en `/miembros`, a 1280 px, **Tab cayó en un botón oculto «Crear»**. Buscá en todas las
+  pantallas los elementos que **no se ven pero reciben foco** (con `hidden` a medias, `opacity-0`, fuera de
+  pantalla o detrás de una hoja abierta). Con una hoja abierta, Tab no debe salir de la hoja.
+- Si se arregla con clases (`invisible` en lugar de `opacity-0`, `hidden` en el contenedor correcto), arreglalo.
+  Si necesita lógica (atrapar el foco, `inert`), **anotalo para Claude** con la ruta y los pasos para repetirlo.
+
+## 53. Tema oscuro en tablet y PC, con contraste medido (MEDIO)
+
+- Hasta ahora el oscuro se revisó sobre todo a 375 px. Pasá **todas** las pantallas del ERP a 768 y 1280 px en
+  oscuro.
+- **Medí el contraste** (DevTools → inspector de color, o la extensión que tengas) de estos pares, en claro y en
+  oscuro, y anotalos en una tabla: `text-muted` sobre `bg-surface` y sobre `bg-light`; `text-gold-ink` sobre
+  `bg-gold-soft`; `text-mint-ink` sobre `bg-mint-soft`; `text-muted-faint` (placeholders); texto de las
+  pestañas sin elegir. Mínimo **4.5 : 1** para texto normal y **3 : 1** para texto grande o íconos.
+- Si un par no llega, **no cambies los colores de `tokens.ts` ni de `globals.css`**: anotalo para Claude con la
+  medida. Sí podés cambiar qué color usa un componente.
+
+## 54. Impresión vista de verdad (MEDIO)
+
+Con la vista previa del navegador (Ctrl P, **sin imprimir**), en tema claro **y** oscuro:
+- `/productos/etiquetas` con 3 productos en la cola (agregarlos a la cola no guarda nada);
+- el ticket de 80 mm de una venta ya hecha (Caja → Registro de ventas → abrir la venta → ticket);
+- `/reportes-erp` y el estado de cuenta de un proveedor (`/compras/por-pagar/<id>`).
+- Que no salga la barra lateral, la de abajo ni botones; que nada se corte entre páginas; que con el tema
+  oscuro salga igual que en claro. Captura de cada vista previa en `docs/capturas/ronda9/`.
+
+## 55. Estados vacíos parejos (BAJO)
+
+- Hay ~30 mensajes de «no hay…» escritos cada uno a su manera (`<p>` gris suelto, tarjeta con borde, con o sin
+  ícono). Creá **un** componente `components/erp/VacioErp.tsx` (ícono opcional, texto y acción opcional) con el
+  mismo estilo de `EstadoErp`, y usalo donde hoy hay un vacío suelto. **Los textos no cambian**: se pasan tal
+  cual como props.
+- No toques los vacíos de los archivos de Alegra.
+
+## 56. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda8/` (punto 49) y `docs/capturas/ronda9/` (antes y después de lo que cambies,
+  y las vistas de impresión).
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«16. Comprobación en pantalla — novena ronda (Aty)»**:
+  - por punto: qué probaste, en qué tamaños, qué encontraste y qué arreglaste (archivos);
+  - **tabla de estrés**: pantalla × ancho con ✅ o lo que falló;
+  - **tabla de contraste**: par de colores × tema con la medida;
+  - **tabla de asistentes**: asistente × paso con ✅ o lo que falló;
+  - «Pendientes para Claude».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

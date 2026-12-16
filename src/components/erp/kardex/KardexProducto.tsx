@@ -24,6 +24,7 @@ import type { Producto } from '@/types/catalogo';
 import type { TipoMovimiento } from '@/types/inventario';
 import type { DatosKardex } from '@/types/kardex';
 import { SeccionErp } from '../SeccionErp';
+import { VacioErp } from '../VacioErp';
 import { EncabezadoKardex, FilaKardex } from './FilaKardex';
 
 interface KardexProductoProps {
@@ -104,9 +105,7 @@ export function KardexProducto({ datos, tipos }: KardexProductoProps) {
       <Lotes datos={datos} />
       <SeccionErp Icon={History} titulo="Movimientos" ayuda={`Del más nuevo al más viejo. Cantidades en ${base}.`}>
         {datos.filas.length === 0 ? (
-          <p className="rounded-card bg-surface px-6 py-10 text-center text-sm font-medium text-muted ring-1 ring-line">
-            Todavía no tiene movimientos. Aparecen al cargar el inventario inicial, comprar o vender.
-          </p>
+          <VacioErp compacto mensaje="Todavía no tiene movimientos. Aparecen al cargar el inventario inicial, comprar o vender." />
         ) : (
           <div className="flex flex-col gap-2">
             <EncabezadoKardex />

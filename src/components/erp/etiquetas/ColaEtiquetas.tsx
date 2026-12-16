@@ -16,6 +16,7 @@
 
 import { Printer, Tags, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { MAX_ETIQUETAS } from '@/lib/constants';
@@ -82,11 +83,11 @@ function Opciones({ formato, conPrecio, onFormato, onConPrecio }: Pick<ColaEtiqu
 
 function Vacia() {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-10 text-center ring-1 ring-line">
-      <Tags size={28} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <p className="font-semibold">Todavía no hay etiquetas</p>
-      <p className="max-w-xs text-sm font-normal text-muted">Agregá productos desde la lista o escaneá su código.</p>
-    </div>
+    <VacioErp
+      Icon={Tags}
+      titulo="Todavía no hay etiquetas"
+      mensaje="Agregá productos desde la lista o escaneá su código."
+    />
   );
 }
 

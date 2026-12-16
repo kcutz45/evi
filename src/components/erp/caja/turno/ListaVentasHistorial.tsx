@@ -17,6 +17,7 @@
 'use client';
 
 import { Ban, Eye, Printer } from 'lucide-react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { diaDeMarcaGT, horaGT } from '@/lib/dates';
@@ -107,11 +108,11 @@ interface ListaVentasHistorialProps {
 export function ListaVentasHistorial(p: ListaVentasHistorialProps) {
   if (p.filtradas.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-10 text-center ring-1 ring-line">
-        <p className="font-semibold text-dark">Sin ventas para mostrar con este filtro</p>
-        <p className="text-xs text-muted">Ajustá el período, el estado o el término de búsqueda.</p>
-        {p.periodo !== 'todas' && <Button variant="soft" onClick={p.onTodos}>Ver todo el historial</Button>}
-      </div>
+      <VacioErp
+        titulo="Sin ventas para mostrar con este filtro"
+        mensaje="Ajustá el período, el estado o el término de búsqueda."
+        accion={p.periodo !== 'todas' ? <Button variant="soft" onClick={p.onTodos}>Ver todo el historial</Button> : undefined}
+      />
     );
   }
   return (

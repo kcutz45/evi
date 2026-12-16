@@ -112,7 +112,7 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
     <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
       <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
         <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:h-11">
-          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary">
+          <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-h-11 min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary lg:min-h-0">
             <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
           </button>
           <span className="xl:hidden">{quitar}</span>

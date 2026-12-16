@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/clientes/PantallaCuentaCliente.tsx
  * ---------------------------------------------------------------
  */
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Badge } from '@/components/ui/Badge';
 import { estaVencida, fechaCuenta, FORMAS_PAGO } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -50,7 +51,7 @@ export function VentasPendientes({ ventas }: { ventas: VentaPendiente[] }) {
         <h2 id="titulo-debe" className="text-base font-semibold text-dark">Lo que debe</h2>
         {ventas.length > 0 && <Badge tone="neutral">{ventas.length}</Badge>}
       </div>
-      {ventas.length === 0 ? <p className="text-sm text-muted">No debe nada: está al día.</p>
+      {ventas.length === 0 ? <VacioErp compacto mensaje="No debe nada: está al día." />
         : <ul className="flex flex-col gap-3">{ventas.map((v) => <Venta key={v.id} v={v} />)}</ul>}
     </section>
   );
@@ -91,7 +92,7 @@ export function ListaAbonos({ abonos, veMontos }: { abonos: Abono[]; veMontos: b
           Los montos solo los ve quien supervisa la caja.
         </p>
       )}
-      {abonos.length === 0 ? <p className="text-sm text-muted">Todavía no ha abonado.</p>
+      {abonos.length === 0 ? <VacioErp compacto mensaje="Todavía no ha abonado." />
         : <ul className="flex flex-col gap-3">{abonos.map((a) => <FilaAbono key={a.id} a={a} />)}</ul>}
     </section>
   );

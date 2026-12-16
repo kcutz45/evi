@@ -55,7 +55,7 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
           Revisá las líneas marcadas antes de cobrar.
         </p>
       )}
-      <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-3.5 py-2.5 shadow-float ring-1 ring-line">
+      <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-3.5 py-2.5 shadow-float ring-1 ring-line [@media(max-height:480px)]:py-1.5 [@media(max-height:480px)]:shadow-card">
         <button type="button" disabled={!hayLineas} onClick={onAbrirResumen}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile text-left outline-none disabled:opacity-60">
           <span className="relative grid size-10 flex-none place-items-center rounded-tile bg-light text-dark ring-1 ring-line">

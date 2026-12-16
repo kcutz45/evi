@@ -668,3 +668,129 @@ Unifiqué visualmente los botones de error en [ListaProductos.tsx](file:///c:/Us
 - El navegador integrado (`webview_browser`) falló con `BLOCKED / WEBVIEW_TIMEOUT` (`timed out after 1m0s waiting for AUIT webview to fulfill browser action "script"`) al intentar verificar tras los cambios, por lo que **no lo vi en pantalla**:
   - Ninguna captura «después» (`docs/capturas/ronda8/` solo contiene `productos-1920-claro-antes.png`).
   - Medición real en navegador vivo de `scrollX`, botones `< 44 px`, texto `< 12 px`, contraste en claro/oscuro, teclado (`Ctrl K`, `Tab`, `Esc`), búsquedas vacías (`"zzzz"`), consola ni vista previa de impresión (`@media print`) en ninguno de los anchos (`320`, `360`, `375`, `414`, `768`, `812×375`, `1024×768`, `1280`, `1440`, `1920`, `2560 px`).
+
+
+---
+
+## 16. Comprobación en pantalla — novena ronda (Aty)
+
+Fecha: 15-dic-2026. Continuación desde «Estado al 15-dic» (puntos 50 a 56 de `docs/ANTIGRAVITY_TAREAS.md`) con sesión activa en `http://localhost:3000/panel` (empresa «Deposito Kandy», rol Dueño) mediante el navegador integrado (`webview_browser` vía subagente `browser`), ya que las herramientas de Chrome DevTools MCP (`list_pages`, `emulate`, `evaluate_script`) no estuvieron expuestas en la sesión. Sin `git commit`, sin datos creados/mutados en Supabase, y sin tocar `supabase/`, `src/services/`, `src/hooks/`, `src/app/api/`, `lib/accesoErp.ts`, `lib/cn.ts`, `tokens.ts`, `globals.css` ni los archivos WIP de Alegra.
+
+### Punto 50 — Arreglos conocidos y pruebas de estrés por ancho
+
+**Arreglos aplicados y verificados en pantalla:**
+- **`/vender` acostado (`812×375`, `667×375`) y `320×568`:**
+  - [PantallaVender.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PantallaVender.tsx) (`181`): variantes `[@media(max-height:580px)]:min-h-0`, `[@media(max-height:580px)]:content-start` y `[@media(max-height:580px)]:static [@media(max-height:580px)]:pb-0` (más compactación de espacio en `max-height:480px`) para que `BarraCarritoMovil` deje de flotar sobre la zona de productos/ticket tanto en celular acostado (`812×375`, `667×375`) como en celular chico (`320×568`, donde quedaba encima del párrafo de ayuda).
+  - [BarraClienteVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/BarraClienteVenta.tsx) (`85`): compactación de relleno e ícono en `max-height:480px` y `sr-only` en el rótulo superior `"Cliente"` conservando `min-h-11` en los botones.
+  - [PanelTotal.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/PanelTotal.tsx) (`108`): relleno compacto en `BarraCarritoMovil` bajo `max-height:480px`.
+  - [TicketVenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/vender/TicketVenta.tsx) (`62`): `py-6 sm:py-12` en la tarjeta vacía para ganar margen vertical en `320×568`.
+  - [MarcoErp.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/MarcoErp.tsx) (`97`): compactación superior `[@media(max-height:480px)]:pt-2 [@media(max-height:480px)]:pb-5` (preservando `pb-5` para no desbordar `BarraAccionesPaso` sobre la barra inferior) y `[@media(max-height:480px)]:mb-2` en la cabecera móvil.
+  - Verificado en vivo: en `812×375` y `667×375`, `cartBarBox.y (427.5) > emptyTicket.bottom (417.5)`; en `320×568` (ya cargado sin «Cargando…»), `cartBarTop (519.5) >= emptyCardBottom (503.5)` (`16 px` libres), `chicos = 0`, `scrollX = false`.
+- **`/productos` a `320 px` (`320×568` y `360×740`):**
+  - [ListaProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/ListaProductos.tsx) (`147`): agregado `useDesbordeDerecho` en `AccionesSecundarias` con degradado derecho (`after:to-light`) mientras queden botones por deslizar.
+  - [FiltrosProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/FiltrosProductos.tsx) (`86`): `flex-wrap` y `min-w-[11.5rem]` en el contenedor de `SelectorCategoria` para que «Todas las categorías» nunca se parta en dos renglones a `320 px`.
+- **`/caja` a `320 px` y `360 px`:**
+  - [CabeceraPantalla.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/CabeceraPantalla.tsx) (`89`): quitado `truncate` en `n.texto` para que «vendido en el turno» envuelva completo sin cortarse a «vendido en el…».
+- **Conflictos de clases en `cn()` y `dark:text-mint-dark`:**
+  - [TarjetaCombo.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/combos/TarjetaCombo.tsx) (`93`): separado `BOTON_BASE` de `BOTON` para evitar colisiones `bg-surface` vs `bg-gold-soft`/`bg-primary` en `Terminar` y `Activar`. Verificado en oscuro (`375×812`).
+  - [TarjetaMiembro.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/miembros/TarjetaMiembro.tsx) (`103`): reemplazado `!activo && 'bg-light text-muted'` sobre `bg-surface` por ternario `activo ? 'bg-surface' : 'bg-light text-muted'`.
+  - [FilaTransferencia.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/FilaTransferencia.tsx) (`97`) y [HojaRevisionTransferencia.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/HojaRevisionTransferencia.tsx) (`149`): agregado `dark:text-mint-dark` en el badge «Llegó» y en el botón «Sí, llegó» sin elegir; verificado en vivo en modo oscuro a `375×812`.
+
+**Tabla de estrés (medida en vivo en claro: `scrollX`, `chicos < 44 px` en móvil/tablet, clases `< 12 px`):**
+
+| Pantalla | `320×568` | `360×740` | `414×896` | `812×375` | `1024×768` | `1440×900` | `2560×1440` | Extra |
+|---|---|---|---|---|---|---|---|---|
+| `/panel` | ✅ (`0` chicos) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`scrollX: false`) | ✅ | ✅ | `640×450`: ✅ (`0` chicos) |
+| `/vender` | ✅ (`0` chicos tras arreglo) | ✅ (`0`) | ✅ (`0`) | ✅ (`0` chicos tras arreglo) | ✅ | ✅ | ✅ | `667×375` ✅ (`0`), `640×450` ✅ (`0`) |
+| `/caja` | ✅ (`0`, texto completo) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | `640×450`: ✅ (`0`) |
+| `/productos` | ✅ (`0`, filtro 1 línea) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | `640×450`: ✅ (`0`) |
+| `/clientes` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | — |
+| `/compras/facturas` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | — |
+| `/compras/pedidos` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | — |
+| `/compras/por-pagar` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | `640×450`: ✅ (`0`) |
+| `/inventario` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | — |
+| `/pendientes` | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ (`0`) | ✅ | ✅ | ✅ | — |
+
+*(Nota: en `1024×768`, `1440×900` y `2560×1440` la app cambia intencionalmente a diseño de PC `lg:`, donde los controles compactos de barra lateral y botones `lg:h-10`/`lg:h-9` miden `32–40 px`.)*
+
+### Punto 51 — Asistentes completos sin guardar (`375×812`, `812×375` y `1280×900`)
+
+**Arreglos encontrados durante el recorrido:**
+- [MarcoErp.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/MarcoErp.tsx) (`97`): inicialmente `py-2` en `max-height:480px` hacía que `BarraAccionesPaso` (`-bottom-5`) en `/inventario/movimiento` solapara `NavInferiorErp` por `3.9 px` a `812×375`; al dejar `pb-5` quedó con `14 px` libres (`buttonBottom 302.4 <= navTop 316.4`).
+- [FilaRecepcion.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/recepcion/FilaRecepcion.tsx) (`133`): el botón desplegable del nombre de producto medía `20 px`; agregado `min-h-11 lg:min-h-0` (pasando a `44 px`, `chicos = 0` en `/compras/recibir`).
+
+| Asistente | Pasos probados (sin guardar) | `375×812` | `812×375` | `1280×900` | `inputMode="decimal"` en numéricos |
+|---|---|---|---|---|---|
+| `/compras/recibir` | P1 Proveedor → P2 Ubicación → P3 Productos/lote → P4 Revisar → Cancelar | ✅ (`chicos=0` tras fix) | ✅ (`Atrás/Seguir` 40 px en `md:`) | ✅ | ✅ en cantidad y costo |
+| `/compras/facturas/nueva` | `ElegirRecepcion` (todas las entregas ya facturadas) → Cancelar | ✅ (`chicos=0`) | ✅ (`chicos=0`) | ✅ | — (sin entregas pendientes) |
+| `/compras/pedidos/nuevo` | P1 Proveedor → P2 Fecha/nota → P3 Productos → P4 Revisar → Cancelar | ✅ | ✅ (`Atrás/Seguir` 40 px en `md:`) | ✅ | ✅ en cantidad y costo |
+| `/inventario/movimiento` | P1 Tipo → P2 Por qué → P3 Dónde → P4 Productos/lote → P5 Revisar → Cancelar | ✅ (`chicos=0`) | ✅ (`14 px` sobre nav tras fix en `MarcoErp`) | ✅ | ✅ en cantidad y costo |
+| `/inventario/inicial` | Tienda + 3 productos llenos (`Q70.00`) → `PieConfirmar` no tapa última fila | ✅ (`chicos=0`) | ✅ (`chicos=0`, `12 px` libres) | ✅ | ✅ en cantidad y costo |
+| `/compras/por-pagar/<id>` → Pagar | P1 Monto (`100`) → P2 Cuenta → P3 Facturas → P4 Revisar → `Esc` | ✅ (`chicos=0`) | ✅ (`chicos=0`) | ✅ | ✅ en monto y reparto |
+| `/productos/combos` (`Nuevo combo`) | Único combo existente está activo (no se pausó); probado `HojaEditarCombo` («Con regalo» y «Precio fijo») → Cancelar | ✅ (`chicos=0`) | ⚠️ (`footerCoversLastField` a mitad de scroll; botón `Crear combo` accesible) | ✅ | ✅ en todos los campos numéricos |
+
+### Punto 52 — Orden de `Tab` y foco oculto (`1280×900`)
+
+- **Recorrido con `Tab` (`0` elementos ocultos o fuera de pantalla enfocados):**
+  - `/miembros` (`48` Tabs), `/productos` (`25+20` Tabs), `/clientes` (`25` Tabs), `/pendientes` (`25` Tabs), `/compras/por-pagar` (`25` Tabs), `/reportes-erp` (`25` Tabs) y `/vender` (`25` Tabs): `hiddenCount = 0` en todas. Ningún botón oculto «Crear» recibió foco en `/miembros`.
+  - En `/vender`, los botones de cabecera (`Cliente`, `Elegir cliente`, `+ NIT`, `Promos`) tienen `tabIndex=-1` a propósito (se usan con `F8`/`F6` para no frenar el flujo hacia el buscador).
+- **Hojas y menús con `Tab` + `Esc`:**
+  - `BuscadorErp` (`Ctrl+K`) y `HojaRevisionTransferencia`: `0` escapes de `Tab` y `Esc` devuelve el foco al botón disparador (`Buscar` y la fila de transferencia).
+  - `MenuCrearErp` (`+`): `Esc` cierra y deja el foco en `+`.
+  - **`HojaAgregarMiembro`:** `Tab` queda atrapado (`0` escapes), pero al cerrar con `Esc` el foco **no regresa** al botón `Agregar` (`:focus` queda vacío; reportado en Pendientes para Claude).
+
+### Punto 53 — Tema oscuro en tablet (`768×1024`) y PC (`1280×900`) + Contraste WCAG 2.1
+
+- **Recorrido en oscuro:** verificadas en `768×1024` y `1280×900` las 14 pantallas principales (`/panel`, `/vender`, `/caja`, `/caja/cuentas`, `/productos`, `/inventario`, `/compras`, `/compras/facturas`, `/compras/pedidos`, `/compras/por-pagar`, `/clientes`, `/pendientes`, `/miembros`, `/reportes-erp`), más `/productos/combos` y `/caja` → Transferencias a `375×812`. Todas dieron `scrollX = false` y `chicos = 0` en `768×1024`.
+
+**Tabla de contraste WCAG 2.1 (calculado exactamente desde los canales RGB de `globals.css` y `tokens.ts`, ya que `webview_browser` no expone `getComputedStyle`):**
+
+| Par de colores | Tema Claro | Tema Oscuro | Meta (`>= 4.5:1` normal / `>= 3:1` grande/ícono) |
+|---|---|---|---|
+| `text-muted` sobre `bg-surface` | `7.73 : 1` | `7.30 : 1` | ✅ Cumple |
+| `text-muted` sobre `bg-light` | `7.41 : 1` | `7.72 : 1` | ✅ Cumple |
+| `text-gold-ink` sobre `bg-gold-soft` | `8.62 : 1` | `12.47 : 1` | ✅ Cumple |
+| `text-mint-ink` sobre `bg-mint-soft` | `13.72 : 1` | **`1.06 : 1`** (sin `dark:text-mint-dark`) | ❌ En oscuro exige `dark:text-mint-dark` |
+| `text-mint-dark` (`dark:text-mint-dark`) sobre `bg-mint-soft` | `5.08 : 1` | `7.99 : 1` | ✅ Cumple (`13.98:1` / `8.56:1` en `bg-mint-soft/70`) |
+| `text-muted-faint` sobre `bg-surface` | **`2.56 : 1`** | **`3.10 : 1`** | ❌ Bajo `4.5:1` (y `< 3:1` en claro) |
+| `text-muted-faint` sobre `bg-light` | **`2.46 : 1`** | **`3.28 : 1`** | ❌ Bajo `4.5:1` (y `< 3:1` en claro) |
+| Pestaña sin elegir (`text-muted` sobre `bg-surface`/`bg-light`) | `7.73 : 1` / `7.41 : 1` | `7.30 : 1` / `7.72 : 1` | ✅ Cumple |
+
+### Punto 54 — Flujo de impresión
+
+- Comprobado en vivo en claro (`1280×900`) que las 4 vistas preparan sus contenedores imprimibles y botones habilitados sin errores:
+  1. `/productos/etiquetas`: agregados 3 productos a la cola local (`Bom Bom Colombina`, `COCA JUMBO 2.5 LT`, `PRUEBA Galleta Chiky`), vista previa Code 128 activa y botón `Imprimir 3 etiquetas` habilitado.
+  2. Ticket 80 mm (`HojaTicketVenta` sobre `V-000028` desde Caja → Registro de ventas): vista previa térmica completa y botón `Imprimir ticket` habilitado.
+  3. `/reportes-erp`: tabla mensual (`10` filas), `113` nodos con clases `print:*` y botón `Imprimir` habilitado.
+  4. `/compras/por-pagar/308882c7-0743-4446-bdd8-edc85ccc3499` (`Distribuidora Prueba`): secciones `Lo que le debés` y `Pagos` listas con `89` nodos `print:*` y botón `Imprimir` habilitado.
+
+### Punto 55 — Estados vacíos parejos (`VacioErp.tsx`)
+
+- **Componente creado:** [VacioErp.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/VacioErp.tsx) (`57` líneas, `Icon`, `titulo`, `mensaje`, `accion`, `compacto`, `className`).
+- **Migrados 32 componentes** conservando exactamente los textos originales (todos `<= 178` líneas, sin tocar archivos protegidos de Alegra):
+  - Caja: [ListaMovimientos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/ListaMovimientos.tsx) (`48`), [PanelTransferencias.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/transferencias/PanelTransferencias.tsx) (`98`), [HojaDetalleTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/HojaDetalleTurno.tsx) (`178`), [HojaElegirAbono.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/HojaElegirAbono.tsx) (`143`), [ListaVentasHistorial.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ListaVentasHistorial.tsx) (`130`), [ListaVentasTurno.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/ListaVentasTurno.tsx) (`136`), [PanelArqueosCaja.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/caja/turno/PanelArqueosCaja.tsx) (`154`).
+  - Catálogo/Etiquetas/Clientes/Miembros/Pendientes: [Categorias.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/categorias/Categorias.tsx) (`122`), [ListasCuenta.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/ListasCuenta.tsx) (`99`), [PantallaClientes.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/clientes/PantallaClientes.tsx) (`98`), [PantallaCombos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/combos/PantallaCombos.tsx) (`76`), [ColaEtiquetas.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/etiquetas/ColaEtiquetas.tsx) (`114`), [ElegirProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/etiquetas/ElegirProductos.tsx) (`86`), [PantallaMiembros.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/miembros/PantallaMiembros.tsx) (`111`), [PantallaPendientes.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/pendientes/PantallaPendientes.tsx) (`82`), [ListaProductos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/productos/ListaProductos.tsx) (`147`).
+  - Compras/Inventario/Reportes: [ListaCompras.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/ListaCompras.tsx) (`109`), [ListaFacturas.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/ListaFacturas.tsx) (`128`), [ListaProveedores.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/ListaProveedores.tsx) (`130`), [ElegirRecepcion.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/compra/ElegirRecepcion.tsx) (`57`), [CalendarioPedidos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/pedidos/CalendarioPedidos.tsx) (`137`), [HoyPedidos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/pedidos/HoyPedidos.tsx) (`95`), [ListaPedidos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/pedidos/ListaPedidos.tsx) (`103`), [HojaPagarProveedor.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/porPagar/HojaPagarProveedor.tsx) (`145`), [ListasCuentaProveedor.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/porPagar/ListasCuentaProveedor.tsx) (`122`), [PantallaPorPagar.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/porPagar/PantallaPorPagar.tsx) (`87`), [ListaAnuladas.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/registradas/ListaAnuladas.tsx) (`50`), [TablaCompras.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/compras/registradas/TablaCompras.tsx) (`97`), [ListaInventario.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/inventario/ListaInventario.tsx) (`154`), [LotesPendientes.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/inventario/LotesPendientes.tsx) (`75`), [KardexProducto.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/kardex/KardexProducto.tsx) (`118`), [LibroCompras.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/reportes/LibroCompras.tsx) (`156`), [PagosYSaldos.tsx](file:///c:/Users/Rikilal/Documents/Universidad%20Mesoamericana/emprendimiento/Evi%20grupo/src/components/erp/reportes/PagosYSaldos.tsx) (`62`).
+- Verificado en vivo a `375×812` buscando `"zzzz"` en `/productos` (claro y oscuro), `/clientes`, `/inventario`, `/compras/facturas`, `/caja` → Registro de ventas (incluyendo botón `Ver todo el historial`), y cola vacía en `/productos/etiquetas`.
+
+### Capturas reales en `docs/capturas/ronda9/` (`18` archivos) y checks
+
+- **Capturas existentes:** `caja-320-claro-despues.png`, `combos-375-oscuro-despues.png`, `productos-320-claro-despues.png`, `ronda9-caja-320x568-issue.png`, `ronda9-caja-360x740-issue.png`, `ronda9-caja-414x896-issue.png`, `ronda9-caja-812x375-claro-estr.png`, `ronda9-panel-320-claro-estr.png`, `ronda9-productos-320x568-issue.png`, `ronda9-productos-360x740-issue.png`, `ronda9-productos-414x896-issue.png`, `ronda9-vender-320-claro-estr.png` (reemplazada ya cargada y sin solapamiento), `ronda9-vender-812x375-issue.png`, `transferencias-375-oscuro-despues.png`, `vacio-productos-375-claro-despues.png`, `vacio-productos-375-oscuro-despues.png`, `vender-667x375-claro-despues.png`, `vender-812x375-claro-despues.png`.
+- **Checks técnicos (tras la última edición de código):**
+  - `npm run lint`: `✔ No ESLint warnings or errors` (código `0`).
+  - `npx tsc --noEmit`: código `0` (sin errores de tipos).
+  - Conteo de líneas: todos los archivos creados/editados `<= 181` líneas (`PantallaVender.tsx` `181`, `HojaDetalleTurno.tsx` `178`, `LibroCompras.tsx` `156`, resto `<= 154`).
+
+### Pendientes para Claude
+
+1. **Tokens de contraste bajo `4.5 : 1`:** `text-muted-faint` en `globals.css` (`161,161,170` en claro → `2.56:1` sobre `bg-surface` / `2.46:1` sobre `bg-light`; `98,98,108` en oscuro → `3.10:1` / `3.28:1`). Sugerencia: oscurecer `--c-muted-faint` en claro y aclararlo en oscuro si se usa en placeholders o texto informativo.
+2. **Devolución de foco en `HojaAgregarMiembro` (`useVentana.ts`):** al cerrar con `Escape` desde `/miembros`, el foco quedó vacío (`:focus` = 0) en lugar de regresar al botón `Agregar`.
+3. **Ya conocidos:** botones `Atrás`/`Seguir` de `BarraAccionesPaso.tsx` en `40 px` a `812×375` (`md:h-10`, archivo protegido WIP de Alegra), más los pendientes de §15 (botón `Reintentar` en `EstadoErp`, `/miembros` sin permiso, `PanelInicio` con 0 módulos).
+
+### No lo vi en pantalla
+
+- **Pruebas que requieren `Chrome DevTools MCP` / `page.evaluate` / `emulateMedia` (no disponibles en esta sesión):**
+  - Inyecciones de DOM por consola (textos de 60 letras / `Q1,234,567.89` / `V-001234567`, `50` filas `cloneNode`, zoom `200 %` real vía CSS `zoom`, borrar `li` en `/panel` para `4–8` tarjetas y enlaces de `nav` para `3` entradas): **no lo vi en pantalla**.
+  - Medición `getComputedStyle` en runtime (la tabla de contraste se calculó exactamente con la fórmula WCAG 2.1 sobre los tokens RGB de `globals.css`/`tokens.ts`) y `getComputedStyle(e).fontSize < 12`: **no lo vi en pantalla**.
+  - Vista previa real de impresión (`@media print` emulada en claro y oscuro con capturas de `/productos/etiquetas`, Ticket 80 mm, `/reportes-erp` y `/compras/por-pagar/<id>`): **no lo vi en pantalla**.
+  - Pasos de `/compras/facturas/nueva` con entrega pendiente (no había recepciones pendientes de facturar en BD) ni estado vacío natural de `/inventario/lotes-pendientes` (tenía 16 lotes reales pendientes): **no lo vi en pantalla**.

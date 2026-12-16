@@ -18,6 +18,7 @@
 
 import { ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { useMemo, useRef, type KeyboardEvent } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { useClientes } from '@/hooks/useClientes';
@@ -107,9 +108,8 @@ function CuerpoDeudores({ deudores, totalCargado, isLoading, error, texto, lista
   }
   if (deudores.length === 0) {
     return (
-      <p className="rounded-tile bg-light px-4 py-6 text-center text-sm text-muted ring-1 ring-line">
-        {texto.trim() ? `Ningún cliente con saldo coincide con «${texto.trim()}».` : 'Nadie debe ahora.'}
-      </p>
+      <VacioErp compacto className="ring-1 ring-line"
+        mensaje={texto.trim() ? `Ningún cliente con saldo coincide con «${texto.trim()}».` : 'Nadie debe ahora.'} />
     );
   }
   return (

@@ -24,6 +24,7 @@ import { RUTA_COMPRAS, rutaCuentaProveedor } from '@/lib/routes';
 import { sinTildes as normalizar } from '@/lib/catalogo';
 import type { Proveedor } from '@/types/compras';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
 
 interface ListaProveedoresProps {
@@ -85,9 +86,9 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
     (!buscado || normalizar(`${p.nombre} ${p.nit} ${p.contacto ?? ''}`).includes(buscado)));
   if (lista.length === 0) {
     return (
-      <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">
-        {props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
-      </p>
+      <VacioErp
+        mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'}
+      />
     );
   }
   return (

@@ -174,7 +174,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
           onFocus={() => nav.setActivo(-1)} onKeyDown={nav.teclasCampo}
           aria-label="Código o nombre del producto" placeholder="Escaneá o buscá · F2" autoComplete="off"
           role="combobox" aria-expanded={lista.length > 0} aria-controls="resultados-venta"
-          className="min-w-0 flex-1 bg-transparent text-sm font-normal text-dark outline-none placeholder:text-muted xl:text-base" />
+          className="min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none placeholder:text-muted xl:text-base" />
         {props.buscando && <Loader2 size={17} className="animate-spin text-muted" aria-hidden />}
       </label>
       {props.error && <p role="alert" className="mt-2 rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{props.error}</p>}

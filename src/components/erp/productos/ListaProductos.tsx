@@ -15,8 +15,9 @@
 
 import { FolderTree, Gift, PackagePlus, Tags } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
@@ -28,6 +29,7 @@ import { EsqueletoLista } from '../EsqueletoLista';
 import { BotonAgrupar, GruposCategoria } from '../GruposCategoria';
 import { enCascada } from '../movimiento';
 import { SelectorVista } from '../SelectorVista';
+import { VacioErp } from '../VacioErp';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { EncabezadoProductos, FilaProducto } from './FilaProducto';
 import { FiltrosProductos } from './FiltrosProductos';
@@ -54,16 +56,14 @@ interface ListaProductosProps {
 
 function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEditar: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
-      <PackagePlus size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <h2 className="text-lg font-semibold">{hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
-      <p className="max-w-sm text-sm font-normal text-muted">
-        {hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
-      </p>
-      {!hayProductos && puedeEditar && (
+    <VacioErp
+      Icon={PackagePlus}
+      titulo={hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
+      mensaje={hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
+      accion={!hayProductos && puedeEditar ? (
         <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary">Crear producto</Link>
-      )}
-    </div>
+      ) : undefined}
+    />
   );
 }
 
@@ -95,18 +95,22 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
 }
 
 function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { hayMas, revisar } = useDesbordeDerecho(ref, editando);
   return (
-    <div className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
-      <BotonEditar editando={editando} onCambiar={onEditar} />
-      <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-        <FolderTree size={17} aria-hidden /> Categorías
-      </Link>
-      <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-        <Tags size={17} aria-hidden /> Etiquetas
-      </Link>
-      <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-        <Gift size={17} aria-hidden /> Combos
-      </Link>
+    <div className={cn('relative -mx-1', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-1 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light')}>
+      <div ref={ref} onScroll={revisar} className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto px-1 py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
+        <BotonEditar editando={editando} onCambiar={onEditar} />
+        <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <FolderTree size={17} aria-hidden /> Categorías
+        </Link>
+        <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <Tags size={17} aria-hidden /> Etiquetas
+        </Link>
+        <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
+          <Gift size={17} aria-hidden /> Combos
+        </Link>
+      </div>
     </div>
   );
 }

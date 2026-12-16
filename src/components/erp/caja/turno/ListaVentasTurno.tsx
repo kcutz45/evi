@@ -17,6 +17,7 @@
 import { Ban, ChevronDown, Printer, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { forwardRef, useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { horaGT } from '@/lib/dates';
 import { nombreFormaPago } from '@/lib/formasPago';
@@ -117,12 +118,14 @@ export const ListaVentasTurno = forwardRef<HTMLElement, ListaVentasTurnoProps>(f
     <section ref={ref} aria-label="Ventas del turno" className="flex scroll-mt-4 flex-col gap-2">
       <h2 className="text-lg font-semibold tracking-tight">Ventas del turno</h2>
       {ventas.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-10 text-center ring-1 ring-line">
-          <p className="font-semibold text-muted">Aún no hay ventas registradas en este turno.</p>
-          <Link href={RUTA_VENDER} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:opacity-90">
-            <ShoppingCart size={18} aria-hidden /> Ir a punto de venta
-          </Link>
-        </div>
+        <VacioErp
+          mensaje="Aún no hay ventas registradas en este turno."
+          accion={(
+            <Link href={RUTA_VENDER} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:opacity-90">
+              <ShoppingCart size={18} aria-hidden /> Ir a punto de venta
+            </Link>
+          )}
+        />
       ) : (
         <ul className="flex flex-col gap-1.5">
           {ventas.map((v) => <Fila key={v.id} v={v} puedeAnular={puedeAnular} onVerTicket={onVerTicket} onAnular={onAnular} />)}

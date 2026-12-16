@@ -19,6 +19,7 @@
 
 import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -87,7 +88,7 @@ export function PanelTransferencias({ cola, isLoading, error, guardando, onReint
           <ul className="flex flex-col gap-1.5">{cola.revisadas.map(fila)}</ul>
         </>
       )}
-      {vacia && <p className="px-1 text-sm text-muted">Cuando alguien cobre con transferencia o depósito, aparece aquí.</p>}
+      {vacia && <VacioErp mensaje="Cuando alguien cobre con transferencia o depósito, aparece aquí." />}
       {revisando && (
         <HojaRevisionTransferencia key={revisando.id} t={revisando} guardando={guardando === revisando.id}
           onGuardar={guardar} onCerrar={() => setRevisando(null)} />

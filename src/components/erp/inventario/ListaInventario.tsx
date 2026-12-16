@@ -26,6 +26,7 @@ import type { Categoria } from '@/types/categorias';
 import type { Existencia, TipoMovimiento, Ubicacion } from '@/types/inventario';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { GruposCategoria } from '../GruposCategoria';
+import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
 import { FilaExistencia } from './FilaExistencia';
 import { FiltrosInventario } from './FiltrosInventario';
@@ -91,14 +92,12 @@ function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
 
 function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
-      <PackageOpen size={30} strokeWidth={1.7} className="text-muted" aria-hidden />
-      <h2 className="text-lg font-semibold">{hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}</h2>
-      <p className="max-w-sm text-sm font-normal text-muted">
-        {hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
-      </p>
-      {!hayDatos && puedeCargar && <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link>}
-    </div>
+    <VacioErp
+      Icon={PackageOpen}
+      titulo={hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
+      mensaje={hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
+      accion={!hayDatos && puedeCargar ? <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link> : undefined}
+    />
   );
 }
 

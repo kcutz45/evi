@@ -24,6 +24,7 @@ import { RUTA_COMPRAS } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { HojaAnular } from './anular/HojaAnular';
 import { HojaAnularEntrega } from './anular/HojaAnularEntrega';
 import { HojaNumero } from './HojaNumero';
@@ -82,7 +83,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
       {facturas.length === 0 && anuladas.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line">Todavía no hay compras registradas.</p>
+        <VacioErp mensaje="Todavía no hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
           onPagar={(f) => onAbrir({ hoja: 'pagar', factura: f })} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}

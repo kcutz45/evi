@@ -50,7 +50,7 @@ function Numero({ n, anchoTotal }: { n: NumeroCabecera; anchoTotal: boolean }) {
       <n.Icon size={16} strokeWidth={1.75} className={cn('flex-none', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
       <span className="min-w-0">
         <span className="tabular block whitespace-nowrap text-lg font-semibold leading-tight tracking-tight sm:text-xl">{n.valor}</span>
-        <span className={cn('block truncate text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
+        <span className={cn('line-clamp-2 text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
     </button>
   );

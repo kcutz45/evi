@@ -23,6 +23,7 @@ import { filtrarRecepciones, resumenRecepciones, type FiltroRecepciones } from '
 import { RUTA_NUEVA_FACTURA } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
 import { Segmentado } from '../Segmentado';
 import { PanelCompras } from './inicio/PanelCompras';
@@ -39,7 +40,6 @@ interface ListaComprasProps {
 const FECHA = new Intl.DateTimeFormat('es-GT', { timeZone: APP_TIME_ZONE, day: '2-digit', month: '2-digit', year: 'numeric' });
 const COLUMNAS = 'md:grid-cols-[minmax(0,1.6fr)_minmax(6.5rem,0.9fr)_minmax(5.5rem,auto)_minmax(7.5rem,auto)]';
 const ESTADO = 'w-fit whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium md:justify-self-end';
-const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line';
 
 // «Falta registrar» lleva directo a registrar la compra, con la recepción ya elegida.
 function Estado({ r, puedeFacturar }: { r: Recepcion; puedeFacturar: boolean }) {
@@ -78,7 +78,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
       <div className={`hidden gap-x-3 px-4 text-xs font-medium uppercase tracking-wide text-muted md:grid ${COLUMNAS}`} aria-hidden>
         <span>Entrega</span><span>Fecha</span><span className="text-right">Total</span><span className="text-right">Estado</span>
       </div>
-      {lista.length === 0 ? <p className={VACIO}>No hay entregas en este filtro.</p> : (
+      {lista.length === 0 ? <VacioErp mensaje="No hay entregas en este filtro." /> : (
         <ul className="flex flex-col gap-2">{lista.map((r, i) => <Fila key={r.id} r={r} puedeFacturar={puedeFacturar} className={enCascada(i)} />)}</ul>
       )}
     </section>
@@ -88,7 +88,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
   if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
-  if (recepciones.length === 0) return <p className={VACIO}>Todavía no has recibido mercadería. Cuando llegue el camión, tocá «Recibir mercadería».</p>;
+  if (recepciones.length === 0) return <VacioErp mensaje="Todavía no has recibido mercadería. Cuando llegue el camión, tocá «Recibir mercadería»." />;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
 

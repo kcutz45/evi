@@ -20,6 +20,7 @@ import { RUTA_INICIO } from '@/lib/routes';
 import type { Autorizacion, ListaAutorizaciones } from '@/types/clientes';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { TarjetaAutorizacion } from './TarjetaAutorizacion';
 
 interface PantallaPendientesProps {
@@ -57,7 +58,7 @@ function Contenido({ p }: { p: PantallaPendientesProps }) {
     );
   }
   if (lista.length === 0) {
-    return <p className="rounded-card bg-surface px-6 py-10 text-center text-muted ring-1 ring-line">No hay nada pendiente. Todo al día.</p>;
+    return <VacioErp Icon={ClipboardCheck} mensaje="No hay nada pendiente. Todo al día." />;
   }
   return (
     <>

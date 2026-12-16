@@ -76,7 +76,7 @@ function SelectorDecision({ t, decision, onElegir }: {
       <span className="text-xs font-medium text-muted">¿Qué viste en la app o correo del banco?</span>
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" aria-pressed={decision === 'confirmada'} onClick={() => onElegir('confirmada')}
-          className={cn(btnBase, decision === 'confirmada' ? 'bg-mint text-mint-ink ring-mint' : 'bg-mint-soft/70 text-mint-ink ring-mint-dark/25 hover:brightness-95')}>
+          className={cn(btnBase, decision === 'confirmada' ? 'bg-mint text-mint-ink ring-mint' : 'bg-mint-soft/70 text-mint-ink dark:text-mint-dark ring-mint-dark/25 hover:brightness-95')}>
           <Check size={16} aria-hidden /> Sí, llegó
         </button>
         <button type="button" aria-pressed={decision === 'no_llego'} onClick={() => onElegir('no_llego')}

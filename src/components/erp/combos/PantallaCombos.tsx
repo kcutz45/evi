@@ -21,21 +21,22 @@ import type { CombosHook } from '@/hooks/useCombos';
 import type { Combo } from '@/lib/comboSchemas';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { HojaEditarCombo } from './HojaEditarCombo';
 import { TarjetaCombo } from './TarjetaCombo';
 
 function SinCombos({ onNuevo }: { onNuevo: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center ring-1 ring-line">
-      <span className="grid size-14 place-items-center rounded-card bg-primary-soft text-primary"><Gift size={28} aria-hidden /></span>
-      <p className="text-lg font-semibold">Todavía no hay combos</p>
-      <p className="max-w-md text-sm font-normal text-muted">
-        Por ejemplo: «Combo Tortrix», pagá 6 docenas y llevá 1 de regalo; o «3 por Q25» para sacar lo que está por vencer.
-      </p>
-      <button type="button" onClick={onNuevo} className="inline-flex h-12 items-center gap-2 rounded-tile bg-primary px-5 font-semibold text-white hover:bg-primary-dark">
-        <PackagePlus size={18} aria-hidden /> Crear el primero
-      </button>
-    </div>
+    <VacioErp
+      Icon={Gift}
+      titulo="Todavía no hay combos"
+      mensaje="Por ejemplo: «Combo Tortrix», pagá 6 docenas y llevá 1 de regalo; o «3 por Q25» para sacar lo que está por vencer."
+      accion={(
+        <button type="button" onClick={onNuevo} className="inline-flex h-12 items-center gap-2 rounded-tile bg-primary px-5 font-semibold text-white hover:bg-primary-dark">
+          <PackagePlus size={18} aria-hidden /> Crear el primero
+        </button>
+      )}
+    />
   );
 }
 

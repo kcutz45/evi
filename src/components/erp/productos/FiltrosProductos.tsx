@@ -63,9 +63,9 @@ export function FiltrosProductos({ filtro, categorias, acciones, onCambiar }: Fi
             value={filtro.texto} onChange={(e) => onCambiar({ texto: e.target.value })} autoFocus />
         </div>
         {(categorias.length > 0 || acciones) && (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {categorias.length > 0 && (
-              <div className="min-w-0 flex-1 md:w-56 md:flex-none">
+              <div className="min-w-[11.5rem] flex-1 md:w-56 md:flex-none">
                 <SelectorCategoria modo="filtro" vacio="Todas las categorías" categorias={categorias} value={filtro.categoria}
                   onChange={(categoria) => onCambiar({ categoria })} />
               </div>

@@ -18,6 +18,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
@@ -143,9 +144,7 @@ export function LibroCompras({ compras, puedeCorregir, onCorregir }: LibroProps)
     <section aria-labelledby="libro" className="flex flex-col gap-2">
       <h2 id="libro" className="text-lg font-semibold">Libro de compras</h2>
       {compras.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line">
-          Este mes no hay compras registradas.
-        </p>
+        <VacioErp compacto mensaje="Este mes no hay compras registradas." />
       ) : (
         <>
           <TarjetasMovil compras={compras} totales={t} onCorregir={corregir} />

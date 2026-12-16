@@ -12,13 +12,13 @@
  * USADO EN:   components/erp/compras/ListaFacturas.tsx
  * ---------------------------------------------------------------
  */
+import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { FacturaAnulada } from '@/types/facturas';
 
 const COLUMNAS = 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8rem_minmax(0,1.6fr)]';
-const VACIO = 'rounded-card bg-surface px-6 py-12 text-center text-sm font-medium text-muted ring-1 ring-line';
 
 function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string }) {
   return (
@@ -41,7 +41,7 @@ function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string })
 }
 
 export function ListaAnuladas({ anuladas, enCascada }: { anuladas: FacturaAnulada[]; enCascada: (i: number) => string }) {
-  if (anuladas.length === 0) return <p className={VACIO}>No hay compras anuladas.</p>;
+  if (anuladas.length === 0) return <VacioErp mensaje="No hay compras anuladas." />;
   return (
     <ul className="flex flex-col gap-2" aria-label="Compras anuladas">
       {anuladas.map((f, i) => <FilaAnulada key={f.id} f={f} className={enCascada(i)} />)}

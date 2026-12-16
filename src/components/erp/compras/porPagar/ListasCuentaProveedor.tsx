@@ -15,6 +15,7 @@
  * ---------------------------------------------------------------
  */
 import { Ban } from 'lucide-react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -54,7 +55,7 @@ export function FacturasPorPagar({ pendientes, hoy }: { pendientes: DocumentoPor
     <section className={SECCION} aria-labelledby="titulo-facturas-debe">
       <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Lo que le debés</h2>
       {pendientes.length === 0 ? (
-        <p className="text-sm text-muted">No le debés nada.</p>
+        <VacioErp compacto mensaje="No le debés nada." />
       ) : (
         <ul className="flex flex-col gap-3">
           {pendientes.map((d) => <FilaFactura key={d.id} d={d} hoy={hoy} />)}
@@ -110,7 +111,7 @@ export function PagosProveedor({ pagos, esDueno, onAnular }: {
     <section className={SECCION} aria-labelledby="titulo-pagos-proveedor">
       <h2 id="titulo-pagos-proveedor" className="text-base font-semibold text-dark print:text-black">Pagos</h2>
       {pagos.length === 0 ? (
-        <p className="text-sm text-muted">Todavía no hay pagos.</p>
+        <VacioErp compacto mensaje="Todavía no hay pagos." />
       ) : (
         <ul className="flex flex-col gap-3">
           {pagos.map((p) => <FilaPago key={p.id} p={p} esDueno={esDueno} onAnular={onAnular} />)}

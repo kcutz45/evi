@@ -34,6 +34,29 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RETOMAR AQUÍ (después de `/clear`):**
+> 000000000000. **15-dic: novena ronda de Aty TERMINADA Y REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.**
+>    Informe en `ERP_CAMBIOS_SESION.md` §16. Aty: Vender en pantallas bajas, Productos/Caja a 320, 7 asistentes
+>    recorridos sin guardar, Tab sin focos ocultos, contraste medido, `VacioErp` con 32 vacíos (Sonnet: ningún
+>    texto ni condición perdidos). Quedó sin ver: vista previa de impresión y estrés con datos inyectados.
+>    - **Corregido por Claude:** (1) `--c-muted-faint` subido a ≥ 3:1 en claro y oscuro (era 2.5:1) y los
+>      placeholders de `Input` y `CampoMonto` pasan a `muted-soft`; (2) `useVentana` guarda el botón que abrió la
+>      hoja en el primer render: un `autoFocus` de adentro hacía que al cerrar el foco se perdiera (visto: vuelve a
+>      «Agregar» en Miembros y en Ctrl+K); (3) Vender: Aty había puesto la barra de Cobrar `static` en alturas
+>      ≤ 580 px, que también afectaba a PC con ventana baja (Cobrar se iba con el scroll) → vuelve a ser fija;
+>      con `min-h-0` y `content-start` ya no flota sobre el ticket vacío; (4) la marca verde de cliente confirmado
+>      ya no se esconde con la palabra «Cliente»; (5) cabecera de números con `line-clamp-2`.
+>    - **Para una ronda futura (BAJO):** /inventario a 320 corta «VALE EL INVENTA…»; vacíos de /clientes,
+>      /compras/facturas y /proveedores en versión de una línea mientras otros llevan ícono y título.
+> 00000000000. **15-dic: novena ronda de Aty A MEDIAS.** Solo hizo el punto 49 (73 capturas de la ronda 8) y parte
+>    del 50 (10 capturas en ronda9/); sin código ni informe §16. Sus capturas muestran: Vender con el celular
+>    acostado sin lugar para vender (la barra del carrito tapa), Productos a 320 con el selector en dos renglones,
+>    Caja a 320 con «vendido en el…» cortado. Quedó anotado en ANTIGRAVITY_TAREAS.md («Estado al 15-dic») para
+>    que Aty siga desde ahí.
+> 0000000000. **15-dic: novena ronda para Aty escrita** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 49–56): sobre todo
+>    comprobar en pantalla lo que la octava dejó a ciegas: capturas del «después», pruebas de estrés pendientes
+>    desde la séptima, asistentes completos sin guardar, foco en elementos ocultos (Tab caía en «Crear» oculto en
+>    /miembros), oscuro en tablet y PC con contraste medido, vista previa de impresión, y un `VacioErp` común.
+>    Regla nueva: si el navegador no anda, Aty para y avisa. Informe en §16.
 > 000000000. **15-dic: octava ronda de Aty REVISADA (Sonnet código + Haiku pantallas). SIN COMMIT.** Informe en
 >    `ERP_CAMBIOS_SESION.md` §15. Aty no pudo ver nada en el navegador (se le colgó), así que no hay capturas del
 >    «después»; Haiku recorrió las 25 pantallas a 375/768/1280 y en oscuro: ninguna rota, sin scroll lateral,

@@ -20,6 +20,7 @@
 
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { usePagarProveedor } from '@/hooks/usePagarProveedor';
@@ -105,7 +106,7 @@ function Cuerpo({ p, paso, forma, docs, hoy, validado, onCambiar, onCambiarPago 
     return <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted"><Loader2 size={18} className="animate-spin" aria-hidden /> Cargando lo que se le debe…</p>;
   }
   if (p.error) return <div className="flex flex-col gap-2"><Aviso texto={p.error} /><Button variant="soft" onClick={p.recargar}>Reintentar</Button></div>;
-  if (docs.length === 0) return <p className="py-6 text-center text-sm text-muted">No le debés nada a este proveedor.</p>;
+  if (docs.length === 0) return <VacioErp compacto mensaje="No le debés nada a este proveedor." />;
   if (paso === 0) return <PasoMonto monto={forma.monto} debe={p.debe} vencido={totalVencido(docs, hoy)} onMonto={(monto) => onCambiar({ monto, reparto: null })} />;
   if (paso === 1) return <PasoCuenta cuentas={p.data.cuentas} pago={forma.pago} onCambiar={onCambiarPago} />;
   if (paso === 2) {

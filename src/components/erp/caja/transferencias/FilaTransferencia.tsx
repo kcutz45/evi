@@ -34,7 +34,7 @@ function Estado({ t }: { t: TransferenciaEntrante }) {
   }
   const llego = t.estado === 'confirmada';
   return (
-    <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', llego ? 'bg-mint-soft text-mint-ink' : 'bg-gold-soft text-gold-ink')}>
+    <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', llego ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-gold-soft text-gold-ink')}>
       {llego ? 'Llegó' : 'No llegó'}
     </span>
   );

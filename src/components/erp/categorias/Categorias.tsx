@@ -23,6 +23,7 @@ import { armarArbol } from '@/lib/categorias';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { CambioCategoria, Categoria } from '@/types/categorias';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { VacioErp } from '../VacioErp';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { NombreEnLinea } from '../NombreEnLinea';
 import { SelectorVista } from '../SelectorVista';
@@ -79,9 +80,9 @@ function Arbol({ categorias, archivadas, editando, enviando, vista, onGuardar }:
   const ramas = armarArbol(categorias, archivadas);
   if (ramas.length === 0) {
     return (
-      <p className="rounded-card bg-surface p-6 text-center text-sm font-medium text-muted ring-1 ring-line">
-        {archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Creá una o agregá las sugeridas.' : 'Tocá Editar para crear la primera.'}`}
-      </p>
+      <VacioErp
+        mensaje={archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Creá una o agregá las sugeridas.' : 'Tocá Editar para crear la primera.'}`}
+      />
     );
   }
   return (
