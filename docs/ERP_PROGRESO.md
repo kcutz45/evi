@@ -52,6 +52,16 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0000000000000000000000. **17-dic: PANEL «HOY» (sin commit; SQL 43 corrido y visto en PC y celular).** «Bajo el mínimo» cuenta por producto con el mínimo de la primera variante, como `lib/inventario.ts`.
+>    - `supabase/erp/43_panel_hoy.sql`: `today_panel(p_company)` → `{fecha, ventas|null, tareas}`. Ventas (solo
+>      `reportes.ver`): hoy, cantidad, ayer a esta hora, mes, mes pasado a la misma fecha, días del mes, top 5 de hoy.
+>      Tareas por permiso: bajo mínimo (`compra.pedir`), pedidos hoy/atrasados/en camino (`compra.recibir`), cobros
+>      vencidos (`cobro.registrar`), facturas a 7 días (`pago.registrar`), turno propio sin montos (`caja.abrir`).
+>    - Front: `lib/panelHoy.ts` (Zod + `tareasDeHoy`, `variacion`, `cantidadConUnidad`), `lib/barrasMes.ts`,
+>      `services/erp/panelService.ts`, `hooks/usePanelHoy.ts`, `components/erp/panel/{ResumenDeHoy,TareasDeHoy,
+>      VentasDeHoy,BarrasDelMes}.tsx`; `PanelInicio` arriba «Hoy», abajo «Ir a» con los módulos. Inventario acepta
+>      `?bajos=1` (abre filtrado en los bajos). Sin el SQL, el Panel muestra el aviso y los módulos siguen.
+>    - Falta: Reportes de ventas (día, producto, mes) separado de lo del contador.
 > 000000000000000000000. **17-dic: PEDIDO DEL CLIENTE (lista grande) y Vender arreglado (sin commit).**
 >    - **Pedido, en este orden:** (1) Vender ✅; (2) Panel «Hoy» por rol + Reportes de ventas (día, producto, mes),
 >      lo del contador aparte; (3) Compras en 5 pantallas: Qué comprar (sugerencias por bajo mínimo), Pedidos

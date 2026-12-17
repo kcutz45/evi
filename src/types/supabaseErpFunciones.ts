@@ -125,6 +125,11 @@ export type FuncionesErp = FuncionesEquipo & FuncionesFiado & FuncionesPorPagar 
     Args: { p_company: string; p_year: number; p_month: number };
     Returns: Json;
   };
+  // 43_panel_hoy.sql: ventas de hoy y lo que hay que hacer hoy, según el permiso.
+  today_panel: {
+    Args: { p_company: string };
+    Returns: Json;
+  };
   // 30_pedidos.sql: pedido al proveedor (PE-000001) y cerrar lo que ya no llega.
   confirm_purchase_order: {
     Args: { p_company: string; p_key: string; p_payload: Json };

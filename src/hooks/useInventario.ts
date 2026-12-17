@@ -47,13 +47,14 @@ function filtrar(datos: DatosInventario, filtro: FiltroInventario, categorias: C
 }
 
 // categorias: para filtrar por categoría (vacío = no se filtra).
-export function useInventario(companyId: string | null, categorias: Categoria[] = SIN_CATEGORIAS) {
+// soloBajos: el Panel «Hoy» abre Inventario ya filtrado en los bajos del mínimo (?bajos=1).
+export function useInventario(companyId: string | null, categorias: Categoria[] = SIN_CATEGORIAS, soloBajos = false) {
   const carga = useAsyncData<DatosInventario>(
     () => (companyId ? cargarInventario(companyId) : Promise.resolve(VACIO)),
     VACIO,
     companyId ?? '',
   );
-  const [filtro, setFiltro] = useState<FiltroInventario>(FILTRO_INICIAL);
+  const [filtro, setFiltro] = useState<FiltroInventario>({ ...FILTRO_INICIAL, soloBajos });
   const filtradas = useMemo(() => filtrar(carga.data, filtro, categorias), [carga.data, filtro, categorias]);
   const resumen = useMemo(() => {
     const ex = carga.data.existencias;
