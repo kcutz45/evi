@@ -22,7 +22,7 @@ import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { nombreBase } from '@/lib/inventario';
 import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
-import { rutaKardex } from '@/lib/routes';
+import { rutaProducto } from '@/lib/routes';
 import type { Existencia, Ubicacion } from '@/types/inventario';
 import { AvisosExtraExistencia } from './lista/ComunExistencias';
 
@@ -59,7 +59,7 @@ export function TarjetaExistencia({ existencia: e, ubicaciones, className }: Tar
 
   return (
     <li className={cn('min-w-0 overflow-hidden', className)}>
-      <Link href={rutaKardex(e.producto.id)} aria-label={`${e.producto.nombre}: ver movimientos`}
+      <Link href={rutaProducto(e.producto.id)} aria-label={`${e.producto.nombre}: ver producto`}
         className="flex h-full flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line transition hover:ring-primary">
         <div className="flex items-start gap-3">
           <span className={cn('grid h-12 w-12 flex-none place-items-center rounded-tile', e.bajo ? 'bg-gold-soft text-gold-ink' : 'bg-light text-muted')}>

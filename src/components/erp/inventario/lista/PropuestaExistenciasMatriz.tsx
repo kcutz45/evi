@@ -20,7 +20,7 @@ import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { nombreBase } from '@/lib/inventario';
 import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
-import { rutaKardex } from '@/lib/routes';
+import { rutaProducto } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
 import type { Existencia, Ubicacion } from '@/types/inventario';
 import { AvisosExtraExistencia, CeldaTablaExistencia, TarjetaMovilExistencia } from './ComunExistencias';
@@ -79,7 +79,7 @@ function FilaMatriz({ e, ubicaciones, conScroll, href }: { e: Existencia; ubicac
 
   return (
     <tr className="group border-b border-line last:border-b-0">
-      <CeldaTablaExistencia href={href} fija={conScroll} tabulable ariaLabel={`${e.producto.nombre}: ver movimientos`}>
+      <CeldaTablaExistencia href={href} fija={conScroll} tabulable ariaLabel={`${e.producto.nombre}: ver producto`}>
         <p className="line-clamp-2 font-semibold leading-snug text-dark">{e.producto.nombre}</p>
         <p className="truncate text-xs text-muted">{e.producto.sku} · por {base}</p>
         <AvisosExtraExistencia e={e} />
@@ -100,7 +100,7 @@ function FilaMatriz({ e, ubicaciones, conScroll, href }: { e: Existencia; ubicac
   );
 }
 
-export function PropuestaExistenciasMatriz({ existencias, ubicaciones, enlaceDe = rutaKardex }: TablaExistenciasProps) {
+export function PropuestaExistenciasMatriz({ existencias, ubicaciones, enlaceDe = rutaProducto }: TablaExistenciasProps) {
   const conScroll = ubicaciones.length > 3;
   return (
     <div className="min-w-0">

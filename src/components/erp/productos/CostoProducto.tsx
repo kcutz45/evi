@@ -74,7 +74,7 @@ export function CostoProducto({ ficha, onCostoEstimado }: CostoProductoProps) {
       </div>
       {onCostoEstimado && totalFicha(ficha) === 0 && <CostoEstimado base={base} actual={ficha.costo.promedio} onGuardar={onCostoEstimado} />}
       <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light lg:min-h-9">
-        Ver movimientos (Kardex)
+        Ver movimientos
       </Link>
     </SeccionErp>
   );

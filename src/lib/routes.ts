@@ -49,7 +49,8 @@ export const RUTA_MOVIMIENTOS = '/inventario/movimientos';
 export const RUTA_LOTES_PENDIENTES = '/inventario/lotes-pendientes';
 export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado', productoId?: string) =>
   (productoId ? `${RUTA_MOVIMIENTO}?tipo=${tipo}&producto=${productoId}` : `${RUTA_MOVIMIENTO}?tipo=${tipo}`);
-export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${productoId}`;
+// El Kardex es la pestaña «Movimientos» de la ficha del producto.
+export const rutaKardex = (productoId: string) => `${rutaProducto(productoId)}?vista=movimientos`;
 export const RUTA_COMPRAS = '/compras';
 export const RUTA_PROVEEDORES = '/compras/proveedores';
 export const RUTA_RECIBIR = '/compras/recibir';

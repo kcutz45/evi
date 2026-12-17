@@ -20,7 +20,7 @@ import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentaciones, nombreBase } from '@/lib/inventario';
-import { rutaKardex } from '@/lib/routes';
+import { rutaProducto } from '@/lib/routes';
 import type { Existencia, Ubicacion } from '@/types/inventario';
 import { BarraExistencia } from './BarraExistencia';
 
@@ -59,7 +59,7 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
   const precio = e.producto.presentaciones.find((p) => p.factor === 1)?.precio ?? null;
   return (
     <li className={className}>
-      <Link href={rutaKardex(e.producto.id)} aria-label={`${e.producto.nombre}: ver movimientos`}
+      <Link href={rutaProducto(e.producto.id)} aria-label={`${e.producto.nombre}: ver producto`}
         className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_9.5rem]">
         <div className="col-span-2 flex min-w-0 flex-col gap-1 lg:col-span-1">
           <p className="truncate font-semibold tracking-tight text-dark">{e.producto.nombre}</p>

@@ -2,7 +2,8 @@
  * FichaProducto.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: La ficha de un producto: encabezado (nombre, tipo, SKU),
- *            cifras rápidas y sus precios por lista y escala.
+ *            pestañas, cifras rápidas y sus precios por lista y escala.
+ *            En otra pestaña (Movimientos, Lotes) pinta esa en vez del resumen.
  *
  * POR QUÉ EXISTE: Fase 2b. Desde la lista de productos se entra aquí a
  *            revisar o cambiar precios sin volver a crear el producto.
@@ -49,6 +50,11 @@ interface FichaProductoProps {
   onCostoEstimado: ((costo: number) => Promise<void>) | null;
   onAgregarVariante: () => void;
   onEditarVariante: (varianteId: string) => void;
+  // Ajuste / Merma / Traslado, junto a «Editar».
+  acciones: ReactNode;
+  pestanas: ReactNode;
+  // null = pestaña Resumen; si no, lo que va en lugar del resumen.
+  otraVista: ReactNode | null;
 }
 
 function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) {
@@ -73,14 +79,36 @@ function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) 
   );
 }
 
-export function FichaProducto({ ficha, listas, puedeEditarPrecios, onGuardar, ...cat }: FichaProductoProps) {
-  const p = ficha.producto;
+export function FichaProducto({ ficha, listas, puedeEditarPrecios, onGuardar, acciones, pestanas, otraVista, ...cat }: FichaProductoProps) {
   // Se abre en modo consulta: los cambios piden tocar "Editar" primero.
   const [editando, setEditando] = useState(false);
   const puede = puedeEditarPrecios || cat.puedeEditarCatalogo;
   return (
     <div className="flex flex-col gap-6">
-      <Encabezado ficha={ficha}>{puede && <BotonEditar editando={editando} onCambiar={setEditando} />}</Encabezado>
+      <Encabezado ficha={ficha}>
+        <div className="flex flex-wrap gap-2">
+          {acciones}
+          {puede && !otraVista && <BotonEditar editando={editando} onCambiar={setEditando} />}
+        </div>
+      </Encabezado>
+      {pestanas}
+      {otraVista ?? <Resumen ficha={ficha} listas={listas} puedeEditarPrecios={puedeEditarPrecios} onGuardar={onGuardar} editando={editando} onEditando={setEditando} cat={cat} />}
+    </div>
+  );
+}
+
+type Resto = Omit<FichaProductoProps, 'ficha' | 'listas' | 'puedeEditarPrecios' | 'onGuardar' | 'acciones' | 'pestanas' | 'otraVista'>;
+interface ResumenProps extends Pick<FichaProductoProps, 'ficha' | 'listas' | 'puedeEditarPrecios' | 'onGuardar'> {
+  editando: boolean;
+  onEditando: (v: boolean) => void;
+  cat: Resto;
+}
+
+function Resumen({ ficha, listas, puedeEditarPrecios, onGuardar, editando, onEditando: setEditando, cat }: ResumenProps) {
+  const p = ficha.producto;
+  const puede = puedeEditarPrecios || cat.puedeEditarCatalogo;
+  return (
+    <>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
       <CategoriaFicha categoriaId={p.categoriaId} categorias={cat.categorias} puedeEditar={cat.puedeEditarCatalogo && editando} onCambiar={cat.onCategoria} />
       <FranjaNumeros cifras={puede ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />
@@ -88,6 +116,6 @@ export function FichaProducto({ ficha, listas, puedeEditarPrecios, onGuardar, ..
       <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={puedeEditarPrecios && editando} onGuardar={onGuardar} />
       <VariantesProducto ficha={ficha} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onAgregarVariante} onEditar={cat.onEditarVariante} />
       <CodigosProducto producto={p} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onNuevoCodigo} onQuitar={cat.onQuitarCodigo} />
-    </div>
+    </>
   );
 }

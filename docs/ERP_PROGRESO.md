@@ -52,6 +52,12 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0000000000000000000000000000000. **17-dic: ficha ÚNICA del producto (vista en pantalla como Dueño a 1280 y 375).** `/productos/[id]`
+>    tiene pestañas Resumen · Movimientos · Lotes (`?vista=`, `productos/ficha/PestanasFicha`) y los botones Ajuste /
+>    Merma / Traslado arriba. El Kardex dejó de ser pantalla: `kardex/KardexProducto` ahora exporta
+>    `AccionesInventario` e `InventarioFicha`; `/inventario/[id]` redirige a la ficha; `rutaKardex` = ficha en
+>    Movimientos; la lista de Existencias abre la ficha (Resumen). Lotes agrupados por lote+ubicación+vence
+>    (`lib/lotes.agruparLotes`), ya no 6 pastillas «Pendiente · Bodega». Idea de Aty.
 > 000000000000000000000000000000. **17-dic: rondas 12 y 13 de Aty REVISADAS POR CLAUDE y en commit.** Bien: Compras con
 >    el orden del cliente y sin modismos; lista de Productos «compacta» (`productos/lista/PropuestaCompacta`,
 >    `lib/listaProductosVisual`) y Existencias por columnas de ubicación (`inventario/lista/PropuestaExistenciasMatriz`,
