@@ -39,7 +39,7 @@ function generadoEl(iso: string): string {
 
 function AlertaPapeles({ n }: { n: number }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card bg-gold-soft p-4 text-gold-ink ring-1 ring-gold print:break-inside-avoid">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card bg-gold-soft p-4 text-gold-ink ring-1 ring-gold print:break-inside-avoid print:bg-white print:text-black print:ring-black/25">
       <AlertTriangle size={20} className="shrink-0" aria-hidden />
       <p className="min-w-0 flex-1 font-semibold">
         {n === 1 ? 'Falta 1 papel de compras este mes' : `Faltan ${n} papeles de compras este mes`}
@@ -53,10 +53,10 @@ function AlertaPapeles({ n }: { n: number }) {
 
 function ErrorReporte({ onReintentar }: { onReintentar: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-8 text-center text-gold-ink">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-8 text-center text-gold-ink print:bg-white print:text-black print:ring-1 print:ring-black/20">
       <p className="font-semibold">No pudimos cargar el reporte de este mes.</p>
       <p className="text-sm font-normal">Revisá el internet e intentá otra vez.</p>
-      <Button variant="soft" onClick={onReintentar}>Reintentar</Button>
+      <Button variant="soft" onClick={onReintentar} className="print:hidden">Reintentar</Button>
     </div>
   );
 }
@@ -69,7 +69,7 @@ function DetalleMes({ r, puedeCorregir, onCorregir }: {
   const pendientes = papelesPendientes(r.compras);
   return (
     <>
-      <p className="-mt-3 text-xs font-normal text-muted">Generado el {generadoEl(r.generado_en)}</p>
+      <p className="-mt-3 text-xs font-normal text-muted print:text-black/75">Generado el {generadoEl(r.generado_en)}</p>
       {pendientes > 0 && <AlertaPapeles n={pendientes} />}
       <ResumenIva r={r} />
       <LibroCompras compras={r.compras} puedeCorregir={puedeCorregir} onCorregir={(c: CompraReporte) => onCorregir(c.id)} />

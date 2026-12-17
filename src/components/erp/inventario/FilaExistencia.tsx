@@ -70,8 +70,9 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
         </div>
         <Celda titulo="Dónde" className="tabular">
           {ubicaciones.map((u) => (
-            <span key={u.id} className="mr-3 inline-block whitespace-nowrap">
-              {u.nombre} <b className="font-semibold text-dark">{(e.porUbicacion[u.id] ?? 0).toLocaleString('en-US')}</b>
+            <span key={u.id} className="flex min-w-0 items-baseline justify-between gap-2">
+              <span className="truncate">{u.nombre}</span>
+              <b className="shrink-0 font-semibold text-dark">{(e.porUbicacion[u.id] ?? 0).toLocaleString('en-US')}</b>
             </span>
           ))}
         </Celda>
@@ -80,10 +81,10 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
         </Celda>
         <Celda titulo={`Costo / ${base}`} className="tabular">{e.costo > 0 ? formatCurrency(e.costo) : <span className="text-muted">Sin costo</span>}</Celda>
         <Celda titulo={`Precio / ${base}`} className="tabular">{precio !== null ? formatCurrency(precio) : <span className="text-muted">Sin precio</span>}</Celda>
-        <div className="flex items-center justify-end gap-2 text-right">
+        <div className="flex min-w-0 items-center justify-end gap-1.5 text-right sm:gap-2">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
-            <p className="tabular text-lg font-semibold tracking-tight text-dark">{formatCurrency(e.valor)}</p>
+            <p className="tabular whitespace-nowrap text-sm font-semibold tracking-tight text-dark min-[360px]:text-base lg:text-lg">{formatCurrency(e.valor)}</p>
           </div>
           <ChevronRight size={17} className="flex-none text-muted-soft" aria-hidden />
         </div>

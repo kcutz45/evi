@@ -20,7 +20,7 @@ export function BotonAtajos() {
   const abrir = useHojaAtajos((s) => s.abrir);
   return (
     <button type="button" onClick={abrir} aria-label="Atajos de teclado (?)" title="Atajos de teclado (?)"
-      className="hidden h-[52px] w-11 flex-none place-items-center rounded-card bg-surface text-muted shadow-card ring-1 ring-line hover:text-dark lg:grid">
+      className="hidden h-[52px] w-11 flex-none place-items-center rounded-card bg-surface text-dark shadow-card ring-1 ring-fuerte/20 transition-colors hover:bg-track lg:grid print:hidden">
       <Keyboard size={18} strokeWidth={1.75} aria-hidden />
     </button>
   );

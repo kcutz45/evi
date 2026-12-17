@@ -41,15 +41,15 @@ interface CabeceraPantallaProps {
 function Numero({ n, anchoTotal }: { n: NumeroCabecera; anchoTotal: boolean }) {
   return (
     <button type="button" onClick={n.onClick} className={cn(
-      'flex min-h-11 min-w-0 items-center gap-2 rounded-tile px-3 py-2 text-left ring-1 transition-colors md:flex-1 md:basis-[9rem] md:gap-3 md:px-3.5 md:py-2.5',
-      anchoTotal && 'col-span-2 md:col-span-1',
+      'flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-tile px-3 py-2 text-left ring-1 transition-colors md:flex-1 md:basis-[11.5rem] md:gap-3 md:px-3.5 md:py-2.5',
+      anchoTotal && 'min-[360px]:col-span-2 md:col-span-1',
       n.alerta
         ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
         : 'bg-surface text-dark ring-line hover:bg-track md:bg-light',
     )}>
       <n.Icon size={16} strokeWidth={1.75} className={cn('flex-none', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
       <span className="min-w-0">
-        <span className="tabular block whitespace-nowrap text-lg font-semibold leading-tight tracking-tight sm:text-xl">{n.valor}</span>
+        <span className="tabular block whitespace-nowrap text-base font-semibold leading-tight tracking-tight sm:text-lg lg:text-xl">{n.valor}</span>
         <span className={cn('line-clamp-2 text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
     </button>
@@ -77,7 +77,7 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
         {accion && <div className="w-full sm:w-auto sm:flex-none [&>*]:w-full sm:[&>*]:w-auto">{accion}</div>}
       </div>
       {numeros.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-2.5 md:border-t md:border-line md:pt-3.5">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 md:flex md:flex-wrap md:gap-2.5 md:border-t md:border-line md:pt-3.5">
           {numeros.map((n, i) => <Numero key={n.texto} n={n} anchoTotal={numeros.length === 3 && i === 2} />)}
         </div>
       )}

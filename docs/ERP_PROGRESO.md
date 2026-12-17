@@ -52,6 +52,17 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 00000000000000000000. **17-dic: undécima ronda de Aty TERMINADA Y REVISADA (sin commit). Aty NO dejó el informe §18.**
+>    Hizo: `print:` en reportes, estado de cuenta y `MarcoHoja` (`print:hidden`; seguro: ticket y etiquetas salen
+>    por portal), 44 px hasta `lg` en `LineaMadre` y reportes, cabecera de números en 1 columna bajo 360 px,
+>    Inventario/Clientes/Registro sin desbordes, `PasosArranque.tsx` + `lib/pasosArranque.ts` (sin conectar) y
+>    `/estres` (temporal). 13 capturas en `docs/capturas/ronda11/`. Lint y tsc en verde.
+>    - **Corregido por Claude:** la hoja de atajos le mostraba al cajero «Cuentas por pagar» → `GrupoAtajos.ruta`
+>      y `atajosPara(puedeEntrar)` en `MarcoErp` (visto como cajero: 3 grupos). `PasosArranque`: hover
+>      `primary-dark`; textos sin «invitá» (el personal se agrega, no se invita) ni «comprobante» (no hay FEL).
+>    - **`/estres` borrada** por Claude (era temporal). Sin informe no se sabe qué tamaños probó Aty ni si vio
+>      la vista previa de impresión: solo hay sus 13 capturas.
+>    - **Siguiente:** conectar `PasosArranque` en `PanelInicio` (saber qué está hecho: conviene una RPC nueva).
 > 0000000000000000000. **17-dic: SQL 42 escrito y CORRIDO en Supabase (sin commit).** `app.session_report` sin detalle manda
 >    `total` en null y solo las ventas que la persona puede leer (misma regla que `cash_row_visible`), así
 >    «Turno actual» y Registro de ventas del cajero cuentan lo mismo. `ventaSchemas`: `total` nullable;

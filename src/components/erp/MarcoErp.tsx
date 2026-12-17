@@ -20,7 +20,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
+import { atajosPara } from '@/lib/atajosErp';
 import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
@@ -36,6 +38,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
   const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
   const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
   const atajos = useHojaAtajos();
+  const puedeEntrar = useAccesoErp();
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
   if (error) return <EstadoErp tipo="error" mensaje={error} />;
@@ -58,7 +61,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
       </div>
       {children}
       <BuscadorErp companyId={activa.id} />
-      {atajos.abierta && <HojaAtajos onCerrar={atajos.cerrar} />}
+      {atajos.abierta && <HojaAtajos grupos={atajosPara(puedeEntrar)} onCerrar={atajos.cerrar} />}
     </>
   );
 }
@@ -79,7 +82,7 @@ function Marco({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible">
+    <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
       <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
         <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pt-2 [@media(max-height:480px)]:pb-5 print:overflow-visible print:p-0">

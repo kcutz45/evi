@@ -19,11 +19,11 @@ import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { FacturaAnulada } from '@/types/facturas';
 
-const COLUMNAS = 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8rem_minmax(0,1.6fr)]';
+const COLUMNAS = 'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8.75rem_minmax(0,1.6fr)]';
 
 function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string }) {
   return (
-    <li className={cn('grid grid-cols-2 items-start gap-x-4 gap-y-1 rounded-card bg-light p-4 text-muted ring-1 ring-line', COLUMNAS, className)}>
+    <li className={cn('grid grid-cols-2 items-start gap-x-4 gap-y-1 rounded-card bg-light p-4 text-muted ring-1 ring-line xl:gap-x-5', COLUMNAS, className)}>
       <div className="min-w-0">
         <p className="w-fit rounded-full bg-surface px-2 py-0.5 text-xs font-medium ring-1 ring-line">Anulada</p>
         <p className="mt-1 break-words font-semibold line-through">{f.numero}</p>

@@ -51,7 +51,7 @@ export function EncabezadoReporte(p: EncabezadoReporteProps) {
         </div>
         <p className="hidden text-lg font-semibold capitalize print:block">{etiquetaDeMes(p.mes)}</p>
         {p.estado && (
-          <span className={cn('rounded-full px-3 py-1 text-xs font-medium', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
+          <span className={cn('rounded-full px-3 py-1 text-xs font-medium print:bg-white print:text-black print:ring-1 print:ring-black/25 dark:print:text-black', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
             {p.estado === 'abierto' ? 'Mes abierto' : 'Mes cerrado'}
           </span>
         )}

@@ -30,14 +30,14 @@ const CEL = 'px-2 py-2.5 xl:px-3';
 const NUM = `${CEL} whitespace-nowrap text-right tabular-nums`;
 const COLUMNAS = ['Fecha', 'Documento', 'Serie y número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'];
 const DERECHA = ['Base', 'IVA', 'Total'];
-const CHIP = 'ml-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink ring-1 ring-gold';
+const CHIP = 'ml-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink ring-1 ring-gold print:bg-white print:text-black print:ring-black/30';
 const AYUDA_SIN_IVA = 'Esta factura no da crédito de IVA: revisá si el proveedor es pequeño contribuyente.';
 
 function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
   if (!onCorregir) return <span title={AYUDA_SIN_IVA} className={CHIP}>Sin IVA</span>;
   return (
     <button type="button" onClick={onCorregir} title={AYUDA_SIN_IVA}
-      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8`}>
+      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8 print:min-h-0`}>
       Sin IVA<span className="print:hidden"> · Corregir</span>
     </button>
   );

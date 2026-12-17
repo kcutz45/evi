@@ -90,7 +90,7 @@ function FilaPago({ p, esDueno, onAnular }: { p: PagoProveedorHecho; esDueno: bo
           <p className={cn('text-sm font-medium text-dark print:text-black', anulado && 'text-muted line-through print:text-black/60')}>
             {fechaConAnio(p.fecha)} · {nombreFormaPagoProveedor(p.forma)} ({p.cuenta})
           </p>
-          {anulado && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulado</span>}
+          {anulado && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink print:bg-white print:text-black print:ring-1 print:ring-black/30">Anulado</span>}
         </div>
         {p.referencia && <p className="font-mono text-xs text-muted print:text-black/75">Ref. {p.referencia}</p>}
         {docs && <p className="text-xs text-muted print:text-black/75">A: {docs}</p>}

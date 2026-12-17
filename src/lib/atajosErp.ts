@@ -9,10 +9,12 @@
  *            tiene atajos rápidos en Vender, Caja y el marco global,
  *            pero sin guía visible cuesta descubrirlos.
  *
- * DEPENDE DE: — (constantes y tipos puros)
- * USADO EN:   components/erp/HojaAtajos.tsx
+ * DEPENDE DE: lib/routes.ts
+ * USADO EN:   components/erp/HojaAtajos.tsx, components/erp/MarcoErp.tsx
  * ---------------------------------------------------------------
  */
+
+import { RUTA_POR_PAGAR, RUTA_VENDER } from './routes';
 
 export interface AtajoTeclado {
   teclas: readonly string[];
@@ -21,6 +23,8 @@ export interface AtajoTeclado {
 
 export interface GrupoAtajos {
   grupo: string;
+  /** Pantalla donde valen: si el rol no entra ahí, el grupo no se muestra. */
+  ruta?: string;
   atajos: readonly AtajoTeclado[];
 }
 
@@ -39,6 +43,7 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
   },
   {
     grupo: 'Punto de venta (/vender)',
+    ruta: RUTA_VENDER,
     atajos: [
       { teclas: ['F2'], que: 'Ir directo al buscador de productos' },
       { teclas: ['F6'], que: 'Abrir o cerrar la lista de promos y combos' },
@@ -51,6 +56,7 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
   },
   {
     grupo: 'Producto y sabores (en /vender)',
+    ruta: RUTA_VENDER,
     atajos: [
       { teclas: ['1–9'], que: 'Elegir rápido la presentación' },
       { teclas: ['←', '→'], que: 'Cambiar de presentación' },
@@ -60,6 +66,7 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
   },
   {
     grupo: 'Cuentas por pagar (/compras/por-pagar)',
+    ruta: RUTA_POR_PAGAR,
     atajos: [
       { teclas: ['↑', '↓'], que: 'Moverte entre proveedores de la tabla' },
       { teclas: ['Enter'], que: 'Abrir la cuenta del proveedor elegido' },
@@ -67,3 +74,8 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
     ],
   },
 ];
+
+// Un cajero no ve los atajos de «Por pagar»: misma regla que el menú (useAccesoErp).
+export function atajosPara(puedeEntrar: (href: string) => boolean): readonly GrupoAtajos[] {
+  return ATAJOS_ERP.filter((g) => !g.ruta || puedeEntrar(g.ruta));
+}
