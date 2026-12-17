@@ -10,7 +10,7 @@
  *
  * DEPENDE DE: services/erp/inventarioService.ts, lib/catalogo.ts,
  *             hooks/useAsyncData.ts
- * USADO EN:   app/(erp)/inventario/page.tsx, app/(erp)/inventario/inicial
+ * USADO EN:   app/(erp)/inventario/page.tsx, app/(erp)/inventario/inicial, app/(erp)/productos/page.tsx (existencias)
  * ---------------------------------------------------------------
  */
 'use client';
@@ -68,4 +68,11 @@ export function useInventario(companyId: string | null, categorias: Categoria[] 
 
   const cambiarFiltro = (cambio: Partial<FiltroInventario>) => setFiltro((f) => ({ ...f, ...cambio }));
   return { ...carga, filtradas, filtro, cambiarFiltro, resumen };
+}
+
+// Productos: cuánto hay de cada uno (pedido del cliente, 17-dic-2026: «qué es lo que tengo»). null mientras carga.
+export function useExistenciasPorProducto(companyId: string | null): Map<string, number> | null {
+  const { data, isLoading } = useInventario(companyId);
+  return useMemo(() => (isLoading && data.existencias.length === 0 ? null
+    : new Map(data.existencias.map((e) => [e.producto.id, e.total]))), [data, isLoading]);
 }

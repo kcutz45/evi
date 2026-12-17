@@ -52,6 +52,71 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 000000000000000000000000000000. **17-dic: rondas 12 y 13 de Aty REVISADAS POR CLAUDE y en commit.** Bien: Compras con
+>    el orden del cliente y sin modismos; lista de Productos «compacta» (`productos/lista/PropuestaCompacta`,
+>    `lib/listaProductosVisual`) y Existencias por columnas de ubicación (`inventario/lista/PropuestaExistenciasMatriz`,
+>    `lib/listaExistenciasVisual`). Claude: borró `/muestra-productos` y las propuestas no elegidas; `text-[11px]` →
+>    `text-xs`; `FranjaNumeros` en 2 líneas; En ruta oculta «Ver recomendación» a quien no pide; «¿Quién la trajo?» →
+>    «Proveedor». **Se queda `/muestra-compras`** hasta conectar `nuevaCompra/*`, `enRuta/*`, `recomendacion/*`.
+>    **Bugs anotados por Aty, sin arreglar:** costo sugerido con doble IVA (`lib/recepcion.ts` `costoSugerido`, COCA
+>    Q93.29 > Q90.00) y error en «Guardar y pagar» de R-000013 (Señorial, transferencia). Claude no vio las listas
+>    nuevas en pantalla (el panel quedó sin sesión); Aty las probó como Cajero en 16 combinaciones.
+> 00000000000000000000000000000. **17-dic: el cliente vio las listas de Productos («aquí hacemos lo mismo») y de Existencias («igual esta pantalla») → DECIMOTERCERA RONDA PARA ATY (puntos 72–77).**
+>    Investigar primero cómo otros sistemas muestran productos con varias presentaciones y precios
+>    (`docs/investigacion/lista-productos.md`), tres propuestas en `/muestra-productos` (compacta, con subfilas, la
+>    suya), el dueño elige y Aty la aplica en `FilaProducto`/`ListaProductos`; punto 75, lo mismo para `/inventario`
+>    (`FilaExistencia`/`ListaInventario`: una cabecera de columnas, un lugar por columna, mínimo con texto); punto 76,
+>    validar lo de Claude del 17-dic (Clientes, Movimientos, Inventario inicial, ficha y alta de producto, Compras) y
+>    la regla de ancho. Claude rompió la regla de ancho en Movimientos y Productos (`max-w-*`): ya corregido. Informe en §20 de ERP_CAMBIOS_SESION.
+>    La duodécima ya tiene informe (§19): **falta que Claude la revise.**
+> 0000000000000000000000000000. **17-dic: INVENTARIO — historial de movimientos e inventario inicial (sin commit; visto a 1280 y 375).**
+>    - Nueva `/inventario/movimientos` (RUTA_MOVIMIENTOS; el menú «Movimientos y ajustes» ahora lleva aquí): cada
+>      documento (compra, venta, anulada, ajuste, merma, traslado, inventario inicial) en una tarjeta `<details>` con
+>      «Entraron / Salieron», y al abrirla cada producto (sabor si tiene varios), cantidad en unidad base y de → a.
+>      Filtros por tipo; `?tipo=inicial`. Botones Ajuste / Merma / Traslado según el rol (siguen en `/inventario/movimiento`).
+>      Lee las últimas 500 filas de `stock_moves` (`movimientosService`, `lib/movimientos.ts`, `useMovimientos`).
+>    - Inventario inicial: «cómo se hace» en 3 pasos mientras está vacío, lista «Sin existencia todavía (n)» con
+>      «Agregar» por producto y «Agregar los n» (máx. 30), enlace «Ver los ya cargados». No se confirmó nada.
+> 000000000000000000000000000. **17-dic: CLIENTES en lista (sin commit; visto a 1280, 768 y 375).**
+>    - PC: renglones con columnas Cliente / NIT / Teléfono / Debe / Vencido / Límite (con «Disponible» abajo) / Abonar;
+>      toda la fila abre la cuenta (enlace con `after:inset-0`), «Abonar» va a `?abonar=1`. Tablet: 2 tarjetas;
+>      celular: 1 tarjeta con los datos rotulados. Filtros «Todos / Deben / Vencido (n)» (`Segmentado`).
+>    - `lib/listaClientes.ts` (filtros y texto de columnas), `TarjetaCliente.tsx` reescrita, `PantallaClientes.tsx`
+>      con cabecera de columnas; la página guarda el filtro.
+> 00000000000000000000000000. **17-dic: PRODUCTOS (sin commit; SQL 45 corrido; visto en PC y celular).**
+>    - Lista: columnas Producto (marca · SKU) / Categoría / Hay / Precio de venta (una presentación por renglón) / Avisos;
+>      en celular, tarjeta con «Hay» y precios en renglones. Cuadrícula: tarjetas más grandes (máx. 3 por fila a 1280).
+>      `useExistenciasPorProducto` + `textoHay`. Aviso «N variantes».
+>    - Ficha: arriba Hay / Costo por unidad (promedio o **estimado**) / Precio / Ganancia (`lib/fichaCosto.ts`); tabla
+>      «Presentaciones: costo y ganancia» (`CostoProducto`); campo de costo estimado si no hay existencia.
+>    - Variantes una por una (`lib/variantes.ts`, `useVarianteProducto`, `productos/variantes/*`): nombre, código por
+>      presentación y precio propio. Se borraron `SaboresProducto`, `saborService` y lo de «separados por coma».
+>      Vender ya cobraba el precio propio del sabor (`precios_sabor`, 32).
+>    - Nuevo producto: paso «Costo y precio de venta» con costo opcional por presentación y «Ganás Q…»; se guarda con
+>      `set_estimated_cost` después de `create_product` (si falla, la ficha dice «Sin costo»).
+>    - Probado al guardar: corregir una variante de Golosina (sin cambios); en «PRUEBA Galleta Chiky» la original pasó a
+>      «Chocolate» y se agregó «Vainilla» (P-000001-02, código PRUEBAVAI01, precio propio Unidad Q3.00); costo estimado Q1.90
+>      → ficha «Estimado», ganancia Q0.60 (24 %). Compra directa R-000014 (1 u Vainilla a Q1.90, Distribuidora Prueba, sin factura ni pago) → en Vender, escanear PRUEBAVAI01 pone «1 × Unidad a Q3.00 · Vainilla» (ticket vaciado, sin cobrar).
+> 0000000000000000000000000. **17-dic: el cliente vio Compras → DUODÉCIMA RONDA PARA ATY (puntos 67–71 de `docs/ANTIGRAVITY_TAREAS.md`).**
+>    - Orden: Resumen, Nueva compra, Pedidos, En ruta (antes En camino), Recomendación de compras (antes Qué comprar), Recibir al final.
+>    - Nueva compra con dos tipos: «Ya la tengo aquí» (entra al inventario) y «Va en ruta» (queda en tránsito). Proveedor nuevo ahí mismo.
+>    - Recomendación de compras con detalle (por lugar, ventas de 30 días, días que alcanza, porqué, costo y proveedor).
+>    - Aty solo diseña con datos de muestra y deja las interfaces; **a Claude le toca después** la lógica: compra «Va en ruta»
+>      (guardarla como compra en tránsito), datos de En ruta (destino, pagada/crédito) y el SQL de la recomendación.
+> 000000000000000000000000. **17-dic: COMPRAS EN CINCO PANTALLAS (sin commit; sin SQL nuevo; visto en PC y celular).**
+>    - Menú: Compras = Resumen, Qué comprar, Pedidos a proveedores, En camino, Recibir mercadería, Compra directa;
+>      grupo nuevo «Pagos a proveedores» = Facturas de compra y Por pagar. Portada de Compras con los mismos accesos.
+>    - **Qué comprar** (`/compras/que-comprar`, `lib/queComprar.ts`, `useQueComprar`): bajo el mínimo menos lo que
+>      ya viene en pedidos abiertos, cantidad sugerida en la presentación más grande; «Armar pedido» abre el pedido
+>      nuevo ya lleno (`?productos=id:cant,…`, `useSugeridosEnPedido`).
+>    - **En camino** (`/compras/en-camino`, `lib/enCamino.ts`): pedidos abiertos en Atrasados / Llegan hoy /
+>      Esta semana / Más adelante, con etapas tipo paquetería y botón Recibir.
+>    - **Compra directa** (`/compras/directa`): el asistente de Recibir en modo directa; al guardar va a
+>      `/compras/facturas/nueva?recepcion=ID` (contado o crédito). «Producto nuevo» (`lib/productoRapido.ts`,
+>      `useProductoRapido`, `HojaProductoRapido`) crea el producto y lo agrega con su costo.
+>      `useRecepcion.seguir()` ahora devuelve el id de la recepción (o null).
+>    - **No probado de punta a punta:** crear un producto desde la hoja y guardar una compra directa (no metí datos).
+>    - Preguntas al cliente sin respuesta: «doble pantalla», si el costo estimado se reemplaza solo con la primera compra.
 > 00000000000000000000000. **17-dic: REPORTES EN DOS PESTAÑAS (SQL 44 corrido; visto en PC y celular).**
 >    - `supabase/erp/44_reporte_ventas.sql`: `sales_report(p_company, p_desde, p_hasta)` con `reportes.ver`.
 >    - `/reportes-erp?vista=ventas|contador`: «Ventas» (Día/Mes con flechas: vendido, ventas, ganancia y margen,

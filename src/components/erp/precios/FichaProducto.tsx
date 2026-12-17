@@ -11,7 +11,7 @@
  *             components/erp/productos/CategoriaFicha.tsx,
  *             components/erp/productos/CodigosProducto.tsx,
  *             components/erp/productos/CostoProducto.tsx,
- *             components/erp/productos/SaboresProducto.tsx
+ *             components/erp/productos/variantes/VariantesProducto.tsx
  * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
@@ -22,6 +22,7 @@ import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { cifrasDeProducto } from '@/lib/cifrasDetalle';
+import { cifrasConCosto } from '@/lib/fichaCosto';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import { NOMBRE_TIPO } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -31,7 +32,7 @@ import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { CategoriaFicha } from '../productos/CategoriaFicha';
 import { CodigosProducto } from '../productos/CodigosProducto';
 import { CostoProducto } from '../productos/CostoProducto';
-import { SaboresProducto } from '../productos/SaboresProducto';
+import { VariantesProducto } from '../productos/variantes/VariantesProducto';
 import { PreciosProducto } from './PreciosProducto';
 
 interface FichaProductoProps {
@@ -44,7 +45,10 @@ interface FichaProductoProps {
   onGuardar: (clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>;
   onNuevoCodigo: (presentacionId: string, codigo: string | null) => Promise<void>;
   onQuitarCodigo: (barcodeId: string) => Promise<void>;
-  onSabores: (texto: string) => Promise<void>;
+  // null = no maneja precios: no escribe el costo estimado.
+  onCostoEstimado: ((costo: number) => Promise<void>) | null;
+  onAgregarVariante: () => void;
+  onEditarVariante: (varianteId: string) => void;
 }
 
 function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) {
@@ -79,10 +83,10 @@ export function FichaProducto({ ficha, listas, puedeEditarPrecios, onGuardar, ..
       <Encabezado ficha={ficha}>{puede && <BotonEditar editando={editando} onCambiar={setEditando} />}</Encabezado>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
       <CategoriaFicha categoriaId={p.categoriaId} categorias={cat.categorias} puedeEditar={cat.puedeEditarCatalogo && editando} onCambiar={cat.onCategoria} />
-      <FranjaNumeros cifras={cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />
-      {puede && <CostoProducto ficha={ficha} />}
+      <FranjaNumeros cifras={puede ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />
+      {puede && <CostoProducto ficha={ficha} onCostoEstimado={puedeEditarPrecios ? cat.onCostoEstimado : null} />}
       <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={puedeEditarPrecios && editando} onGuardar={onGuardar} />
-      <SaboresProducto producto={p} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onSabores} />
+      <VariantesProducto ficha={ficha} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onAgregarVariante} onEditar={cat.onEditarVariante} />
       <CodigosProducto producto={p} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onNuevoCodigo} onQuitar={cat.onQuitarCodigo} />
     </div>
   );

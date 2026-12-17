@@ -9,8 +9,8 @@
  *            guardar se recarga para mostrar lo que quedó en el servidor.
  *
  * DEPENDE DE: services/erp/precioService.ts, services/erp/categoriaService.ts,
- *             services/erp/codigoService.ts, services/erp/saborService.ts,
- *             lib/sabores.ts, hooks/useAsyncData.ts
+ *             services/erp/codigoService.ts, services/erp/varianteService.ts,
+ *             hooks/useAsyncData.ts
  * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
@@ -18,8 +18,7 @@
 
 import { asignarCategoria } from '@/services/erp/categoriaService';
 import { agregarCodigo, quitarCodigo } from '@/services/erp/codigoService';
-import { guardarSabores } from '@/services/erp/saborService';
-import { cambioSabores } from '@/lib/sabores';
+import { ponerCostoEstimado } from '@/services/erp/varianteService';
 import { guardarEscalas, obtenerFicha } from '@/services/erp/precioService';
 import type { Escala, FichaProducto } from '@/types/precios';
 import { useAsyncData } from './useAsyncData';
@@ -67,12 +66,12 @@ export function useFichaProducto(companyId: string | null, productoId: string) {
     carga.recargar();
   };
 
-  // Sabores escritos como «Nachbx, QSF Chil»: el error de forma se lanza aquí para que la hoja lo muestre.
-  const nuevosSabores = async (texto: string) => {
-    const cambio = carga.data ? cambioSabores(carga.data.producto, texto) : { error: 'El producto todavía no cargó.' };
-    if ('error' in cambio) throw new Error(cambio.error);
-    if (companyId) await guardarSabores(companyId, productoId, cambio).then(carga.recargar);
+  // Solo sin existencia (la base lo revisa): la primera compra lo reemplaza.
+  const estimarCosto = async (costo: number) => {
+    if (!companyId) return;
+    await ponerCostoEstimado(companyId, productoId, costo);
+    carga.recargar();
   };
 
-  return { ...carga, guardarPrecios, cambiarCategoria, nuevoCodigo, sinCodigo, nuevosSabores };
+  return { ...carga, guardarPrecios, cambiarCategoria, nuevoCodigo, sinCodigo, estimarCosto };
 }

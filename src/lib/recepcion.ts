@@ -32,7 +32,7 @@ import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que dice el riel de pasos.
 export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayuda: string }> = {
-  proveedor: { nombre: '¿Quién la trajo?', ayuda: 'El proveedor' },
+  proveedor: { nombre: 'Proveedor', ayuda: 'Quién vendió la mercadería' },
   donde: { nombre: '¿Dónde la guardás?', ayuda: 'Tienda o bodega' },
   productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
   revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },

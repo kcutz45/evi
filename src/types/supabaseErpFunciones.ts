@@ -128,6 +128,8 @@ export type FuncionesErp = FuncionesEquipo & FuncionesFiado & FuncionesPorPagar 
   // 43 y 44: Panel «Hoy» y reporte de ventas del período.
   today_panel: { Args: { p_company: string }; Returns: Json };
   sales_report: { Args: { p_company: string; p_desde: string; p_hasta: string }; Returns: Json };
+  save_variant: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  set_estimated_cost: { Args: { p_company: string; p_product: string; p_cost: number }; Returns: undefined };
   // 30_pedidos.sql: pedido al proveedor (PE-000001) y cerrar lo que ya no llega.
   confirm_purchase_order: {
     Args: { p_company: string; p_key: string; p_payload: Json };

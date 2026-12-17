@@ -1,27 +1,30 @@
 /**
  * TarjetaExistencia.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Un producto del inventario como tarjeta: cuánto hay (grande),
- *            una barra contra el mínimo, dónde está, a cuánto se vende y
- *            cuánto vale lo que hay.
+ * PROPÓSITO: Un producto del inventario en vista de cuadrícula: total
+ *            con separador de miles, equivalencia sin duplicar, estado
+ *            claro contra el mínimo, detalle por sede y montos.
  *
- * POR QUÉ EXISTE: En la vista de cuadrícula se recorre el estante con
- *            la vista: lo que se acaba salta por la barra dorada, sin
- *            leer números fila por fila. Toca la tarjeta para el Kardex.
+ * POR QUÉ EXISTE: Reemplaza la barra sin texto por pastilla clara
+ *            («Bajo: faltan N», «Agotado», «Al día») y unifica formato
+ *            numérico y equivalencias con la vista de lista.
  *
+ * DEPENDE DE: components/ui/Badge.tsx, lib/listaExistenciasVisual.ts,
+ *             lib/formatCurrency.ts, lib/inventario.ts, lib/routes.ts
  * USADO EN:   components/erp/inventario/ListaInventario.tsx
  * ---------------------------------------------------------------
  */
 import { ChevronRight, Package, Pill, Scale } from 'lucide-react';
 import Link from 'next/link';
+import { Badge } from '@/components/ui/Badge';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { enPresentaciones, nombreBase } from '@/lib/inventario';
+import { nombreBase } from '@/lib/inventario';
+import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
 import { rutaKardex } from '@/lib/routes';
 import type { Existencia, Ubicacion } from '@/types/inventario';
-import { BarraExistencia } from './BarraExistencia';
-import { AvisosExistencia } from './FilaExistencia';
+import { AvisosExtraExistencia } from './lista/ComunExistencias';
 
 interface TarjetaExistenciaProps {
   existencia: Existencia;
@@ -35,13 +38,13 @@ function Pie({ e }: { e: Existencia }) {
   const base = e.producto.presentaciones.find((p) => p.factor === 1);
   return (
     <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3">
-      <div className="text-xs font-medium text-muted">
+      <div className="tabular text-xs font-medium text-muted">
         <p>{base?.precio != null ? `Se vende a ${formatCurrency(base.precio)}` : 'Sin precio'}</p>
         <p>{e.costo > 0 ? `Cuesta ${formatCurrency(e.costo)}` : 'Sin costo'}</p>
       </div>
       <div className="text-right">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
-        <p className="font-semibold">{formatCurrency(e.valor)}</p>
+        <p className="tabular font-semibold">{formatCurrency(e.valor)}</p>
       </div>
     </div>
   );
@@ -50,9 +53,12 @@ function Pie({ e }: { e: Existencia }) {
 export function TarjetaExistencia({ existencia: e, ubicaciones, className }: TarjetaExistenciaProps) {
   const Icon = ICONO[e.producto.tipo as keyof typeof ICONO] ?? Package;
   const base = nombreBase(e.producto).toLowerCase();
-  const donde = ubicaciones.map((u) => `${u.nombre} ${e.porUbicacion[u.id] ?? 0}`).join(' · ');
+  const estado = estadoMinimo(e);
+  const textoTotal = textoExistenciaUnico(e);
+  const donde = ubicaciones.map((u) => `${u.nombre} ${(e.porUbicacion[u.id] ?? 0).toLocaleString('en-US')}`).join(' · ');
+
   return (
-    <li className={className}>
+    <li className={cn('min-w-0 overflow-hidden', className)}>
       <Link href={rutaKardex(e.producto.id)} aria-label={`${e.producto.nombre}: ver movimientos`}
         className="flex h-full flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line transition hover:ring-primary">
         <div className="flex items-start gap-3">
@@ -63,16 +69,17 @@ export function TarjetaExistencia({ existencia: e, ubicaciones, className }: Tar
           <ChevronRight size={18} className="flex-none text-muted" aria-hidden />
         </div>
         <div>
-          <p className={cn('text-3xl font-semibold tracking-tight leading-none', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
-            {e.total} <span className="text-base font-semibold">{enPlural(e.total, base)}</span>
+          <p className={cn('tabular text-3xl font-semibold leading-none tracking-tight', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>
+            {e.total.toLocaleString('en-US')} <span className="text-base font-semibold">{enPlural(e.total, base)}</span>
           </p>
-          {e.total > 0 && <p className="mt-1 text-xs font-medium text-muted">{enPresentaciones(e.total, e.producto)}</p>}
+          {textoTotal.equivalencia && <p className="mt-1 text-xs font-medium text-muted">{textoTotal.equivalencia}</p>}
         </div>
-        <BarraExistencia e={e} />
-        <p className="text-xs font-normal text-muted">
-          {donde}{e.producto.minimo > 0 && ` · mínimo ${e.producto.minimo}`}
-        </p>
-        <AvisosExistencia e={e} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={estado.tono}>{estado.etiqueta}</Badge>
+          {estado.detalle && <span className="tabular text-xs font-medium text-muted">{estado.detalle}</span>}
+        </div>
+        <p className="text-xs font-normal text-muted">{donde}</p>
+        <AvisosExtraExistencia e={e} />
         <Pie e={e} />
       </Link>
     </li>

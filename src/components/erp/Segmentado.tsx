@@ -7,7 +7,7 @@
  * POR QUÉ EXISTE: Registrar compra y pagar tienen varias de estas
  *            preguntas cortas; mismo control en todas para no pensar.
  *
- * USADO EN:   components/erp/compras/compra/*, components/erp/compras/CamposPago.tsx
+ * USADO EN:   components/erp/compras/compra/*, components/erp/compras/CamposPago.tsx, components/erp/clientes/PantallaClientes.tsx
  * ---------------------------------------------------------------
  */
 'use client';

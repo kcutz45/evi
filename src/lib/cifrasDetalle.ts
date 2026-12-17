@@ -54,7 +54,7 @@ export function cifrasDeVenta(t: DatosTicket80mm): CifraFranja[] {
   return cifras;
 }
 
-function cifraExistencia(ficha: FichaProducto): CifraFranja {
+export function cifraExistencia(ficha: FichaProducto): CifraFranja {
   const p = ficha.producto;
   if (!llevaExistencia(p)) return { texto: 'Hay', valor: '—', nota: 'No lleva existencia' };
   const total = ficha.existencia.reduce((s, x) => s + x.cantidad, 0);

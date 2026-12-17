@@ -2,7 +2,7 @@
  * page.tsx (/productos/[id])
  * ---------------------------------------------------------------
  * PROPÓSITO: Ficha de un producto de la empresa activa, con sus precios
- *            por lista y escala.
+ *            por lista y escala, sus variantes y su costo.
  *
  * POR QUÉ EXISTE: Une la empresa, los permisos (precios: Dueño y
  *            Gerente; catálogo), la ficha, las listas y las categorías
@@ -16,11 +16,41 @@
 import { useParams } from 'next/navigation';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { FichaProducto } from '@/components/erp/precios/FichaProducto';
+import { HojaVariante } from '@/components/erp/productos/variantes/HojaVariante';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useFichaProducto } from '@/hooks/useFichaProducto';
 import { useListasPrecios } from '@/hooks/useListasPrecios';
+import { useVarianteProducto } from '@/hooks/useVarianteProducto';
 import { EDITAN_CATALOGO } from '@/lib/constants';
+import type { Categoria } from '@/types/categorias';
+import type { FichaProducto as Ficha, ListaPrecios } from '@/types/precios';
+
+interface ConFichaProps {
+  companyId: string;
+  ficha: Ficha;
+  carga: ReturnType<typeof useFichaProducto>;
+  listas: ListaPrecios[];
+  categorias: Categoria[];
+  puedePrecios: boolean;
+  puedeCatalogo: boolean;
+}
+
+// Aparte: la hoja de variantes necesita la ficha ya cargada.
+function ConFicha({ companyId, ficha, carga, listas, categorias, puedePrecios, puedeCatalogo }: ConFichaProps) {
+  const variante = useVarianteProducto(companyId, ficha, puedePrecios, carga.recargar);
+  return (
+    <>
+      <FichaProducto ficha={ficha} listas={listas} categorias={categorias}
+        puedeEditarPrecios={puedePrecios} onGuardar={carga.guardarPrecios}
+        puedeEditarCatalogo={puedeCatalogo} onCategoria={carga.cambiarCategoria}
+        onNuevoCodigo={carga.nuevoCodigo} onQuitarCodigo={carga.sinCodigo}
+        onCostoEstimado={puedePrecios ? carga.estimarCosto : null}
+        onAgregarVariante={() => variante.abrir('nueva')} onEditarVariante={variante.abrir} />
+      {variante.abierta && <HojaVariante h={variante} producto={ficha.producto} />}
+    </>
+  );
+}
 
 export default function FichaProductoPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,9 +68,8 @@ export default function FichaProductoPage() {
     return <EstadoErp tipo="sin-empresa" titulo="No encontramos ese producto" mensaje="Puede que sea de otra empresa. Volvé a Productos." />;
   }
   return (
-    <FichaProducto ficha={ficha.data} listas={listas.data} categorias={categorias.data}
-      puedeEditarPrecios={esDueno || activa.roles.includes('gerente')} onGuardar={ficha.guardarPrecios}
-      puedeEditarCatalogo={esDueno || activa.roles.some((r) => EDITAN_CATALOGO.includes(r))} onCategoria={ficha.cambiarCategoria}
-      onNuevoCodigo={ficha.nuevoCodigo} onQuitarCodigo={ficha.sinCodigo} onSabores={ficha.nuevosSabores} />
+    <ConFicha companyId={activa.id} ficha={ficha.data} carga={ficha} listas={listas.data} categorias={categorias.data}
+      puedePrecios={esDueno || activa.roles.includes('gerente')}
+      puedeCatalogo={esDueno || activa.roles.some((r) => EDITAN_CATALOGO.includes(r))} />
   );
 }

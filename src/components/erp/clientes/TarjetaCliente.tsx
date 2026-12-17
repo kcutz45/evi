@@ -1,96 +1,84 @@
 /**
  * TarjetaCliente.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Un cliente en la lista con vista compacta y detalle
- *            rápido desplegable (límite, disponible, contacto) más
- *            accesos directos a «Ver cuenta» y «Abonar».
+ * PROPÓSITO: Un cliente en la lista. En PC es un renglón con columnas
+ *            (Cliente, NIT, Teléfono, Debe, Vencido, Límite, Abonar); en
+ *            celular, una tarjeta con esos mismos datos rotulados.
  *
- * POR QUÉ EXISTE: En celular evita listas saturadas y permite revisar
- *            datos iniciales de un cliente o entrar directo a cobrarle.
+ * POR QUÉ EXISTE: El cliente pidió (17-dic-2026) ver a sus clientes como
+ *            lista ordenada, sin abrir cada uno para saber cuánto debe.
+ *            Toda la fila abre la cuenta; «Abonar» va directo a cobrar.
  *
- * DEPENDE DE: components/ui/Badge, lib/fiado.ts, lib/formatCurrency.ts,
- *             lib/routes.ts
+ * DEPENDE DE: lib/listaClientes.ts, lib/routes.ts
  * USADO EN:   components/erp/clientes/PantallaClientes.tsx
  * ---------------------------------------------------------------
  */
-'use client';
-
-import { ChevronDown, ChevronRight, HandCoins, UserRound } from 'lucide-react';
+import { ChevronRight, HandCoins, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
-import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
-import { disponible, esSinNit } from '@/lib/fiado';
-import { formatCurrency } from '@/lib/formatCurrency';
+import { esSinNit } from '@/lib/fiado';
+import { columnasCliente } from '@/lib/listaClientes';
 import { rutaCliente } from '@/lib/routes';
 import type { CuentaCliente } from '@/types/clientes';
 
-function etiquetaCredito(c: CuentaCliente): string {
-  if (c.bloqueado) return 'Crédito bloqueado';
-  if (c.limite <= 0) return 'Sin crédito';
-  return `Límite ${formatCurrency(c.limite)}${c.dias > 0 ? ` · ${c.dias} d` : ''}`;
+// Las mismas columnas que la cabecera de PantallaClientes.
+export const COLUMNAS_CLIENTES = 'lg:grid lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1.4fr)_7rem] lg:items-center lg:gap-4';
+
+interface DatoProps {
+  etiqueta: string;
+  valor: string;
+  className?: string;
+  // Debajo, solo en PC (en celular ya va como dato aparte).
+  nota?: string;
+  soloMovil?: boolean;
 }
 
-function Deuda({ c }: { c: CuentaCliente }) {
-  if (c.debe <= 0) return <p className="whitespace-nowrap text-xs font-medium text-mint-dark">Al día</p>;
+function Dato({ etiqueta, valor, className, nota, soloMovil }: DatoProps) {
   return (
-    <div className="flex-none text-right">
-      <p className="tabular whitespace-nowrap text-base font-semibold text-dark">{formatCurrency(c.debe)}</p>
-      {c.vencido > 0 && <p className="tabular whitespace-nowrap text-xs font-medium text-gold-ink">{formatCurrency(c.vencido)} vencido</p>}
+    <div className={cn('min-w-0', soloMovil && 'lg:hidden')}>
+      <dt className="text-xs text-muted lg:sr-only">{etiqueta}</dt>
+      <dd className={cn('tabular truncate text-sm', className)}>{valor}</dd>
+      {nota && <dd className="tabular hidden truncate text-xs text-muted lg:block">{nota}</dd>}
     </div>
   );
 }
 
-function DetalleRapido({ c }: { c: CuentaCliente }) {
-  const disp = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(disponible(c)) : 'Sin crédito';
+function Abonar({ c }: { c: CuentaCliente }) {
+  if (c.debe <= 0) return <span className="hidden lg:block" aria-hidden />;
   return (
-    <div className="border-t border-line bg-light/60 px-3 py-3 md:px-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <Badge tone={c.bloqueado ? 'gold' : c.limite > 0 ? 'mint' : 'neutral'}>{etiquetaCredito(c)}</Badge>
-        <span className="tabular text-muted">
-          Disponible: <strong className="font-semibold text-dark">{disp}</strong>
-        </span>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={rutaCliente(c.id)}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-tile bg-fuerte px-3.5 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft">
-          <span>Ver cuenta</span>
-          <ChevronRight size={15} aria-hidden />
-        </Link>
-        {c.debe > 0 && (
-          <Link href={`${rutaCliente(c.id)}?abonar=1`}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-tile bg-mint px-3.5 text-sm font-semibold text-mint-ink transition-colors hover:opacity-90">
-            <HandCoins size={16} aria-hidden />
-            <span>Abonar</span>
-          </Link>
-        )}
-      </div>
-    </div>
+    <Link href={`${rutaCliente(c.id)}?abonar=1`} aria-label={`Abonar a ${c.nombre}`}
+      className="relative z-10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-mint px-3 text-sm font-semibold text-mint-ink hover:opacity-90 lg:min-h-9">
+      <HandCoins size={16} aria-hidden /> Abonar
+    </Link>
   );
 }
 
 export function TarjetaCliente({ cliente: c }: { cliente: CuentaCliente }) {
-  const [abierto, setAbierto] = useState(false);
-  const sub = [esSinNit(c.nit) ? 'Sin NIT' : `NIT ${c.nit}`, c.telefono ? `Tel. ${c.telefono}` : null, c.archivado ? 'Archivado' : null]
-    .filter(Boolean)
-    .join(' · ');
+  const k = columnasCliente(c);
   return (
-    <li className={cn('overflow-hidden rounded-card bg-surface ring-1 ring-line transition-colors', c.archivado && 'opacity-75')}>
-      <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}
-        className="flex min-h-11 w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 p-3 text-left transition-colors hover:bg-light focus-visible:outline-none min-[375px]:flex-nowrap md:gap-3 md:p-4">
-        <span className="grid size-10 flex-none place-items-center rounded-tile bg-light text-muted" aria-hidden>
-          <UserRound size={18} />
-        </span>
-        <div className="min-w-[9rem] flex-1">
-          <p className="truncate text-sm font-semibold leading-tight text-dark md:text-base">{c.nombre}</p>
-          <p className="mt-0.5 truncate text-xs text-muted">{sub}</p>
+    <li className={cn('relative flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line hover:ring-primary lg:px-4 lg:py-3',
+      COLUMNAS_CLIENTES, c.archivado && 'opacity-75')}>
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid size-10 flex-none place-items-center rounded-tile bg-light text-muted" aria-hidden><UserRound size={18} /></span>
+        <div className="min-w-0 flex-1">
+          {/* El enlace cubre toda la fila (after:inset-0); Abonar queda encima. */}
+          <Link href={rutaCliente(c.id)} className="line-clamp-2 text-base font-semibold leading-tight text-dark after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary">
+            {c.nombre}
+          </Link>
+          {c.archivado && <p className="text-xs text-muted">Archivado</p>}
         </div>
-        <div className="ml-auto flex flex-none items-center gap-2">
-          <Deuda c={c} />
-          <ChevronDown size={17} className={cn('flex-none text-muted-soft transition-transform', abierto && 'rotate-180')} aria-hidden />
-        </div>
-      </button>
-      {abierto && <DetalleRapido c={c} />}
+        <ChevronRight size={18} className="flex-none text-muted lg:hidden" aria-hidden />
+      </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-tile bg-light px-3 py-2.5 sm:grid-cols-3 md:grid-cols-2 lg:contents">
+        <Dato etiqueta="NIT" valor={k.nit} className={esSinNit(c.nit) ? 'text-muted' : 'font-mono'} />
+        <Dato etiqueta="Teléfono" valor={k.telefono} />
+        <Dato etiqueta="Debe" valor={k.debe} className={c.debe > 0 ? 'font-semibold text-dark' : 'text-mint-dark'} />
+        <Dato etiqueta="Vencido" valor={k.vencido} className={c.vencido > 0 ? 'font-semibold text-gold-ink' : 'text-muted'} />
+        <Dato etiqueta="Límite" valor={k.limite} className={c.bloqueado ? 'text-gold-ink' : undefined}
+          nota={k.disponible === '—' ? undefined : `Disponible ${k.disponible}`} />
+        <Dato etiqueta="Disponible" valor={k.disponible} soloMovil />
+      </dl>
+      <Abonar c={c} />
     </li>
   );
 }

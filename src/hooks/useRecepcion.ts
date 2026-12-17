@@ -55,8 +55,10 @@ export function useLineasRecepcion(datos: DatosInventario, conIva: boolean, pedi
   };
   return {
     lineas, faltas, avisos, abierta, abrir: setAbierta, total: totalRecepcion(lineas), vaciar: () => setLineas([]), cargar: setLineas,
-    agregar: (p: Producto, presentacionId?: string) => {
-      const nueva = lineaRecepcion(p, existencia.get(p.id), conIva, presentacionId);
+    // costo: el que se anotó al crear el producto en la compra directa («Producto nuevo»).
+    agregar: (p: Producto, presentacionId?: string, costo?: string) => {
+      const base = lineaRecepcion(p, existencia.get(p.id), conIva, presentacionId);
+      const nueva = costo ? { ...base, costo, costoAuto: false } : base;
       setLineas((ls) => [nueva, ...ls]);
       setAbierta(nueva.clave);
     },
@@ -139,25 +141,25 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   const falta = faltaDelPaso(actual, proveedorId, ubicacionId, l) ?? (actual === 'revisar' ? costos.faltaCostos : null);
 
   const irA = (n: number) => { if (n <= hecho) { setPaso(n); setMarcar(false); } };
-  // true = quedó guardada (la página manda a Compras).
-  const seguir = async (): Promise<boolean> => {
+  // El id de la recepción guardada (la página manda a Compras o, en compra directa, a registrar el pago); si no, null.
+  const seguir = async (): Promise<string | null> => {
     if (falta) {
       setMarcar(true);
       // Abre la primera línea a la que le falta algo, para corregirla ahí.
       const conFalta = l.lineas.find((x) => l.faltas.get(x.clave));
       if (conFalta) l.abrir(conFalta.clave);
-      return false;
+      return null;
     }
     setMarcar(false);
     if (actual !== 'revisar') {
       setPaso(paso + 1);
       setHecho(Math.max(hecho, paso + 1));
-      return false;
+      return null;
     }
-    const ok = await envio.enviar((clave) => confirmarRecepcion(companyId, clave, aPayloadRecepcion(proveedorId, ubicacionId, l.lineas, datos.productos, conIva,
-      pedido?.proveedorId === proveedorId ? pedido.id : null)));
-    if (ok) l.vaciar();
-    return ok;
+    let id: string | null = null;
+    const payload = aPayloadRecepcion(proveedorId, ubicacionId, l.lineas, datos.productos, conIva, pedido?.proveedorId === proveedorId ? pedido.id : null);
+    if (await envio.enviar(async (clave) => { id = await confirmarRecepcion(companyId, clave, payload); })) l.vaciar(); else id = null;
+    return id;
   };
   return {
     ...l, ...envio, ...costos, paso, hecho, actual, falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,

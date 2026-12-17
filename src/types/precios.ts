@@ -40,6 +40,10 @@ export interface FichaProducto {
   costo: { promedio: number; ultimo: number };
   // Existencia por ubicación real (Tienda, Bodega), en unidad base.
   existencia: { ubicacion: string; cantidad: number }[];
+  // Existencia de cada variante (sabor) en tienda y bodega, en unidad base.
+  porSabor: Record<string, number>;
+  // Lista principal: el precio propio de una variante se guarda en esta.
+  listaPrincipal: string | null;
 }
 
 // Lo que el usuario escribe en el editor de escalas (texto crudo).

@@ -1,89 +1,78 @@
 /**
  * CostoProducto.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: En la ficha: cuánto hay y dónde, cuánto cuesta (promedio
- *            y última entrada), cuánto vale lo que hay y cuánto se gana
- *            en cada presentación con el precio de la lista principal.
+ * PROPÓSITO: En la ficha: cada presentación con cuántas unidades trae,
+ *            cuánto cuesta, a cuánto se vende y cuánto se gana; el costo
+ *            estimado si todavía no hay existencia, y el enlace al Kardex.
  *
- * POR QUÉ EXISTE: Para decidir precios y compras sin salir de la ficha.
+ * POR QUÉ EXISTE: Para decidir precios y compras sin salir de la ficha
+ *            (pedido del cliente, 17-dic-2026: «ver el costo del producto»).
  *            Solo la ven quienes manejan precios o catálogo: el costo no
  *            es para el mostrador.
  *
- * DEPENDE DE: lib/margen.ts, lib/inventario.ts
+ * DEPENDE DE: lib/fichaCosto.ts, lib/inventario.ts, ficha/CostoEstimado.tsx
  * USADO EN:   components/erp/precios/FichaProducto.tsx
  * ---------------------------------------------------------------
  */
 import { Boxes } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/lib/cn';
+import { filasPresentaciones, totalFicha, type FilaPresentacion } from '@/lib/fichaCosto';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { enPresentaciones, nombreBase } from '@/lib/inventario';
-import { margenDe, type Margen } from '@/lib/margen';
-import { RUTA_INVENTARIO_INICIAL, rutaKardex } from '@/lib/routes';
+import { nombreBase } from '@/lib/inventario';
+import { rutaKardex } from '@/lib/routes';
 import type { FichaProducto } from '@/types/precios';
 import { SeccionErp } from '../SeccionErp';
+import { CostoEstimado } from './ficha/CostoEstimado';
 
-function Cifra({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
-  return (
-    <div className="rounded-tile bg-light p-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="text-lg font-semibold">{valor}</p>
-      {detalle && <p className="text-xs font-normal text-muted">{detalle}</p>}
-    </div>
-  );
-}
+const COLUMNAS = 'md:grid md:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] md:items-center md:gap-3';
 
-function EstadoMargen({ m }: { m: Margen | null }) {
-  if (!m) return <span className="text-xs font-medium text-muted">—</span>;
+function Ganancia({ f }: { f: FilaPresentacion }) {
+  const m = f.margen;
+  if (!m) return <span className="text-sm font-medium text-muted">—</span>;
   if (m.estado === 'pierde') return <Badge tone="gold">Pierde {formatCurrency(-m.ganancia)}</Badge>;
   return (
-    <span className="flex flex-col items-end">
-      <span className="text-sm font-semibold text-mint-dark">+{formatCurrency(m.ganancia)}</span>
-      {m.estado === 'bajo' ? <Badge tone="gold">Margen bajo {m.porcentaje}%</Badge> : <span className="text-xs font-medium text-muted">{m.porcentaje}%</span>}
+    <span className={cn('tabular text-sm font-semibold', m.estado === 'bajo' ? 'text-gold-ink' : 'text-mint-dark')}>
+      {formatCurrency(m.ganancia)} <span className="text-xs font-medium">({m.porcentaje}%)</span>
     </span>
   );
 }
 
-function Margenes({ ficha }: { ficha: FichaProducto }) {
+function Fila({ f, base }: { f: FilaPresentacion; base: string }) {
+  const dato = 'flex items-baseline justify-between gap-3 md:block md:text-right';
+  const etiqueta = 'text-xs font-medium text-muted md:hidden';
   return (
-    <ul className="flex flex-col divide-y divide-line">
-      {ficha.producto.presentaciones.map((p) => {
-        const costo = ficha.costo.promedio * p.factor;
-        return (
-          <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{p.nombre}</p>
-              <p className="text-xs font-normal text-muted">
-                Cuesta {formatCurrency(costo)} · se vende en {p.precio !== null ? formatCurrency(p.precio) : 'sin precio'}
-              </p>
-            </div>
-            <EstadoMargen m={margenDe(p.precio, costo)} />
-          </li>
-        );
-      })}
-    </ul>
+    <li className={cn(COLUMNAS, 'flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5 md:bg-transparent md:py-2')}>
+      <p className="text-sm font-semibold text-dark">{f.nombre} <span className="text-xs font-normal text-muted">· {f.codigos} código{f.codigos === 1 ? '' : 's'}</span></p>
+      <p className={dato}><span className={etiqueta}>Trae</span><span className="tabular text-sm">{f.factor} {base}</span></p>
+      <p className={dato}><span className={etiqueta}>Costo</span><span className="tabular text-sm">{f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
+      <p className={dato}><span className={etiqueta}>Precio</span><span className={cn('tabular text-sm font-semibold', f.precio === null && 'text-gold-ink')}>{f.precio === null ? 'Sin precio' : formatCurrency(f.precio)}</span></p>
+      <div className={dato}><span className={etiqueta}>Ganancia</span><Ganancia f={f} /></div>
+    </li>
   );
 }
 
-export function CostoProducto({ ficha }: { ficha: FichaProducto }) {
+interface CostoProductoProps {
+  ficha: FichaProducto;
+  // null = no puede escribir el costo estimado (no maneja precios).
+  onCostoEstimado: ((costo: number) => Promise<void>) | null;
+}
+
+export function CostoProducto({ ficha, onCostoEstimado }: CostoProductoProps) {
   const p = ficha.producto;
-  const total = ficha.existencia.reduce((t, x) => t + x.cantidad, 0);
   const base = nombreBase(p).toLowerCase();
-  const { promedio, ultimo } = ficha.costo;
   return (
-    <SeccionErp Icon={Boxes} titulo="Costo y existencia" ayuda="Lo que hay, lo que te cuesta y lo que ganás con el precio de la lista principal.">
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Cifra titulo="Hay" valor={enPresentaciones(total, p)} detalle={ficha.existencia.map((x) => `${x.ubicacion}: ${x.cantidad} ${base}`).join(' · ') || undefined} />
-        <Cifra titulo={`Costo por ${base}`} valor={promedio > 0 ? formatCurrency(promedio) : 'Sin costo'} detalle="Promedio de lo que hay" />
-        <Cifra titulo="Último costo" valor={ultimo > 0 ? formatCurrency(ultimo) : '—'} detalle={ultimo === 0 ? 'Sale con la primera compra' : ultimo > promedio ? 'Subió: revisá tus precios' : undefined} />
-        <Cifra titulo="Vale lo que hay" valor={formatCurrency(Math.round(total * promedio * 100) / 100)} />
+    <SeccionErp Icon={Boxes} titulo="Presentaciones: costo y ganancia" ayuda="Con el precio de la lista principal y el costo promedio de lo que hay.">
+      <div className="flex flex-col gap-1.5 md:gap-0 md:divide-y md:divide-line md:rounded-tile md:ring-1 md:ring-line">
+        <div className={cn(COLUMNAS, 'hidden bg-light px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted md:grid md:rounded-t-tile')}>
+          <span>Presentación</span><span className="text-right">Trae</span><span className="text-right">Costo</span><span className="text-right">Precio</span><span className="text-right">Ganancia</span>
+        </div>
+        <ul className="flex flex-col gap-1.5 md:gap-0 md:divide-y md:divide-line">
+          {filasPresentaciones(ficha).map((f) => <Fila key={f.id} f={f} base={base} />)}
+        </ul>
       </div>
-      {promedio > 0 ? <Margenes ficha={ficha} /> : (
-        <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">
-          Todavía no sabemos cuánto te cuesta. <Link href={RUTA_INVENTARIO_INICIAL} className="underline">Cargá el inventario inicial</Link> o una compra.
-        </p>
-      )}
-      {p.minimo > 0 && total < p.minimo && <p className="text-sm font-medium text-gold-dark">Hay menos del mínimo ({p.minimo} {base}): toca pedir.</p>}
+      {onCostoEstimado && totalFicha(ficha) === 0 && <CostoEstimado base={base} actual={ficha.costo.promedio} onGuardar={onCostoEstimado} />}
       <Link href={rutaKardex(p.id)} className="inline-flex min-h-11 w-fit items-center rounded-tile px-3 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light lg:min-h-9">
         Ver movimientos (Kardex)
       </Link>

@@ -22,6 +22,7 @@ import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
 import { cn } from '@/lib/cn';
+import { textoHay } from '@/lib/inventario';
 import { RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -42,6 +43,8 @@ interface ListaProductosProps {
   filtro: FiltroProductos;
   isLoading: boolean;
   error: string | null;
+  // Existencia por producto (unidad base); null mientras carga.
+  existencias: Map<string, number> | null;
   puedeEditar: boolean;
   nuevoId: string | null;
   vista: Vista;
@@ -81,10 +84,10 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
   if (props.isLoading) return <EsqueletoLista />;
   if (props.error) return <Error mensaje={props.error} onReintentar={props.onReintentar} />;
   if (props.productos.length === 0) return <Vacio hayProductos={props.total > 0} puedeEditar={props.puedeEditar} />;
-  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5';
+  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4';
   const Pieza = props.vista === 'lista' ? FilaProducto : TarjetaProducto;
   const pintar = (p: Producto, i: number) => (
-    <Pieza key={p.id} producto={p} categoria={nombreCategoria(props.categorias, p.categoriaId)} nuevo={p.id === props.nuevoId}
+    <Pieza key={p.id} producto={p} categoria={nombreCategoria(props.categorias, p.categoriaId)} hay={textoHay(p, props.existencias)} nuevo={p.id === props.nuevoId}
       puedeEditar={props.puedeEditar && props.editando} className={enCascada(i)} onArchivar={(a) => props.onArchivar(p.id, a)} />
   );
   const lista = props.agrupar
@@ -118,7 +121,7 @@ function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEdit
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
   return (
-    <div className={cn('flex flex-col gap-3 md:gap-4 lg:gap-5', props.vista === 'lista' && 'mx-auto w-full max-w-6xl')}>
+    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <header className="flex flex-col gap-2.5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div>

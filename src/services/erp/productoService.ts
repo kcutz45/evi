@@ -30,7 +30,7 @@ export async function listarProductos(companyId: string): Promise<Producto[]> {
     supabaseErp.from('product_variants').select('id, product_id, sku, name, min_stock, archived').eq('company_id', companyId).order('created_at'),
     supabaseErp.from('presentations').select('id, product_id, name, factor, sellable, valid_to')
       .eq('company_id', companyId).is('valid_to', null).order('factor'),
-    supabaseErp.from('barcodes').select('id, code, presentation_id, is_internal, valid_to').eq('company_id', companyId).is('valid_to', null),
+    supabaseErp.from('barcodes').select('id, code, presentation_id, variant_id, is_internal, valid_to').eq('company_id', companyId).is('valid_to', null),
     supabaseErp.from('prices').select('id, price_list_id, presentation_id, variant_id, min_qty, price, valid_to')
       .eq('company_id', companyId).is('valid_to', null).eq('min_qty', 1),
     supabaseErp.from('price_lists').select('id').eq('company_id', companyId).eq('is_default', true).maybeSingle(),

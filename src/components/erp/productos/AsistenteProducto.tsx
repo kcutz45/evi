@@ -21,7 +21,7 @@ import { useEffect, useRef } from 'react';
 import type { useNuevoProducto } from '@/hooks/useNuevoProducto';
 import { nombreUnidad } from '@/lib/catalogo';
 import { nombreCategoria } from '@/lib/categorias';
-import { aNuevoProducto } from '@/lib/productoSchema';
+import { aNuevoProducto, costoEstimadoDe } from '@/lib/productoSchema';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { UnitRow } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -57,7 +57,7 @@ function PasoActual({ asistente: a, unidades, categorias, conPrecios }: Omit<Asi
   }
   if (a.paso === 2) return <PasoPrecios filas={a.filas} errores={a.errores} unidad={unidad} conPrecios={conPrecios} onCambiar={a.cambiarFila} />;
   return <PasoRevisar producto={aNuevoProducto(a.forma, a.filas, conPrecios)} unidad={nombreUnidad(unidades, a.forma.unidad)}
-    categoria={nombreCategoria(categorias, a.forma.categoria)} conPrecios={conPrecios} errorServidor={a.errorServidor} />;
+    categoria={nombreCategoria(categorias, a.forma.categoria)} conPrecios={conPrecios} costo={costoEstimadoDe(a.filas)} errorServidor={a.errorServidor} />;
 }
 
 // Cada paso nuevo empieza arriba, no donde quedó el anterior.

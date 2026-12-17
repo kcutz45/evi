@@ -31,7 +31,7 @@ export function FranjaNumeros({ cifras, etiqueta }: { cifras: CifraFranja[]; eti
       {cifras.map(({ texto, valor, tono = 'normal', nota }) => (
         <div key={texto} className={cn('flex min-w-0 flex-col rounded-tile px-3.5 py-2.5 text-left ring-1', TONO[tono])}>
           <dt className="text-xs font-medium opacity-80">{texto}</dt>
-          <dd className="tabular truncate text-lg font-semibold leading-tight tracking-tight md:text-xl">{valor}</dd>
+          <dd className="tabular line-clamp-2 break-words text-lg font-semibold leading-tight tracking-tight md:text-xl">{valor}</dd>
           {nota && <dd className="mt-0.5 text-xs font-normal opacity-80">{nota}</dd>}
         </div>
       ))}

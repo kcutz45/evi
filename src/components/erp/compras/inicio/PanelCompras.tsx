@@ -13,12 +13,14 @@
  * USADO EN:   components/erp/compras/ListaCompras.tsx
  * ---------------------------------------------------------------
  */
-import { CalendarClock, ChevronRight, FileText, HandCoins, Landmark, PackageCheck, Truck, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, ClipboardList, FileText, HandCoins, Landmark, PackageCheck, ShoppingBag, Truck, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { ResumenRecepciones } from '@/lib/resumenRecepciones';
-import { RUTA_CUENTAS_DINERO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PROVEEDORES, RUTA_RECIBIR } from '@/lib/routes';
+import {
+  RUTA_COMPRA_DIRECTA, RUTA_CUENTAS_DINERO, RUTA_EN_CAMINO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PROVEEDORES, RUTA_QUE_COMPRAR, RUTA_RECIBIR,
+} from '@/lib/routes';
 
 interface PanelComprasProps {
   r: ResumenRecepciones;
@@ -61,12 +63,12 @@ function Falta({ r, puedeFacturar }: Pick<PanelComprasProps, 'r' | 'puedeFactura
 export function PanelCompras({ r, proveedores, puedeRecibir, puedeFacturar }: PanelComprasProps) {
   return (
     <aside className="flex flex-col gap-3 lg:sticky lg:top-6">
-      {puedeRecibir && (
-        <Link href={RUTA_RECIBIR} className="flex items-center gap-3 rounded-card bg-fuerte p-4 text-fuerte-ink hover:bg-fuerte-soft dark:bg-surface dark:text-dark dark:ring-1 dark:ring-line dark:hover:bg-light">
-          <PackageCheck size={28} aria-hidden />
+      {puedeRecibir && puedeFacturar && (
+        <Link href={RUTA_COMPRA_DIRECTA} className="flex items-center gap-3 rounded-card bg-fuerte p-4 text-fuerte-ink hover:bg-fuerte-soft dark:bg-surface dark:text-dark dark:ring-1 dark:ring-line dark:hover:bg-light">
+          <ShoppingBag size={28} aria-hidden />
           <span className="flex-1">
-            <span className="block text-lg font-semibold">Recibir mercadería</span>
-            <span className="block text-xs font-normal opacity-80 dark:text-muted dark:opacity-100">¿Llegó el camión? Anotá lo que entra a bodega.</span>
+            <span className="block text-lg font-semibold">Nueva compra</span>
+            <span className="block text-xs font-normal opacity-80 dark:text-muted dark:opacity-100">Registrá una compra directa con su costo, en tienda o en ruta.</span>
           </span>
           <ChevronRight size={20} aria-hidden />
         </Link>
@@ -79,12 +81,18 @@ export function PanelCompras({ r, proveedores, puedeRecibir, puedeFacturar }: Pa
         </div>
         <Falta r={r} puedeFacturar={puedeFacturar} />
       </div>
-      <nav aria-label="Más de compras" className="flex flex-col gap-1 rounded-card bg-surface p-2 ring-1 ring-line">
-        <Acceso href={RUTA_PEDIDOS} Icon={CalendarClock} titulo="Pedidos" ayuda="Qué día pedirle a cada proveedor" />
-        <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="A quién le debés y cuándo vence" />
-        <Acceso href={RUTA_FACTURAS} Icon={FileText} titulo="Compras registradas" ayuda="Lo que debés, pagos y papeles" />
-        <Acceso href={RUTA_PROVEEDORES} Icon={Truck} titulo="Proveedores" ayuda={`${proveedores} activo${proveedores === 1 ? '' : 's'}`} />
-        {puedeFacturar && <Acceso href={RUTA_CUENTAS_DINERO} Icon={Landmark} titulo="Cuentas de dinero" ayuda="Cajón y bancos para pagar" />}
+      {/* Orden preferido por el cliente (17-dic-2026): comprar, pedir, revisar en ruta, recomendar y al final recibir. */}
+      <nav aria-label="Pasos de una compra" className="flex flex-col gap-1 rounded-card bg-surface p-2 ring-1 ring-line">
+        <Acceso href={RUTA_PEDIDOS} Icon={CalendarClock} titulo="Pedidos a proveedores" ayuda="Calendario y órdenes para solicitar a proveedores" />
+        <Acceso href={RUTA_EN_CAMINO} Icon={Truck} titulo="En ruta" ayuda="Compras y pedidos que se encuentran en tránsito" />
+        {puedeRecibir && <Acceso href={RUTA_QUE_COMPRAR} Icon={ClipboardList} titulo="Recomendación de compras" ayuda="Productos sugeridos según existencias y mínimos" />}
+        {puedeRecibir && <Acceso href={RUTA_RECIBIR} Icon={PackageCheck} titulo="Recibir mercadería" ayuda="Confirmá ingresos pendientes a tienda o bodega" />}
+      </nav>
+      <nav aria-label="Pagos y proveedores" className="flex flex-col gap-1 rounded-card bg-surface p-2 ring-1 ring-line">
+        <Acceso href={RUTA_FACTURAS} Icon={FileText} titulo="Facturas de compra" ayuda="Comprobantes, pagos y saldos pendientes" />
+        <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="A quién le debés y fecha de vencimiento" />
+        <Acceso href={RUTA_PROVEEDORES} Icon={Users} titulo="Proveedores" ayuda={`${proveedores} activo${proveedores === 1 ? '' : 's'}`} />
+        {puedeFacturar && <Acceso href={RUTA_CUENTAS_DINERO} Icon={Landmark} titulo="Cuentas de dinero" ayuda="Caja y bancos para registrar pagos" />}
       </nav>
     </aside>
   );

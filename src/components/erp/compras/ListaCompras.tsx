@@ -88,7 +88,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
   if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
-  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no has recibido mercadería. Cuando llegue el camión, tocá «Recibir mercadería»." />;
+  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay ingresos registrados. Cuando completés una compra o recepción, aparecerá aquí." />;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
 
@@ -97,7 +97,7 @@ export function ListaCompras(props: ListaComprasProps) {
     <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Compras</h1>
-        <p className="text-sm font-medium text-muted">Lo que entra a bodega y su papel (factura o recibo).</p>
+        <p className="text-sm font-medium text-muted">Ingresos a inventario y su comprobante (factura o recibo).</p>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="order-last min-w-0 xl:order-first"><Cuerpo {...props} /></div>

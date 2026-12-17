@@ -28,9 +28,9 @@ import { EsqueletoLista } from '../EsqueletoLista';
 import { GruposCategoria } from '../GruposCategoria';
 import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
-import { FilaExistencia } from './FilaExistencia';
 import { FiltrosInventario } from './FiltrosInventario';
 import { TarjetaExistencia } from './TarjetaExistencia';
+import { GruposTablaExistencias, PropuestaExistenciasMatriz } from './lista/PropuestaExistenciasMatriz';
 
 interface ListaInventarioProps {
   existencias: Existencia[];
@@ -83,8 +83,8 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-1 overflow-hidden rounded-tile bg-surface p-3 shadow-card ring-1 ring-line md:rounded-card md:p-4">
-      <p className="line-clamp-2 text-xs font-medium uppercase leading-snug tracking-wide text-muted">{titulo}</p>
+    <div className="flex min-w-0 flex-col justify-between gap-0.5 overflow-hidden rounded-tile bg-surface p-2.5 shadow-card ring-1 ring-line sm:p-3 md:rounded-card md:p-4">
+      <p className="truncate text-xs font-medium uppercase leading-snug tracking-wide text-muted">{titulo}</p>
       <p className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark min-[360px]:text-lg md:text-xl">{valor}</p>
     </div>
   );
@@ -112,10 +112,15 @@ function Cuerpo(props: ListaInventarioProps) {
     );
   }
   if (props.existencias.length === 0) return <Vacio hayDatos={props.hayProductos} puedeCargar={props.puedeCargar} />;
-  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
-  const pintar = (e: Existencia, i: number) => (props.vista === 'lista'
-    ? <FilaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />
-    : <TarjetaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />);
+  if (props.vista === 'lista') {
+    return props.agrupar
+      ? <GruposTablaExistencias existencias={props.existencias} ubicaciones={props.ubicaciones} categorias={props.categorias} />
+      : <PropuestaExistenciasMatriz existencias={props.existencias} ubicaciones={props.ubicaciones} />;
+  }
+  const clase = 'grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
+  const pintar = (e: Existencia, i: number) => (
+    <TarjetaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />
+  );
   if (props.agrupar) {
     const grupos = agruparPorCategoria(props.existencias, (e) => e.producto.categoriaId, props.categorias);
     return <GruposCategoria grupos={grupos} clase={clase} pintar={pintar} />;

@@ -41,7 +41,7 @@ export default function InventarioInicialPage() {
   };
   return (
     <>
-      <InventarioInicial productos={productos} ubicaciones={ubicaciones} ubicacion={forma.ubicacion} lineas={forma.lineas}
+      <InventarioInicial productos={productos} existencias={existencias} ubicaciones={ubicaciones} ubicacion={forma.ubicacion} lineas={forma.lineas}
         faltas={forma.faltas} avisos={forma.avisos} intento={forma.intento} total={forma.total} enviando={forma.enviando}
         onUbicacion={forma.setUbicacion} onAgregar={forma.agregar} onCambiar={forma.cambiar} onQuitar={forma.quitar} onRevisar={forma.revisarTodo} onConfirmar={confirmar} />
       <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
