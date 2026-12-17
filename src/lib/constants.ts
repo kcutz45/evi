@@ -180,6 +180,8 @@ export const USAN_CAJA = [...VENDEN, 'contador'];
 export const PAGAN_PROVEEDORES = ['gerente'];
 // clientes.editar: crear y cambiar clientes.
 export const EDITAN_CLIENTES = ['gerente', 'vendedor'];
+// reportes.ver: el reporte para el contador (25_reporte_contador.sql).
+export const VEN_REPORTES = ['gerente', 'contador'];
 
 // Desde este ancho el buscador de Vender muestra « · F2» (tailwind `sm`).
 export const ANCHO_MIN_PLACEHOLDER_CON_TECLA = 640;

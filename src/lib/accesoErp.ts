@@ -23,6 +23,7 @@ import {
   EDITAN_CLIENTES,
   PAGAN_PROVEEDORES,
   USAN_CAJA,
+  VEN_REPORTES,
   VENDEN,
 } from './constants';
 import { editaCuentas } from './cuentasDinero';
@@ -46,6 +47,7 @@ import {
   RUTA_PRODUCTO_NUEVO,
   RUTA_PROVEEDORES,
   RUTA_RECIBIR,
+  RUTA_REPORTES_ERP,
   RUTA_VENDER,
 } from './routes';
 
@@ -74,7 +76,15 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_COMBOS]: soloGerente,
   [RUTA_LISTAS_PRECIOS]: soloGerente,
   [RUTA_MIEMBROS]: (esDueno, roles) => esDueno || roles.includes('dueno'),
+  [RUTA_REPORTES_ERP]: conRol(VEN_REPORTES),
 };
+
+// Mientras no se sabe el rol, lo que tiene regla no se muestra: mejor que aparezca
+// un instante después que enseñar «Miembros» a un cajero y quitárselo.
+export function tieneRegla(href: string): boolean {
+  const [ruta = href] = href.split('?');
+  return href in REGLAS || ruta in REGLAS;
+}
 
 export function puedeEntrar(href: string, esDueno: boolean, roles: string[]): boolean {
   const [ruta = href] = href.split('?');

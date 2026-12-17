@@ -22,12 +22,13 @@ const ventaTurno = z.object({
   total: monto, estado: z.enum(['confirmada', 'anulada']), formas: z.array(z.string()),
 });
 
-// Cierre a ciegas: quien abrió el turno lo recibe en null (salvo el Dueño).
+// Cierre a ciegas: quien abrió el turno lo recibe en null (salvo el Dueño); el total
+// vendido también (42_resumen_turno_a_ciegas.sql).
 const detalleTurno = z.object({ fondo: monto, formas: z.record(monto), entradas: monto, salidas: monto });
 
 const turno = z.object({
   id: z.string(), abierto_en: z.string(), abierto_por_mi: z.boolean(),
-  ventas: monto, total: monto, anuladas: monto, detalle: detalleTurno.nullable(), lista: z.array(ventaTurno),
+  ventas: monto, total: monto.nullable(), anuladas: monto, detalle: detalleTurno.nullable(), lista: z.array(ventaTurno),
 }).transform((t) => ({
   id: t.id, abiertoEn: t.abierto_en, abiertoPorMi: t.abierto_por_mi,
   ventas: t.ventas, total: t.total, anuladas: t.anuladas, detalle: t.detalle, lista: t.lista,

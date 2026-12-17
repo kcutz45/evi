@@ -1188,3 +1188,114 @@ Pieza nueva de la idea 11 de Alegra (ver `docs/ERP_PROGRESO.md` §8.2). Hoy Vend
   qué encontraste y qué arreglaste (archivos); tabla de estrés; tabla de impresión; tabla del rol cajero (pantalla ×
   qué ve); «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Undécima ronda (Aty) — ver por fin la impresión y el estrés, la hoja de atajos en pantalla y una pieza nueva
+
+Fecha: 16-dic-2026. Claude revisó la décima ronda: **quedó bien** y está en el PR
+[kcutz45/evi#11](https://github.com/kcutz45/evi/pull/11) (commit `6fc3c5c`). Los atajos de `lib/atajosErp.ts` se
+comprobaron uno por uno contra el código, y los íconos de los 17 vacíos no cambiaron ningún texto.
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `BuscadorVenta.tsx`: el campo vuelve a `text-sm` también en celular. Con `text-xs` lo que se escribe queda en
+  12 px y el iPhone acerca la pantalla al tocar el campo (pasa con cualquier campo de menos de 16 px en iOS, pero
+  14 px ya era lo de antes). **No bajes la letra de un campo donde se escribe.**
+- El texto de ayuda de Vender vive ahora en `hooks/usePlaceholderVenta.ts`, con el ancho en
+  `ANCHO_MIN_PLACEHOLDER_CON_TECLA` (`lib/constants.ts`). `BuscadorVenta` había llegado a 198 líneas.
+- `HojaAtajos.tsx`: sin `autoFocus` en «Cerrar». Al estar abajo y fijo, el foco hacía que la hoja abriera a media
+  lista, sin el título. **En una hoja larga, no pongas `autoFocus` en un botón de abajo.**
+- La hoja **ya está conectada** (Claude): «?» fuera de un campo de texto, Ctrl + / en todo el ERP
+  (`hooks/useHojaAtajos.ts`, en `MarcoErp`) y `BotonAtajos.tsx` (un teclado junto a Promos en Vender, solo `lg:`).
+
+## Reglas de esta ronda (las mismas de la décima, más estas)
+
+- **Si el navegador no funciona o no hay sesión, pará y avisale al dueño.** No escribas contraseñas ni PIN.
+- Si una prueba **no se puede hacer** con tus herramientas, decilo **al empezar** y saltala; no la marques como
+  hecha. Esta vez cada prueba que saltaste en la décima trae otra forma de hacerla: usala.
+- **Solo diseño** (`src/components/`, `src/app/(erp)/`, archivos nuevos en `src/lib/`). No toques `supabase/`,
+  `src/services/`, `src/hooks/`, `src/app/api/`, `lib/accesoErp.ts`, `lib/cn.ts`, `lib/constants.ts`, `tokens.ts` ni
+  `globals.css`.
+- **No crees datos**: nada de vender, cobrar, abonar, pagar, anular, recibir ni guardar. En asistentes, nunca el
+  botón final. Los datos de prueba de esta ronda viven **solo en un archivo** (punto 62.2), nunca en la base.
+- Reglas de diseño de siempre: 44 px hasta `lg` (nunca `md:h-*`), texto ≥ 12 px (≥ 14 px en campos donde se
+  escribe), `cn()` no resuelve conflictos (ternario), sin `style`, sin hex, 200 líneas por archivo, 40 por función,
+  cabecera, voseo, `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## 62. Lo que quedó sin ver en la décima, de otra forma (ALTO)
+
+1. **Impresión, con ayuda del dueño.** Vos no podés emular `print`, así que:
+   - Primero **leé el código**: buscá `print:` en `src/components` (hoy hay 12 archivos: `BarraErp`, `MarcoErp`,
+     `NavInferiorErp`, `etiquetas/Etiquetas.tsx`, `reportes/*`, `compras/porPagar/*Cuenta*`) y `Ticket80mm.tsx`.
+     Anotá en una tabla qué se esconde al imprimir y qué **no** se esconde y debería (botones, barras, avisos,
+     el botón del teclado nuevo, el «+» y el buscador).
+   - Después **pedile al dueño** que abra Ctrl + P (**sin imprimir**, solo la vista previa) en: etiquetas con 3
+     productos en la cola, `/reportes-erp`, el estado de cuenta de un proveedor y el ticket de una venta ya hecha
+     (desde Caja → detalle → reimprimir, si existe). En claro y en oscuro. Que guarde las capturas en
+     `docs/capturas/ronda11/` y mirá vos que no salgan barras ni botones, que nada se corte entre páginas y que el
+     oscuro imprima igual que el claro.
+   - Lo que encuentres en el código y se arregle solo con clases `print:hidden` / `print:…`, arreglalo. Si hace
+     falta lógica (por ejemplo, otra ventana para el ticket), anotalo para Claude.
+2. **Estrés con una página de prueba**, ya que no podés usar la consola:
+   - Creá `src/app/(erp)/estres/page.tsx` y sus datos en `src/app/(erp)/estres/datosEstres.ts`. La página muestra,
+     **con datos inventados en ese archivo**, los componentes que solo reciben props: la lista de ventas de Caja,
+     la lista de Productos, la de Inventario, la de Clientes, la tabla de Compras, el ticket de Vender y
+     `CabeceraPantalla` con 4 y con 8 números. Nombres de 60 letras, `Q1,234,567.89`, `V-001234567`, 50 filas.
+   - **Ningún servicio ni hook que hable con Supabase**: si un componente necesita un hook para funcionar, no lo
+     pongas y anotalo.
+   - La página empieza con `if (process.env.NODE_ENV === 'production') notFound();`, con un comentario
+     `// TEMPORAL: la borra Claude al revisar la undécima ronda`, y **no se enlaza** desde el menú ni el buscador.
+   - Mirala a 320, 375, 768 y 1280, y a 1280 con zoom de 200 % (si el navegador no deja hacer zoom, 640 px de ancho
+     es lo mismo). Claro y oscuro. Tabla en el informe: componente × tamaño × qué se rompe.
+   - Lo que se rompa y se arregle con clases (`min-w-0`, `truncate`/`line-clamp-2`, `tabular`, `break-words`),
+     arreglalo **en el componente**, no en la página de prueba.
+
+## 63. La hoja de atajos en pantalla (MEDIO)
+
+Nadie la vio todavía con el ojo de diseño. Ya se abre: tecla «?» (con el foco fuera de un campo), Ctrl + / o el
+botón del teclado junto a Promos en `/vender`.
+- A 768 y 1280, claro y oscuro: que los `<kbd>` se lean bien en oscuro (anillo y fondo), que los grupos se
+  separen, que la franja de «Cerrar» de abajo no tape la última fila al bajar hasta el final.
+- Teclado: Tab recorre la hoja sin focos ocultos, Esc la cierra y el foco **vuelve al botón del teclado** (si
+  abriste con el botón). Si no vuelve, anotalo para Claude (eso es de `useVentana`).
+- A 375: abrila con «?» desde el teclado del navegador; que no se rompa (no tiene que verse perfecta).
+- El botón del teclado junto a Promos: mismo alto y misma familia visual que Promos, en claro y oscuro. Si no
+  combina, ajustá **solo clases** en `BotonAtajos.tsx`.
+- Comprobá que «?» **no** abre la hoja mientras escribís en el buscador de Vender, en Ctrl + K ni en un campo de
+  un asistente.
+
+## 64. Pasos de arranque — solo el diseño (MEDIO)
+
+Pieza nueva de la idea 5 de Alegra (`docs/ERP_PROGRESO.md` §8.2: «Inicio en dos etapas»). Una empresa nueva hoy
+cae en el Panel con tarjetas y nadie le dice por dónde empezar.
+
+- Creá `components/erp/PasosArranque.tsx`: una tarjeta para el Panel que recibe por props la lista
+  `{ id: string; titulo: string; texto: string; hecho: boolean; href: string; accion: string }[]` y la pinta como
+  lista con marca de hecho (menta) o número, con **el primer paso sin hacer** resaltado (violeta, botón con
+  `accion`) y los demás discretos. Arriba, «Vas 2 de 5» y una barra de avance hecha con **SVG** (no `style`).
+- Cuando todos estén hechos no se pinta nada (`return null`): eso lo decide la lista que le llegue.
+- Los pasos, en un archivo **nuevo** `src/lib/pasosArranque.ts` como constante (sin `hecho`, que lo calculará
+  Claude): crear tus productos (`/productos/nuevo`), cargar el inventario inicial, abrir la caja, agregar a tu
+  equipo (solo lo verá el Dueño: anotalo, no lo filtres vos) y hacer tu primera venta. **Leé las rutas reales**
+  en `lib/routes.ts`; no inventes direcciones. Textos con voseo.
+- Mostrala en la página de prueba del punto 62.2 con 0, 2 y 4 pasos hechos. A 320, 768 y 1280, claro y oscuro.
+- **No la conectes** al Panel (saber qué está hecho es lógica): anotá en «Pendientes para Claude» dónde proponés
+  ponerla dentro de `PanelInicio.tsx` y cómo debería verse junto a las tarjetas.
+
+## 65. Cajero en oscuro y en tablet (BAJO, con el dueño)
+
+En la décima solo se vio el cajero en claro. Si el dueño puede volver a entrar con la cuenta de **cajero**
+(vos no escribís el PIN): Panel, Caja y Vender a 768 y 1280 **en oscuro**, más la hoja de atajos. Nada de vender ni
+cobrar. Al terminar, avisale para que vuelva a entrar como Dueño. Si no puede, saltalo y decilo.
+
+Lo que la décima encontró del cajero (`/reportes-erp` que falla en vez de bloquear, el «Miembros» que aparece un
+instante, Registro de ventas vacío) **es lógica y lo hace Claude**: no lo toques.
+
+## 66. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda11/` (antes y después de lo que cambies, vistas de impresión, página de
+  estrés, hoja de atajos, pasos de arranque).
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«18. Undécima ronda (Aty)»**: por punto qué probaste, en qué
+  tamaños, qué encontraste y qué arreglaste (archivos); tabla de impresión (código y vista previa); tabla de
+  estrés; «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

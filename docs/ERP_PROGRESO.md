@@ -37,12 +37,13 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Git:** `main` tiene todo hasta hoy (PR #10 fusionado, `5548109`). Seguimos en la rama `erp/punto-venta`
 >   (larga, la usa Aty; **no** crear otra): lo próximo se sube a esta rama y necesita **un PR nuevo** a `main`.
 >   Commit/push solo si el dueño lo pide; merge commit, nunca squash.
-> - **En curso:** Aty hace la **décima ronda** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 57–61; informe en §17 de
->   `ERP_CAMBIOS_SESION.md`). Ya creó `HojaAtajos.tsx` y `lib/atajosErp.ts` (sin commit, no revisados).
->   Cuando el dueño diga «Revisá la décima ronda»: Sonnet revisa código (`typescript-reviewer`), Haiku revisa
->   pantallas en el navegador integrado (solo mirar; si sale el login, el dueño entra: nunca escribir contraseñas
->   ni PIN), Claude corrige, lint + tsc, anota aquí y pregunta por commit.
-> - **Para Claude de la décima:** conectar `HojaAtajos` a una tecla («?» o Ctrl /) y botón en Vender (lógica).
+> - **En curso:** Aty hace la **undécima ronda** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 62–66; informe en §18 de
+>   `ERP_CAMBIOS_SESION.md`). La décima está en el PR #11 (`6fc3c5c`), abierto hacia `main`.
+>   Al revisar la undécima: **borrar `src/app/(erp)/estres/`** (página de prueba temporal), conectar
+>   `PasosArranque` en `PanelInicio` (calcular `hecho` de cada paso; «agregar a tu equipo» solo para el Dueño).
+> - **Cajero (17-dic, sin commit):** arreglado en la pantalla y en la base; **SQL 42 corrido** y visto con la
+>   cuenta de cajero: Caja con 0 ventas y sin total, Registro igual, Reportes fuera del menú y del Panel,
+>   `/reportes-erp` dice «Tu rol no ve los reportes». El Dueño sigue viendo todo.
 > - **Ya no hay archivos «de Alegra» protegidos**: las ideas 1 y 2 están en `main`.
 > - **Siguiente después de Aty** (§8.2): «Guardar y crear otro» en Inventario inicial → crear categoría desde el
 >   selector → atajos en la ficha del producto → Inicio en dos etapas → ventas en espera → devoluciones (SQL).
@@ -51,6 +52,27 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0000000000000000000. **17-dic: SQL 42 escrito y CORRIDO en Supabase (sin commit).** `app.session_report` sin detalle manda
+>    `total` en null y solo las ventas que la persona puede leer (misma regla que `cash_row_visible`), así
+>    «Turno actual» y Registro de ventas del cajero cuentan lo mismo. `ventaSchemas`: `total` nullable;
+>    `PantallaCaja` muestra «vendido» solo si llega y quien mira supervisa (por si la base todavía es la vieja).
+>    Ojo: quien abrió el turno igual ve cada venta con su monto en la lista; sumarlas a mano sigue siendo posible.
+> 000000000000000000. **16-dic: lo del cajero que encontró Aty, ARREGLADO (sin commit, sin ver como cajero).**
+>    - `/reportes-erp`: regla `VEN_REPORTES` (gerente, contador; la base pide `reportes.ver`) en `accesoErp`, así
+>      sale del menú, «Más», Panel y Ctrl+K; la página dice «Tu rol no ve los reportes» en vez de «No pudimos
+>      cargar». Quien tenga `reportes.ver` como permiso extra queda bloqueado en pantalla (igual que Cuentas).
+>    - Flash de «Miembros»: mientras no hay rol, `useAccesoErp` oculta todo lo que tiene regla (`tieneRegla`).
+>    - «vendido en el turno» ya no se muestra a quien no supervisa la caja (cierre a ciegas: fondo + vendido
+>      en efectivo = esperado).
+>    - Registro de ventas del cajero vacío: **no es error de pantalla**. RLS (`35_cierre_a_ciegas.sql`) le deja ver
+>      solo lo que registró él o los turnos que abrió él; V-000028 la hizo otra persona en un turno abierto por
+>      otra persona. El aviso ahora lo dice. **Para decidir con el dueño (SQL):** `cash_session_summary` /
+>      `session_report` le mandan al cajero la lista y el `total` de TODO el turno (se ve en la red aunque la
+>      pantalla lo esconda): ¿mandar `total` solo con detalle y la lista solo con lo que él puede ver?
+> 00000000000000000. **16-dic: décima ronda en commit `6fc3c5c` (PR #11 abierto). Undécima ronda para Aty escrita**
+>    (`ANTIGRAVITY_TAREAS.md`, puntos 62–66): impresión leyendo las clases `print:` y con vista previa del dueño,
+>    estrés con una página de prueba temporal (`/estres`, datos en un archivo), hoja de atajos en pantalla,
+>    diseño de `PasosArranque` (idea 5, sin conectar) y cajero en oscuro/tablet si el dueño puede entrar.
 > 0000000000000000. **15-dic: décima ronda de Aty REVISADA POR CLAUDE. SIN COMMIT.** Bien: Inventario a 320,
 >    íconos en 17 vacíos (textos intactos), placeholder de Vender, `HojaAtajos` + `lib/atajosErp.ts` (atajos
 >    comprobados contra el código), rol cajero recorrido. Saltó impresión (57.1) y estrés inyectado (57.2).
