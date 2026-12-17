@@ -52,6 +52,11 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 00000000000000000000000. **17-dic: REPORTES EN DOS PESTAÑAS (SQL 44 corrido; visto en PC y celular).**
+>    - `supabase/erp/44_reporte_ventas.sql`: `sales_report(p_company, p_desde, p_hasta)` con `reportes.ver`.
+>    - `/reportes-erp?vista=ventas|contador`: «Ventas» (Día/Mes con flechas: vendido, ventas, ganancia y margen,
+>      anuladas, por hora o por día, «Qué se vendió» con ganancia por producto) y «Para el contador» (lo de antes).
+>      El Contador entra directo a su pestaña. `lib/barrasMes.ts` → `lib/barras.ts` + `components/erp/GraficaBarras.tsx`.
 > 0000000000000000000000. **17-dic: PANEL «HOY» (sin commit; SQL 43 corrido y visto en PC y celular).** «Bajo el mínimo» cuenta por producto con el mínimo de la primera variante, como `lib/inventario.ts`.
 >    - `supabase/erp/43_panel_hoy.sql`: `today_panel(p_company)` → `{fecha, ventas|null, tareas}`. Ventas (solo
 >      `reportes.ver`): hoy, cantidad, ayer a esta hora, mes, mes pasado a la misma fecha, días del mes, top 5 de hoy.
