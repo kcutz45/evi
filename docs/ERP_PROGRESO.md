@@ -52,6 +52,22 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 000000000000000000000. **17-dic: PEDIDO DEL CLIENTE (lista grande) y Vender arreglado (sin commit).**
+>    - **Pedido, en este orden:** (1) Vender ✅; (2) Panel «Hoy» por rol + Reportes de ventas (día, producto, mes),
+>      lo del contador aparte; (3) Compras en 5 pantallas: Qué comprar (sugerencias por bajo mínimo), Pedidos
+>      (pre-compra, no mueve nada), En camino (tarjetas tipo paquetería), Recibir, Compra directa (inventario +
+>      costo en un paso, con «Producto nuevo» rápido); Facturas y Por pagar en «Pagos a proveedores»; (4) Productos:
+>      lista con «Desde Q… · N presentaciones», ficha en secciones con costo y ganancia, costo estimado opcional al
+>      crear, «Sabores» → «Variantes» una por una con códigos y precio propio; (5) Clientes en lista (NIT, tel.,
+>      debe, vencido, límite), Inventario (movimientos por tipo, inicial), revisión de celular (Aty). Sin modismos.
+>    - **Preguntas abiertas al dueño:** qué es el módulo de «doble pantalla»; si la compra directa puede quedar
+>      como deuda; si el costo estimado se reemplaza solo con la primera compra.
+>    - **Vender hecho:** F8 con texto marca primero la coincidencia (Enter la elige, ↑ ↓ mueven, «Consumidor final»
+>      al final, NIT y teléfono) en `BuscarClienteVenta.tsx`; ventana del producto solo ← → y 1–9, Enter pasa a la
+>      cantidad (o al primer sabor), sin ↑ ↓ en cantidad, `tamano="medio"` y botones de 52 px desde `md`. Atajos al día.
+>    - **Bug arreglado en `useVentana`:** en desarrollo (StrictMode) el foco volvía al botón que abrió la hoja y el
+>      autoFocus de adentro se perdía (F8 no dejaba escribir). Ahora solo devuelve el foco si el panel salió del DOM
+>      y no se lo quita a un campo de adentro. Visto en pantalla a 1280.
 > 00000000000000000000. **17-dic: undécima ronda de Aty TERMINADA Y REVISADA (sin commit). Aty NO dejó el informe §18.**
 >    Hizo: `print:` en reportes, estado de cuenta y `MarcoHoja` (`print:hidden`; seguro: ticket y etiquetas salen
 >    por portal), 44 px hasta `lg` en `LineaMadre` y reportes, cabecera de números en 1 columna bajo 360 px,

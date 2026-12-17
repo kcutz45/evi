@@ -118,6 +118,8 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
     setCantidad((actual) => (actual <= 0 ? Math.min(1, nuevoMax) : Math.min(actual, nuevoMax)));
   };
 
+  // El campo vive en PasoCantidadUnica; al enfocarlo se selecciona el número para escribir encima.
+  const irACantidad = () => window.setTimeout(() => document.getElementById('cantidad-unica-pos')?.focus());
   const precio = pres && cantidad > 0 ? precioDe(p, pres, v?.id ?? null, cantidad) : null;
   const subtotal = precio !== null ? formatCurrency(precio * cantidad) : null;
   const etiqueta = `${cantidad} ${pres?.nombre.toLowerCase() ?? ''}${subtotal ? ` · ${subtotal}` : ''}`;
@@ -127,8 +129,8 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
   };
 
   return (
-    <Hoja titulo={p.nombre} subtitulo="Elegí presentación, presioná Tab para la cantidad y Enter para agregar." onCerrar={onCerrar} onEnviar={agregar}>
-      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={cambiarPres} />}
+    <Hoja tamano="medio" titulo={p.nombre} subtitulo="Elegí la presentación y presioná Enter; escribí la cantidad y Enter otra vez para agregar." onCerrar={onCerrar} onEnviar={agregar}>
+      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={cambiarPres} onSiguiente={irACantidad} />}
       <PasoCantidadUnica producto={p} pres={pres} cantidad={cantidad} maximo={maxActual}
         autoEnfocar={p.presentaciones.length <= 1} onCambiar={(n) => { setError(null); setCantidad(n); }} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
@@ -168,7 +170,8 @@ function HojaMultiSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProduc
 
   return (
     <Hoja amplia titulo={p.nombre} subtitulo="Podés mezclar presentaciones y sabores antes de bajar al ticket." onCerrar={onCerrar} onEnviar={agregar}>
-      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={(id) => { setMarcada(id); setError(null); }} />}
+      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={(id) => { setMarcada(id); setError(null); }}
+        onSiguiente={() => window.setTimeout(() => primerSabor.current?.focus())} />}
       <PasoSabores p={p} pres={pres} visibles={visibles} bandeja={bandeja} filtro={filtro} disponible={disponible}
         primerInput={(el) => { primerSabor.current = el; }} onFiltro={setFiltro}
         onEnterFiltro={() => primerSabor.current?.focus()} onCambiar={cambiarSabor} />

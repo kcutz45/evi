@@ -49,6 +49,7 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
       { teclas: ['F6'], que: 'Abrir o cerrar la lista de promos y combos' },
       { teclas: ['F7'], que: 'Ampliar el resumen del pedido' },
       { teclas: ['F8'], que: 'Elegir o registrar al cliente por NIT' },
+      { teclas: ['↑', '↓'], que: 'Moverte entre los clientes encontrados (Enter elige)' },
       { teclas: ['F9'], que: 'Abrir la ventana para cobrar' },
       { teclas: ['↓', 'Tab'], que: 'Bajar del buscador al primer resultado' },
       { teclas: ['Esc'], que: 'Limpiar el texto del buscador' },
@@ -60,8 +61,9 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
     atajos: [
       { teclas: ['1–9'], que: 'Elegir rápido la presentación' },
       { teclas: ['←', '→'], que: 'Cambiar de presentación' },
-      { teclas: ['↑', '↓'], que: 'Sumar o restar cantidad o moverte entre sabores' },
-      { teclas: ['Enter'], que: 'Agregar el producto al ticket' },
+      { teclas: ['Enter'], que: 'Pasar de la presentación a la cantidad (o a los sabores)' },
+      { teclas: ['Enter'], que: 'Agregar al ticket desde la cantidad' },
+      { teclas: ['↑', '↓'], que: 'Sumar o restar en un sabor' },
     ],
   },
   {
