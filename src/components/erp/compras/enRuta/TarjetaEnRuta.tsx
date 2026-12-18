@@ -10,7 +10,7 @@
  *            presionar «Recibir».
  *
  * DEPENDE DE: lib/cn.ts, lib/comprasEnRuta.ts, lib/formatCurrency.ts
- * USADO EN:   components/erp/compras/enRuta/PantallaEnRutaMuestra.tsx
+ * USADO EN:   components/erp/compras/enRuta/PantallaEnRuta.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -31,7 +31,8 @@ import { formatCurrency } from '@/lib/formatCurrency';
 interface TarjetaEnRutaProps {
   compra: CompraEnRuta;
   hoy: string;
-  onRecibir: (id: string) => void;
+  // null: el rol no recibe mercadería y no ve el botón.
+  onRecibir: ((id: string) => void) | null;
 }
 
 const PAGO_TEXTO: Record<EstadoPagoEnRuta, { label: string; tone: 'mint' | 'gold' | 'neutral' }> = {
@@ -89,7 +90,7 @@ function CabeceraTarjeta({ compra, hoy, tarde }: { compra: CompraEnRuta; hoy: st
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
             <span className="font-mono text-dark">{compra.numero}</span>
             <span>· {compra.origen === 'pedido' ? 'Desde pedido' : 'Compra directa en ruta'}</span>
-            <span>· Hacia <strong className="font-medium text-dark">{compra.destinoNombre}</strong></span>
+            {compra.destinoNombre && <span>· Hacia <strong className="font-medium text-dark">{compra.destinoNombre}</strong></span>}
           </p>
         </div>
         <div className="flex flex-none flex-col items-end gap-1">
@@ -121,10 +122,12 @@ export function TarjetaEnRuta({ compra, hoy, onRecibir }: TarjetaEnRutaProps) {
           <span>{compra.productos.length} producto{compra.productos.length === 1 ? '' : 's'}</span>
           <ChevronDown size={15} className={cn('transition-transform', abierta && 'rotate-180')} aria-hidden />
         </button>
-        <button type="button" onClick={() => onRecibir(compra.id)}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-mint px-4 text-sm font-semibold text-mint-ink transition-opacity hover:opacity-90 lg:h-10 lg:min-h-0">
-          <PackageCheck size={16} aria-hidden /> Recibir
-        </button>
+        {onRecibir && (
+          <button type="button" onClick={() => onRecibir(compra.id)}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-mint px-4 text-sm font-semibold text-mint-ink transition-opacity hover:opacity-90 lg:h-10 lg:min-h-0">
+            <PackageCheck size={16} aria-hidden /> Recibir
+          </button>
+        )}
       </div>
       {abierta && <DetalleProductos compra={compra} />}
     </li>

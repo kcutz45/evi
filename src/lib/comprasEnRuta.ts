@@ -5,13 +5,12 @@
  *            compras y pedidos en tránsito con origen, destino, estado de
  *            pago, filtros y métricas de cabecera.
  *
- * POR QUÉ EXISTE: Hoy `types/pedidos.ts` solo cubre pedidos abiertos y no
- *            incluye compras directas en tránsito, destino ni estado de
- *            pago. Aquí queda definido el contrato completo para Claude.
+ * POR QUÉ EXISTE: La pantalla pinta este contrato; lib/enRutaDesdePedidos.ts
+ *            lo llena con los pedidos abiertos. El destino todavía no se
+ *            guarda en el pedido: llega null y la tarjeta no lo muestra.
  *
  * DEPENDE DE: date-fns
- * USADO EN:   components/erp/compras/enRuta/*,
- *             app/(erp)/muestra-compras/*
+ * USADO EN:   components/erp/compras/enRuta/*, lib/enRutaDesdePedidos.ts
  * ---------------------------------------------------------------
  */
 import { differenceInCalendarDays, parseISO } from 'date-fns';
@@ -52,8 +51,8 @@ export interface CompraEnRuta {
   origen: OrigenEnRuta;
   /** EXISTE (suppliers.name). */
   proveedor: string;
-  /** EXISTE en recepción, FALTA en `purchase_orders` / `Pedido`. */
-  destinoNombre: string;
+  /** FALTA en `purchase_orders` / `Pedido`: hoy siempre null. */
+  destinoNombre: string | null;
   /** EXISTE (purchase_orders.created_at). */
   fechaCompra: string;
   /** EXISTE (purchase_orders.expected_date). */

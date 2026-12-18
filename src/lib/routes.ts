@@ -62,9 +62,13 @@ export const RUTA_COMPRA_DIRECTA = '/compras/directa';
 export const RUTA_PEDIDOS = '/compras/pedidos';
 export const RUTA_PEDIDO_NUEVO = '/compras/pedidos/nuevo';
 export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}` : RUTA_PEDIDO_NUEVO);
-// Desde «Qué comprar»: el pedido llega con esos productos y cantidades ya anotados.
-export const rutaPedidoConProductos = (lista: { id: string; cantidad: number }[]) =>
-  `${RUTA_PEDIDO_NUEVO}?productos=${lista.map((p) => `${p.id}:${p.cantidad}`).join(',')}`;
+// Desde la Recomendación de compras: el pedido o la compra llegan con esos productos y cantidades ya anotados.
+const conProductos = (ruta: string, lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  `${ruta}?productos=${lista.map((p) => `${p.id}:${p.cantidad}`).join(',')}${proveedorId ? `&proveedor=${proveedorId}` : ''}`;
+export const rutaPedidoConProductos = (lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  conProductos(RUTA_PEDIDO_NUEVO, lista, proveedorId);
+export const rutaCompraConProductos = (lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  conProductos(RUTA_COMPRA_DIRECTA, lista, proveedorId);
 export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';

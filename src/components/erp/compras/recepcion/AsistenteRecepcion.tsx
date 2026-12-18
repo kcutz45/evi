@@ -14,7 +14,7 @@
  */
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { useProveedores } from '@/hooks/useProveedores';
 import { PASOS_RECEPCION, type FormaRecepcion } from '@/hooks/useRecepcion';
 import { TITULO_PASO_RECEPCION } from '@/lib/recepcion';
@@ -41,10 +41,14 @@ interface AsistenteRecepcionProps {
   directa?: boolean;
   // Compra directa: abre la hoja para crear un producto que todavía no existe.
   onProductoNuevo?: () => void;
+  // Compra directa: lo que va arriba del paso Proveedor (¿la tengo aquí o va en ruta?).
+  antesDelProveedor?: ReactNode;
 }
 
-function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, recientes, onProductoNuevo }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
-  if (forma.actual === 'proveedor') return <PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor} />;
+function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, recientes, onProductoNuevo, antesDelProveedor }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
+  if (forma.actual === 'proveedor') {
+    return <>{antesDelProveedor && <div className="mb-6 border-b border-line pb-6">{antesDelProveedor}</div>}<PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor} /></>;
+  }
   if (forma.actual === 'donde') return <PasoDondeRecepcion forma={forma} ubicaciones={datos.ubicaciones} />;
   if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} onProductoNuevo={onProductoNuevo} />;
   return <PasoRevisarRecepcion forma={forma} datos={datos} recientes={recientes} proveedor={proveedores.data.find((p) => p.id === forma.proveedorId)} />;

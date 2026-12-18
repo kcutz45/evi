@@ -15,22 +15,28 @@
 'use client';
 
 import { useMemo } from 'react';
-import { cargarCostoPapel } from '@/services/erp/costoPapelService';
+import { cargarUltimasCompras, type UltimaCompra } from '@/services/erp/costoPapelService';
 import type { Producto } from '@/types/catalogo';
 import { useAsyncData } from './useAsyncData';
 
-const VACIO = new Map<string, number>();
+const VACIO = new Map<string, UltimaCompra>();
 
-// producto → costo por unidad base del papel (el de su variante principal o el de un sabor).
-export function useCostoPapel(companyId: string, productos: Producto[]): Map<string, number> {
-  const { data } = useAsyncData(() => cargarCostoPapel(companyId).catch(() => VACIO), VACIO, companyId);
+// producto → su última compra (la de su variante principal o la de un sabor). Si falla, sin datos: se sugiere el promedio.
+export function useUltimasCompras(companyId: string, productos: Producto[]): Map<string, UltimaCompra> {
+  const { data } = useAsyncData(() => cargarUltimasCompras(companyId).catch(() => VACIO), VACIO, companyId);
   // Memo: los efectos que lo usan no deben correr en cada pintada.
   return useMemo(() => {
-    const porProducto = new Map<string, number>();
+    const porProducto = new Map<string, UltimaCompra>();
     for (const p of productos) {
-      const costo = [p.variantId, ...p.sabores.map((s) => s.id)].map((v) => data.get(v)).find((c) => c !== undefined);
-      if (costo !== undefined) porProducto.set(p.id, costo);
+      const ultima = [p.variantId, ...p.sabores.map((s) => s.id)].map((v) => data.get(v)).find((c) => c !== undefined);
+      if (ultima) porProducto.set(p.id, ultima);
     }
     return porProducto;
   }, [data, productos]);
+}
+
+// producto → costo por unidad base como venía en el comprobante de su última compra.
+export function useCostoPapel(companyId: string, productos: Producto[]): Map<string, number> {
+  const ultimas = useUltimasCompras(companyId, productos);
+  return useMemo(() => new Map([...ultimas].map(([id, u]) => [id, u.costo])), [ultimas]);
 }

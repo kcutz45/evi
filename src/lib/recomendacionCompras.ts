@@ -7,60 +7,40 @@
  *            ruta, último proveedor/costo y agrupación por proveedor.
  *
  * POR QUÉ EXISTE: «Qué comprar» mostraba solo «Falta pedir» sin contexto.
- *            Cada campo documenta si EXISTE o FALTA para que Claude arme
- *            las consultas SQL / hooks sin redefinir la UI.
+ *            Los datos los arma lib/armarRecomendacion.ts.
  *
  * DEPENDE DE: lib/formatCurrency.ts
- * USADO EN:   components/erp/compras/recomendacion/*,
- *             app/(erp)/muestra-compras/*
+ * USADO EN:   components/erp/compras/recomendacion/*, lib/armarRecomendacion.ts
  * ---------------------------------------------------------------
  */
 
 export type UrgenciaRecomendacion = 'agotado' | 'pocos_dias' | 'bajo_minimo';
 
 export interface ExistenciaLugar {
-  /** EXISTE (Existencia.porUbicacion + Ubicacion.nombre). */
   ubicacion: string;
-  /** EXISTE (unidades base en esa ubicación). */
   cantidad: number;
 }
 
 export interface ProductoRecomendado {
-  /** EXISTE (Producto.id). */
   productoId: string;
-  /** EXISTE (Producto.nombre). */
   nombre: string;
-  /** EXISTE (Producto.unidad). */
   unidadBase: string;
-  /** EXISTE / derivado (agotado si total === 0; FALTA regla de pocos días usando ventas 30d). */
   urgencia: UrgenciaRecomendacion;
-  /** EXISTE (Existencia.total). */
   existenciaTotal: number;
-  /** EXISTE en Inventario (porUbicacion), FALTA expuesto en `PorComprar`. */
   existenciaPorLugar: ExistenciaLugar[];
-  /** EXISTE (Producto.minimo). */
   minimo: number;
-  /** EXISTE en `PorComprar.enCamino` (unidades base en pedidos abiertos). */
   enRuta: number;
-  /** FALTA: unidades base vendidas del producto en los últimos 30 días. */
   ventas30Dias: number;
-  /** FALTA: días estimados de cobertura = existenciaTotal / (ventas30Dias / 30). */
+  /** Días que alcanza la existencia al ritmo de 30 días; null = sin ventas. */
   diasRestantes: number | null;
-  /** EXISTE (presentación más grande del producto, nombre). */
   presentacionSugerida: string | null;
-  /** EXISTE (presentaciones[].factor). */
   factorPresentacion: number;
-  /** EXISTE (`PorComprar.sugerido`, editable por el usuario). */
   cantidadSugerida: number;
-  /** FALTA en `PorComprar`: último costo pagado por presentación (hoy existe solo avg_cost base). */
+  /** Costo de la presentación sugerida como venía en el último comprobante (sin compras: el promedio). */
   ultimoCostoPresentacion: number | null;
-  /** FALTA: último proveedor al que se le compró este producto. */
   ultimoProveedorId: string | null;
-  /** FALTA: nombre del último proveedor. */
   ultimoProveedorNombre: string | null;
-  /** FALTA: fecha 'AAAA-MM-DD' de la última compra registrada. */
   fechaUltimaCompra: string | null;
-  /** FALTA (texto generado desde rotación + días sin existencia o bajo el mínimo). */
   motivo: string;
 }
 

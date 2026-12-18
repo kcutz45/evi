@@ -10,7 +10,7 @@
  *            en camino se resta para no pedirlo dos veces.
  *
  * DEPENDE DE: lib/pedidos.ts, types/inventario.ts, types/pedidos.ts
- * USADO EN:   hooks/useQueComprar.ts, components/erp/compras/queComprar/*
+ * USADO EN:   hooks/useRecomendacionCompras.ts, app/(erp)/compras/directa, app/(erp)/compras/pedidos/nuevo
  * ---------------------------------------------------------------
  */
 import { estaAbierto, pendienteDe } from '@/lib/pedidos';

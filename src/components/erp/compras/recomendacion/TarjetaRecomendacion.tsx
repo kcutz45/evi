@@ -12,7 +12,7 @@
  *
  * DEPENDE DE: components/ui/Badge.tsx, lib/formatCurrency.ts,
  *             lib/recomendacionCompras.ts
- * USADO EN:   components/erp/compras/recomendacion/PantallaRecomendacionMuestra.tsx
+ * USADO EN:   components/erp/compras/recomendacion/PantallaRecomendacion.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -75,7 +75,7 @@ export function TarjetaRecomendacion(props: TarjetaRecomendacionProps) {
   const { item } = props;
   const badge = URGENCIA[item.urgencia];
   const lugares = item.existenciaPorLugar.map((l) => `${l.ubicacion}: ${l.cantidad}`).join(' · ');
-  const cobertura = item.diasRestantes === null ? 'Sin ventas recientes' : item.diasRestantes === 0 ? '0 días' : `~${item.diasRestantes} días`;
+  const cobertura = item.diasRestantes === null ? 'Sin ventas recientes' : `Alcanza para ${item.diasRestantes === 0 ? 'menos de 1 día' : `unos ${item.diasRestantes} días`}`;
 
   return (
     <li className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
@@ -88,7 +88,7 @@ export function TarjetaRecomendacion(props: TarjetaRecomendacionProps) {
       </div>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Dato etiqueta="Existencia actual" valor={`${item.existenciaTotal} ${item.unidadBase}`} detalle={`${lugares} · Mín. ${item.minimo}`} />
-        <Dato etiqueta="Ventas (30 días)" valor={`${item.ventas30Dias} ${item.unidadBase}`} detalle={`Alcanza para ${cobertura}`} />
+        <Dato etiqueta="Ventas (30 días)" valor={`${item.ventas30Dias} ${item.unidadBase}`} detalle={cobertura} />
         <Dato etiqueta="En ruta" valor={item.enRuta > 0 ? `${item.enRuta} ${item.unidadBase}` : 'Sin pedidos'}
           detalle={item.enRuta > 0 ? 'Pendiente de recepción' : 'Nada en tránsito'} />
         <Dato etiqueta="Última compra" valor={item.ultimoProveedorNombre ?? 'Sin proveedor'}

@@ -1,9 +1,9 @@
 /**
  * costoPapelService.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: El último costo de compra de cada variante tal como venía
- *            en el comprobante (con IVA si el proveedor es régimen
- *            general), por unidad base.
+ * PROPÓSITO: La última compra de cada variante: a quién, cuándo y a
+ *            qué costo por unidad base tal como venía en el comprobante
+ *            (con IVA si el proveedor es régimen general).
  *
  * POR QUÉ EXISTE: La base guarda el costo de las compras a régimen
  *            general SIN IVA, y el de pequeño contribuyente o del
@@ -23,34 +23,53 @@ import { supabaseErp } from '@/lib/supabaseErp';
 // Las compras más recientes que se miran: alcanza para el surtido de una tienda.
 const ULTIMAS_COMPRAS = 300;
 
-const compraSchema = z.object({ id: z.string(), suppliers: z.union([z.object({ tax_regime: z.string() }), z.array(z.object({ tax_regime: z.string() }))]).nullable() });
-const lineaSchema = z.object({ receipt_id: z.string(), variant_id: z.string(), unit_cost: z.coerce.number(), factor: z.coerce.number() });
-
-const regimen = (s: z.infer<typeof compraSchema>['suppliers']) => (Array.isArray(s) ? s[0]?.tax_regime : s?.tax_regime) ?? 'general';
-
-function falla(error: unknown): never {
-  throw new Error(mensajeErp(error, 'No pudimos traer los últimos costos de compra.'), { cause: error });
+export interface UltimaCompra {
+  costo: number;
+  proveedorId: string | null;
+  proveedor: string | null;
+  fecha: string;
 }
 
-// variante → costo por unidad base como venía en el papel de su última compra.
-export async function cargarCostoPapel(companyId: string): Promise<Map<string, number>> {
-  const compras = await supabaseErp.from('purchase_receipts').select('id, suppliers(tax_regime)')
+const proveedorSchema = z.object({ name: z.string(), tax_regime: z.string() });
+const compraSchema = z.object({
+  id: z.string(), supplier_id: z.string().nullable(), confirmed_at: z.string().nullable(),
+  suppliers: z.union([proveedorSchema, z.array(proveedorSchema)]).nullable(),
+});
+const lineaSchema = z.object({ receipt_id: z.string(), variant_id: z.string(), unit_cost: z.coerce.number(), factor: z.coerce.number() });
+type Compra = z.infer<typeof compraSchema>;
+
+const proveedorDe = (s: Compra['suppliers']) => (Array.isArray(s) ? s[0] : s) ?? null;
+
+function falla(error: unknown): never {
+  throw new Error(mensajeErp(error, 'No pudimos traer las últimas compras.'), { cause: error });
+}
+
+async function lineasDe(ids: string[]) {
+  const { data, error } = await supabaseErp.from('purchase_receipt_lines').select('receipt_id, variant_id, unit_cost, factor')
+    .in('receipt_id', ids).eq('is_bonus', false);
+  if (error) falla(error);
+  const porCompra = new Map<string, z.infer<typeof lineaSchema>[]>();
+  for (const l of z.array(lineaSchema).parse(data ?? [])) porCompra.set(l.receipt_id, [...(porCompra.get(l.receipt_id) ?? []), l]);
+  return porCompra;
+}
+
+// variante → su última compra confirmada. Sin proveedor se guardó sin IVA, igual que régimen general (separaIva).
+export async function cargarUltimasCompras(companyId: string): Promise<Map<string, UltimaCompra>> {
+  const compras = await supabaseErp.from('purchase_receipts').select('id, supplier_id, confirmed_at, suppliers(name, tax_regime)')
     .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }).limit(ULTIMAS_COMPRAS);
   if (compras.error) falla(compras.error);
   const lista = z.array(compraSchema).parse(compras.data ?? []);
   if (lista.length === 0) return new Map();
-  const lineas = await supabaseErp.from('purchase_receipt_lines').select('receipt_id, variant_id, unit_cost, factor')
-    .in('receipt_id', lista.map((c) => c.id)).eq('is_bonus', false);
-  if (lineas.error) falla(lineas.error);
-  const porCompra = new Map<string, z.infer<typeof lineaSchema>[]>();
-  for (const l of z.array(lineaSchema).parse(lineas.data ?? [])) porCompra.set(l.receipt_id, [...(porCompra.get(l.receipt_id) ?? []), l]);
+  const porCompra = await lineasDe(lista.map((c) => c.id));
   // De la más nueva a la más vieja: la primera que trae la variante manda.
-  const papel = new Map<string, number>();
+  const ultima = new Map<string, UltimaCompra>();
   for (const c of lista) {
-    const iva = factorIva(regimen(c.suppliers) === 'general');
+    const prov = proveedorDe(c.suppliers);
+    const iva = factorIva(!prov || prov.tax_regime === 'general');
     for (const l of porCompra.get(c.id) ?? []) {
-      if (!papel.has(l.variant_id) && l.unit_cost > 0) papel.set(l.variant_id, (l.unit_cost * iva) / l.factor);
+      if (ultima.has(l.variant_id) || l.unit_cost <= 0) continue;
+      ultima.set(l.variant_id, { costo: (l.unit_cost * iva) / l.factor, proveedorId: c.supplier_id, proveedor: prov?.name ?? null, fecha: (c.confirmed_at ?? '').slice(0, 10) });
     }
   }
-  return papel;
+  return ultima;
 }

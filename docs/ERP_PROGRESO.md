@@ -52,6 +52,17 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0. **17-dic: diseños de la ronda 12 de Aty CONECTADOS (sin commit); /muestra-compras borrada.**
+>    - Recomendación (/compras/que-comprar): `useRecomendacionCompras` + `lib/armarRecomendacion` (urgencia: agotado /
+>      ≤7 días al ritmo de 30 días / bajo mínimo), ventas de 30 días (`services/erp/ventasRecientesService`, por
+>      páginas) y última compra (`cargarUltimasCompras` en costoPapelService: proveedor, fecha, costo del papel).
+>      «Armar pedido» / «Comprar ahora» (todos o por proveedor) llevan ?productos=…&proveedor=… al pedido o a la compra.
+>    - En ruta (/compras/en-camino): `PantallaEnRuta` con `lib/enRutaDesdePedidos` (pedidos abiertos; pago =
+>      «Pendiente de documento»; destino null porque el pedido no lo guarda). Borrados enCamino/* y lib/enCamino.
+>    - Nueva compra: `PasoTipoCompra` arriba del paso Proveedor; «Va en ruta» sigue como pedido. Acepta ?proveedor y
+>      ?productos (`hooks/useSugeridosAlLlegar`, compartido con el pedido). PasoDestinoCompra/ResumenNuevaCompra/
+>      lib/nuevaCompra borrados: repetían pasos que ya existen y pedían forma de pago antes de la factura.
+>    - Sin probar con datos: tarjetas de En ruta (no hay pedidos abiertos). Falta en BD: destino del pedido.
 > 0000000000000000000000000000000000. **17-dic: doble IVA del costo sugerido ARREGLADO (sin commit).** La base guarda el costo
 >    de régimen general SIN IVA y el de pequeño/inventario inicial tal cual; sugerir «promedio × 1.12» duplicaba el
 >    IVA (COCA Q93.29). Ahora el sugerido es el costo del ÚLTIMO comprobante (`services/erp/costoPapelService`,

@@ -123,11 +123,12 @@ function useDesdePedido(pedido: Pedido | null, datos: DatosInventario, proveedor
   }, [listo, pedido, proveedores, datos, iniciar]);
 }
 
-export function useRecepcion(companyId: string, datos: DatosInventario, proveedores: Proveedor[], pedido: Pedido | null = null) {
+// proveedorInicial: el que manda la Recomendación de compras (?proveedor=ID).
+export function useRecepcion(companyId: string, datos: DatosInventario, proveedores: Proveedor[], pedido: Pedido | null = null, proveedorInicial = '') {
   const [paso, setPaso] = useState(0);
   const [hecho, setHecho] = useState(0);
   const [marcar, setMarcar] = useState(false);
-  const [proveedorId, setProveedorId] = useState('');
+  const [proveedorId, setProveedorId] = useState(proveedorInicial);
   const [ubicacionElegida, setUbicacion] = useState('');
   // Si solo hay una ubicación en la empresa, queda seleccionada sin pedir clic extra.
   const ubicacionId = ubicacionElegida || (datos.ubicaciones.length === 1 ? datos.ubicaciones[0]?.id ?? '' : '');

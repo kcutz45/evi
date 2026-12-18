@@ -1,22 +1,22 @@
 /**
- * PantallaEnRutaMuestra.tsx
+ * PantallaEnRuta.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Pantalla pura «En ruta» (Punto 69): cabecera con 4 cifras,
  *            filtros por llegada (Todas · Atrasadas · Hoy · Esta semana),
  *            listado de tarjetas y estados de carga, vacío y error.
  *
- * POR QUÉ EXISTE: Separa el diseño completo de «En ruta» para validarlo
- *            en /muestra-compras antes de que Claude conecte las compras
- *            en tránsito desde la base de datos.
+ * POR QUÉ EXISTE: Ver de un vistazo qué viene, cuándo llega y qué está
+ *            atrasado. Los datos llegan por props (lib/enRutaDesdePedidos.ts).
  *
  * DEPENDE DE: CabeceraPantalla, Segmentado, EsqueletoLista, VacioErp,
  *             TarjetaEnRuta, lib/comprasEnRuta.ts
- * USADO EN:   app/(erp)/muestra-compras/VistaMuestraCompras.tsx
+ * USADO EN:   app/(erp)/compras/en-camino/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { AlertTriangle, CalendarCheck, CalendarClock, PackageX, Truck, Wallet } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { CabeceraPantalla, type NumeroCabecera } from '@/components/erp/CabeceraPantalla';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
@@ -31,27 +31,37 @@ import {
   type ResumenEnRuta,
 } from '@/lib/comprasEnRuta';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_COMPRAS, RUTA_QUE_COMPRAR } from '@/lib/routes';
 import { TarjetaEnRuta } from './TarjetaEnRuta';
 
-interface PantallaEnRutaMuestraProps {
+interface PantallaEnRutaProps {
   compras: readonly CompraEnRuta[];
   hoy: string;
   isLoading: boolean;
   error: string | null;
-  onRecibir: (id: string) => void;
+  // null: el rol no recibe mercadería.
+  onRecibir: ((id: string) => void) | null;
+  // Solo quien hace pedidos ve el enlace a la Recomendación (el Cajero vería «Tu rol no hace pedidos»).
+  puedePedir: boolean;
   onReintentar: () => void;
 }
 
-function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir }: {
-  compras: readonly CompraEnRuta[]; hoy: string; res: ResumenEnRuta;
-  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; onRecibir: (id: string) => void;
+const enlaceVacio = (
+  <Link href={RUTA_QUE_COMPRAR} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-primary-dark underline-offset-2 hover:underline lg:min-h-0">
+    Ver recomendación de compras
+  </Link>
+);
+
+function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePedir }: {
+  compras: readonly CompraEnRuta[]; hoy: string; res: ResumenEnRuta; puedePedir: boolean;
+  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; onRecibir: ((id: string) => void) | null;
 }) {
   const visibles = filtrarComprasEnRuta(compras, filtro, hoy);
   if (compras.length === 0) {
     return (
       <VacioErp Icon={CalendarClock} titulo="No hay compras en ruta"
-        mensaje="Cuando registrés un pedido a proveedor o una compra en tránsito, aquí verás su fecha de llegada." />
+        mensaje="Cuando registrés un pedido a proveedor o una compra en tránsito, aquí verás su fecha de llegada."
+        accion={puedePedir && enlaceVacio} />
     );
   }
   return (
@@ -73,7 +83,7 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir }: {
   );
 }
 
-export function PantallaEnRutaMuestra({ compras, hoy, isLoading, error, onRecibir, onReintentar }: PantallaEnRutaMuestraProps) {
+export function PantallaEnRuta({ compras, hoy, isLoading, error, onRecibir, puedePedir, onReintentar }: PantallaEnRutaProps) {
   const [filtro, setFiltro] = useState<FiltroEnRuta>('todas');
   const res = resumenEnRuta(compras, hoy);
   const numeros: NumeroCabecera[] = [
@@ -93,7 +103,7 @@ export function PantallaEnRutaMuestra({ compras, hoy, isLoading, error, onRecibi
       )}
       {!error && isLoading && compras.length === 0 && <EsqueletoLista />}
       {!error && !(isLoading && compras.length === 0) && (
-        <ListaFiltrada compras={compras} hoy={hoy} res={res} filtro={filtro} onFiltro={setFiltro} onRecibir={onRecibir} />
+        <ListaFiltrada compras={compras} hoy={hoy} res={res} filtro={filtro} onFiltro={setFiltro} onRecibir={onRecibir} puedePedir={puedePedir} />
       )}
     </div>
   );
