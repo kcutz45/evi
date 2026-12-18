@@ -1231,3 +1231,100 @@ Ruta temporal bloqueada en producción (`src/app/(erp)/muestra-productos/page.ts
 - **Formularios completos de `/inventario/inicial`, `/productos/nuevo` (pasos 3 y Revisar), `/compras/que-comprar` y `/compras/directa` (incluido el diálogo `Producto nuevo`):** durante toda la ronda la sesión del navegador estuvo autenticada con **`Tu rol: Cajero`**, rol que recibe pantalla de bloqueo de permisos en esas 4 rutas. Se validaron las pantallas de bloqueo y quedan pendientes los formularios reales con usuario **Dueño** o **Gerente**.
 - **Edición de costos/precios y guardado real en base de datos:** prohibido por la regla de cero mutaciones de la ronda.
 - **Vista de `/inventario` real con 4 ubicaciones:** la tienda de prueba `Deposito Kandy` solo tiene 2 ubicaciones reales (`Tienda` y `Bodega`); el comportamiento con 1 y 4 ubicaciones se verificó en `/muestra-productos?lista=existencias`.
+
+
+
+---
+
+## 21. Decimocuarta ronda (Aty)
+
+**Fecha:** 2026-12-17 / 2026-12-18  
+**Sesión activa al probar:** **`Tu rol: Dueño`** en `Deposito Kandy` (`http://localhost:3000`, NIT `96137525`).  
+**Cero mutaciones:** no se confirmó ninguna venta, compra, pedido, producto, precio ni inventario inicial en Supabase ni se hizo `git commit`.
+
+---
+
+### 1. Validación como Dueño — Punto 78
+
+| Pantalla | Tamaños y temas probados | Qué se vio en vivo | Qué se arregló o quedó para Claude |
+| :--- | :--- | :--- | :--- |
+| **Ficha del producto** (`COCA JUMBO 2.5 LT` y `Bom Bom Colombina`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Los 3 bloques (`Por unidad`, `Existencia valorada`, `Ventas y ganancias`), intervalos (`Hoy`…`Elegir fechas`), editor inline de precios (`Editar` → `Cancelar` → `Terminar`), `Movimientos` y `Ver ticket` (`V-000029` → `Esc`) operan bien. | Observaciones menores para Claude: 1) falta indicador de carga breve mientras recalcula `Ventas y ganancias` al cambiar de intervalo; 2) al volver a la ficha de `COCA JUMBO 2.5 LT` desde otra navegación mostró `Movimientos (0)` hasta expandir para cargar los `32`. |
+| **Recomendación de compras** (`/compras/que-comprar`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0`, `sub12=0`. `2 Productos por comprar` reales (`Galleta Wafer Rich Fresa` y `Golosiona para dar a Q1`); alterna `Por urgencia` y `Por proveedor`, edita cantidad, `Quitar` resta al contador, y `Armar pedido` / `Comprar ahora` precargan ambos asistentes (salido con `Cancelar`). | Arreglado en `PantallaRecomendacion.tsx` (`151` L): el texto de tarjetas ahora usa singular cuando corresponde (`1 Producto por comprar` / `1 Agotado`). |
+| **En ruta** (`/compras/en-camino`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0`, `sub12=0`. La BD no tenía pedidos abiertos en tránsito, mostrando estado vacío (`0 Compras en ruta · Q0.00`). | Flujo vacío y responsive correctos; tarjetas con datos reales se validaron en `/muestra-compras` (Ronda 12). |
+| **Nueva compra** (`/compras/directa` + `Producto nuevo`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `Va en ruta` abre `/compras/pedidos/nuevo`. `Ya la tengo aquí` → `Distribuidora Prueba` → `Tienda` → `COCA JUMBO 2.5 LT` sugiere **`Q88.00` por Fardo (6)** (`= Q14.67/u`); `Producto nuevo` abre limpio en `375` y `1280` y cierra con `Esc`; Paso 4 (`Revisar y guardar`) calcula `Q176.00`. **Hallazgo a `1280×800` Paso 3:** la etiqueta `PRESENTACIÓN` rozaba la `C` de `CANTIDAD` (`PRESENTACIÓNCANTIDAD`). | Arreglado en `FilaRecepcion.tsx` (`133` L): ancho mínimo `minmax(7.25rem, 1fr)` en `Presentación` + `truncate` en rótulos; re-verificado a `1280×800` claro con `presentacionRight = 836 < cantidadLeft = 844` (`8 px` libres). |
+| **Inventario inicial** (`/inventario/inicial`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Muestra `Tienda`/`Bodega`, `Sin existencia todavía (2)`, subtotal en vivo (`5 × Q12.50 = Q62.50`), alerta de costo mayor al precio y `Quitar`. | Sin fallos visuales; limpio en todos los anchos y temas. |
+| **Nuevo producto** (`/productos/nuevo`, pasos 3 y Revisar) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Paso 3 (`Precio`) calcula margen en vivo (`Ganás Q5.00 (33.3%)`); Paso 4 (`Revisar`) muestra resumen completo + enlace `Cancelar` (usado para salir sin guardar). | Observación menor en `375×812` Paso 4: al quedar abajo del scroll inicial, la barra sticky de acciones (`Crear producto`) cubre la última fila de precio hasta deslizar. |
+
+---
+
+### 2. Vender y Pedidos en oscuro, `1024` / `1600`, teclado y ticket largo — Punto 79
+
+1. **Pedidos (`/compras/pedidos`) en oscuro (`1024×768` y `1600×900`):**
+   - A `1600×900` oscuro (`scrollX=false`, `sub12=0`, `Para hoy` y `Pedidos abiertos` con `yDiff: 0`) se ve limpio.
+   - **Fallo hallado y corregido a `1024×768`:** las 7 columnas iniciaban en `lg:` (`1024 px`), comprimiendo cada día a `90 px` y recortando `Hoy` → `"Ho"` y `"Distribuidora"` contra el borde, además de bajo contraste en el texto del chip `Pedir` en oscuro.
+   - **Arreglo en `SemanaPedidos.tsx` (`82` L):** grilla de 7 días movida a `xl:` (`1280 px+`), carrusel cómodo `w-44` en `1024 px` y nombre del proveedor con `text-dark break-words`; re-verificado en `1024×768` y `1280×800` oscuro (`hoyFits: true`, texto nítido).
+2. **Vender (`/vender`) en oscuro (`1024×768` y `1600×900`) y teclado:**
+   - Contraste limpio en oscuro para los 4 accesos rápidos pastel (*Escanear `F2`*, *Promos `F6`*, *Elegir cliente `F8`*, *Cliente nuevo*) y modales.
+   - Teclado verificado: `F2` enfoca buscador, `F6` abre promos y `Esc` cierra, `F8` abre cliente y `Esc` cierra, `Tab` recorre líneas del ticket, `F9` abre `Cobrar venta` y `Esc` cierra sin cobrar, `Vaciar` → `Sí` limpia a `0`.
+   - **Fallo crítico hallado y corregido a `1024×768`:** la columna derecha de `22rem` dejaba al buscador en `94.79 px` y `BuscadorVenta` encerraba `#resultados-venta` en `146.79 px`, colapsando el nombre del producto en los resultados.
+   - **Arreglo (`PantallaVender.tsx` `164` L, `BuscadorVenta.tsx` `187` L, `CombosDisponibles.tsx` `137` L):** columna derecha adaptada por ancho (`lg:18.5rem`, `xl:22.5rem`, `2xl:24.5rem`), `<kbd>F6</kbd>` desde `xl:`, `#resultados-venta` anclado a toda `BarraBusqueda` (`424 px` a `1024×768`) y botón de resultado con `min-w-[10rem]`. Re-verificado con `"coca"` mostrando completo `COCA JUMBO 2.5 LT` (`384 px`) y placeholder completo (`181.19 px`).
+3. **Ticket largo (`9` ítems, `Total Q282.00`, `112 u`) a `1280×800` y `1280×560`:**
+   - La lista izquierda (`ul[aria-label="Ticket"]`) se desplaza por dentro manteniendo `bodyHeight === viewportHeight` (`800` y `560`) y `Cobrar F9` siempre visible (`444..492 <= 560` en `1280×560`; `684..732 <= 800` en `1280×800`).
+   - **Fallo hallado y corregido en `1280×560`:** `MiniResumenVenta` (`max-h-[36dvh]`) montaba `37.6 px` sobre `Artículos · 9 productos` en ventanas bajas. Corregido en `MiniResumenVenta.tsx` (`94` L), `PanelTotal.tsx` (`145` L) y `PantallaVender.tsx` usando `min-h-0 flex-1 overflow-hidden/overflow-y-auto`; re-verificado con `26.8 px` libres entre `Resumen` (`bottom: 338`) y `Artículos` (`top: 364.8`) en `1280×560` y `1280×800`, y ticket vaciado (`0 productos · Q0.00`) al finalizar.
+
+---
+
+### 3. Compra al instante en un solo flujo (`/muestra-compra-instante`) — Punto 80
+
+- **Contrato en `src/lib/compraInstante.ts` (`150` L · `CONTRATO_COMPRA_INSTANTE`):**
+
+| Campo / Regla | Tipo | Estado en BD / App | Origen o qué falta |
+| :--- | :--- | :--- | :--- |
+| `tipo` | `'en_sitio' \| 'en_ruta'` | **existe** | `PasoTipoCompra` (hoy `en_ruta` abre pedido separado). |
+| `proveedorId` / `regimen` | `'general' \| 'pequeno'` | **existe** | `suppliers.id` y `separaIva(proveedor)` en `lib/proveedores.ts`. |
+| `destinoId` / `fechaLlegada` | `string` | **existe** | `locations.id` y `purchase_orders.expected_date`. |
+| `modalidadPago` | `'contado' \| 'parcial' \| 'credito'` | **falta** | Hoy `useCompra` solo tiene `credito: boolean` (no hay pago parcial en el mismo flujo). |
+| `cuentaId` + estado de caja abierta | `CuentaInstante` | **existe** (parcial) | `money_accounts` existe; falta validar si el turno de caja está abierto antes de permitir pagar desde `Cajón`. |
+| `cuenta.tipo = 'efectivo_calle'` | `'efectivo_calle'` | **falta** | Falta cuenta o bolsa de caja chica para efectivo que llevaba el colaborador en calle. |
+| `metodo = 'tarjeta'` | `'tarjeta'` | **falta** | `pay_supplier` (`39_cuentas_por_pagar.sql`) y `lib/pagos.ts` hoy solo aceptan `efectivo`, `transferencia`, `deposito` y `cheque`. |
+| `montoPagado` / `saldoPendiente` | `number` | **falta** | `confirmarFactura` + `pagarProveedor` en `useCompra` solo pagan el `100 %` al contado o `0 %` a crédito. |
+| `compraEnRutaPagadaAdelantado` | RPC transacción | **falta** | No existe en la base registrar una compra `en_ruta` (sin sumar existencia) ya pagada o con abono inicial. |
+
+- **Componentes puros (`src/components/erp/compras/compraInstante/`):** `PasoPagoInstante.tsx` (`191` L), `PasoRevisarInstante.tsx` (`110` L), `PasosPreviosMuestra.tsx` (`117` L) y `FlujoCompraInstante.tsx` (`100` L), reutilizando `PasoTipoCompra.tsx`, `RielPasos.tsx` y `BarraAccionesPaso.tsx`.
+- **Ruta temporal (`src/app/(erp)/muestra-compra-instante/`):** `page.tsx` (`20` L, bloqueada en producción con `notFound()`), `datosMuestraInstante.ts` (`124` L) y `VistaMuestraCompraInstante.tsx` (`66` L).
+- **Los 7 escenarios validados** en `375×812`, `768×1024`, `1280×800` y `1600×900` (claro y oscuro, `chicos=0` `< 1024 px`, `sub12=0`, sin amontonamiento en `375 px`): Contado completo, Pago parcial (`Saldo por pagar: Q1,700.00`), A crédito, En ruta ya pagada (frase única en Paso 5), Régimen pequeño (`Total sin IVA desglosado`), Total `Q1,234,567.89` y Caja cerrada (bloquea avanzar a Paso 5 con aviso dorado).
+
+---
+
+### 4. Textos cambiados (antes → después)
+
+| Archivo | Antes | Después |
+| :--- | :--- | :--- |
+| `PantallaRecomendacion.tsx` | `'Productos por comprar'` y `'Agotados'` fijos | Singular/plural dinámico (`1 Producto por comprar` / `1 Agotado`) |
+
+---
+
+### 5. Capturas reales en `docs/capturas/ronda14/` (`14` archivos)
+
+- `p78-ficha-1280-claro.png`, `p78-directa-antes-1280-claro.png`, `p78-directa-despues-1280-claro.png`, `p78-nuevo-producto-1280-claro.png`
+- `p79-pedidos-antes-1024-oscuro.png`, `p79-pedidos-despues-1024-oscuro.png`, `p79-vender-antes-1024-oscuro.png`, `p79-vender-despues-1024-oscuro.png`, `p79-vender-ticket-antes-1280x560.png`, `p79-vender-ticket-largo-1280x560.png`
+- `p80-pago-parcial-1280-claro.png`, `p80-pago-parcial-375-claro.png`, `p80-revisar-en-ruta-1280-oscuro.png`, `p80-caja-cerrada-1280-claro.png`
+
+---
+
+### Pendientes para Claude
+
+1. **Borrar `src/app/(erp)/muestra-compra-instante/`** tras revisar e integrar la decimocuarta ronda (ya lleva `if (process.env.NODE_ENV === 'production') notFound();`).
+2. **Integrar Compra al instante en 1 flujo (`lib/compraInstante.ts` + `components/erp/compras/compraInstante/*`):**
+   - Habilitar en backend/RPC pagos parciales al registrar la compra (`montoPagado` + `saldoPendiente` con vencimiento).
+   - Permitir compras `en_ruta` pagadas por adelantado o con abono inicial sin sumar existencia hasta que se reciban.
+   - Validar estado de caja abierta cuando se selecciona `Cajón`, soportar `efectivo_calle` (colaborador fuera del local) y agregar método `'tarjeta'` en `pay_supplier` / `lib/pagos.ts`.
+3. **Pulir detalles menores vistos en Ficha del producto y Nuevo producto:**
+   - Mostrar indicador breve de carga en `Ventas y ganancias` (`FichaProducto`) al cambiar de intervalo.
+   - Revisar por qué `Movimientos (0)` en la ficha de `COCA JUMBO 2.5 LT` mostró `0` hasta expandir cuando se volvió desde otra navegación.
+   - En `/productos/nuevo` Paso 4 a `375×812`, dar espacio inferior o ajustar `BarraAccionesPaso` para que no tape la última fila al quedar arriba del scroll.
+
+### No lo vi en pantalla
+
+- **Tarjetas reales con pedidos abiertos en `/compras/en-camino` y botón `Recibir` en vivo con datos reales:** durante la prueba la BD no tenía pedidos abiertos activos en tránsito (`0 Compras en ruta`), por lo que en vivo solo se vio el estado vacío (las tarjetas con datos se validaron en `/muestra-compras`).
+- **Guardado real en base de datos y cobro real en `/vender`:** prohibidos por la regla de cero mutaciones de la ronda.

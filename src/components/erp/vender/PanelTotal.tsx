@@ -130,12 +130,12 @@ function PieCobro({ total, resumen, puedeCobrar, hayLineas, onCobrar, onVaciar }
 
 export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
   return (
-    <aside aria-label="Total" className="lg:h-full">
+    <aside aria-label="Total" className="lg:h-full lg:min-h-0">
       <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
         onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
-      <div className="hidden h-full flex-col justify-between gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line lg:flex xl:p-5">
+      <div className="hidden h-full min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-card bg-surface p-4 shadow-card ring-1 ring-line lg:flex xl:p-5">
         {clienteSlot}
-        <div className="flex min-h-0 flex-1 flex-col py-1">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden py-1">
           {hayLineas ? <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} /> : <DetalleVacio />}
         </div>
         <PieCobro total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />

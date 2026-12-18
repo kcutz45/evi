@@ -97,7 +97,7 @@ function GridVenta({
   return (
     <>
       <div className="lg:hidden">{bloqueCliente(false)}</div>
-      <div className="grid flex-1 grid-cols-1 content-between gap-4 lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:content-stretch lg:items-stretch xl:grid-cols-[minmax(0,1fr)_24.5rem] [@media(max-height:580px)]:content-start [@media(max-height:480px)]:gap-2.5">
+      <div className="grid flex-1 grid-cols-1 content-between gap-4 lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:content-stretch lg:items-stretch xl:grid-cols-[minmax(0,1fr)_22.5rem] 2xl:grid-cols-[minmax(0,1fr)_24.5rem] [@media(max-height:580px)]:content-start [@media(max-height:480px)]:gap-2.5">
         {/* En PC el alto es el de la pantalla: el ticket se desplaza por dentro y Cobrar queda a la vista. */}
         <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
           <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos} onAlternarPromos={onAlternarPromos} onCerrarPromos={onCerrarPromos} />
@@ -108,7 +108,7 @@ function GridVenta({
             onAbrirPromos={() => { if (v.combos.lista.length > 0 || v.combos.error) onAlternarPromos(); }}
             onElegirCliente={() => onAbrirCliente(false)} onNuevoCliente={() => onAbrirCliente(true)} />
         </div>
-        <div className="sticky bottom-0 z-10 pb-1 lg:static lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
+        <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar} hayLineas={ticket.piezas > 0}
             clienteSlot={bloqueCliente(true)} onCobrar={onAbrirCobro} onAbrirResumen={onAbrirResumen}
             onVaciar={() => { v.terminarVenta(); onEnfocar(); }} />

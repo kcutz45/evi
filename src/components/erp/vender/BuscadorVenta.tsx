@@ -75,11 +75,11 @@ function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir,
   const etiquetaPrecio = precio === null ? 'Sin precio' : p.presentaciones.length > 1 ? `Desde ${formatCurrency(precio)}` : formatCurrency(precio);
   return (
     <li className={cn(
-      'flex flex-col gap-2 rounded-tile px-3 py-1.5 transition-colors sm:flex-row sm:items-center sm:justify-between md:py-2.5',
+      'flex flex-col gap-2 rounded-tile px-3 py-1.5 transition-colors xl:flex-row xl:items-center xl:justify-between md:py-2.5',
       activo ? 'bg-track ring-2 ring-fuerte' : 'hover:bg-light',
     )}>
       <button ref={asignarRef} type="button" onFocus={onFoco} onKeyDown={onTecla} onClick={onElegir}
-        className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-between gap-3 rounded-tile text-left outline-none">
+        className="flex min-h-11 w-full min-w-[10rem] flex-1 items-center justify-between gap-3 rounded-tile text-left outline-none">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-dark">{p.nombre}</span>
           <span className={cn('tabular block truncate text-xs font-normal', hay > 0 ? 'text-muted' : 'text-gold-ink')}>
@@ -93,7 +93,7 @@ function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir,
           <ChevronRight size={16} className="text-muted" aria-hidden />
         </span>
       </button>
-      <div className="hidden flex-wrap gap-1.5 md:flex">
+      <div className="hidden flex-none flex-wrap gap-1.5 md:flex">
         {p.presentaciones.map((pres) => (
           <BotonPres key={pres.id} p={p} pres={pres} cantidad={cantidad} hay={hay} onElegir={() => onElegirPres(pres.id)} />
         ))}
@@ -166,7 +166,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
   };
 
   return (
-    <div className="md:relative">
+    <div>
       <label className="flex h-[52px] items-center gap-1.5 rounded-card bg-surface px-2.5 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte sm:gap-2 sm:px-3 xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (

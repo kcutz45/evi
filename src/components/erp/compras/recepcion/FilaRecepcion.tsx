@@ -33,7 +33,7 @@ import { useAlPedir } from './modoLineas';
 import { TicketRecepcion } from './TicketRecepcion';
 
 // Producto | Presentación | Cantidad | Costo de cada una | Subtotal | quitar
-const COLUMNAS = 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_6.5rem_9rem_7rem_2.25rem]';
+const COLUMNAS = 'xl:grid-cols-[minmax(0,1.45fr)_minmax(7.25rem,1fr)_5.5rem_minmax(7.5rem,0.9fr)_6.25rem_2.25rem]';
 
 interface FilaRecepcionProps {
   linea: LineaRecepcion;
@@ -56,7 +56,7 @@ interface FilaRecepcionProps {
 function Celda({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
+      <span className="truncate text-xs font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
       {children}
     </label>
   );

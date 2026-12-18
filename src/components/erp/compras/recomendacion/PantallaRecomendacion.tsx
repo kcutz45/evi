@@ -131,9 +131,9 @@ export function PantallaRecomendacion(p: PantallaRecomendacionProps) {
   const [modo, setModo] = useState<ModoVista>('urgencia');
   const res = resumenRecomendacion(p.items, p.cantidades, p.excluidos);
   const numeros: NumeroCabecera[] = [
-    { Icon: ClipboardList, valor: String(res.productosSugeridos), texto: 'Productos por comprar', onClick: () => setModo('urgencia') },
+    { Icon: ClipboardList, valor: String(res.productosSugeridos), texto: res.productosSugeridos === 1 ? 'Producto por comprar' : 'Productos por comprar', onClick: () => setModo('urgencia') },
     { Icon: Wallet, valor: formatCurrency(res.costoEstimado), texto: 'Costo total sugerido', onClick: () => setModo('proveedor') },
-    { Icon: AlertTriangle, valor: String(res.agotados), texto: 'Agotados', alerta: res.agotados > 0, onClick: () => setModo('urgencia') },
+    { Icon: AlertTriangle, valor: String(res.agotados), texto: res.agotados === 1 ? 'Agotado' : 'Agotados', alerta: res.agotados > 0, onClick: () => setModo('urgencia') },
   ];
 
   return (

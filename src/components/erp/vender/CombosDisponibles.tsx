@@ -125,7 +125,7 @@ export function CombosDisponibles(props: CombosDisponiblesProps) {
           abierto ? 'bg-fuerte-ink/15 text-fuerte-ink' : error ? 'bg-gold-soft text-gold-ink' : 'bg-track text-dark')}>
           {error ? '!' : activos}
         </span>
-        <kbd className={cn('hidden rounded px-1 py-0.5 text-xs lg:inline',
+        <kbd className={cn('hidden rounded px-1 py-0.5 text-xs xl:inline',
           abierto ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line')}>F6</kbd>
       </button>
       {abierto && (
