@@ -55,8 +55,9 @@ function Anteriores({ pedidos }: { pedidos: Pedido[] }) {
 function Vacio({ puedePedir }: { puedePedir: boolean }) {
   return (
     <VacioErp
+      compacto
       Icon={PackageOpen}
-      mensaje="No hay pedidos por llegar."
+      mensaje="No hay pedidos abiertos."
       accion={puedePedir ? (
         <Link href={rutaPedidoNuevo()} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark lg:h-10 lg:min-h-0">
           <Plus size={16} aria-hidden /> Hacer un pedido
@@ -91,11 +92,17 @@ function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedido
 export function ListaPedidos(props: ListaPedidosProps) {
   const { p } = props;
   return (
-    <section id="por-llegar" aria-labelledby="por-llegar-titulo" className="flex scroll-mt-5 flex-col gap-3">
-      <h2 id="por-llegar-titulo" className="flex items-center gap-2 text-lg font-semibold">
-        Por llegar
-        {p.atrasados > 0 && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{p.atrasados} atrasado{p.atrasados === 1 ? '' : 's'}</span>}
-      </h2>
+    <section id="por-llegar" aria-labelledby="por-llegar-titulo" className="flex scroll-mt-5 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="por-llegar-titulo" className="flex items-center gap-2 text-lg font-semibold">
+          <PackageOpen size={20} className="text-primary" aria-hidden /> Pedidos abiertos
+        </h2>
+        {p.atrasados > 0 ? (
+          <span className="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{p.atrasados} atrasado{p.atrasados === 1 ? '' : 's'}</span>
+        ) : p.abiertos.length > 0 && (
+          <span className="tabular text-xs font-medium text-muted">{p.abiertos.length === 1 ? '1 activo' : `${p.abiertos.length} activos`}</span>
+        )}
+      </div>
       <Cuerpo {...props} />
       <Anteriores pedidos={p.anteriores} />
     </section>
