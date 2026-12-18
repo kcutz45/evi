@@ -90,8 +90,11 @@ export function MovimientosRecientes({ carga, companyId, empresa }: MovimientosP
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 md:px-5 [&::-webkit-details-marker]:hidden">
         <History size={20} aria-hidden className="text-primary" />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Movimientos ({carga.data.filas.length})</span>
-          <span className="block truncate text-sm text-muted">{ultimo ? `El último: ${ultimo.documento}` : 'Entradas, salidas y ventas de este producto'}</span>
+          {/* Mientras carga no se muestra «(0)»: parecería que el producto no tiene movimientos. */}
+          <span className="block font-semibold">{carga.isLoading ? 'Movimientos' : `Movimientos (${carga.data.filas.length})`}</span>
+          <span className="block truncate text-sm text-muted">
+            {carga.isLoading ? 'Cargando…' : ultimo ? `El último: ${ultimo.documento}` : 'Entradas, salidas y ventas de este producto'}
+          </span>
         </span>
         <span className="text-sm font-semibold text-primary group-open:hidden">Abrir</span>
         <ChevronDown size={18} aria-hidden className="text-muted transition-transform group-open:rotate-180" />

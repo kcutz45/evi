@@ -17,6 +17,7 @@
 import type { ReactNode } from 'react';
 import { Input } from '@/components/ui/Input';
 import type { CifraFranja } from '@/lib/cifrasDetalle';
+import { cn } from '@/lib/cn';
 import { cifrasConCosto } from '@/lib/fichaCosto';
 import { cuentasFicha, OPCIONES_PERIODO, type PeriodoFicha, type Rango } from '@/lib/fichaResumen';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -80,10 +81,14 @@ function Intervalo({ ventas }: { ventas: Ventas }) {
   );
 }
 
-function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
+// «Actualizando» avisa que las cifras viejas siguen en pantalla mientras llegan las del intervalo nuevo.
+function Bloque({ titulo, actualizando = false, children }: { titulo: string; actualizando?: boolean; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold text-dark">{titulo}</h2>
+    <div className="flex flex-col gap-2" aria-busy={actualizando}>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-dark">
+        {titulo}
+        <span role="status" className="text-xs font-normal text-muted">{actualizando ? 'Actualizando…' : ''}</span>
+      </h2>
       {children}
     </div>
   );
@@ -94,9 +99,11 @@ export function PanelFicha({ ficha, ventas }: { ficha: FichaProducto; ventas: Ve
     <section aria-label="Resumen del producto" className="flex flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
       <Bloque titulo="Por unidad"><FranjaNumeros cifras={cifrasConCosto(ficha)} etiqueta="Por unidad" /></Bloque>
       <Bloque titulo="Existencia valorada"><FranjaNumeros cifras={cifrasExistencia(ficha)} etiqueta="Existencia valorada" /></Bloque>
-      <Bloque titulo="Ventas y ganancias">
+      <Bloque titulo="Ventas y ganancias" actualizando={ventas.isLoading && ventas.data !== null}>
         <Intervalo ventas={ventas} />
-        <FranjaNumeros cifras={cifrasVentas(ventas, ficha)} etiqueta="Ventas y ganancias" />
+        <div className={cn('transition-opacity', ventas.isLoading && ventas.data && 'opacity-50')}>
+          <FranjaNumeros cifras={cifrasVentas(ventas, ficha)} etiqueta="Ventas y ganancias" />
+        </div>
       </Bloque>
     </section>
   );
