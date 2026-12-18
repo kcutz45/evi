@@ -29,13 +29,14 @@ import type { Bonificacion, LineaRecepcion, PasoRecepcion, Proveedor } from '@/t
 import type { DatosInventario } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
 import { useAvisoAlSalir } from './useAvisoAlSalir';
+import { useCostoPapel } from './useCostoPapel';
 import { useEnvio } from './useEnvio';
 
 export const PASOS_RECEPCION: PasoRecepcion[] = ['proveedor', 'donde', 'productos', 'revisar'];
 
-// conIva: el proveedor es régimen general y el papel trae el costo con IVA.
+// papel: producto → último costo por unidad base como venía en el comprobante (hooks/useCostoPapel.ts).
 // pedir: las mismas líneas sirven para el pedido (hooks/usePedidoNuevo.ts).
-export function useLineasRecepcion(datos: DatosInventario, conIva: boolean, pedir = false) {
+export function useLineasRecepcion(datos: DatosInventario, papel: Map<string, number>, pedir = false) {
   const [lineas, setLineas] = useState<LineaRecepcion[]>([]);
   // La línea abierta; las demás se ven como ticket. La recién agregada se abre.
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -44,20 +45,20 @@ export function useLineasRecepcion(datos: DatosInventario, conIva: boolean, pedi
   const faltas = new Map(lineas.map((l) => [l.clave, faltaEnRecepcion(l, porId, pedir)]));
   const avisos = new Map(lineas.map((l) => {
     const p = porId.get(l.productoId);
-    return [l.clave, p ? avisosRecepcion(l, p, existencia.get(l.productoId), conIva) : []];
+    return [l.clave, p ? avisosRecepcion(l, p, existencia.get(l.productoId), papel.get(l.productoId)) : []];
   }));
   // Escribir el costo lo fija; cambiar la presentación recalcula el sugerido.
   const ajustar = (l: LineaRecepcion, cambio: Partial<LineaRecepcion>): LineaRecepcion => {
     const nueva = { ...l, ...cambio, costoAuto: cambio.costo !== undefined ? false : l.costoAuto };
     const p = porId.get(l.productoId);
     if (!cambio.presentacionId || !nueva.costoAuto || !p) return nueva;
-    return { ...nueva, costo: costoSugerido(p, cambio.presentacionId, existencia.get(l.productoId), conIva) };
+    return { ...nueva, costo: costoSugerido(p, cambio.presentacionId, existencia.get(l.productoId), papel.get(l.productoId)) };
   };
   return {
-    lineas, faltas, avisos, abierta, abrir: setAbierta, total: totalRecepcion(lineas), vaciar: () => setLineas([]), cargar: setLineas,
+    lineas, faltas, avisos, abierta, papel, abrir: setAbierta, total: totalRecepcion(lineas), vaciar: () => setLineas([]), cargar: setLineas,
     // costo: el que se anotó al crear el producto en la compra directa («Producto nuevo»).
     agregar: (p: Producto, presentacionId?: string, costo?: string) => {
-      const base = lineaRecepcion(p, existencia.get(p.id), conIva, presentacionId);
+      const base = lineaRecepcion(p, existencia.get(p.id), papel.get(p.id), presentacionId);
       const nueva = costo ? { ...base, costo, costoAuto: false } : base;
       setLineas((ls) => [nueva, ...ls]);
       setAbierta(nueva.clave);
@@ -131,7 +132,7 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   // Si solo hay una ubicación en la empresa, queda seleccionada sin pedir clic extra.
   const ubicacionId = ubicacionElegida || (datos.ubicaciones.length === 1 ? datos.ubicaciones[0]?.id ?? '' : '');
   const conIva = separaIva(proveedores.find((p) => p.id === proveedorId));
-  const l = useLineasRecepcion(datos, conIva);
+  const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos));
   // Desde un pedido se empieza en «¿Dónde la guardás?».
   useDesdePedido(pedido, datos, proveedores, (prov, lineas) => { setProveedorId(prov); l.cargar(lineas); setPaso(1); setHecho(1); });
   const envio = useEnvio();

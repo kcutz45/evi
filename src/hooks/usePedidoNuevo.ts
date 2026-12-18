@@ -27,6 +27,7 @@ import { confirmarPedido } from '@/services/erp/pedidoService';
 import type { Proveedor } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import { useAvisoAlSalir } from './useAvisoAlSalir';
+import { useCostoPapel } from './useCostoPapel';
 import { useEnvio } from './useEnvio';
 import { useLineasRecepcion, type LineasRecepcion } from './useRecepcion';
 
@@ -55,23 +56,23 @@ function useProveedorPedido(proveedores: Proveedor[], inicial: string) {
 }
 
 // Las líneas que manda «Qué comprar», en la presentación más grande y con el costo de la última vez.
-function lineasSugeridas(datos: DatosInventario, sugeridos: { id: string; cantidad: number }[], conIva: boolean) {
+function lineasSugeridas(datos: DatosInventario, sugeridos: { id: string; cantidad: number }[], papel: Map<string, number>) {
   const existencia = new Map(datos.existencias.map((e) => [e.producto.id, e]));
   return sugeridos.flatMap(({ id, cantidad }) => {
     const p = datos.productos.find((x) => x.id === id);
-    return p ? [{ ...lineaRecepcion(p, existencia.get(id), conIva), cantidad: String(cantidad) }] : [];
+    return p ? [{ ...lineaRecepcion(p, existencia.get(id), papel.get(id)), cantidad: String(cantidad) }] : [];
   });
 }
 
-// Se anotan al llegar a «Productos»: ahí ya se sabe si el proveedor separa IVA (cambia el costo).
+// Se anotan al llegar a «Productos», con el costo del último comprobante.
 function useSugeridosEnPedido(enProductos: boolean, sugeridos: { id: string; cantidad: number }[],
-  datos: DatosInventario, conIva: boolean, l: LineasRecepcion) {
+  datos: DatosInventario, l: LineasRecepcion) {
   const puestos = useRef(false);
   useEffect(() => {
     if (!enProductos || puestos.current || sugeridos.length === 0 || datos.productos.length === 0) return;
     puestos.current = true;
-    if (l.lineas.length === 0) l.cargar(lineasSugeridas(datos, sugeridos, conIva));
-  }, [enProductos, sugeridos, datos, conIva, l]);
+    if (l.lineas.length === 0) l.cargar(lineasSugeridas(datos, sugeridos, l.papel));
+  }, [enProductos, sugeridos, datos, l]);
 }
 
 type Sugeridos = { id: string; cantidad: number }[];
@@ -84,12 +85,12 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
   const [notas, setNotas] = useState('');
   const quien = useProveedorPedido(proveedores, inicial), { proveedor, proveedorId, llega } = quien;
   const conIva = Boolean(proveedor) && separaIva(proveedor);
-  const l = useLineasRecepcion(datos, conIva, true);
+  const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos), true);
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
   const actual: PasoPedido = PASOS_PEDIDO[paso] ?? 'revisar';
   const falta = faltaDelPaso(actual, proveedorId, llega, l);
-  useSugeridosEnPedido(actual === 'productos', sugeridos, datos, conIva, l);
+  useSugeridosEnPedido(actual === 'productos', sugeridos, datos, l);
   const irA = (n: number) => { if (n <= hecho) { setPaso(n); setMarcar(false); } };
   // El id del pedido guardado (la página manda a Pedidos a mandarlo), o null.
   const seguir = async (): Promise<string | null> => {

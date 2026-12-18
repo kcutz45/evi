@@ -52,6 +52,12 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0000000000000000000000000000000000. **17-dic: doble IVA del costo sugerido ARREGLADO (sin commit).** La base guarda el costo
+>    de régimen general SIN IVA y el de pequeño/inventario inicial tal cual; sugerir «promedio × 1.12» duplicaba el
+>    IVA (COCA Q93.29). Ahora el sugerido es el costo del ÚLTIMO comprobante (`services/erp/costoPapelService`,
+>    `hooks/useCostoPapel`: unit_cost × IVA del régimen de ese proveedor ÷ factor) × factor; sin compras, el
+>    promedio sin sumar IVA. Lo mismo para el aviso «antes costaba». Probado: COCA sugiere Q88.00. Pedidos igual.
+>    Falta: el error de «Guardar y pagar» de R-000013.
 > 000000000000000000000000000000000. **17-dic: ficha, segunda vuelta con notas del cliente (sin commit; vista 1280/375).**
 >    Precios: se editan DENTRO de la tabla (lápiz por celda, editor debajo de la presentación; ya no sale el
 >    editor por lista aparte). Textos formales («Existencia», «Valor de la existencia al costo / a precio
