@@ -1,12 +1,13 @@
 /**
  * PanelTotal.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Total de /vender: barra compacta de Carrito + Cobrar en
- *            celular y tarjeta completa en PC con «Cobrar» (F9) y el
- *            Mini-Resumen debajo.
+ * PROPÓSITO: Panel de cobro de /vender: barra compacta de Carrito +
+ *            Cobrar en celular y tarjeta unificada de cobro a altura
+ *            completa en PC (Cliente, detalle del recibo, Total y
+ *            Vaciar / Cobrar F9).
  *
- * POR QUÉ EXISTE: En teléfono deja libre el centro de la pantalla sin
- *            duplicar una tarjeta enorme del total sobre el carrito.
+ * POR QUÉ EXISTE: Reúne el resumen de la venta actual en una columna
+ *            completa tipo recibo, manteniendo al celular liviano.
  *
  * DEPENDE DE: MontoGrande, Button, MiniResumenVenta, lib/formatCurrency.ts
  * USADO EN:   components/erp/vender/PantallaVender.tsx
@@ -14,8 +15,8 @@
  */
 'use client';
 
-import { Banknote, ShoppingCart } from 'lucide-react';
-import { useState } from 'react';
+import { Banknote, ReceiptText, ShoppingCart, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { MontoGrande } from '@/components/ui/MontoGrande';
 import { tieneMouse } from '@/lib/dispositivo';
@@ -28,24 +29,35 @@ interface PanelTotalProps {
   resumen: ResumenPedido;
   puedeCobrar: boolean;
   hayLineas: boolean;
+  clienteSlot?: ReactNode;
   onCobrar: () => void;
   onAbrirResumen: () => void;
   onVaciar: () => void;
 }
 
-function Vaciar({ onVaciar }: { onVaciar: () => void }) {
+function BotonVaciar({ onVaciar }: { onVaciar: () => void }) {
   const [seguro, setSeguro] = useState(false);
-  if (!seguro) return <button type="button" onClick={() => setSeguro(true)} className="text-xs font-medium text-muted transition-colors hover:text-dark">Vaciar ticket</button>;
+  if (!seguro) {
+    return (
+      <button
+        type="button"
+        onClick={() => setSeguro(true)}
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-tile bg-light px-3.5 text-sm font-medium text-muted ring-1 ring-line transition-colors hover:bg-track hover:text-dark"
+      >
+        <Trash2 size={15} aria-hidden /> Vaciar
+      </button>
+    );
+  }
   return (
-    <span className="flex items-center gap-2 text-xs font-medium text-dark">
-      ¿Vaciar todo?
-      <button type="button" onClick={() => { onVaciar(); setSeguro(false); }} className="inline-flex min-h-11 items-center rounded-tile bg-gold-soft px-3 font-medium text-gold-ink ring-1 ring-gold-dark/25 lg:min-h-8 md:px-2.5">Sí</button>
-      <button type="button" autoFocus={tieneMouse()} onClick={() => setSeguro(false)} className="inline-flex min-h-11 items-center rounded-tile px-3 font-normal text-muted hover:text-dark lg:min-h-8 md:px-2">No</button>
+    <span className="inline-flex h-12 items-center gap-1.5 rounded-tile bg-gold-soft px-2.5 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/25">
+      ¿Vaciar?
+      <button type="button" onClick={() => { onVaciar(); setSeguro(false); }} className="rounded bg-surface px-2 py-1 font-semibold text-dark">Sí</button>
+      <button type="button" autoFocus={tieneMouse()} onClick={() => setSeguro(false)} className="px-1.5 py-1 text-muted hover:text-dark">No</button>
     </span>
   );
 }
 
-function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar'>) {
+function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot'>) {
   const items = resumen.items.length;
   const detalle = hayLineas ? `Ver carrito · ${resumen.totalUnidades.toLocaleString('en-US')} u` : 'Carrito vacío';
   return (
@@ -80,28 +92,53 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
   );
 }
 
-export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
+function DetalleVacio() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-tile bg-light/70 px-4 py-6 text-center">
+      <ReceiptText size={22} className="text-muted-soft" strokeWidth={1.6} aria-hidden />
+      <p className="max-w-[16rem] text-xs leading-relaxed text-muted">
+        Aquí verás el detalle del cobro conforme agregués productos al ticket.
+      </p>
+    </div>
+  );
+}
+
+function PieCobro({ total, resumen, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'resumen' | 'puedeCobrar' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
   const lineas = resumen.items.length;
   return (
-    <aside aria-label="Total">
-      <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
-        onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
-      <div className="hidden flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line lg:flex xl:p-5">
-        <div className="flex items-end justify-between gap-3 lg:flex-col lg:items-start">
-          <div>
-            <p className="text-xs font-medium text-muted">Total a cobrar</p>
-            <MontoGrande monto={total} className="mt-1 text-3xl text-dark sm:text-4xl xl:text-[42px]" />
-          </div>
-          <p className="tabular text-xs font-normal text-muted">
-            {lineas} {lineas === 1 ? 'producto' : 'productos'}{resumen.totalUnidades > 0 ? ` · ${resumen.totalUnidades.toLocaleString('en-US')} u` : ''}
-          </p>
-        </div>
+    <div className="flex flex-col gap-3 border-t border-line pt-3.5">
+      <div className="flex items-baseline justify-between gap-2 text-xs text-muted">
+        <span>Artículos</span>
+        <span className="tabular font-medium">
+          {lineas} {lineas === 1 ? 'producto' : 'productos'}{resumen.totalUnidades > 0 ? ` · ${resumen.totalUnidades.toLocaleString('en-US')} u` : ''}
+        </span>
+      </div>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm font-semibold text-dark">Total a cobrar</span>
+        <MontoGrande monto={total} className="text-2xl text-dark xl:text-3xl" />
+      </div>
+      {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revisá las líneas marcadas antes de cobrar.</p>}
+      <div className="flex items-center gap-2">
+        {hayLineas && <BotonVaciar onVaciar={onVaciar} />}
         <Button variant="mint" size="lg" fullWidth icon={<Banknote size={19} strokeWidth={1.75} aria-hidden />} disabled={!puedeCobrar} onClick={onCobrar}>
           Cobrar <kbd className="hidden rounded bg-black/10 px-1.5 py-0.5 text-xs font-medium lg:inline">F9</kbd>
         </Button>
-        {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revisá las líneas marcadas antes de cobrar.</p>}
-        <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} />
-        {hayLineas && <div className="flex justify-center pt-0.5"><Vaciar onVaciar={onVaciar} /></div>}
+      </div>
+    </div>
+  );
+}
+
+export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
+  return (
+    <aside aria-label="Total" className="lg:h-full">
+      <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
+        onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
+      <div className="hidden h-full flex-col justify-between gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line lg:flex xl:p-5">
+        {clienteSlot}
+        <div className="flex min-h-0 flex-1 flex-col py-1">
+          {hayLineas ? <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} /> : <DetalleVacio />}
+        </div>
+        <PieCobro total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
       </div>
     </aside>
   );
