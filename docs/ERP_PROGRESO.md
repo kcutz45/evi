@@ -57,7 +57,9 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >    IVA (COCA Q93.29). Ahora el sugerido es el costo del ÚLTIMO comprobante (`services/erp/costoPapelService`,
 >    `hooks/useCostoPapel`: unit_cost × IVA del régimen de ese proveedor ÷ factor) × factor; sin compras, el
 >    promedio sin sumar IVA. Lo mismo para el aviso «antes costaba». Probado: COCA sugiere Q88.00. Pedidos igual.
->    Falta: el error de «Guardar y pagar» de R-000013.
+>    «Guardar y pagar» de R-000013: revisado, la compra (recibo 320321, Q2,700) quedó registrada y pagada UNA vez
+>    (transferencia ref. 54). Sin el mensaje no se pudo saber qué falló el primer intento; ahora el error se ve
+>    dentro de HojaConfirmarCompra. Si vuelve a pasar, pedir el texto exacto.
 > 000000000000000000000000000000000. **17-dic: ficha, segunda vuelta con notas del cliente (sin commit; vista 1280/375).**
 >    Precios: se editan DENTRO de la tabla (lápiz por celda, editor debajo de la presentación; ya no sale el
 >    editor por lista aparte). Textos formales («Existencia», «Valor de la existencia al costo / a precio
