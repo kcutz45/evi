@@ -1554,3 +1554,99 @@ el botón final; en hojas, cerrar sin guardar):
   Claude, **la validación del punto 76 en una tabla** (pantalla · tamaño · qué viste · qué arreglaste), «Pendientes
   para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimocuarta ronda (Aty) — validar lo nuevo como Dueño y diseñar la compra al instante con su pago
+
+Fecha: 17-dic-2026. Claude ya revisó y subió la decimotercera ronda y tus cambios en Pedidos y en Vender
+(commits `5b08dcf` y `27bef77`). En Vender corrigió una cosa: en PC, con un ticket largo, **Cobrar se salía de la
+pantalla**; ahora la pantalla mide lo que la ventana y el ticket se desplaza por dentro (`PantallaVender.tsx`,
+`TicketVenta.tsx`). Tenelo en cuenta si volvés a tocar ese diseño.
+
+**Qué hizo Claude hoy** (ya está en el PR; leelo antes de empezar):
+- **Ficha del producto** (`/productos/[id]`): panel «Por unidad», «Existencia valorada» y «Ventas y ganancias» con
+  intervalo (Hoy, Esta semana, Este mes, Este año, Elegir fechas); tabla de precios con el editor dentro de la misma
+  fila; «Movimientos» desplegable, cada movimiento se abre con su detalle y el botón «Ver ticket».
+  Archivos: `productos/ficha/*`, `precios/FichaProducto.tsx`, `kardex/{KardexProducto,FilaKardex}.tsx`.
+- **Recomendación de compras** (`/compras/que-comprar`): ya usa datos reales (ventas de 30 días, existencia por
+  ubicación, última compra). «Armar pedido» y «Comprar ahora» llevan la lista al pedido o a la compra.
+  Archivos: `compras/recomendacion/*`, `lib/armarRecomendacion.ts`.
+- **En ruta** (`/compras/en-camino`): tus tarjetas con los pedidos abiertos (`compras/enRuta/*`).
+- **Nueva compra** (`/compras/directa`): «Ya la tengo aquí / Va en ruta» arriba del paso Proveedor; «Va en ruta»
+  sigue como pedido. `PasoDestinoCompra` y `ResumenNuevaCompra` se borraron porque repetían pasos que ya existían.
+- **Costo sugerido al comprar**: ahora es el del último comprobante. La COCA JUMBO sugiere Q88.00, ya no Q93.29.
+
+**Lo que pidió el dueño y todavía no existe** (§20 de `docs/ERP_CAMBIOS_SESION.md`, «Retroalimentación del dueño»):
+quien sale a comprar fuera del local quiere registrar **en un solo flujo** qué compró, si ya entró o viene en ruta y
+**cómo pagó**: con qué cuenta (efectivo que llevaba, caja o banco), con qué medio, cuánto (todo o una parte) o si
+quedó a crédito. Hoy Nueva compra guarda la mercadería y después salta a otra pantalla («Registrar compra») para el
+documento y el pago: son dos momentos y confunde.
+
+## Reglas de esta ronda
+
+- **Probá como Dueño.** En la ronda anterior todo se vio como Cajero y varias pantallas quedaron sin ver. Si la
+  sesión dice «Tu rol: Cajero», pedile al dueño que entre con su cuenta de Dueño; vos no escribís contraseñas.
+- **No guardes nada**: en asistentes, nunca el botón final; en hojas, cerrar sin guardar; en Vender, nunca Cobrar
+  (si armás un ticket de prueba, vacialo al terminar). No crees pedidos, compras, productos ni pagos.
+- Podés cambiar: componentes en `components/erp/` de las pantallas que validás (clases y textos), componentes nuevos
+  en `components/erp/compras/compraInstante/`, funciones puras nuevas en `src/lib/` y una página temporal
+  `src/app/(erp)/muestra-compra-instante/` (con `if (process.env.NODE_ENV === 'production') notFound();` y
+  `// TEMPORAL: la borra Claude al revisar la decimocuarta ronda`; no se enlaza desde el menú).
+- No toques `supabase/`, `src/services/`, `src/hooks/`, `lib/accesoErp.ts`, `lib/constants.ts`, `tokens.ts` ni
+  `globals.css`. Lo que necesite datos o lógica va a «Pendientes para Claude».
+- **Regla de ancho**: nada de `max-w-*` + `mx-auto` en pantallas; revisá a 1600 px que no queden franjas vacías.
+- Lo de siempre: 44 px hasta `lg`, texto ≥ 12 px, sin `style`, sin hex, 200 líneas por archivo, 40 por función,
+  cabecera, voseo sin modismos, `Q1,250.00`, carga / vacío / error, teclado. Lint y tsc en verde. No hagas commit.
+
+## 78. Validar lo de Claude como Dueño (ALTO)
+
+Cada pantalla a 375, 768, 1280 y 1600, en claro y oscuro:
+
+| Pantalla | Qué revisar |
+|---|---|
+| Ficha del producto (COCA JUMBO, Bom Bom Colombina) | Los tres bloques del panel; cambiar el intervalo y «Elegir fechas»; abrir el editor de precios en la fila y **cancelar**; abrir movimientos, abrir uno de venta y «Ver ticket» |
+| Recomendación de compras | «Por urgencia» y «Por proveedor»; cambiar una cantidad y «Quitar»; «Armar pedido» y «Comprar ahora» abren el asistente con la lista (salí con Cancelar) |
+| En ruta | Hoy no hay pedidos abiertos: revisá el vacío y los filtros. Si el dueño tiene un pedido abierto, revisá las tarjetas, el detalle de productos y «Recibir» (sin guardar) |
+| Nueva compra | «Ya la tengo aquí» sigue los 4 pasos; «Va en ruta» abre el pedido; el costo sugerido de COCA JUMBO con Distribuidora Prueba es Q88.00 |
+| Pantallas que no viste en la 13 | `/inventario/inicial`, `/productos/nuevo` (pasos 3 y Revisar), «Producto nuevo» dentro de Nueva compra |
+
+Anotá en una tabla qué viste, qué arreglaste (clases o textos) y qué queda para Claude.
+
+## 79. Tus cambios de Vender y Pedidos en oscuro y con teclado (ALTO)
+
+1. `/vender` y `/compras/pedidos` en **oscuro** (no se vieron) y a 1024 y 1600: contraste de los accesos rápidos
+   (Escanear, Promos, Elegir cliente, Cliente nuevo), del día de hoy en el calendario y de los fondos suaves.
+2. Vender con el teclado: F2, F6, F8, F9 (no cobres: cerrá con Escape), Tab entre líneas del ticket.
+3. **Ticket largo**: agregá unos 8 productos distintos (sin cobrar) y comprobá a 1280 × 800 y a 1280 × 560 que el
+   ticket se desplaza por dentro y «Cobrar» siempre queda a la vista. Después vaciá el ticket.
+
+## 80. Compra al instante: diseño del flujo con su pago (ALTO)
+
+En `/muestra-compra-instante`, con datos inventados, armá cómo sería Nueva compra **de principio a fin en un solo
+flujo**:
+1. **Tipo**: «Ya la tengo aquí» o «Va en ruta» (reusá `nuevaCompra/PasoTipoCompra.tsx`).
+2. Proveedor, dónde se guarda (o a dónde llega y cuándo, si va en ruta) y productos: los pasos que ya existen,
+   sin rehacerlos.
+3. **Paso nuevo «Pago»**: ¿pagaste ahora? **Sí, todo** · **Sí, una parte** · **No, quedó a crédito**. Si pagó:
+   cuenta de origen (caja abierta, efectivo que llevaba, banco), medio (efectivo, transferencia, cheque, tarjeta),
+   referencia cuando haga falta y monto. Si fue una parte, cuánto queda por pagar y cuándo vence.
+4. **Revisar y guardar**: una sola frase de lo que va a pasar, por ejemplo «Entra al inventario de Tienda, se pagan
+   Q2,700.00 por transferencia desde Banco Industrial y no queda saldo».
+5. Casos de muestra: contado completo, pago parcial, crédito, va en ruta ya pagada, proveedor régimen pequeño
+   (sin IVA separado), total de `Q1,234,567.89`, caja cerrada (no se puede pagar desde caja: decirlo claro).
+6. Componentes puros por props en `components/erp/compras/compraInstante/` y un contrato de datos en
+   `lib/compraInstante.ts` con **cada campo marcado «existe» o «falta»**, como en la ronda 12. Reusá
+   `compras/CamposPago.tsx` si sirve. Hoy el pago de una compra se registra con `confirmarFactura` y
+   `pagarProveedor` (lectura: `hooks/useCompra.ts`); **una compra en ruta pagada por adelantado no existe en la
+   base**: marcalo «falta».
+7. A 375, 768, 1280 y 1600, en claro y oscuro. En celular, el paso Pago no puede verse amontonado.
+
+## 81. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda14/`: lo que arreglaste (antes y después) y cada paso de la muestra de 80, a 375,
+  768, 1280 y 1600, en claro y oscuro.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«21. Decimocuarta ronda (Aty)»**: la tabla de 78 (pantalla · tamaño ·
+  qué viste · qué arreglaste), lo de 79, el contrato de 80 con «existe» / «falta», textos que cambiaste
+  (antes → después), «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
