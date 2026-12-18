@@ -52,6 +52,21 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 000000000000000000000000000000000. **17-dic: ficha, segunda vuelta con notas del cliente (sin commit; vista 1280/375).**
+>    Precios: se editan DENTRO de la tabla (lápiz por celda, editor debajo de la presentación; ya no sale el
+>    editor por lista aparte). Textos formales («Existencia», «Valor de la existencia al costo / a precio
+>    público», «Al vender toda la existencia…»). Intervalo: Hoy/7 días/mes/año/Elegir fechas (desde-hasta);
+>    cifras Ventas, Costo de lo vendido, Ganancia total (%), Ganancia cobrada y por cobrar (ventas no pagadas).
+>    Movimientos: módulo desplegable cerrado («Movimientos (22) · El último…»); cada movimiento se abre con
+>    de→a, costo, lote, cliente/proveedor, lo que llevó, total, pago y «Ver ticket» (`HojaTicketVenta`).
+> 00000000000000000000000000000000. **17-dic: ficha del producto con panel (sin commit; vista como Dueño 1280/375).** Con la
+>    referencia del cliente: sin pestañas. Arriba `productos/ficha/PanelFicha` (hay, costo, precio y ganancia por
+>    unidad; lo que hay vale a costo y a precio público; ganancia esperada; ventas del período Hoy/7 días/mes/año
+>    con ganancia generada — `hooks/useVentasProducto`, `reporteService.cargarVentasProducto` lee `sale_lines` de
+>    ventas confirmadas). Precios de TODAS las listas en una tabla (`ficha/TablaPrecios`, ganancia con la
+>    principal); el editor por lista sale al tocar Editar. Derecha: categoría, variantes, códigos, lotes. Abajo,
+>    `MovimientosRecientes` (15 y «Ver los N»). `rutaKardex` = ficha#movimientos. Combos (variant_id null) no
+>    cuentan en las ventas del producto.
 > 0000000000000000000000000000000. **17-dic: ficha ÚNICA del producto (vista en pantalla como Dueño a 1280 y 375).** `/productos/[id]`
 >    tiene pestañas Resumen · Movimientos · Lotes (`?vista=`, `productos/ficha/PestanasFicha`) y los botones Ajuste /
 >    Merma / Traslado arriba. El Kardex dejó de ser pantalla: `kardex/KardexProducto` ahora exporta

@@ -56,10 +56,10 @@ export function cifrasDeVenta(t: DatosTicket80mm): CifraFranja[] {
 
 export function cifraExistencia(ficha: FichaProducto): CifraFranja {
   const p = ficha.producto;
-  if (!llevaExistencia(p)) return { texto: 'Hay', valor: '—', nota: 'No lleva existencia' };
+  if (!llevaExistencia(p)) return { texto: 'Existencia', valor: '—', nota: 'No lleva existencia' };
   const total = ficha.existencia.reduce((s, x) => s + x.cantidad, 0);
   const bajo = p.minimo > 0 && total < p.minimo;
-  return { texto: 'Hay', valor: enPresentaciones(total, p), tono: bajo ? 'atender' : 'normal', nota: bajo ? `Bajo el mínimo (${enPresentaciones(p.minimo, p)})` : undefined };
+  return { texto: 'Existencia', valor: enPresentaciones(total, p), tono: bajo ? 'atender' : 'normal', nota: bajo ? `Bajo el mínimo (${enPresentaciones(p.minimo, p)})` : undefined };
 }
 
 export function cifrasDeProducto(ficha: FichaProducto): CifraFranja[] {
