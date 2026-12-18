@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { ArrowLeftRight, Boxes, PackageOpen, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Boxes, PackageOpen, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import type { FiltroInventario } from '@/hooks/useInventario';
@@ -28,9 +28,9 @@ import { EsqueletoLista } from '../EsqueletoLista';
 import { GruposCategoria } from '../GruposCategoria';
 import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
-import { FilaExistencia } from './FilaExistencia';
 import { FiltrosInventario } from './FiltrosInventario';
 import { TarjetaExistencia } from './TarjetaExistencia';
+import { GruposTablaExistencias, PropuestaExistenciasMatriz } from './lista/PropuestaExistenciasMatriz';
 
 interface ListaInventarioProps {
   existencias: Existencia[];
@@ -83,9 +83,9 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="rounded-tile bg-surface p-3 shadow-card ring-1 ring-line md:rounded-card md:p-4">
-      <p className="truncate text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="tabular whitespace-nowrap text-lg font-semibold tracking-tight text-dark md:text-xl">{valor}</p>
+    <div className="flex min-w-0 flex-col justify-between gap-0.5 overflow-hidden rounded-tile bg-surface p-2.5 shadow-card ring-1 ring-line sm:p-3 md:rounded-card md:p-4">
+      <p className="truncate text-xs font-medium uppercase leading-snug tracking-wide text-muted">{titulo}</p>
+      <p className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark min-[360px]:text-lg md:text-xl">{valor}</p>
     </div>
   );
 }
@@ -93,7 +93,7 @@ function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
 function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: boolean }) {
   return (
     <VacioErp
-      Icon={PackageOpen}
+      Icon={hayDatos ? Search : PackageOpen}
       titulo={hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
       mensaje={hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
       accion={!hayDatos && puedeCargar ? <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link> : undefined}
@@ -112,10 +112,15 @@ function Cuerpo(props: ListaInventarioProps) {
     );
   }
   if (props.existencias.length === 0) return <Vacio hayDatos={props.hayProductos} puedeCargar={props.puedeCargar} />;
-  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
-  const pintar = (e: Existencia, i: number) => (props.vista === 'lista'
-    ? <FilaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />
-    : <TarjetaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />);
+  if (props.vista === 'lista') {
+    return props.agrupar
+      ? <GruposTablaExistencias existencias={props.existencias} ubicaciones={props.ubicaciones} categorias={props.categorias} />
+      : <PropuestaExistenciasMatriz existencias={props.existencias} ubicaciones={props.ubicaciones} />;
+  }
+  const clase = 'grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
+  const pintar = (e: Existencia, i: number) => (
+    <TarjetaExistencia key={e.producto.id} existencia={e} ubicaciones={props.ubicaciones} className={enCascada(i)} />
+  );
   if (props.agrupar) {
     const grupos = agruparPorCategoria(props.existencias, (e) => e.producto.categoriaId, props.categorias);
     return <GruposCategoria grupos={grupos} clase={clase} pintar={pintar} />;

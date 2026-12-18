@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -83,7 +83,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
       {facturas.length === 0 && anuladas.length === 0 ? (
-        <VacioErp mensaje="Todavía no hay compras registradas." />
+        <VacioErp Icon={FileText} mensaje="Todavía no hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
           onPagar={(f) => onAbrir({ hoja: 'pagar', factura: f })} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}

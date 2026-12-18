@@ -112,6 +112,11 @@ const MENSAJES: Record<string, string> = {
   CATEGORIA_NIVEL: 'Solo hay dos niveles: categoría y subcategoría.',
   CATEGORIA_ARCHIVADA: 'Primero recuperá la categoría «{detalle}».',
   PRODUCTO_INVALIDO: 'Ese producto no es de esta empresa.',
+  // Variantes y costo estimado (45).
+  VARIANTE_REPETIDA: 'Ya hay una variante «{detalle}» en este producto.',
+  VARIANTE_NO_EXISTE: 'Esa variante ya no existe.',
+  COSTO_INVALIDO: 'Escribí un costo de 0 o más.',
+  COSTO_CON_EXISTENCIA: 'Este producto ya tiene existencia: su costo sale de las compras, no se estima.',
   // Códigos y etiquetas (18_rpc_codigos_etiquetas.sql).
   CODIGO_INVALIDO: 'Ese código no se puede usar: solo letras sin tilde, números y signos comunes (4 a 64).',
   SIN_ETIQUETAS: 'Agregá al menos una etiqueta.',

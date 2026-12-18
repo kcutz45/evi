@@ -18,6 +18,7 @@
 
 import { ChevronRight, Loader2, ScanBarcode } from 'lucide-react';
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
+import { usePlaceholderVenta } from '@/hooks/usePlaceholderVenta';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { existenciaTotal, precioDe } from '@/lib/lineasMadre';
@@ -74,11 +75,11 @@ function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir,
   const etiquetaPrecio = precio === null ? 'Sin precio' : p.presentaciones.length > 1 ? `Desde ${formatCurrency(precio)}` : formatCurrency(precio);
   return (
     <li className={cn(
-      'flex flex-col gap-2 rounded-tile px-3 py-1.5 transition-colors sm:flex-row sm:items-center sm:justify-between md:py-2.5',
+      'flex flex-col gap-2 rounded-tile px-3 py-1.5 transition-colors xl:flex-row xl:items-center xl:justify-between md:py-2.5',
       activo ? 'bg-track ring-2 ring-fuerte' : 'hover:bg-light',
     )}>
       <button ref={asignarRef} type="button" onFocus={onFoco} onKeyDown={onTecla} onClick={onElegir}
-        className="flex min-h-11 w-full min-w-0 flex-1 items-center justify-between gap-3 rounded-tile text-left outline-none">
+        className="flex min-h-11 w-full min-w-[10rem] flex-1 items-center justify-between gap-3 rounded-tile text-left outline-none">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-dark">{p.nombre}</span>
           <span className={cn('tabular block truncate text-xs font-normal', hay > 0 ? 'text-muted' : 'text-gold-ink')}>
@@ -92,7 +93,7 @@ function Resultado({ p, cantidad, activo, asignarRef, onFoco, onTecla, onElegir,
           <ChevronRight size={16} className="text-muted" aria-hidden />
         </span>
       </button>
-      <div className="hidden flex-wrap gap-1.5 md:flex">
+      <div className="hidden flex-none flex-wrap gap-1.5 md:flex">
         {p.presentaciones.map((pres) => (
           <BotonPres key={pres.id} p={p} pres={pres} cantidad={cantidad} hay={hay} onElegir={() => onElegirPres(pres.id)} />
         ))}
@@ -153,6 +154,7 @@ function useNavegacionLista(lista: ProductoMadre[], props: BuscadorVentaProps, c
 }
 
 export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(function BuscadorVenta(props, ref) {
+  const placeholder = usePlaceholderVenta();
   const lista = props.resultado?.codigo ? [] : props.resultado?.productos ?? [];
   const campoLocal = useRef<HTMLInputElement | null>(null);
   const nav = useNavegacionLista(lista, props, campoLocal);
@@ -164,15 +166,15 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
   };
 
   return (
-    <div className="md:relative">
-      <label className="flex h-[52px] items-center gap-2 rounded-card bg-surface px-3 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte xl:gap-3 xl:px-4">
+    <div>
+      <label className="flex h-[52px] items-center gap-1.5 rounded-card bg-surface px-2.5 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte sm:gap-2 sm:px-3 xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (
           <span className="tabular flex-none rounded-full bg-fuerte px-2 py-0.5 text-xs font-medium text-fuerte-ink">×{props.cantidad}</span>
         )}
         <input ref={asignarCampo} value={props.texto} onChange={(e) => props.onTexto(e.target.value)}
           onFocus={() => nav.setActivo(-1)} onKeyDown={nav.teclasCampo}
-          aria-label="Código o nombre del producto" placeholder="Escaneá o buscá · F2" autoComplete="off"
+          aria-label="Código o nombre del producto" placeholder={placeholder} autoComplete="off"
           role="combobox" aria-expanded={lista.length > 0} aria-controls="resultados-venta"
           className="min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none placeholder:text-muted xl:text-base" />
         {props.buscando && <Loader2 size={17} className="animate-spin text-muted" aria-hidden />}

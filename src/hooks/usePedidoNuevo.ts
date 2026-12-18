@@ -8,10 +8,11 @@
  * POR QUÉ EXISTE: docs/ERP_PEDIDOS.md, paso D. Mismo orden y mismas
  *            filas que al recibir (useLineasRecepcion), así la tienda
  *            no aprende dos formas. La fecha sale de los días del
- *            proveedor (paso A) y el precio, del último costo.
+ *            proveedor (paso A) y el precio, del último costo. Desde
+ *            «Qué comprar» llega con productos y cantidades ya anotados.
  *
  * DEPENDE DE: hooks/useRecepcion.ts, lib/pedidos.ts, services/erp/pedidoService.ts,
- *             hooks/useEnvio.ts, hooks/useAvisoAlSalir.ts
+ *             hooks/useEnvio.ts, hooks/useAvisoAlSalir.ts, hooks/useSugeridosAlLlegar.ts
  * USADO EN:   app/(erp)/compras/pedidos/nuevo/page.tsx
  * ---------------------------------------------------------------
  */
@@ -25,8 +26,10 @@ import { confirmarPedido } from '@/services/erp/pedidoService';
 import type { Proveedor } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import { useAvisoAlSalir } from './useAvisoAlSalir';
+import { useCostoPapel } from './useCostoPapel';
 import { useEnvio } from './useEnvio';
 import { useLineasRecepcion, type LineasRecepcion } from './useRecepcion';
+import { useSugeridosAlLlegar, type Sugeridos } from './useSugeridosAlLlegar';
 
 export type PasoPedido = 'proveedor' | 'cuando' | 'productos' | 'revisar';
 export const PASOS_PEDIDO: PasoPedido[] = ['proveedor', 'cuando', 'productos', 'revisar'];
@@ -52,21 +55,21 @@ function useProveedorPedido(proveedores: Proveedor[], inicial: string) {
   };
 }
 
+
 // Con ?proveedor=ID se empieza en «¿Cuándo llega?».
-export function usePedidoNuevo(companyId: string, datos: DatosInventario, proveedores: Proveedor[], inicial: string) {
+export function usePedidoNuevo(companyId: string, datos: DatosInventario, proveedores: Proveedor[], inicial: string, sugeridos: Sugeridos = []) {
   const [paso, setPaso] = useState(inicial ? 1 : 0);
   const [hecho, setHecho] = useState(inicial ? 1 : 0);
   const [marcar, setMarcar] = useState(false);
   const [notas, setNotas] = useState('');
-  const quien = useProveedorPedido(proveedores, inicial);
-  const { proveedor, proveedorId, llega } = quien;
+  const quien = useProveedorPedido(proveedores, inicial), { proveedor, proveedorId, llega } = quien;
   const conIva = Boolean(proveedor) && separaIva(proveedor);
-  const l = useLineasRecepcion(datos, conIva, true);
+  const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos), true);
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
   const actual: PasoPedido = PASOS_PEDIDO[paso] ?? 'revisar';
   const falta = faltaDelPaso(actual, proveedorId, llega, l);
-
+  useSugeridosAlLlegar(actual === 'productos', sugeridos, datos, l);
   const irA = (n: number) => { if (n <= hecho) { setPaso(n); setMarcar(false); } };
   // El id del pedido guardado (la página manda a Pedidos a mandarlo), o null.
   const seguir = async (): Promise<string | null> => {

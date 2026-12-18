@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { Search } from 'lucide-react';
+import { FileText, Search } from 'lucide-react';
 import { useState } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { buscarCompras, filtrarCompras, porMes, type FiltroCompras } from '@/lib/comprasRegistradas';
@@ -47,7 +47,7 @@ const TEXTO_VACIO: Record<FiltroCompras, string> = {
 };
 
 function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: FiltroCompras } & Omit<TablaComprasProps, 'facturas' | 'anuladas' | 'filtro' | 'onFiltro'>) {
-  if (lista.length === 0) return <VacioErp mensaje={TEXTO_VACIO[filtro]} />;
+  if (lista.length === 0) return <VacioErp Icon={filtro === 'todas' ? Search : FileText} mensaje={TEXTO_VACIO[filtro]} />;
   // Por pagar y vencidas van por fecha de vencimiento: no se parten por mes.
   const grupos = filtro === 'debe' || filtro === 'vencidas' ? [{ mes: '', facturas: lista }] : porMes(lista);
   return (

@@ -58,7 +58,7 @@ export type ErpDatabase = {
         Update: { archived?: boolean; name?: string; brand?: string | null };
         Relationships: [];
       };
-      // Agregar sabores y renombrarlos (services/erp/saborService.ts).
+      // Las variantes se guardan por RPC (save_variant, 45); Update queda por compatibilidad.
       product_variants: { Row: ProductVariantRow; Insert: ProductVariantInsert; Update: { name?: string }; Relationships: [] };
       presentations: SoloLectura<PresentationRow>;
       barcodes: SoloLectura<BarcodeRow>;

@@ -30,7 +30,7 @@ interface MiniResumenVentaProps {
 
 function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
   return (
-    <ul className="flex max-h-64 flex-col divide-y divide-line overflow-y-auto rounded-tile bg-light px-3 py-1.5 ring-1 ring-line">
+    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-line overflow-y-auto rounded-tile bg-light px-3 py-1.5 ring-1 ring-line">
       {items.map((it) => (
         <li key={it.id} className="py-1.5 text-xs">
           <div className="flex items-baseline justify-between gap-2">
@@ -67,7 +67,7 @@ export function MiniResumenVenta({ resumen, total, onAmpliar }: MiniResumenVenta
   };
 
   return (
-    <section aria-label="Resumen rápido del pedido" className="hidden flex-col gap-2 border-t border-line pt-3 lg:flex">
+    <section aria-label="Resumen rápido del pedido" className="hidden min-h-0 flex-1 flex-col gap-2 overflow-hidden lg:flex">
       <div className="flex items-center justify-between gap-2">
         <button type="button" tabIndex={-1} onClick={() => setAbierto((v) => !v)}
           className="inline-flex items-center gap-1 text-xs font-semibold text-dark hover:text-muted">

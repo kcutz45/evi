@@ -25,7 +25,8 @@ import { VistaTicketPantalla } from './VistaTicketPantalla';
 
 interface HojaTicketVentaProps {
   companyId: string;
-  venta: VentaTurno;
+  // Solo hace falta cuál venta: también la abre la ficha del producto.
+  venta: Pick<VentaTurno, 'id' | 'numero'>;
   empresa: EmpresaTicket;
   onCerrar: () => void;
 }

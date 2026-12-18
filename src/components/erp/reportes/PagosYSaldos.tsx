@@ -50,7 +50,7 @@ export function SaldosCierre({ saldos }: Pick<ReporteMes, 'saldos'>) {
           {saldos.map((s) => (
             <li key={`${s.cuenta}-${s.tipo}`} className="flex items-center justify-between gap-3 py-2.5 print:break-inside-avoid">
               <p className="min-w-0 truncate font-semibold">{s.cuenta}
-                {s.archivada && <span className="ml-2 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted ring-1 ring-line">Archivada</span>}
+                {s.archivada && <span className="ml-2 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted ring-1 ring-line print:bg-white print:text-black/75 print:ring-black/25">Archivada</span>}
               </p>
               <p className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{formatCurrency(s.saldo)}</p>
             </li>

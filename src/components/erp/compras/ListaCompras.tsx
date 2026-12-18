@@ -14,7 +14,7 @@
  */
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Search, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { APP_TIME_ZONE } from '@/lib/constants';
@@ -78,7 +78,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
       <div className={`hidden gap-x-3 px-4 text-xs font-medium uppercase tracking-wide text-muted md:grid ${COLUMNAS}`} aria-hidden>
         <span>Entrega</span><span>Fecha</span><span className="text-right">Total</span><span className="text-right">Estado</span>
       </div>
-      {lista.length === 0 ? <VacioErp mensaje="No hay entregas en este filtro." /> : (
+      {lista.length === 0 ? <VacioErp Icon={Search} mensaje="No hay entregas en este filtro." /> : (
         <ul className="flex flex-col gap-2">{lista.map((r, i) => <Fila key={r.id} r={r} puedeFacturar={puedeFacturar} className={enCascada(i)} />)}</ul>
       )}
     </section>
@@ -88,7 +88,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
   if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
-  if (recepciones.length === 0) return <VacioErp mensaje="Todavía no has recibido mercadería. Cuando llegue el camión, tocá «Recibir mercadería»." />;
+  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay ingresos registrados. Cuando completés una compra o recepción, aparecerá aquí." />;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
 
@@ -97,7 +97,7 @@ export function ListaCompras(props: ListaComprasProps) {
     <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Compras</h1>
-        <p className="text-sm font-medium text-muted">Lo que entra a bodega y su papel (factura o recibo).</p>
+        <p className="text-sm font-medium text-muted">Ingresos a inventario y su comprobante (factura o recibo).</p>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="order-last min-w-0 xl:order-first"><Cuerpo {...props} /></div>

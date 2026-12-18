@@ -66,10 +66,15 @@ interface PantallaCajaProps {
   transferencias: PanelTransferenciasProps | null;
 }
 
-function numerosDe(turno: TurnoCaja, irALista: () => void): NumeroCabecera[] {
+// Cierre a ciegas: la base manda el total vendido en null a quien no supervisa el turno
+// (42_resumen_turno_a_ciegas.sql); la pantalla además pide supervisar, por si la base es vieja.
+// Con todo en efectivo, fondo + vendido sería el esperado.
+function numerosDe(turno: TurnoCaja, irALista: () => void, supervisa: boolean): NumeroCabecera[] {
+  const { total } = turno;
+  const vendido: NumeroCabecera[] = total === null || !supervisa ? [] : [{ Icon: Wallet, valor: formatCurrency(total), texto: 'vendido en el turno', onClick: irALista }];
   return [
     { Icon: Receipt, valor: String(turno.ventas), texto: turno.ventas === 1 ? 'venta' : 'ventas', onClick: irALista },
-    { Icon: Wallet, valor: formatCurrency(turno.total), texto: 'vendido en el turno', onClick: irALista },
+    ...vendido,
     { Icon: Ban, valor: String(turno.anuladas), texto: turno.anuladas === 1 ? 'anulada' : 'anuladas', alerta: turno.anuladas > 0, onClick: irALista },
   ];
 }
@@ -132,7 +137,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Inicio' }} Icon={Wallet} titulo="Caja" detalle={caja.nombre}
         frase={turno ? `Turno activo desde ${diaDeMarcaGT(turno.abiertoEn).toLowerCase()} a las ${horaGT(turno.abiertoEn)}` : 'Caja cerrada'}
         accion={turno && <Link href={RUTA_VENDER} className={ACCION_CABECERA}><ShoppingCart size={18} aria-hidden /> Ir a vender</Link>}
-        numeros={turno ? numerosDe(turno, irALista) : []} />
+        numeros={turno ? numerosDe(turno, irALista, verTurnos) : []} />
       <BarraPestanasCaja activa={pestana} verTurnos={verTurnos} verCuentas={props.verCuentas} pendientes={resumen.porCuadrar.length}
         porConfirmar={props.transferencias ? props.transferencias.cola.porConfirmar.length : null} onElegir={setPestana} />
       <div id={idPanelCaja(pestana)} role="tabpanel" aria-labelledby={idTabCaja(pestana)} className="flex flex-col gap-3 md:gap-4 lg:gap-5">

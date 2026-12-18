@@ -14,7 +14,7 @@
  */
 'use client';
 
-import { Clock, Gift } from 'lucide-react';
+import { Clock, Gift, PackagePlus } from 'lucide-react';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { llevaExistencia } from '@/lib/inventario';
@@ -31,10 +31,12 @@ import { useAlPedir } from './modoLineas';
 interface PasoProps {
   forma: FormaLineas;
   datos: DatosInventario;
+  // Compra directa: el producto todavía no existe; se crea con su costo (pedido del cliente, 17-dic-2026).
+  onProductoNuevo?: () => void;
 }
 
-const AYUDA_RECIBIR = 'Lo que pagás, como dice el envío: presentación, cuántas y cuánto costó cada una, tal como viene en el papel (con IVA incluido). Ya trae el costo de la última vez. Si te mandaron algo gratis por un producto, tocá «Agregar bonificación». Lo que ya llenaste se cierra como ticket: tocalo para abrirlo.';
-const AYUDA_PEDIR = 'Presentación, cuántas y a cuánto te las deja, como en su lista de precios. Ya trae el costo de la última vez. Si por un producto te da algo gratis, tocá «Agregar bonificación» en ese mismo ticket. Lo que ya llenaste se cierra: tocalo para abrirlo.';
+const AYUDA_RECIBIR = 'Ingresá presentación, cantidad y costo unitario tal como figura en el comprobante (con IVA incluido); ya viene sugerido el último costo. Si incluye producto sin costo, agregalo con «Agregar bonificación». Tocá cualquier línea resumida para volver a editarla.';
+const AYUDA_PEDIR = 'Elegí presentación, cantidad y costo pactado según lista de precios del proveedor (ya viene sugerido el último costo). Si incluye producto sin costo, agregalo con «Agregar bonificación». Tocá cualquier línea resumida para editarla.';
 
 export function Total({ forma }: { forma: FormaLineas }) {
   const n = forma.lineas.length;
@@ -46,7 +48,7 @@ export function Total({ forma }: { forma: FormaLineas }) {
   );
 }
 
-export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
+export function PasoProductosRecepcion({ forma, datos, onProductoNuevo }: PasoProps) {
   const porId = new Map(datos.productos.map((p) => [p.id, p]));
   const pedir = useAlPedir();
   return (
@@ -55,7 +57,15 @@ export function PasoProductosRecepcion({ forma, datos }: PasoProps) {
         <h2 className="text-xl font-semibold tracking-tight">{pedir ? '¿Qué le pedís?' : '¿Qué llegó?'}</h2>
         <p className="text-sm font-normal text-muted">{pedir ? AYUDA_PEDIR : AYUDA_RECIBIR}</p>
       </div>
-      <BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={forma.agregar} />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1"><BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={(p, pres) => forma.agregar(p, pres)} /></div>
+        {onProductoNuevo && (
+          <button type="button" onClick={onProductoNuevo}
+            className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-surface px-4 text-sm font-semibold text-dark ring-1 ring-fuerte/25 transition-colors hover:bg-track sm:w-auto">
+            <PackagePlus size={18} aria-hidden /> Producto nuevo
+          </button>
+        )}
+      </div>
       {forma.lineas.length === 0 ? (
         <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">Buscá el primer producto o escaneá su código.</p>
       ) : (

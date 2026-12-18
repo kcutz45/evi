@@ -49,7 +49,7 @@ function Escalas({ escalas, principal }: { escalas: Escala[]; principal: boolean
         const ahorro = ahorroPorcentaje(base, x.precio);
         return (
           <li key={x.minimo} className="rounded-tile bg-light px-3 py-2">
-            <span className="block text-[11px] font-medium uppercase tracking-wide text-muted">Desde {x.minimo}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-muted">Desde {x.minimo}</span>
             <span className="text-sm font-semibold">{formatCurrency(x.precio)}</span>
             {ahorro && <span className="ml-1.5 text-xs font-medium text-mint-dark">−{ahorro}%</span>}
           </li>

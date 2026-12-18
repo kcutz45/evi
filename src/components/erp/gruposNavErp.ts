@@ -17,6 +17,7 @@
 import {
   BarChart3,
   Boxes,
+  HandCoins,
   ClipboardCheck,
   LayoutGrid,
   ScanBarcode,
@@ -31,8 +32,10 @@ import {
   RUTA_CATEGORIAS,
   RUTA_CLIENTES,
   RUTA_COMBOS,
+  RUTA_COMPRA_DIRECTA,
   RUTA_COMPRAS,
   RUTA_CUENTAS_DINERO,
+  RUTA_EN_CAMINO,
   RUTA_ETIQUETAS,
   RUTA_FACTURAS,
   RUTA_INICIO,
@@ -41,12 +44,13 @@ import {
   RUTA_LISTAS_PRECIOS,
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
-  RUTA_MOVIMIENTO,
+  RUTA_MOVIMIENTOS,
   RUTA_PEDIDOS,
   RUTA_PENDIENTES,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTOS,
   RUTA_PROVEEDORES,
+  RUTA_QUE_COMPRAR,
   RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
@@ -75,9 +79,17 @@ export const GRUPOS_NAV: EntradaNav[] = [
   {
     id: 'compras', label: 'Compras', Icon: Truck, hijos: [
       { href: RUTA_COMPRAS, label: 'Resumen de compras' },
-      { href: RUTA_FACTURAS, label: 'Facturas de compra' },
+      { href: RUTA_COMPRA_DIRECTA, label: 'Nueva compra' },
       { href: RUTA_PEDIDOS, label: 'Pedidos a proveedores' },
+      { href: RUTA_EN_CAMINO, label: 'En ruta' },
+      { href: RUTA_QUE_COMPRAR, label: 'Recomendación de compras' },
       { href: RUTA_RECIBIR, label: 'Recibir mercadería' },
+    ],
+  },
+  {
+    // Lo que se le debe al proveedor va aparte de comprar (pedido del cliente, 17-dic-2026).
+    id: 'pagos', label: 'Pagos a proveedores', Icon: HandCoins, hijos: [
+      { href: RUTA_FACTURAS, label: 'Facturas de compra' },
       { href: RUTA_POR_PAGAR, label: 'Por pagar' },
     ],
   },
@@ -91,7 +103,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
     id: 'inventario', label: 'Inventario', Icon: Boxes, hijos: [
       { href: RUTA_PRODUCTOS, label: 'Productos' },
       { href: RUTA_INVENTARIO, label: 'Existencias' },
-      { href: RUTA_MOVIMIENTO, label: 'Movimientos y ajustes' },
+      { href: RUTA_MOVIMIENTOS, label: 'Movimientos y ajustes' },
       { href: RUTA_INVENTARIO_INICIAL, label: 'Inventario inicial' },
       { href: RUTA_LOTES_PENDIENTES, label: 'Lotes pendientes' },
       { href: RUTA_CATEGORIAS, label: 'Categorías' },

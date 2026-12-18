@@ -9,25 +9,28 @@
  *            II-000001. Solo pinta: el estado vive en
  *            hooks/useInventarioInicial.ts.
  *
+ * DEPENDE DE: BuscadorProducto, FilaInicial, ChipsUbicacion, PieConfirmar, SinExistenciaInicial
  * USADO EN:   app/(erp)/inventario/inicial/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, History } from 'lucide-react';
 import Link from 'next/link';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { llevaExistencia } from '@/lib/inventario';
-import { RUTA_INVENTARIO } from '@/lib/routes';
+import { llevaExistencia, sinExistencia } from '@/lib/inventario';
+import { RUTA_INVENTARIO, RUTA_MOVIMIENTOS } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
-import type { LineaInicial, Ubicacion } from '@/types/inventario';
+import type { Existencia, LineaInicial, Ubicacion } from '@/types/inventario';
 import { BuscadorProducto } from './BuscadorProducto';
 import { FilaInicial } from './FilaInicial';
 import { ChipsUbicacion } from './ChipsUbicacion';
 import { PieConfirmar } from './PieConfirmar';
+import { SinExistenciaInicial } from './SinExistenciaInicial';
 
 interface InventarioInicialProps {
   productos: Producto[];
+  existencias: Existencia[];
   ubicaciones: Ubicacion[];
   ubicacion: string;
   lineas: LineaInicial[];
@@ -45,27 +48,56 @@ interface InventarioInicialProps {
   onConfirmar: () => void;
 }
 
+const PASOS = [
+  ['¿Dónde está?', 'Elegí Tienda o Bodega arriba.'],
+  ['Agregá productos', 'Buscalos, escaneá su código o tocá «Agregar» en los que no tienen existencia.'],
+  ['Cuánto hay y a qué costo', 'Anotá la cantidad y lo que te costó cada uno; al final, revisá y confirmá.'],
+];
+
+// Lo que se ve mientras la lista está vacía: cómo se hace, en tres pasos.
+function ComoSeHace() {
+  return (
+    <ol className="grid grid-cols-1 gap-2 rounded-card bg-surface p-4 ring-1 ring-line md:grid-cols-3">
+      {PASOS.map(([titulo, texto], i) => (
+        <li key={titulo} className="flex gap-3">
+          <span className="grid size-7 flex-none place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary">{i + 1}</span>
+          <div><p className="text-sm font-semibold text-dark">{titulo}</p><p className="text-xs text-muted">{texto}</p></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Cabecera() {
+  return (
+    <header className="flex flex-col gap-2">
+      <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
+        <ArrowLeft size={16} aria-hidden /> Inventario
+      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Inventario inicial</h1>
+        <Link href={`${RUTA_MOVIMIENTOS}?tipo=inicial`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline lg:min-h-0">
+          <History size={16} aria-hidden /> Ver los ya cargados
+        </Link>
+      </div>
+      <p className="max-w-2xl text-sm font-normal text-muted">
+        Contá lo que ya tenés y anotá cuánto te costó. Así EVI sabe cuánto hay y cuánto ganás en cada venta.
+      </p>
+    </header>
+  );
+}
+
 export function InventarioInicial(props: InventarioInicialProps) {
   const porId = new Map(props.productos.map((p) => [p.id, p]));
   const n = props.lineas.length;
   const donde = props.ubicaciones.find((u) => u.id === props.ubicacion)?.nombre ?? '';
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Inventario
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Inventario inicial</h1>
-        <p className="max-w-2xl text-sm font-normal text-muted">
-          Contá lo que ya tenés y anotá cuánto te costó. Así EVI sabe cuánto hay y cuánto ganás en cada venta.
-        </p>
-      </header>
+      <Cabecera />
       <ChipsUbicacion etiqueta="¿Dónde está?" ubicaciones={props.ubicaciones} elegida={props.ubicacion} onElegir={props.onUbicacion} />
       <BuscadorProducto productos={props.productos.filter(llevaExistencia)} onElegir={props.onAgregar} />
       {props.lineas.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-10 text-center text-sm font-medium text-muted ring-1 ring-line">
-          Buscá el primer producto o escaneá su código.
-        </p>
+        <ComoSeHace />
       ) : (
         <ul className="flex flex-col gap-2">
           {props.lineas.map((l) => {
@@ -77,6 +109,8 @@ export function InventarioInicial(props: InventarioInicialProps) {
           })}
         </ul>
       )}
+      <SinExistenciaInicial productos={sinExistencia(props.productos, props.existencias, new Set(props.lineas.map((l) => l.productoId)))}
+        abierta={n === 0} onAgregar={(p) => props.onAgregar(p)} />
       <PieConfirmar total={props.total} lineas={n} enviando={props.enviando}
         frase={<>Vas a cargar {n} línea{n === 1 ? '' : 's'} por {formatCurrency(props.total)} en <span className="underline">{donde}</span>.</>}
         avisos={[...props.avisos.values()].flat().length} onRevisar={props.onRevisar} onConfirmar={props.onConfirmar} />

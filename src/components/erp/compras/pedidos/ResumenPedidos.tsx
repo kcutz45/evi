@@ -49,9 +49,9 @@ export function ResumenPedidos({ n, puedePedir }: { n: NumerosPedidos; puedePedi
       detalle={dia.charAt(0).toUpperCase() + dia.slice(1)} frase={frase(n)}
       accion={puedePedir && <Link href={rutaPedidoNuevo()} className={ACCION_CABECERA}><Plus size={18} aria-hidden /> Nuevo pedido</Link>}
       numeros={[
-        { Icon: ClipboardList, valor: String(n.pedir), texto: 'Toca pedir hoy', onClick: ir('hoy') },
-        { Icon: Truck, valor: String(n.llegan), texto: 'Llegan hoy', onClick: ir('hoy') },
-        { Icon: PackageOpen, valor: String(n.porLlegar), texto: 'Pedidos por llegar', onClick: ir('por-llegar') },
+        { Icon: ClipboardList, valor: String(n.pedir), texto: 'Por pedir hoy', onClick: ir('hoy') },
+        { Icon: Truck, valor: String(n.llegan), texto: 'Entregas hoy', onClick: ir('hoy') },
+        { Icon: PackageOpen, valor: String(n.porLlegar), texto: 'Pedidos abiertos', onClick: ir('por-llegar') },
         { Icon: AlarmClock, valor: String(n.atrasados), texto: n.atrasados === 1 ? 'Atrasado' : 'Atrasados', alerta: n.atrasados > 0, onClick: ir('por-llegar') },
       ]} />
   );

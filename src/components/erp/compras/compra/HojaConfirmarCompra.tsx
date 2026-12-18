@@ -72,12 +72,17 @@ export function HojaConfirmarCompra({ forma, cuentas, textoBoton, onConfirmar, o
       <dl className="divide-y divide-line rounded-tile bg-light px-3">
         <Renglon que="Proveedor" valor={forma.proveedor?.nombre ?? '—'} />
         <Renglon que={forma.elegidas.length === 1 ? 'Entrega' : 'Entregas'} valor={entregas} />
-        <Renglon que="Papel" valor={papel(forma)} />
-        <Renglon que="Fecha del papel" valor={forma.datos.fecha ? fechaCorta(forma.datos.fecha) : '—'} />
+        <Renglon que="Comprobante" valor={papel(forma)} />
+        <Renglon que="Fecha del comprobante" valor={forma.datos.fecha ? fechaCorta(forma.datos.fecha) : '—'} />
         <Renglon que="Total" valor={formatCurrency(forma.montos.total)} />
       </dl>
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(forma.datos.total)} />
       <Pago forma={forma} cuentas={cuentas} />
+      {forma.error && (
+        <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold">
+          {forma.error}
+        </p>
+      )}
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
         <Button type="button" variant="ghost" onClick={onCerrar}>Corregir algo</Button>
         <Button type="submit" disabled={forma.enviando}>{forma.enviando ? 'Guardando…' : textoBoton}</Button>

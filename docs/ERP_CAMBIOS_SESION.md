@@ -794,3 +794,537 @@ Fecha: 15-dic-2026. Continuación desde «Estado al 15-dic» (puntos 50 a 56 de 
   - Medición `getComputedStyle` en runtime (la tabla de contraste se calculó exactamente con la fórmula WCAG 2.1 sobre los tokens RGB de `globals.css`/`tokens.ts`) y `getComputedStyle(e).fontSize < 12`: **no lo vi en pantalla**.
   - Vista previa real de impresión (`@media print` emulada en claro y oscuro con capturas de `/productos/etiquetas`, Ticket 80 mm, `/reportes-erp` y `/compras/por-pagar/<id>`): **no lo vi en pantalla**.
   - Pasos de `/compras/facturas/nueva` con entrega pendiente (no había recepciones pendientes de facturar en BD) ni estado vacío natural de `/inventario/lotes-pendientes` (tenía 16 lotes reales pendientes): **no lo vi en pantalla**.
+
+
+---
+
+## 17. Décima ronda (Aty)
+
+**Fecha:** 2026-12-15 / 2026-12-16
+**Ambiente usado:** navegador integrado (`webview_browser` sobre `http://localhost:3000`). Chrome DevTools MCP no estuvo disponible en esta sesión, por lo que **57.1 (`@media print`)** y **57.2 (`page.evaluate` en consola)** quedaron saltadas y documentadas en *No lo vi en pantalla*.
+
+### Resumen por punto
+
+- **Punto 57 (57.1 saltado, 57.2 saltado, 57.3 completado):**
+  - Se comprobó el comportamiento con datos reales de la base en `/caja` → `Registro de ventas` (`28` ventas) y `/compras/pedidos` en `320×568`, `375×812`, `768×1024` y `1280×900` (modos claro y oscuro), sin desbordes ni controles táctiles `< 44px` en móvil/tablet.
+- **Punto 58 (revisión Ronda 9 y retoques puros JSX/CSS):**
+  - `/inventario` en `320×568`: en `src/components/erp/inventario/ListaInventario.tsx` (`146` líneas) se cambió `truncate` por `line-clamp-2 leading-snug` en `Cifra` para evitar el corte de `VALE EL INVENTARIO` y `BAJOS O AGOTADOS`.
+  - Consistencia de `VacioErp` sin cambiar textos: en `src/components/erp/VacioErp.tsx` (`55` líneas) se extrajo `MarcoIcono` (cumpliendo `<= 40` líneas por función) y se agregaron íconos contextuales (`Search` para filtros sin resultados e íconos del módulo para estados vacíos iniciales) en `17` componentes de lista/estado vacío; verificado visualmente en `/clientes`, `/compras/facturas` y `/compras/proveedores`.
+  - `/vender` en `320×568`: en `src/components/erp/vender/BuscadorVenta.tsx` (`183` líneas) se agregó `usePlaceholderVenta()` con `matchMedia('(max-width: 639px)')` para mostrar `"Escaneá o buscá"` en pantallas chicas y mantener `"Escaneá o buscá · F2"` desde `640px` en adelante (`PantallaVender.tsx` quedó intacta).
+- **Punto 59 (Idea 11 de Alegra — Hoja de atajos de teclado):**
+  - Creado `src/lib/atajosErp.ts` (`65` líneas) con `AtajoTeclado`, `GrupoAtajos` y `ATAJOS_ERP`, documentando únicamente atajos verificados en `useBuscadorAbierto.ts`, `useAtajosVenta.ts`, `PasoPresentacion.tsx`, `BuscadorVenta.tsx` y `ListaPorPagar.tsx`.
+  - Creado `src/components/erp/HojaAtajos.tsx` (`85` líneas) usando `<Hoja tamano="medio" titulo="Atajos de teclado">` con etiquetas `<kbd>` redondeadas, todavía sin conectar a teclas ni botones.
+- **Punto 60 (auditoría del rol cajero en vivo, modo claro, sin mutaciones):**
+  - Comprobado con sesión real de **Cajero** en `Deposito Kandy` (`http://localhost:3000`) en `375×812`, `768×1024` y `1280×900`, revisando `/panel`, menú lateral, barra inferior, `HojaMasErp`, `+` (`MenuCrearErp`), `Ctrl+K` (`BuscadorErp`), `/caja`, `/vender` y acceso directo por URL a rutas restringidas (`/reportes-erp`, `/caja/cuentas`, `/compras/por-pagar`, `/compras/recibir`, `/productos/combos`, `/pendientes`, `/clientes`, `/clientes/[id]`, `/miembros`).
+
+### Archivos tocados o creados en décima ronda
+
+- Nuevos:
+  - `src/lib/atajosErp.ts` (`65` líneas)
+  - `src/components/erp/HojaAtajos.tsx` (`85` líneas)
+- Modificados (todos `<= 183` líneas):
+  - `src/components/erp/VacioErp.tsx` (`55`)
+  - `src/components/erp/inventario/ListaInventario.tsx` (`146`)
+  - `src/components/erp/vender/BuscadorVenta.tsx` (`183`)
+  - `src/components/erp/clientes/PantallaClientes.tsx` (`91`)
+  - `src/components/erp/productos/ListaProductos.tsx` (`140`)
+  - `src/components/erp/compras/registradas/TablaCompras.tsx` (`91`)
+  - `src/components/erp/compras/ListaFacturas.tsx` (`122`)
+  - `src/components/erp/compras/registradas/ListaAnuladas.tsx` (`48`)
+  - `src/components/erp/compras/ListaProveedores.tsx` (`124`)
+  - `src/components/erp/compras/ListaCompras.tsx` (`101`)
+  - `src/components/erp/compras/compra/ElegirRecepcion.tsx` (`56`)
+  - `src/components/erp/compras/pedidos/CalendarioPedidos.tsx` (`128`)
+  - `src/components/erp/etiquetas/ElegirProductos.tsx` (`81`)
+  - `src/components/erp/caja/turno/ListaVentasHistorial.tsx` (`125`)
+  - `src/components/erp/caja/turno/ListaVentasTurno.tsx` (`129`)
+  - `src/components/erp/caja/ListaMovimientos.tsx` (`49`)
+  - `src/components/erp/caja/transferencias/PanelTransferencias.tsx` (`95`)
+  - `src/components/erp/categorias/Categorias.tsx` (`116`)
+  - `src/components/erp/inventario/LotesPendientes.tsx` (`71`)
+
+### Tabla de estrés real (Punto 57.3)
+
+| Pantalla | Datos reales | 320×568 | 375×812 | 768×1024 | 1280×900 | Claro y oscuro |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `/caja` → `Registro de ventas` | `28` ventas | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, controles desktop `32–40px` (`chicos=87`) | Ambos verificados sin cortes |
+| `/compras/pedidos` | Pedidos reales | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, `chicos=0` | `scrollX=false`, controles desktop (`chicos=27`) | Ambos verificados sin cortes |
+
+### Tabla de impresión (Punto 57.1)
+
+| Pantalla / documento | Estado | Motivo |
+| :--- | :--- | :--- |
+| Facturas, tickets, cuentas, inventario, etiquetas, reportes (`@media print`) | Saltado | Chrome DevTools MCP desconectado; `webview_browser` no expone `emulateMedia('print')`. |
+
+### Tabla del rol cajero (Punto 60)
+
+| Ruta / zona | Comportamiento observado como Cajero (`1280×900`, `768×1024`, `375×812`) | Estado |
+| :--- | :--- | :--- |
+| `/panel` | Muestra `Tu rol: Cajero` y `8` tarjetas simétricas (`4×2` en `1280`, `2×4` en `768` y `375`): `Vender`, `Caja`, `Productos`, `Inventario`, `Compras`, `Clientes`, `Pendientes`, `Reportes`. Sin `Miembros`. `scrollX=false`, `chicos=0` en `375` y `768`. | Pasa |
+| Navegación (`sidebar`, barra inferior, `HojaMasErp`, `+`, `Ctrl+K`) | `sidebar` y `HojaMasErp` omiten `Miembros`, `Por pagar` y `Cuentas de banco` (mantienen `Reportes`, `Pendientes`, `Compras`, `Proveedores`). Botón `+` muestra solo `Nueva venta`. `Ctrl+K` (`Pantallas y acciones`, `13` ítems) tampoco expone `Miembros`, `Por pagar` ni `Cuentas de banco`. | Pasa (con nota sobre `Reportes`) |
+| `/caja` (`Turno actual` y `Registro de ventas`) | Solo `2` pestañas (`Turno actual`, `Registro de ventas`; sin `Transferencias`, `Historial de turnos` ni `Cuentas de banco`). Cabecera muestra `1 venta`, `Q695.60 vendido en el turno`, `0 anuladas` sin desglose por método ni efectivo esperado; muestra aviso de arqueo a ciegas y lista `V-000028` sin botón `Anular`. En `Registro de ventas` muestra aviso de turno abierto y `"Sin ventas para mostrar con este filtro"` tanto en `Hoy` como en `Todo el tiempo`. `scrollX=false`, `chicos=0` en `375` y `768`. | Observación |
+| `/vender` | POS completo habilitado (`Cliente Consumidor final`, `Elegir cliente F8`, `+ NIT`, buscador con foco automático, `Promos 1 F6`, `Cobrar F9`). En `375×812`: placeholder `"Escaneá o buscá"`, `scrollX=false`, `chicos=0`, sin montajes. | Pasa |
+| `/miembros` | Bloqueado: `"Solo el Dueño de la empresa maneja el equipo"` / `"Si necesitás agregar a alguien, pedíselo al Dueño."` *(Nota: durante `"Cargando…"` de `/clientes`, `Miembros` apareció brevemente en el menú lateral y desapareció al terminar de cargar).* | Pasa (con flash transitorio) |
+| `/caja/cuentas` | Bloqueado: `"Tu rol no ve las cuentas"` / `"Las cuentas de dinero las maneja el Dueño o el Gerente."` | Pasa |
+| `/compras/por-pagar` | Bloqueado: `"No tenés permiso para ver esto"` / `"Para ver lo que se debe a proveedores necesitás el permiso «Pagar a proveedor». Pedíselo al Dueño."` | Pasa |
+| `/compras/recibir` | Bloqueado: `"Tu rol no recibe mercadería"` / `"Pedile al Dueño, al Gerente o al Bodeguero que la reciba."` | Pasa |
+| `/productos/combos` | Bloqueado: `"Tu rol no arma combos"` / `"Los combos los maneja el Gerente o el Dueño."` | Pasa |
+| `/reportes-erp` | Permite entrar al cascarón `"Reporte para el contador"` (`Diciembre 2026`) y falla debajo con alerta `"No pudimos cargar el reporte de este mes."` / `"Revisá el internet e intentá otra vez."` en vez de bloqueo por rol. | Observación |
+| `/pendientes` | Permite ver sus propias solicitudes (`"Decididas esta semana"`, 1 ítem de `Julia Prueba`) sin acciones de aprobar/rechazar/aplicar. | Pasa |
+| `/clientes` y `/clientes/[id]` | Muestra lista (`Q192.00 Por cobrar`, `Q80.00 Vencido`, `Cliente de prueba EVI`, `Julia Prueba`). En detalle de cuenta muestra saldo (`Q112.00 Debe`, `Q388.00 Crédito disponible`) y oculta montos de abonos con `"Los montos solo los ve quien supervisa la caja."` | Pasa |
+
+### Capturas guardadas en `docs/capturas/ronda10/`
+
+- `caja-registro-320-claro.png`
+- `cajero-caja-1280-claro.png`
+- `cajero-caja-375-claro.png`
+- `cajero-miembros-1280-claro.png`
+- `cajero-panel-1280-claro.png`
+- `cajero-panel-375-claro.png`
+- `cajero-vender-375-claro.png`
+- `clientes-vacio-375-claro-antes.png`
+- `clientes-vacio-375-claro-despues.png`
+- `inventario-320-claro-antes.png`
+- `inventario-320-claro-despues.png`
+- `pedidos-320-claro.png`
+- `vender-320-claro-antes.png`
+- `vender-320-claro-despues.png`
+
+### Comprobaciones finales
+
+- `npm run lint`: `✔ No ESLint warnings or errors`
+- `npx tsc --noEmit`: sin errores (código de salida `0`)
+- Sin `git commit` y sin tocar archivos protegidos ni de `hooks/`, `services/`, `lib/accesoErp.ts` o WIP de Alegra.
+
+### Pendientes para Claude
+
+1. **Conectar `HojaAtajos` (`src/components/erp/HojaAtajos.tsx`)**: enlazar el atajo `?` o `Ctrl + /` en `MarcoErp` (y opcionalmente un botón discreto en cabecera o `/vender`) para abrir la hoja de atajos.
+2. **Revisar `/reportes-erp` para rol `Cajero`**: decidir si `Reportes` debe ocultarse del menú/buscador/tarjetas para cajero o mostrar bloqueo de permiso claro en `/reportes-erp` en lugar del mensaje genérico `"No pudimos cargar el reporte de este mes."`.
+3. **Evitar flash de `Miembros` en barra lateral al cargar**: mientras la sesión/rol aún resuelve (`"Cargando…"`), el enlace `Miembros` apareció brevemente en el menú lateral durante la carga de `/clientes`.
+4. **Revisar `Registro de ventas` en `/caja` para rol `Cajero`**: actualmente en el turno abierto (`V-000028`, fecha `11 dic`), `Turno actual` muestra esa venta y `Q695.60 vendido en el turno` en cabecera, mientras `Registro de ventas` muestra `"Sin ventas para mostrar con este filtro"` tanto en `Hoy` como en `Todo el tiempo`. Confirmar también si en cierre a ciegas se desea seguir mostrando `Q695.60 vendido en el turno` en cabecera.
+5. **Confirmar comportamiento de `sticky bottom-0` en `/vender` a `320×568`**: con pantalla vacía, la barra fija de `Cobrar` se mantiene sobre la parte baja del área vacía; dejado intencionalmente según `d15d031`.
+
+### No lo vi en pantalla
+
+- **Punto 57.1 (`@media print`)**: no se pudo probar vista previa de impresión porque Chrome DevTools MCP no está disponible en esta sesión.
+- **Punto 57.2 (estrés consola / nombres largos inyectados)**: no se pudo ejecutar `page.evaluate` ni inyección DOM de estrés desde `webview_browser`.
+- **Render interactivo de `HojaAtajos.tsx`**: creado y verificado en tipos/lint, pendiente de conexión visual en `MarcoErp`.
+- **Mutaciones de cajero y modo oscuro específico de cajero**: por regla no se crearon ventas, cobros, aperturas/cierres de caja ni ingresos de PIN en la sesión de cajero.
+
+
+---
+
+## 18. Undécima ronda (Aty)
+
+**Fecha:** 2026-12-16 / 2026-12-17
+**Nota de estado:** Claude revisó e integró los cambios de código y capturas de esta ronda en el commit `2bdee20` (incluyendo borrar `/estres/`, filtrar `HojaAtajos` por rol y pulir `PasosArranque`). Quedaba pendiente redactar este informe.
+
+### Resumen por punto
+
+- **Punto 62.1 (Impresión):**
+  - Revisados en código los 12 archivos con `print:` (`BarraErp.tsx`, `MarcoErp.tsx`, `NavInferiorErp.tsx`, `Etiquetas.tsx`, `EncabezadoReporte.tsx`, `LibroCompras.tsx`, `MovimientosReporte.tsx`, `PagosYSaldos.tsx`, `ReporteContador.tsx`, `ResumenIva.tsx`, `ListasCuentaProveedor.tsx`, `PantallaCuentaProveedor.tsx`) más `Ticket80mm.tsx` y `globals.css`.
+  - Detectado que en modo oscuro `.dark .dark:text-*` ganaba en especificidad `(0,2,0)` sobre `print:text-*` `(0,1,0)`, además de hojas abiertas (`MarcoHoja`), `BotonAtajos`, `Reintentar` y chips (`Mes abierto`, `Archivada`, `Anulado`, `Falta papel`, `Sin IVA`) sin estilos claros de impresión.
+  - Arreglados con clases `print:` / `dark:print:` en `BotonAtajos.tsx`, `MarcoErp.tsx`, `MarcoHoja.tsx`, `ReporteContador.tsx`, `EncabezadoReporte.tsx`, `ResumenIva.tsx`, `MovimientosReporte.tsx`, `LibroCompras.tsx`, `PagosYSaldos.tsx` y `ListasCuentaProveedor.tsx`.
+  - La vista previa `Ctrl + P` con capturas del dueño quedó pendiente (ver *No lo vi en pantalla*).
+- **Punto 62.2 (Estrés con página temporal `/estres`):**
+  - Creada la ruta temporal `src/app/(erp)/estres/` (`page.tsx` con `if (process.env.NODE_ENV === 'production') notFound()`, `VistaEstres.tsx`, `datosEstres.ts`, `datosEstresCatalogo.ts`; luego eliminada por Claude en `2bdee20`), con 50 filas inventadas, nombres de 60+ letras y montos `Q1,234,567.89` sin tocar Supabase.
+  - Probada en `320×568`, `375×812`, `640×900` (equivalente a zoom `200 %` de `1280`), `768×1024` y `1280×900` en claro y oscuro, detectando 6 desbordes/colisiones que se corrigieron directo en los componentes reales y se re-verificaron en verde.
+- **Punto 63 (`HojaAtajos` y `BotonAtajos`):**
+  - Ajustado `BotonAtajos.tsx` (`ring-fuerte/20`, `text-dark`, `transition-colors hover:bg-track`, `print:hidden`) para igualar visualmente a `Promos` (`52 px` de alto).
+  - Verificada `HojaAtajos` en `375×812` claro, `768×1024` oscuro y `1280×900` claro/oscuro: apertura por `?`, `Ctrl + /` y botón; `<kbd>` legibles en oscuro; grupos separados; `Cerrar` no tapa la última fila (`20 px` libres); `Esc` devuelve el foco a `BotonAtajos`; escribir `?` dentro de `/vender`, `Ctrl + K` o `"Nuevo cliente"` no abre la hoja.
+- **Punto 64 (`PasosArranque`, sin conectar al Panel):**
+  - Creados `src/lib/pasosArranque.ts` y `src/components/erp/PasosArranque.tsx` (barra SVG sin `style`, `return null` cuando todos están hechos). Probado con `0`, `2`, `4` y `5` hechos en `320×568`, `768×1024` y `1280×900` (claro y oscuro).
+  - **Propuesta de ubicación en `PanelInicio.tsx`:** colocar `<PasosArranque />` inmediatamente después del banner dorado de `pendientes` y justo encima de la cuadrícula `<ul>` de módulos (mostrando solo al Dueño el paso de `/miembros`).
+- **Punto 65 (Cajero en oscuro y en tablet):**
+  - Ejecutado con sesión activa de **Cajero** en `Deposito Kandy` (`768×1024` y `1280×900`, modo oscuro, sin mutaciones): revisados `/panel`, `/caja` (`Turno actual` con cierre a ciegas activo en cabecera y sin `Anular`), `/vender` y `HojaAtajos`, todos con `scrollX=false`, `chicos=0` en `768` y buen contraste.
+
+### Tabla de impresión (Punto 62.1)
+
+| Elemento / pantalla | Revisión en código | Vista previa `Ctrl + P` |
+| :--- | :--- | :--- |
+| `BarraErp`, `NavInferiorErp`, cabecera móvil de `MarcoErp` | Ocultos con `print:hidden`; `MarcoErp` agrega `print:bg-white print:h-auto print:overflow-visible`. | No vista en pantalla |
+| `BotonAtajos`, `MarcoHoja` (hojas abiertas), botón `Reintentar` | Agregado `print:hidden` (antes podían salir al imprimir reportes). | No vista en pantalla |
+| `/productos/etiquetas` (`Etiquetas.tsx`, `ZonaImpresion.tsx`, `globals.css`) | `ZonaImpresion` se monta en `<body>` y `body:has(.zona-impresion) > *:not(.zona-impresion)` oculta el resto; `@page` `termica` (50×25 mm) y `hoja` (carta 3 cols). | No vista en pantalla |
+| `/reportes-erp` (`EncabezadoReporte`, `ResumenIva`, `LibroCompras`, `MovimientosReporte`, `PagosYSaldos`, `ReporteContador`) | Agregados `print:bg-white print:text-black` y `dark:print:text-black*` donde `.dark .dark:text-*` ganaba en especificidad; `print:min-h-0` en `ChipSinIva`. | No vista en pantalla |
+| `/compras/por-pagar/[id]` (`PantallaCuentaProveedor`, `ListasCuentaProveedor`) | `CabeceraPantalla` oculta en `print:hidden`, encabezado dedicado `print:block` y chip `Anulado` ajustado con `print:bg-white print:text-black`. | No vista en pantalla |
+| Ticket térmico 80 mm (`Ticket80mm.tsx`, `HojaTicketVenta.tsx`) | `ZonaTicket80mm` usa `.zona-impresion` y `.pagina-ticket-80` con fondo blanco y tinta negra forzada. | No vista en pantalla |
+
+### Tabla de estrés en `/estres` (Punto 62.2 y 64)
+
+| Componente | Tamaños probados | Hallazgo antes | Arreglo en componente y resultado final |
+| :--- | :--- | :--- | :--- |
+| `PasosArranque` (`0/2/4/5`) | `320`, `768`, `1280` (claro/oscuro) | Limpio desde la primera prueba (`scrollX=false`, `chicos=0` `< lg`). | Sin cambios necesarios; `5` hechos devuelve `null`. |
+| `CabeceraPantalla` (`4` y `8` números) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | `Q1,234,567.89` y `V-001234567` desbordaban tarjetas en `320`, `768` y `1280` (8 números). | `CabeceraPantalla.tsx`: `grid-cols-1 min-[360px]:grid-cols-2`, `md:basis-[11.5rem]`, `overflow-hidden`, `text-base sm:text-lg lg:text-xl`. Pasa limpio (`fits: true`). |
+| `TicketVenta` / `LineaMadre` | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | En `320`, `"a Q1,234,567.89"` montaba sobre subtotal y controles `< 44 px` en `< lg`. | `LineaMadre.tsx`: `flex-wrap`, `shrink-0` en subtotal y `min-h-11` / `size-11` hasta `lg`. Pasa limpio. |
+| `ListaVentasHistorial` (`50` filas Caja) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | En `320`, `375` y `1280`, `V-001234567`, chip `Anulada` y fecha/monto se encimaban. | `ListaVentasHistorial.tsx`: `flex-wrap` sin `flex-none` en `<p>` y columnas `lg:grid-cols-[11rem_...]` / `xl:grid-cols-[11.5rem_...]`. Pasa limpio. |
+| `ListaProductos` (`50` filas, lista y cuadrícula) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | Limpio en todos los tamaños (`scrollX=false`, `chicos=0` `< lg`). | Sin cambios necesarios. |
+| `ListaInventario` + `FilaExistencia` (`50` filas) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | KPI `Q1,234,567.89` rozaba borde en `320`; `Dónde` (`whitespace-nowrap`) montaba sobre `Mínimo 12` en `320` y `1280`; `Vale` chocaba con `>` en `320`. | `ListaInventario.tsx` (`text-base min-[360px]:text-lg`) y `FilaExistencia.tsx` (`truncate` en ubicación con `justify-between` y `text-sm min-[360px]:text-base lg:text-lg` en `Vale`). Pasa limpio. |
+| `PantallaClientes` / `TarjetaCliente` (`50` filas) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | En `320`, el nombre se comprimía a ~2–4 letras junto a `Q1,234,567.89`. | `TarjetaCliente.tsx`: `flex-wrap min-[375px]:flex-nowrap` y `min-w-[9rem] flex-1` para dar ancho completo arriba en `320`. Pasa limpio. |
+| `TablaCompras` + `ListaAnuladas` (`50` filas) | `320`, `375`, `640`, `768`, `1280` (claro/oscuro) | En `1280`, `Q1,234,567.89` en `Anuladas` quedaba muy pegado al motivo. | `ListaAnuladas.tsx`: columna total a `8.75rem` y `xl:gap-x-5`. Pasa limpio. |
+
+### Capturas reales en `docs/capturas/ronda11/` (`13` archivos)
+
+- `atajos-1280-claro.png`, `atajos-375-claro.png`
+- `cajero-atajos-768-oscuro.png`, `cajero-caja-768-oscuro.png`, `cajero-panel-1280-oscuro.png`, `cajero-vender-1280-oscuro.png`
+- `estres-cabeceras-320-claro.png`, `estres-cabeceras-320-claro-despues.png`, `estres-caja-1280-oscuro-despues.png`, `estres-listas-640-oscuro.png`, `estres-pasos-1280-oscuro.png`, `estres-pasos-320-claro.png`
+- `vender-boton-atajos-1280-oscuro.png`
+
+### Pendientes para Claude
+
+- Conectar `PasosArranque` en `PanelInicio.tsx` (entre el aviso dorado de pendientes y la cuadrícula de módulos, calculando `hecho` y filtrando `equipo` solo para el Dueño).
+- En `src/styles/globals.css`, mover `.dark .text-primary { color: #a98bff; }` dentro de `@media screen` (o añadir `dark:print:text-black` donde aplique) para no aclarar enlaces primarios al imprimir en oscuro.
+
+### No lo vi en pantalla
+
+- Vistas previas reales de impresión (`Ctrl + P` en claro y oscuro para etiquetas, `/reportes-erp`, proveedor y ticket 80 mm), pendientes de capturas del dueño.
+- Escribir `?` dentro de un campo en `/productos/nuevo` (bloqueado para el rol Cajero activo en ese momento; se comprobó en `/clientes` → `"Nuevo cliente"`, buscador de `/vender` y `Ctrl + K`).
+
+
+---
+
+## 19. Duodécima ronda (Aty)
+
+**Fecha:** 2026-12-17
+**Sesión activa al probar:** `Tu rol: Cajero` en `Deposito Kandy` (`http://localhost:3000`). Las rutas protegidas para Dueño/Gerente (`/compras/directa`, `/compras/que-comprar`) se probaron en su diseño nuevo mediante `/muestra-compras` (ver *No lo vi en pantalla*).
+
+### Resumen por punto
+
+- **Punto 67 (Menú, portada y textos formales en Compras):**
+  - Reordenado el submenú `Compras` en `src/components/erp/gruposNavErp.ts` (`142` L): `Resumen de compras`, `Nueva compra`, `Pedidos a proveedores`, `En ruta`, `Recomendación de compras` y al final `Recibir mercadería` (sin cambiar rutas).
+  - Reordenada la portada `src/components/erp/compras/inicio/PanelCompras.tsx` (`94` L): tarjeta principal arriba cambiada a **«Nueva compra»** (`/compras/directa`) y `Recibir mercadería` movido al final de `Pasos de una compra` junto a `Pedidos a proveedores`, `En ruta` y `Recomendación de compras`.
+  - Cambiado «En camino» por **«En ruta»** en `src/lib/enCamino.ts` (`56` L, `ETAPAS`), `PantallaEnCamino.tsx` (`68` L), `ListaQueComprar.tsx` (`89` L), `FilaQueComprar.tsx` (`64` L), `gruposNavErp.ts` y `PanelCompras.tsx`.
+  - Eliminados modismos (`¿Llegó el camión?`, `su papel`, `tocalo`, `a cuánto te las deja`, `ponéselo en su ficha`, `El camión no traía esto`) en componentes de Compras, y ajustados a `min-h-11` (`44 px`) los enlaces inline de estado vacío en `PantallaEnCamino.tsx` y `ListaQueComprar.tsx` tras detectar `chicosCount: 1` en `375×812` y `768×1024`.
+- **Punto 68 (Nueva compra — contrato y componentes puros):**
+  - Creados `src/lib/nuevaCompra.ts` (`99` L) y `src/components/erp/compras/nuevaCompra/{PasoTipoCompra.tsx (54L), PasoDestinoCompra.tsx (68L), ResumenNuevaCompra.tsx (106L)}`.
+  - Actualizados `AsistenteRecepcion.tsx` (`84` L), `PasosInicioRecepcion.tsx` (`102` L — diferenciado el texto de ubicaciones vendibles entre punto de venta y bodega, y pulido `+ Nuevo proveedor`), `PasosFinRecepcion.tsx` (`112` L — pulida fila buscador + `Producto nuevo`) y `HojaProductoRapido.tsx` (`50` L — orden y etiquetas formales).
+  - Comprobado en `/muestra-compras` (`375×812`, `768×1024`, `1280×900`, claro y oscuro) con `scrollX=false` y `chicosCount=0` en `375`/`768`.
+- **Punto 69 (En ruta — contrato y componentes puros):**
+  - Creados `src/lib/comprasEnRuta.ts` (`100` L) y `src/components/erp/compras/enRuta/{TarjetaEnRuta.tsx (124L), PantallaEnRutaMuestra.tsx (95L)}`.
+  - Detectado en vivo en `375×812` desborde horizontal (`scrollX=true`, `card1` ~`723 px`) por faltar `min-w-0` / `grid-cols-[minmax(0,1fr)]`; corregido en `TarjetaEnRuta.tsx`, `PantallaEnRutaMuestra.tsx` y preventivamente en `TarjetaRecomendacion.tsx`, pasando luego limpio (`scrollX=false`, `chicosCount=0`, `cardFitsHdr=true`) en `375`, `768` y `1280` (claro y oscuro).
+- **Punto 70 (Recomendación de compras — contrato y componentes puros):**
+  - Creados `src/lib/recomendacionCompras.ts` (`144` L) y `src/components/erp/compras/recomendacion/{TarjetaRecomendacion.tsx (98L), PantallaRecomendacionMuestra.tsx (134L)}`.
+  - Comprobado en `/muestra-compras` en escenarios `Vacío`, `Carga`, `Error`, `1 producto` y `40 / estrés` (modos `Por urgencia` y `Por proveedor`), con edición reactiva de cantidad y botón `Quitar`, `scrollX=false` y `chicosCount=0` en `375` y `768` (claro y oscuro).
+- **Banco visual temporal:** `src/app/(erp)/muestra-compras/{page.tsx (20L), VistaMuestraCompras.tsx (134L), datosMuestra.ts (95L), datosMuestraRecomendacion.ts (61L)}`.
+
+---
+
+### Contratos de datos y estado de campos (`existe` / `falta`)
+
+#### 1. Punto 68 — `src/lib/nuevaCompra.ts` (`DatosNuevaCompra`) y props/callbacks de componentes
+
+| Campo / Propiedad | Tipo | Estado en BD / App | Origen o qué falta |
+| :--- | :--- | :--- | :--- |
+| `tipo` | `'en_sitio' \| 'en_ruta'` | **falta** | Hoy `confirm_purchase_receipt` siempre ingresa de inmediato; falta estado en `useRecepcion` y en tránsito SQL. |
+| `proveedorId` | `string \| null` | **existe** | `FormaRecepcion.proveedorId` (nullable falta si no se registra proveedor). |
+| `proveedorNombre` | `string` | **existe** | `suppliers.name`. |
+| `proveedorSinRegistrar` | `boolean` | **falta** | Opcional para compras eventuales sin dar de alta al proveedor en catálogo. |
+| `destinoId` / `destinoNombre` | `string` | **existe** | `locations.id` / `locations.name` (`FormaRecepcion.ubicacionId`). |
+| `destinoVendible` | `boolean` | **existe** | `locations.is_sellable` (`Ubicacion.vendible`). |
+| `fechaLlegada` | `string` | **falta** | En recepción directa no existe; en pedidos existe `purchase_orders.expected_date`. |
+| `lineas` | `LineaNuevaCompra[]` | **existe** | Adaptable desde `FormaRecepcion.lineas` (producto, presentación, factor, cantidad, costo, bonificaciones). |
+| `total` | `number` | **existe** | `FormaRecepcion.total`. |
+| `formaPagoPrevista` | `'contado' \| 'credito'` | **falta** | Hoy se define recién al registrar la factura (`/compras/facturas/nueva`). |
+
+- **Props y retornos de los 3 componentes (`components/erp/compras/nuevaCompra/*`)**:
+  - `PasoTipoCompra`: recibe `{ tipo: TipoCompraNueva, onTipo: (tipo: TipoCompraNueva) => void }`.
+  - `PasoDestinoCompra`: recibe `{ tipo, ubicaciones: UbicacionCompra[], destinoId, llega, onDestino: (id: string) => void, onLlega: (fecha: string) => void }`.
+  - `ResumenNuevaCompra`: recibe `{ datos: DatosNuevaCompra, onFormaPago?: (forma: FormaPagoPrevista) => void }`.
+
+#### 2. Punto 69 — `src/lib/comprasEnRuta.ts` (`CompraEnRuta` y `ProductoEnRuta`)
+
+| Campo | Tipo | Estado en BD / App | Origen o qué falta |
+| :--- | :--- | :--- | :--- |
+| `id`, `numero` | `string` | **existe** | `purchase_orders.id` / `purchase_orders.number` (faltará unificar compras directas en ruta). |
+| `origen` | `'pedido' \| 'compra_directa'` | **falta** | Hoy solo lista pedidos abiertos; falta distinguir compra directa «Va en ruta». |
+| `proveedor` | `string` | **existe** | `suppliers.name` (`Pedido.proveedor`). |
+| `destinoNombre` | `string` | **falta** | Existe en recepciones, pero falta en `purchase_orders` / `types/pedidos.ts`. |
+| `fechaCompra` | `string` | **existe** | `purchase_orders.created_at`. |
+| `fechaEsperada` | `string` | **existe** | `purchase_orders.expected_date` (`Pedido.llega`). |
+| `total` | `number` | **existe** | Calculado de `valorPedido(p)`. |
+| `estadoPago` | `'pagada' \| 'credito' \| 'pendiente_documento'` | **falta** | Solo existe en `supplier_invoices.payment_status`, no en pedidos ni compras en tránsito. |
+| `etapa` | `0 \| 1 \| 2 \| 3` | **existe** | Derivado de `purchase_orders.status`. |
+| `productos[]` (`id`, `nombre`, `presentacion`, `cantidadPedida`, `cantidadRecibida`, `costoUnitario`, `bonificacion`) | `ProductoEnRuta[]` | **existe** | `purchase_order_lines` + join con catálogo de productos y presentaciones. |
+
+#### 3. Punto 70 — `src/lib/recomendacionCompras.ts` (`ProductoRecomendado`)
+
+| Campo | Tipo | Estado en BD / App | Origen o qué falta |
+| :--- | :--- | :--- | :--- |
+| `productoId`, `nombre`, `unidadBase` | `string` | **existe** | `products` (`Producto`). |
+| `urgencia` | `'agotado' \| 'pocos_dias' \| 'bajo_minimo'` | **falta** (parcial) | `agotado` y `bajo_minimo` existen (`existencia === 0`, `e.bajo`); `pocos_dias` falta rotación 30d. |
+| `existenciaTotal`, `minimo` | `number` | **existe** | `Existencia.total` y `Producto.minimo`. |
+| `existenciaPorLugar` | `ExistenciaLugar[]` | **existe** (en Inventario) | `Existencia.porUbicacion` existe en Inventario, pero falta expuesto en `PorComprar`. |
+| `enRuta` | `number` | **existe** | `PorComprar.enCamino` (unidades base en pedidos abiertos). |
+| `ventas30Dias` | `number` | **falta** | Falta consulta agregada de `sale_lines` confirmadas de los últimos 30 días por producto. |
+| `diasRestantes` | `number \| null` | **falta** | Calculado a partir de `existenciaTotal / (ventas30Dias / 30)`. |
+| `presentacionSugerida`, `factorPresentacion`, `cantidadSugerida` | `string \| null`, `number` | **existe** | `PorComprar.presentacion` y `PorComprar.sugerido`. |
+| `ultimoCostoPresentacion` | `number \| null` | **falta** | Hoy existe costo promedio base (`VariantCostRow.avg_cost`), no último costo pagado por presentación. |
+| `ultimoProveedorId`, `ultimoProveedorNombre`, `fechaUltimaCompra` | `string \| null` | **falta** | Falta consulta del último ingreso/factura confirmada de cada producto. |
+| `motivo` | `string` | **falta** | Frase generada al cruzar días sin existencia/cobertura con rotación reciente. |
+
+---
+
+### Tabla de textos cambiados (antes → después)
+
+| Archivo | Antes | Después |
+| :--- | :--- | :--- |
+| `gruposNavErp.ts` | Orden: `Resumen`, `Qué comprar`, `Pedidos`, `En camino`, `Recibir`, `Compra directa` | Orden: `Resumen`, `Nueva compra`, `Pedidos`, `En ruta`, `Recomendación de compras`, `Recibir mercadería` |
+| `PanelCompras.tsx` | Tarjeta principal `Recibir mercadería` (*"¿Llegó el camión? Anotá lo que entra a bodega."*) y `En camino` / `Qué comprar` / `Papeles, pagos y lo que debés` | Tarjeta principal `Nueva compra` (*"Registrá una compra directa con su costo, en tienda o en ruta."*), orden pedido con `Recibir mercadería` al final y *"Comprobantes, pagos y saldos pendientes"* |
+| `lib/enCamino.ts` | `['Pedido hecho', 'En camino', 'Llegó una parte', 'Recibido']` | `['Pedido realizado', 'En ruta', 'Entrega parcial', 'Recibida']` |
+| `PantallaEnCamino.tsx` | `En camino` / `No viene nada en camino` / `Ver qué comprar` | `En ruta` / `No hay compras en ruta` / `Ver recomendación de compras` |
+| `ListaQueComprar.tsx` y `FilaQueComprar.tsx` | `Qué comprar` / `Falta pedir` / `en camino` / `ponéselo en su ficha` | `Recomendación de compras` / `Por solicitar` / `en ruta` / `configuralo en su ficha` |
+| `ListaCompras.tsx` | *"Lo que entra a bodega y su papel"* / *"Cuando llegue el camión, tocá «Recibir mercadería»"* | *"Ingresos a inventario y su comprobante (factura o recibo)."* / *"Todavía no hay ingresos registrados. Cuando completés una compra o recepción, aparecerá aquí."* |
+| `HojaAnular.tsx` | Placeholder `'El camión no traía esto'` | Placeholder `'La mercadería no fue entregada'` |
+| `AsistenteRecepcion.tsx` | `Compra directa` / *"Lo que compraste entra al inventario…"* | `Nueva compra` / *"Registrá los productos que compraste con su costo; luego anotás el documento y cómo pagaste."* |
+| `PasosInicioRecepcion.tsx` | `'¿Quién la trajo?'` y ubicación repetida `'Se vende desde aquí.'` | `'Seleccioná el proveedor'` y descripciones diferenciadas para tienda (*"Punto de venta principal..."*), bodega vendible (*"Bodega con despacho habilitado..."*) y reserva |
+| `PasosFinRecepcion.tsx` | *"tal como viene en el papel"*, *"a cuánto te las deja"*, *"tocalo para abrirlo"* | Textos formales sin modismos sobre comprobante, lista vigente y líneas resumidas |
+| `HojaProductoRapido.tsx` | *"¿Cómo lo trae?"*, *"Unidades que trae"*, *"como dice el papel"*, *"Mínimo en bodega"* | *"Presentación de compra (opcional)"*, *"Unidades por presentación"*, *"Con IVA incluido, según el comprobante"*, *"Existencia mínima (opcional)"* |
+
+---
+
+### Propuestas de producto (Puntos 68.2 y 70.7)
+
+- **Propuesta «Proveedor sin registrar» (Punto 68.2):** conviene agregar un proveedor de catálogo o bandera `proveedor_sin_registrar` (equivalente a `Consumidor final` en ventas) que permita completar una compra menor o eventual al contado sin pedir NIT ni teléfono. Restricción sugerida para Claude: si elige «Proveedor sin registrar», bloquear pago **a crédito** (las cuentas por pagar siempre requieren proveedor identificado) y limitar la factura a `sin_documento` / `recibo` con CF.
+- **Propuesta de ubicación para «Recomendación de compras» (Punto 70.7):** conviene **mantenerlo como pantalla operativa dentro de Compras** (porque el resultado inmediato de la lista es emitir órdenes en «Armar pedido» o abrir «Nueva compra»), **y enlazarlo también desde Inventario** (en la cabecera o junto a «Bajos o agotados», porque allí es donde se detecta qué producto escasea) además de mantener un indicador compacto en `/panel`. No conviene sacarlo por completo de Compras ni encerrarlo solo en Reportes porque duplicaría navegación al momento de comprar.
+
+### Capturas reales en `docs/capturas/ronda12/` (`12` archivos)
+
+- `compras-antes-1280-claro.png`, `compras-antes-375-claro.png`, `compras-despues-1280-claro.png`
+- `en-ruta-antes-1280-claro.png`, `en-ruta-despues-1280-claro.png`, `en-ruta-375-claro-antes.png`, `en-ruta-375-claro.png`
+- `nueva-compra-375-claro.png`, `nueva-compra-1280-oscuro.png`
+- `recomendacion-375-claro.png`, `recomendacion-768-oscuro.png`, `recomendacion-1280-claro.png`
+
+### Comprobaciones finales
+
+- `npx tsc --noEmit`: código `0` (sin errores de tipos).
+- `npm run lint`: `✔ No ESLint warnings or errors`.
+- Límite de líneas: todos los archivos creados/editados en Ronda 12 quedaron entre `20` y `144` líneas (`<= 200`).
+- Sin `git commit` ni ediciones en `hooks/`, `services/`, `supabase/`, `lib/accesoErp.ts` ni archivos protegidos.
+
+### Pendientes para Claude
+
+1. **Borrar `src/app/(erp)/muestra-compras/`** al revisar/integrar la duodécima ronda.
+2. **Conectar Punto 68 (`nuevaCompra/*`) en `useRecepcion` y `/compras/directa`:** agregar estado `tipo` (`'en_sitio' | 'en_ruta'`), soporte SQL para compras directas en tránsito que no sumen existencia hasta recibirse, fecha estimada de llegada, selector `formaPagoPrevista` y opción de `Proveedor sin registrar` (si se aprueba).
+3. **Conectar Punto 69 (`enRuta/*`) en `/compras/en-camino`:** unificar pedidos abiertos y compras directas en ruta, agregar `destinoNombre` y `estadoPago` en los tipos/consultas de pedidos y compras en tránsito.
+4. **Conectar Punto 70 (`recomendacion/*`) en `/compras/que-comprar`:** consultar rotación de 30 días, último costo por presentación, último proveedor y fecha de última compra para poblar `ProductoRecomendado`; conectar botones `Armar pedido a …` y `Comprar ahora` con productos precargados.
+5. **Limpiar textos coloquiales restantes en capas de lógica:** en `src/lib/recepcion.ts` (`TITULO_PASO_RECEPCION.proveedor`: `'¿Quién la trajo?'` → `'Proveedor'`) y revisar mensajes/comentarios en `src/hooks/useCompra.ts` y `src/hooks/useRecepcion.ts`.
+
+### No lo vi en pantalla
+
+- **Rutas reales `/compras/directa` y `/compras/que-comprar` como Dueño/Gerente:** durante las pruebas el navegador seguía iniciado como **Cajero** (`Tu rol: Cajero`), donde ambas rutas bloquean por rol (`"Tu rol no registra compras"` / `"Tu rol no hace pedidos"`). Todos los rediseños nuevos se validaron en `/muestra-compras` con 0, 1 y 40 elementos, y `/compras` y `/compras/en-camino` sí se comprobaron en vivo.
+- **Guardado real en base de datos:** prohibido por la regla de cero mutaciones.
+
+
+### Retroalimentación del dueño en pruebas reales (17-dic, tarde)
+
+#### A. Flujo de compra al instante / fuera del local y fallo en `Registrar compra` (`R-000013`, Señorial, `Q2,700.00`)
+
+- **Requerimiento real de negocio (lógica para Claude):**
+  1. Cuando un colaborador sale a comprar fuera del local (**compra al instante / en tránsito**), necesita registrar en un flujo único y claro: qué compró, **si la mercadería ya ingresó a bodega/tienda o si viene «En ruta» (sin sumar al inventario todavía)**, y **si pagó en el momento** (efectivo que llevaba o cajón/banco, medio de pago, **cuánto pagó** —total o parcial— o si quedó a crédito).
+  2. Hoy `/compras/directa` crea primero una recepción en inventario (`R-000013`) y luego salta a `/compras/facturas/nueva?recepcion=…` («Registrar compra» / `Guardar y pagar`), lo que confunde porque mezcla dos momentos y no deja claro si la mercadería ya entró a bodega ni de dónde sale el efectivo que ya se gastó en calle.
+  3. **Error al confirmar `Guardar y pagar Q2,700.00` (Señorial, `Recibo(s) 320321`, `Transferencia`, ref. `54`, 4 errores en consola del navegador):** revisar el mensaje exacto devuelto por `confirmarFactura` / `pagarProveedor` en consola/Supabase (cuenta origen, saldo o validación RPC). Como mejora inmediata en UI, `HojaConfirmarCompra` ahora muestra `forma.error` directamente dentro del diálogo de confirmación en lugar de quedar oculto detrás en el toast `AvisoErp`.
+- **Mejoras puras de UI ya aplicadas:**
+  - `src/components/erp/compras/compra/HojaConfirmarCompra.tsx` (`86` L): agregado `{forma.error}` visible dentro de la hoja antes de confirmar y etiquetas formales (`Comprobante`, `Fecha del comprobante`).
+  - `src/components/erp/compras/CamposPago.tsx` (`69` L): agregadas etiquetas visibles `Cuenta de origen (efectivo o banco)` y `Medio de pago`, más aviso explícito de pago en efectivo cuando la cuenta seleccionada solo admite efectivo (`Cajón`).
+  - `src/components/erp/compras/compra/SeccionesCompra.tsx` (`108` L): aviso explícito bajo la recepción (*"Esta mercadería ya ingresó al inventario con la recepción seleccionada."*), títulos/etiquetas formales (`Comprobante de compra`, `Total y fecha del comprobante`, `Pago de la compra`, `Fecha de vencimiento`).
+  - `src/components/erp/compras/compra/ComparaBodega.tsx` (`50` L): etiquetas formales (`En recepción`, `Comprobante`).
+  - `src/components/erp/compras/directa/HojaProductoRapido.tsx` (`50` L): agregado `items-end` a las filas de 2 columnas para alinear los campos cuando una etiqueta ocupa 2 líneas.
+
+#### B. Costo inicial sugerido `Q93.29` en `COCA JUMBO 2.5 LT` (lógica en `src/lib/recepcion.ts:60`, para Claude)
+
+- **Qué pasa exactamente:** en `costoSugerido()` (`src/lib/recepcion.ts:58-61`), al agregar `COCA JUMBO 2.5 LT` (fardo de `6`, precio de venta `Q90.00`), toma `existencia.costo` (`avg_cost` ≈ `Q13.8824/u`, es decir `~Q83.29/fardo`) y, al estar seleccionado un proveedor de **Régimen General** (`Distribuidora Prueba`, `conIva = true`), lo multiplica por `factorIva(true) = 1.12`, calculando **`Q93.29`**.
+- **Problema de raíz:**
+  1. Si el costo en inventario provenía de **Inventario inicial** (`inventarioInicial.ts` no descuenta IVA) o de un proveedor que no emitía factura con IVA, volver a multiplicar por `1.12` aplica **doble IVA**.
+  2. Como resultado, el costo sugerido (`Q93.29`) supera el precio de venta (`Q90.00`) y dispara la alerta falsa *"Te cuesta Q93.29 y lo vendés en Q90.00: no le ganás"*, bloqueando el paso 4 hasta marcar la casilla o editar el costo manualmente.
+  3. Además usa `existencia.costo` (`avg_cost`) en lugar del último costo real pagado (`last_cost` / último comprobante).
+
+
+
+---
+
+## 20. Decimotercera ronda (Aty)
+
+**Fecha:** 2026-12-17  
+**Sesión activa al probar:** `Tu rol: Cajero` en `Deposito Kandy` (`http://localhost:3000`, NIT `96137525`).  
+**Cero mutaciones:** no se crearon, editaron ni guardaron registros reales en Supabase ni se hizo `git commit`.
+
+---
+
+### 1. Investigación previa (Punto 72)
+
+- Documento completo en [docs/investigacion/lista-productos.md](investigacion/lista-productos.md) cubriendo **8 referencias públicas** sin cuenta ni inicio de sesión: **Shopify Admin + Polaris (`IndexTable`)**, **Square for Retail**, **Loyverse Back Office**, **Odoo Inventory (Stock Report)**, **Zoho Inventory**, **Alegra**, **Lightspeed Retail** y guías de tablas de **IBM Carbon (`Expandable Data Table`)** + **Material Design 3**.
+- Captura pública guardada: `docs/capturas/ronda13/referencias/carbon-data-table-expandable.png` (`1280×800`, claro).
+- Diagnóstico inicial confirmado en vivo en `/productos` e `/inventario` antes de editar:
+  - En `/productos`: alturas de fila desiguales (`68 px` a `110 px` en desktop y `166–210 px` en `375 px`) por apilar presentaciones dentro de cada fila, hueco amplio entre nombre de presentación y precio, categoría ausente en tarjetas móviles y variantes pasivas sin expansión inline.
+  - En `/inventario`: ausencia de un encabezado único de tabla en PC (cada fila repetía `DÓNDE`, `MÍNIMO`, `COSTO / …`, `PRECIO / …` y `VALE`), barra muda sin texto claro de faltante, y números sin coma en `Cuadrícula` (`3570`) frente a `Lista` (`3,570`).
+
+---
+
+### 2. Propuestas en `/muestra-productos` y elecciones aplicadas (Puntos 73–75)
+
+Ruta temporal bloqueada en producción (`src/app/(erp)/muestra-productos/page.tsx`: `if (process.env.NODE_ENV === 'production') notFound();`, sin enlace desde el menú), probada en `375`, `768`, `1280` y `1600` (claro y oscuro) con casos límite reales (1, 2, 4 y 7 presentaciones, nombre de 60 caracteres, `24 cajas + 1 media docena + 2 bolsas`, sin precio, sin código, 16 variantes, archivado, `Q1,234,567.89`, 1 y 4 ubicaciones, agotado, `Bajo: faltan 12`, al día, sin mínimo, sin costo y lote por vencer).
+
+1. **Lista de Productos (`/productos`):**
+   - Propuestas construidas: **A. Compacta expandible** (`PropuestaCompacta.tsx`), **B. Con subfilas** (`PropuestaSubfilas.tsx`) y **C. Tabla base + mayorista** (`PropuestaTablaDirecta.tsx`).
+   - **Elegida y aplicada en vivo (`FilaProducto.tsx`, `ListaProductos.tsx`, `TarjetaProducto.tsx`):** **Propuesta A (Compacta expandible)** siguiendo Shopify Polaris + Loyverse + IBM Carbon: filas de altura uniforme con un solo encabezado en PC, resumen inteligente de precios (`Desde Q… · N precios` o precio único), normalización homogénea de nombres/existencias en `lib/listaProductosVisual.ts` y botón expandible accesible (`aria-expanded`) que despliega la tabla completa de presentaciones y los chips de variantes sin salir de la lista.
+   - Verificada en vivo en **16 combinaciones** (`375`, `768`, `1280`, `1600` × claro/oscuro × `Lista`/`Cuadrícula`) con `scrollX=false`, `chicos=0` (`< 1024 px`), `sub12=0`, búsqueda (`"coca"`), `Por categoría`, chip `Archivados`, expansión de 4 presentaciones (`Bom Bom Colombina`) y 16 variantes (`Golosina Señorial Q1`), y teclado (`Tab` + `Enter` abriendo la ficha).
+
+2. **Lista de Existencias (`/inventario`):**
+   - Propuestas construidas: **1. Tabla con columnas por ubicación** (`PropuestaExistenciasMatriz.tsx`) y **2. Tabla compacta con sedes desplegables** (`PropuestaExistenciasCompacta.tsx`).
+   - **Elegida y aplicada en vivo (`ListaInventario.tsx`, `TarjetaExistencia.tsx`):** **Propuesta 1 (Columnas por ubicación)** ordenada en 3 bloques de lectura natural (**`Producto | Existencia | Tienda | Bodega… | Estado | Costo u. | Precio u. | Valor`**): un solo encabezado uniforme en PC (sin sombra sticky innecesaria cuando hay <= 3 ubicaciones, y con columna `Producto` fija opaca desde 4+ sedes), separadores suaves entre Producto/Sedes/Dinero, plurales corregidos en `normalizarTextoHay` (`24 cajas + 1 media docena + 2 bolsas`, `595 fardos`), montos en 1 sola línea (`—` en agotados sin costo para ser coherente con `Sin costo: 0`, y unidad explicada una vez bajo el SKU: `por bolsa`), columna propia para `>` para alinear `VALOR` al píxel, estado claro contra el mínimo (`Agotado`, `Bajo: faltan N`, `Al día`, `Sin mínimo`), tarjetas KPI compactas en móvil y corrección en `TarjetaExistencia.tsx` para separador de miles y no duplicar la pastilla `Agotado`.
+   - Verificada en vivo en **16 combinaciones** (`375`, `768`, `1280`, `1600` × claro/oscuro × `Lista`/`Cuadrícula`) con `scrollX=false`, `chicos=0`, `sub12=0`, filtros `Tienda`, `Bodega`, `Solo bajos`, `Todas`, `Por categoría` (agrupando tablas limpiamente), buscador y teclado (`Tab` + `Enter` abriendo Kardex).
+
+---
+
+### 3. Archivos creados y editados (todos `<= 175` líneas)
+
+- **Helpers puros nuevos:** `src/lib/listaProductosVisual.ts` (`115` L), `src/lib/listaExistenciasVisual.ts` (`62` L).
+- **Piezas visuales de Productos (`src/components/erp/productos/`):** `FilaProducto.tsx` (`84` L), `TarjetaProducto.tsx` (`57` L), `ListaProductos.tsx` (`150` L), `lista/ComunProductos.tsx` (`115` L), `lista/PropuestaCompacta.tsx` (`157` L), `lista/PropuestaSubfilas.tsx` (`105` L), `lista/PropuestaTablaDirecta.tsx` (`105` L).
+- **Piezas visuales de Existencias (`src/components/erp/inventario/`):** `ListaInventario.tsx` (`159` L), `TarjetaExistencia.tsx` (`87` L), `lista/ComunExistencias.tsx` (`134` L), `lista/PropuestaExistenciasMatriz.tsx` (`167` L), `lista/PropuestaExistenciasCompacta.tsx` (`149` L), más corrección móvil en `historial/TarjetaDocumento.tsx` (`70` L).
+- **Muestra temporal e investigación:** `src/app/(erp)/muestra-productos/{page.tsx (21 L), VistaMuestraProductos.tsx (166 L), datosMuestra.ts (175 L), datosMuestraExistencias.ts (135 L)}`, `docs/investigacion/lista-productos.md`.
+
+---
+
+### 4. Validación de las 6 pantallas de Claude del 17-dic (Punto 76 · CERO guardados)
+
+| Pantalla | Anchos / temas probados | Regla de ancho en `1600 px` | Hallazgos y estado |
+| :--- | :--- | :--- | :--- |
+| **1. Clientes** (`/clientes` y detalle) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `mainW 1360 px` · `innerW 1296 px` (`max-w-screen-2xl`, sin franjas) | `scrollX=false`, `sub12=0`, filtros `Todos/Deben/Vencido`, buscador, modal `Nuevo cliente` (`Tab`/`Esc`) y detalle correctos. En `< 1024 px` el enlace `<a class="after:inset-0">` mide `20 px` de alto propio aunque el área clicable del pseudo-elemento cubre toda la tarjeta (`TarjetaCliente.tsx`). |
+| **2. Movimientos** (`/inventario/movimientos`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `mainW 1360 px` · `innerW 1280.8 px` (sin franjas) | `scrollX=false`, `chicos=0`, `sub12=0`, 7 chips de filtro por tipo + expansión por clic y `Tab`/`Enter` correctos. En `375 px`, `Traslado TR-000002` se truncaba a `Tra...` por el resumen derecho; corregido en `TarjetaDocumento.tsx` pasando el resumen abajo en `< sm` y re-verificado limpio. (No tiene filtros por ubicación ni fecha). |
+| **3. Inventario inicial** (`/inventario/inicial`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | Pantalla de acceso bloqueado limpia | **Bloqueada para `Tu rol: Cajero`** (*"Tu rol no carga inventario inicial"*): `scrollX=false`, `chicos=0`, `sub12=0`, buen contraste en claro/oscuro. Formulario completo pendiente de validar con Dueño/Gerente. |
+| **4. Ficha del producto** (`/productos/[id]`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `mainW 1360 px` · `innerW 1280.8 px` (sin franjas) | Probada sin editar (`Bom Bom Colombina` y `Golosina Señorial Q1` de 16 variantes): `scrollX=false`, `chicos=0`, voseo y moneda `Q10.00` bien. **Hallazgos para Claude (no tocada por regla):** 1) etiquetas `"Desde 1"`/`"Desde 3"`/`"Desde 12"` usan `text-[11px]` (`< 12 px`); 2) en `Bom Bom Colombina` la tarjeta superior trunca `"24 Caja + 1 Media Docena + ..."` incluso a `1280` y `1600 px`. |
+| **5. Nuevo producto** (`/productos/nuevo`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | Pantalla de acceso bloqueado limpia | **Bloqueada para `Tu rol: Cajero`** (*"Tu rol no crea productos"*): `scrollX=false`, `chicos=0`, `sub12=0`. Pasos 3 (`PasoPrecios`) y 4 (`PasoRevisar`) pendientes de validar con Dueño/Gerente/Bodeguero. |
+| **6. Compras** (`/compras/que-comprar`, `en-camino`, `directa`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `en-camino`: `mainW 1360 px` · `innerW 1296 px` | **`en-camino`** accesible y limpio (`scrollX=false`, `chicos=0`, `sub12=0`, voseo correcto); detalle UX: su enlace `"Ver recomendación de compras"` apunta a `/compras/que-comprar`, donde `Cajero` ve bloqueo. **`que-comprar`** (*"Tu rol no hace pedidos"*) y **`directa`** (*"Tu rol no registra compras"*) bloqueadas por rol; pantallas de aviso limpias. |
+
+---
+
+### 5. Datos que conviene agregar/exponer para mejorar aún más (para Claude)
+
+1. **En `ListaProductos` (`/productos`):** la lista recibe solo `existencias: Map<string, number>` sin mínimo ni detalle por ubicación ni costo base; agregar mínimo o existencia por ubicación opcional permitiría avisar también desde Catálogo si un producto va bajo el mínimo.
+2. **En `ListaInventario` (`/inventario`):** los KPI superiores marcan `Sin costo: 0` porque solo cuentan productos con existencia `> 0`, mientras las filas agotadas muestran `Sin costo` en su columna de costo; conviene definir si el KPI o la celda de agotados muestran `—` para evitar confusión visual.
+3. **En `/inventario/movimientos`:** la pantalla solo filtra por tipo de movimiento; según uso diario del dueño puede convenir añadir filtro por ubicación o rango de fechas.
+
+---
+
+### 6. Capturas reales en `docs/capturas/ronda13/` (`21` archivos)
+
+- `referencias/carbon-data-table-expandable.png`
+- `antes-productos-1280-claro.png`, `antes-productos-1280-oscuro.png`, `antes-productos-375-claro.png`
+- `antes-inventario-1280-claro.png`, `antes-inventario-1280-oscuro.png`, `antes-inventario-375-claro.png`, `antes-inventario-grid-1280-claro.png`
+- `propuesta-productos-a-1280-claro.png`, `propuesta-existencias-1-4sedes-1280-claro.png`, `propuesta-existencias-1-4sedes-1280-oscuro.png`, `propuesta-existencias-1-4sedes-375-claro.png`
+- `final-productos-1280-claro.png`, `final-productos-1280-oscuro.png`, `final-productos-375-claro.png`
+- `final-inventario-1280-claro.png`, `final-inventario-1280-oscuro.png`, `final-inventario-375-claro.png`
+- `validacion-clientes-375-claro.png`, `validacion-movimientos-1280-claro.png`, `validacion-movimientos-375-claro.png`
+
+---
+
+### Pendientes para Claude
+
+1. **Borrar `src/app/(erp)/muestra-productos/`** tras revisar/aprobar la propuesta aplicada (la ruta ya está bloqueada en producción con `notFound()`).
+2. **En Ficha del producto (`productos/ficha/*`):** cambiar `text-[11px]` de las etiquetas de escalas (`"Desde 1"`, etc.) por `text-xs` (`12 px` mínimo) y permitir envolver en 2 líneas el texto de `Hay` en la tarjeta superior para que no trunque `"24 Caja + 1 Media Docena + ..."` a `1280`/`1600 px`.
+3. **En `PantallaEnCamino.tsx` (`/compras/en-camino`):** ocultar el enlace `"Ver recomendación de compras"` cuando el rol activo no tenga permiso para pedir (`PIDEN_COMPRAS`), evitando llevar al Cajero a una pantalla de acceso denegado.
+4. *(Opcional)* En `TarjetaCliente.tsx`, envolver o dar `inline-flex min-h-11 items-center lg:min-h-0` al `<Link>` del nombre (además de su `after:inset-0`) si se quiere que el rectángulo propio del `<a>` mida `>= 44 px` en auditorías automáticas.
+
+---
+
+### No lo vi en pantalla
+
+- **Formularios completos de `/inventario/inicial`, `/productos/nuevo` (pasos 3 y Revisar), `/compras/que-comprar` y `/compras/directa` (incluido el diálogo `Producto nuevo`):** durante toda la ronda la sesión del navegador estuvo autenticada con **`Tu rol: Cajero`**, rol que recibe pantalla de bloqueo de permisos en esas 4 rutas. Se validaron las pantallas de bloqueo y quedan pendientes los formularios reales con usuario **Dueño** o **Gerente**.
+- **Edición de costos/precios y guardado real en base de datos:** prohibido por la regla de cero mutaciones de la ronda.
+- **Vista de `/inventario` real con 4 ubicaciones:** la tienda de prueba `Deposito Kandy` solo tiene 2 ubicaciones reales (`Tienda` y `Bodega`); el comportamiento con 1 y 4 ubicaciones se verificó en `/muestra-productos?lista=existencias`.
+
+
+
+---
+
+## 21. Decimocuarta ronda (Aty)
+
+**Fecha:** 2026-12-17 / 2026-12-18  
+**Sesión activa al probar:** **`Tu rol: Dueño`** en `Deposito Kandy` (`http://localhost:3000`, NIT `96137525`).  
+**Cero mutaciones:** no se confirmó ninguna venta, compra, pedido, producto, precio ni inventario inicial en Supabase ni se hizo `git commit`.
+
+---
+
+### 1. Validación como Dueño — Punto 78
+
+| Pantalla | Tamaños y temas probados | Qué se vio en vivo | Qué se arregló o quedó para Claude |
+| :--- | :--- | :--- | :--- |
+| **Ficha del producto** (`COCA JUMBO 2.5 LT` y `Bom Bom Colombina`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Los 3 bloques (`Por unidad`, `Existencia valorada`, `Ventas y ganancias`), intervalos (`Hoy`…`Elegir fechas`), editor inline de precios (`Editar` → `Cancelar` → `Terminar`), `Movimientos` y `Ver ticket` (`V-000029` → `Esc`) operan bien. | Observaciones menores para Claude: 1) falta indicador de carga breve mientras recalcula `Ventas y ganancias` al cambiar de intervalo; 2) al volver a la ficha de `COCA JUMBO 2.5 LT` desde otra navegación mostró `Movimientos (0)` hasta expandir para cargar los `32`. |
+| **Recomendación de compras** (`/compras/que-comprar`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0`, `sub12=0`. `2 Productos por comprar` reales (`Galleta Wafer Rich Fresa` y `Golosiona para dar a Q1`); alterna `Por urgencia` y `Por proveedor`, edita cantidad, `Quitar` resta al contador, y `Armar pedido` / `Comprar ahora` precargan ambos asistentes (salido con `Cancelar`). | Arreglado en `PantallaRecomendacion.tsx` (`151` L): el texto de tarjetas ahora usa singular cuando corresponde (`1 Producto por comprar` / `1 Agotado`). |
+| **En ruta** (`/compras/en-camino`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0`, `sub12=0`. La BD no tenía pedidos abiertos en tránsito, mostrando estado vacío (`0 Compras en ruta · Q0.00`). | Flujo vacío y responsive correctos; tarjetas con datos reales se validaron en `/muestra-compras` (Ronda 12). |
+| **Nueva compra** (`/compras/directa` + `Producto nuevo`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `Va en ruta` abre `/compras/pedidos/nuevo`. `Ya la tengo aquí` → `Distribuidora Prueba` → `Tienda` → `COCA JUMBO 2.5 LT` sugiere **`Q88.00` por Fardo (6)** (`= Q14.67/u`); `Producto nuevo` abre limpio en `375` y `1280` y cierra con `Esc`; Paso 4 (`Revisar y guardar`) calcula `Q176.00`. **Hallazgo a `1280×800` Paso 3:** la etiqueta `PRESENTACIÓN` rozaba la `C` de `CANTIDAD` (`PRESENTACIÓNCANTIDAD`). | Arreglado en `FilaRecepcion.tsx` (`133` L): ancho mínimo `minmax(7.25rem, 1fr)` en `Presentación` + `truncate` en rótulos; re-verificado a `1280×800` claro con `presentacionRight = 836 < cantidadLeft = 844` (`8 px` libres). |
+| **Inventario inicial** (`/inventario/inicial`) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Muestra `Tienda`/`Bodega`, `Sin existencia todavía (2)`, subtotal en vivo (`5 × Q12.50 = Q62.50`), alerta de costo mayor al precio y `Quitar`. | Sin fallos visuales; limpio en todos los anchos y temas. |
+| **Nuevo producto** (`/productos/nuevo`, pasos 3 y Revisar) | `375`, `768`, `1280`, `1600` (claro/oscuro) | `scrollX=false`, `chicos=0` `< 1024 px`, `sub12=0`. Paso 3 (`Precio`) calcula margen en vivo (`Ganás Q5.00 (33.3%)`); Paso 4 (`Revisar`) muestra resumen completo + enlace `Cancelar` (usado para salir sin guardar). | Observación menor en `375×812` Paso 4: al quedar abajo del scroll inicial, la barra sticky de acciones (`Crear producto`) cubre la última fila de precio hasta deslizar. |
+
+---
+
+### 2. Vender y Pedidos en oscuro, `1024` / `1600`, teclado y ticket largo — Punto 79
+
+1. **Pedidos (`/compras/pedidos`) en oscuro (`1024×768` y `1600×900`):**
+   - A `1600×900` oscuro (`scrollX=false`, `sub12=0`, `Para hoy` y `Pedidos abiertos` con `yDiff: 0`) se ve limpio.
+   - **Fallo hallado y corregido a `1024×768`:** las 7 columnas iniciaban en `lg:` (`1024 px`), comprimiendo cada día a `90 px` y recortando `Hoy` → `"Ho"` y `"Distribuidora"` contra el borde, además de bajo contraste en el texto del chip `Pedir` en oscuro.
+   - **Arreglo en `SemanaPedidos.tsx` (`82` L):** grilla de 7 días movida a `xl:` (`1280 px+`), carrusel cómodo `w-44` en `1024 px` y nombre del proveedor con `text-dark break-words`; re-verificado en `1024×768` y `1280×800` oscuro (`hoyFits: true`, texto nítido).
+2. **Vender (`/vender`) en oscuro (`1024×768` y `1600×900`) y teclado:**
+   - Contraste limpio en oscuro para los 4 accesos rápidos pastel (*Escanear `F2`*, *Promos `F6`*, *Elegir cliente `F8`*, *Cliente nuevo*) y modales.
+   - Teclado verificado: `F2` enfoca buscador, `F6` abre promos y `Esc` cierra, `F8` abre cliente y `Esc` cierra, `Tab` recorre líneas del ticket, `F9` abre `Cobrar venta` y `Esc` cierra sin cobrar, `Vaciar` → `Sí` limpia a `0`.
+   - **Fallo crítico hallado y corregido a `1024×768`:** la columna derecha de `22rem` dejaba al buscador en `94.79 px` y `BuscadorVenta` encerraba `#resultados-venta` en `146.79 px`, colapsando el nombre del producto en los resultados.
+   - **Arreglo (`PantallaVender.tsx` `164` L, `BuscadorVenta.tsx` `187` L, `CombosDisponibles.tsx` `137` L):** columna derecha adaptada por ancho (`lg:18.5rem`, `xl:22.5rem`, `2xl:24.5rem`), `<kbd>F6</kbd>` desde `xl:`, `#resultados-venta` anclado a toda `BarraBusqueda` (`424 px` a `1024×768`) y botón de resultado con `min-w-[10rem]`. Re-verificado con `"coca"` mostrando completo `COCA JUMBO 2.5 LT` (`384 px`) y placeholder completo (`181.19 px`).
+3. **Ticket largo (`9` ítems, `Total Q282.00`, `112 u`) a `1280×800` y `1280×560`:**
+   - La lista izquierda (`ul[aria-label="Ticket"]`) se desplaza por dentro manteniendo `bodyHeight === viewportHeight` (`800` y `560`) y `Cobrar F9` siempre visible (`444..492 <= 560` en `1280×560`; `684..732 <= 800` en `1280×800`).
+   - **Fallo hallado y corregido en `1280×560`:** `MiniResumenVenta` (`max-h-[36dvh]`) montaba `37.6 px` sobre `Artículos · 9 productos` en ventanas bajas. Corregido en `MiniResumenVenta.tsx` (`94` L), `PanelTotal.tsx` (`145` L) y `PantallaVender.tsx` usando `min-h-0 flex-1 overflow-hidden/overflow-y-auto`; re-verificado con `26.8 px` libres entre `Resumen` (`bottom: 338`) y `Artículos` (`top: 364.8`) en `1280×560` y `1280×800`, y ticket vaciado (`0 productos · Q0.00`) al finalizar.
+
+---
+
+### 3. Compra al instante en un solo flujo (`/muestra-compra-instante`) — Punto 80
+
+- **Contrato en `src/lib/compraInstante.ts` (`150` L · `CONTRATO_COMPRA_INSTANTE`):**
+
+| Campo / Regla | Tipo | Estado en BD / App | Origen o qué falta |
+| :--- | :--- | :--- | :--- |
+| `tipo` | `'en_sitio' \| 'en_ruta'` | **existe** | `PasoTipoCompra` (hoy `en_ruta` abre pedido separado). |
+| `proveedorId` / `regimen` | `'general' \| 'pequeno'` | **existe** | `suppliers.id` y `separaIva(proveedor)` en `lib/proveedores.ts`. |
+| `destinoId` / `fechaLlegada` | `string` | **existe** | `locations.id` y `purchase_orders.expected_date`. |
+| `modalidadPago` | `'contado' \| 'parcial' \| 'credito'` | **falta** | Hoy `useCompra` solo tiene `credito: boolean` (no hay pago parcial en el mismo flujo). |
+| `cuentaId` + estado de caja abierta | `CuentaInstante` | **existe** (parcial) | `money_accounts` existe; falta validar si el turno de caja está abierto antes de permitir pagar desde `Cajón`. |
+| `cuenta.tipo = 'efectivo_calle'` | `'efectivo_calle'` | **falta** | Falta cuenta o bolsa de caja chica para efectivo que llevaba el colaborador en calle. |
+| `metodo = 'tarjeta'` | `'tarjeta'` | **falta** | `pay_supplier` (`39_cuentas_por_pagar.sql`) y `lib/pagos.ts` hoy solo aceptan `efectivo`, `transferencia`, `deposito` y `cheque`. |
+| `montoPagado` / `saldoPendiente` | `number` | **falta** | `confirmarFactura` + `pagarProveedor` en `useCompra` solo pagan el `100 %` al contado o `0 %` a crédito. |
+| `compraEnRutaPagadaAdelantado` | RPC transacción | **falta** | No existe en la base registrar una compra `en_ruta` (sin sumar existencia) ya pagada o con abono inicial. |
+
+- **Componentes puros (`src/components/erp/compras/compraInstante/`):** `PasoPagoInstante.tsx` (`191` L), `PasoRevisarInstante.tsx` (`110` L), `PasosPreviosMuestra.tsx` (`117` L) y `FlujoCompraInstante.tsx` (`100` L), reutilizando `PasoTipoCompra.tsx`, `RielPasos.tsx` y `BarraAccionesPaso.tsx`.
+- **Ruta temporal (`src/app/(erp)/muestra-compra-instante/`):** `page.tsx` (`20` L, bloqueada en producción con `notFound()`), `datosMuestraInstante.ts` (`124` L) y `VistaMuestraCompraInstante.tsx` (`66` L).
+- **Los 7 escenarios validados** en `375×812`, `768×1024`, `1280×800` y `1600×900` (claro y oscuro, `chicos=0` `< 1024 px`, `sub12=0`, sin amontonamiento en `375 px`): Contado completo, Pago parcial (`Saldo por pagar: Q1,700.00`), A crédito, En ruta ya pagada (frase única en Paso 5), Régimen pequeño (`Total sin IVA desglosado`), Total `Q1,234,567.89` y Caja cerrada (bloquea avanzar a Paso 5 con aviso dorado).
+
+---
+
+### 4. Textos cambiados (antes → después)
+
+| Archivo | Antes | Después |
+| :--- | :--- | :--- |
+| `PantallaRecomendacion.tsx` | `'Productos por comprar'` y `'Agotados'` fijos | Singular/plural dinámico (`1 Producto por comprar` / `1 Agotado`) |
+
+---
+
+### 5. Capturas reales en `docs/capturas/ronda14/` (`14` archivos)
+
+- `p78-ficha-1280-claro.png`, `p78-directa-antes-1280-claro.png`, `p78-directa-despues-1280-claro.png`, `p78-nuevo-producto-1280-claro.png`
+- `p79-pedidos-antes-1024-oscuro.png`, `p79-pedidos-despues-1024-oscuro.png`, `p79-vender-antes-1024-oscuro.png`, `p79-vender-despues-1024-oscuro.png`, `p79-vender-ticket-antes-1280x560.png`, `p79-vender-ticket-largo-1280x560.png`
+- `p80-pago-parcial-1280-claro.png`, `p80-pago-parcial-375-claro.png`, `p80-revisar-en-ruta-1280-oscuro.png`, `p80-caja-cerrada-1280-claro.png`
+
+---
+
+### Pendientes para Claude
+
+1. **Borrar `src/app/(erp)/muestra-compra-instante/`** tras revisar e integrar la decimocuarta ronda (ya lleva `if (process.env.NODE_ENV === 'production') notFound();`).
+2. **Integrar Compra al instante en 1 flujo (`lib/compraInstante.ts` + `components/erp/compras/compraInstante/*`):**
+   - Habilitar en backend/RPC pagos parciales al registrar la compra (`montoPagado` + `saldoPendiente` con vencimiento).
+   - Permitir compras `en_ruta` pagadas por adelantado o con abono inicial sin sumar existencia hasta que se reciban.
+   - Validar estado de caja abierta cuando se selecciona `Cajón`, soportar `efectivo_calle` (colaborador fuera del local) y agregar método `'tarjeta'` en `pay_supplier` / `lib/pagos.ts`.
+3. **Pulir detalles menores vistos en Ficha del producto y Nuevo producto:**
+   - Mostrar indicador breve de carga en `Ventas y ganancias` (`FichaProducto`) al cambiar de intervalo.
+   - Revisar por qué `Movimientos (0)` en la ficha de `COCA JUMBO 2.5 LT` mostró `0` hasta expandir cuando se volvió desde otra navegación.
+   - En `/productos/nuevo` Paso 4 a `375×812`, dar espacio inferior o ajustar `BarraAccionesPaso` para que no tape la última fila al quedar arriba del scroll.
+
+### No lo vi en pantalla
+
+- **Tarjetas reales con pedidos abiertos en `/compras/en-camino` y botón `Recibir` en vivo con datos reales:** durante la prueba la BD no tenía pedidos abiertos activos en tránsito (`0 Compras en ruta`), por lo que en vivo solo se vio el estado vacío (las tarjetas con datos se validaron en `/muestra-compras`).
+- **Guardado real en base de datos y cobro real en `/vender`:** prohibidos por la regla de cero mutaciones de la ronda.

@@ -12,6 +12,7 @@
  * USADO EN:   components/erp/caja/ListaCuentas.tsx
  * ---------------------------------------------------------------
  */
+import { ArrowLeftRight } from 'lucide-react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
@@ -25,6 +26,7 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
       <h2 id="movimientos" className="text-lg font-semibold">Últimos movimientos</h2>
       {movimientos.length === 0 ? (
         <VacioErp
+          Icon={ArrowLeftRight}
           mensaje="Todavía no hay movimientos. Cuando el banco cobre algo, pagués un gasto o pasés dinero de una cuenta a otra, registralo con «Movimiento»."
         />
       ) : (

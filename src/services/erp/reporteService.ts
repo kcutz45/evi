@@ -2,18 +2,21 @@
  * reporteService.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Pide el reporte del mes para el contador
- *            (accountant_month_report) y lo valida.
+ *            (accountant_month_report) y el de ventas de un día o un mes
+ *            (sales_report), y lo vendido de un producto en un período.
  *
  * POR QUÉ EXISTE: Única capa que habla con la RPC del reporte; si la
  *            base devuelve algo con otra forma, se avisa aquí y no se
  *            pinta un reporte a medias.
  *
- * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/reporteContador.ts
- * USADO EN:   hooks/useReporteContador.ts
+ * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/reporteContador.ts, lib/reporteVentas.ts
+ * USADO EN:   hooks/useReporteContador.ts, hooks/useReporteVentas.ts, hooks/useVentasProducto.ts
  * ---------------------------------------------------------------
  */
+import { z } from 'zod';
 import { mensajeErp } from '@/lib/erpErrores';
 import { reporteMesSchema, type ReporteMes } from '@/lib/reporteContador';
+import { reporteVentasSchema, type ReporteVentas } from '@/lib/reporteVentas';
 import { supabaseErp } from '@/lib/supabaseErp';
 
 // inicioDeMes = 'AAAA-MM-01' (como lo da lib/dates.ts).
@@ -25,4 +28,44 @@ export async function cargarReporteMes(companyId: string, inicioDeMes: string): 
   const r = reporteMesSchema.safeParse(data);
   if (!r.success) throw new Error('El reporte llegó incompleto. Volvé a intentar en un momento.', { cause: r.error });
   return r.data;
+}
+
+// Ventas de un día o un mes (44_reporte_ventas.sql). desde/hasta: 'AAAA-MM-DD'.
+export async function cargarReporteVentas(companyId: string, desde: string, hasta: string): Promise<ReporteVentas> {
+  const { data, error } = await supabaseErp.rpc('sales_report', { p_company: companyId, p_desde: desde, p_hasta: hasta });
+  if (error) throw new Error(mensajeErp(error, 'No pudimos armar el reporte de ventas.'), { cause: error });
+  const r = reporteVentasSchema.safeParse(data);
+  if (!r.success) throw new Error('El reporte de ventas llegó incompleto. Volvé a intentar en un momento.', { cause: r.error });
+  return r.data;
+}
+
+// cobrado/porCobrar: total y costo de las ventas pagadas y de las que quedan a crédito.
+export interface MontoCosto { total: number; costo: number }
+export interface VentasProducto extends MontoCosto { unidades: number; ventas: number; cobrado: MontoCosto; porCobrar: MontoCosto }
+
+const lineaVentaSchema = z.object({
+  sale_id: z.string(), base_qty: z.coerce.number(), line_total: z.coerce.number(), unit_cost: z.coerce.number(),
+  sales: z.object({ payment_status: z.string() }),
+});
+
+type LineaVenta = z.infer<typeof lineaVentaSchema>;
+const sumar = (ls: LineaVenta[]): MontoCosto => ({
+  total: ls.reduce((t, l) => t + l.line_total, 0), costo: ls.reduce((t, l) => t + l.base_qty * l.unit_cost, 0),
+});
+
+// Lo vendido de un producto (sus variantes) en ventas confirmadas entre dos fechas.
+export async function cargarVentasProducto(companyId: string, variantes: string[], desde: string, hasta: string): Promise<VentasProducto> {
+  const { data, error } = await supabaseErp.from('sale_lines')
+    .select('sale_id, base_qty, line_total, unit_cost, sales!inner(company_id, status, business_date, payment_status)')
+    .in('variant_id', variantes).eq('sales.company_id', companyId).eq('sales.status', 'confirmada')
+    .gte('sales.business_date', desde).lte('sales.business_date', hasta);
+  if (error) throw new Error(mensajeErp(error, 'No pudimos traer las ventas del producto.'), { cause: error });
+  const lineas = z.array(lineaVentaSchema).parse(data ?? []);
+  return {
+    ...sumar(lineas),
+    cobrado: sumar(lineas.filter((l) => l.sales.payment_status === 'pagada')),
+    porCobrar: sumar(lineas.filter((l) => l.sales.payment_status !== 'pagada')),
+    unidades: lineas.reduce((t, l) => t + l.base_qty, 0),
+    ventas: new Set(lineas.map((l) => l.sale_id)).size,
+  };
 }

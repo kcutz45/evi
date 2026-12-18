@@ -19,7 +19,7 @@
  */
 'use client';
 
-import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -78,8 +78,8 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
 
 function Semana({ c }: { c: Calendario }) {
   return (
-    <section aria-labelledby="semana" className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+    <section aria-labelledby="semana" className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+      <div className="flex flex-wrap items-center gap-2">
         <h2 id="semana" className="min-w-0 flex-1 text-base font-semibold leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
         {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="min-h-11 rounded-tile px-3 text-sm font-medium ring-1 ring-line hover:bg-light lg:h-10 lg:min-h-0">Esta semana</button>}
         <button type="button" onClick={c.anterior} aria-label="Semana anterior" className={FLECHA}><ChevronLeft size={18} aria-hidden /></button>
@@ -95,7 +95,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   if (c.isLoading && c.proveedores.length === 0) return <EsqueletoLista />;
   if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{c.error}</p>;
   if (c.proveedores.length === 0) {
-    return <VacioErp mensaje="Todavía no tenés proveedores. Agregalos en Compras → Proveedores." />;
+    return <VacioErp Icon={Truck} mensaje="Todavía no tenés proveedores. Agregalos en Compras → Proveedores." />;
   }
   const numeros = {
     hoy: c.hoy, pedir: c.deHoy.filter((e) => e.tipo === 'pedir').length, llegan: c.deHoy.filter((e) => e.tipo === 'llega').length,
@@ -105,12 +105,12 @@ function Cuerpo(props: CalendarioPedidosProps) {
     <>
       <ResumenPedidos n={numeros} puedePedir={props.puedePedir} />
       <Semana c={c} />
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <HoyPedidos eventos={c.deHoy} abiertos={p.abiertos} atrasados={p.atrasados} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} />
         <ListaPedidos p={p} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} onCerrar={props.onCerrar} onMandar={props.onMandar} />
       </div>
       <SinDias proveedores={c.sinDias} puedeEditar={props.puedeEditar} onEditar={props.onEditar} />
-      <p className="text-xs font-normal text-muted">Para cambiar los días de un proveedor, editalo en Compras → Proveedores. Pronto: sugerencia de qué pedir.</p>
+      <p className="text-xs font-normal text-muted">Para cambiar los días de un proveedor, editalo desde Compras → Proveedores.</p>
     </>
   );
 }

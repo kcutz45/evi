@@ -1,118 +1,128 @@
 /**
  * KardexProducto.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Pantalla del Kardex de un producto: cuánto hay y dónde,
- *            cuánto vale, sus lotes y la lista de movimientos.
+ * PROPÓSITO: Lo de inventario dentro de la ficha del producto: los
+ *            botones Ajuste / Merma / Traslado, el módulo desplegable de
+ *            movimientos (cada uno se abre y lleva al ticket) y los lotes
+ *            agrupados, el que vence primero arriba.
  *
- * POR QUÉ EXISTE: Fase 3. Cuando el conteo no cuadra, aquí se ve qué
- *            pasó: la compra, las ventas, la merma. Solo pinta: los
- *            datos vienen de hooks/useKardex.ts.
+ * POR QUÉ EXISTE: Antes el Kardex era otra pantalla (/inventario/[id])
+ *            sin precios, y la ficha no tenía movimientos. El cliente
+ *            pidió (17-dic-2026) un solo lugar para todo el artículo.
+ *            Solo pinta: los datos vienen de hooks/useKardex.ts.
  *
- * USADO EN:   app/(erp)/inventario/[id]/page.tsx
+ * DEPENDE DE: kardex/FilaKardex.tsx, lib/lotes.ts, lib/movimientoInventario.ts
+ * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
-import { ArrowLeft, History, Layers } from 'lucide-react';
+import { ChevronDown, History, Layers } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { hoyGT } from '@/lib/dates';
-import { formatCurrency } from '@/lib/formatCurrency';
-import { enPresentaciones, nombreBase } from '@/lib/inventario';
-import { nombreLote } from '@/lib/lotes';
+import { nombreBase } from '@/lib/inventario';
+import { agruparLotes } from '@/lib/lotes';
 import { NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
-import { RUTA_INVENTARIO, rutaMovimiento, rutaProducto } from '@/lib/routes';
-import type { Producto } from '@/types/catalogo';
+import { rutaMovimiento } from '@/lib/routes';
+import type { useKardex } from '@/hooks/useKardex';
+import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { TipoMovimiento } from '@/types/inventario';
 import type { DatosKardex } from '@/types/kardex';
+import { HojaTicketVenta } from '../caja/turno/HojaTicketVenta';
+import { EstadoErp } from '../EstadoErp';
 import { SeccionErp } from '../SeccionErp';
 import { VacioErp } from '../VacioErp';
 import { EncabezadoKardex, FilaKardex } from './FilaKardex';
 
-interface KardexProductoProps {
-  datos: DatosKardex & { producto: Producto };
-  // Ajuste, merma o traslado: los que el rol puede hacer.
-  tipos: TipoMovimiento[];
-}
-
-function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
-  return (
-    <div className="rounded-card bg-surface p-4 ring-1 ring-line">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
-      <p className="tabular break-words text-lg font-semibold">{valor}</p>
-    </div>
-  );
-}
-
-function Resumen({ datos }: Pick<KardexProductoProps, 'datos'>) {
-  const { producto, existencia: e, ubicaciones } = datos;
-  const base = nombreBase(producto).toLowerCase();
-  const donde = ubicaciones.map((u) => `${u.nombre}: ${e?.porUbicacion[u.id] ?? 0}`).join(' · ');
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Cifra titulo="Hay" valor={enPresentaciones(e?.total ?? 0, producto)} />
-      <Cifra titulo={`Dónde (${base})`} valor={donde || '—'} />
-      <Cifra titulo={`Costo por ${base}`} valor={e && e.costo > 0 ? formatCurrency(e.costo) : 'Sin costo'} />
-      <Cifra titulo="Vale" valor={formatCurrency(e?.valor ?? 0)} />
-    </div>
-  );
-}
-
-function Lotes({ datos }: Pick<KardexProductoProps, 'datos'>) {
-  const hoy = hoyGT();
-  const nombre = (id: string) => datos.ubicaciones.find((u) => u.id === id)?.nombre ?? '';
-  if (datos.lotes.length === 0) return null;
-  return (
-    <SeccionErp Icon={Layers} titulo="Lotes con existencia" ayuda="El que vence primero, arriba. Lo vencido no se vende: sacalo con una merma.">
-      <ul className="flex flex-wrap gap-2">
-        {datos.lotes.map((l) => {
-          const vencido = !!l.vence && l.vence < hoy;
-          return (
-            <li key={`${l.id}-${l.ubicacionId}`} className={cn('rounded-tile px-3 py-2 text-xs font-medium ring-1',
-              vencido ? 'bg-gold-soft text-gold-ink ring-gold-soft' : 'bg-surface ring-line')}>
-              {nombreLote(l.codigo)} · {nombre(l.ubicacionId)} · {l.cantidad}
-              {l.vence ? ` · vence ${l.vence.split('-').reverse().join('/')}` : ''}{vencido ? ' (vencido)' : ''}
-            </li>
-          );
-        })}
-      </ul>
-    </SeccionErp>
-  );
-}
-
-function Acciones({ producto, tipos }: { producto: Producto; tipos: TipoMovimiento[] }) {
+export function AccionesInventario({ productoId, tipos }: { productoId: string; tipos: TipoMovimiento[] }) {
   const boton = 'inline-flex min-h-11 items-center rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary lg:h-10 lg:min-h-0';
   return (
-    <div className="flex flex-wrap gap-2">
-      {tipos.map((t) => <Link key={t} href={rutaMovimiento(t, producto.id)} className={boton}>{NOMBRE_MOVIMIENTO[t]}</Link>)}
-      <Link href={rutaProducto(producto.id)} className={boton}>Ver producto</Link>
+    <>{tipos.map((t) => <Link key={t} href={rutaMovimiento(t, productoId)} className={boton}>{NOMBRE_MOVIMIENTO[t]}</Link>)}</>
+  );
+}
+
+// Cuántos se ven de entrada: el resto se despliega para no llenar la pantalla.
+const RECIENTES = 15;
+
+type Carga = ReturnType<typeof useKardex>;
+type AbrirTicket = (ventaId: string, numero: string | null) => void;
+
+function ListaMovimientos({ datos, onTicket }: { datos: DatosKardex; onTicket: AbrirTicket }) {
+  const [todos, setTodos] = useState(false);
+  const base = datos.producto ? nombreBase(datos.producto).toLowerCase() : 'unidades';
+  if (datos.filas.length === 0) {
+    return <VacioErp compacto mensaje="Todavía no tiene movimientos. Aparecen al cargar el inventario inicial, comprar o vender." />;
+  }
+  const filas = todos ? datos.filas : datos.filas.slice(0, RECIENTES);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted">Del más nuevo al más viejo. Abrí cada uno para ver su detalle. Cantidades en {base}.</p>
+      <EncabezadoKardex />
+      <ul className="flex flex-col gap-1.5">{filas.map((f) => <FilaKardex key={f.id} fila={f} base={base} onTicket={onTicket} />)}</ul>
+      {datos.filas.length > RECIENTES && (
+        <button type="button" onClick={() => setTodos((t) => !t)} aria-expanded={todos}
+          className="inline-flex min-h-11 w-fit items-center self-center rounded-tile px-4 text-sm font-semibold text-primary ring-1 ring-line hover:bg-light lg:min-h-10">
+          {todos ? `Ver solo los últimos ${RECIENTES}` : `Ver los ${datos.filas.length} movimientos`}
+        </button>
+      )}
     </div>
   );
 }
 
-export function KardexProducto({ datos, tipos }: KardexProductoProps) {
-  const base = nombreBase(datos.producto).toLowerCase();
+function Contenido({ carga, onTicket }: { carga: Carga; onTicket: AbrirTicket }) {
+  if (carga.isLoading) return <EstadoErp tipo="cargando" />;
+  if (carga.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los movimientos" mensaje={carga.error} onReintentar={carga.recargar} />;
+  return <ListaMovimientos datos={carga.data} onTicket={onTicket} />;
+}
+
+interface MovimientosProps {
+  carga: Carga;
+  companyId: string;
+  empresa: EmpresaTicket;
+}
+
+// Un módulo que se abre: cerrado muestra cuántos hay y el último.
+export function MovimientosRecientes({ carga, companyId, empresa }: MovimientosProps) {
+  const [ticket, setTicket] = useState<{ id: string; numero: string | null } | null>(null);
+  const ultimo = carga.data.filas[0];
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Inventario
-        </Link>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{datos.producto.nombre}</h1>
-          <Acciones producto={datos.producto} tipos={tipos} />
-        </div>
-      </header>
-      <Resumen datos={datos} />
-      <Lotes datos={datos} />
-      <SeccionErp Icon={History} titulo="Movimientos" ayuda={`Del más nuevo al más viejo. Cantidades en ${base}.`}>
-        {datos.filas.length === 0 ? (
-          <VacioErp compacto mensaje="Todavía no tiene movimientos. Aparecen al cargar el inventario inicial, comprar o vender." />
-        ) : (
-          <div className="flex flex-col gap-2">
-            <EncabezadoKardex />
-            <ul className="flex flex-col gap-2">{datos.filas.map((f) => <FilaKardex key={f.id} fila={f} base={base} />)}</ul>
-          </div>
-        )}
-      </SeccionErp>
-    </div>
+    <details id="movimientos" className="group scroll-mt-4 rounded-card bg-surface ring-1 ring-line">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 md:px-5 [&::-webkit-details-marker]:hidden">
+        <History size={20} aria-hidden className="text-primary" />
+        <span className="min-w-0 flex-1">
+          {/* Mientras carga no se muestra «(0)»: parecería que el producto no tiene movimientos. */}
+          <span className="block font-semibold">{carga.isLoading ? 'Movimientos' : `Movimientos (${carga.data.filas.length})`}</span>
+          <span className="block truncate text-sm text-muted">
+            {carga.isLoading ? 'Cargando…' : ultimo ? `El último: ${ultimo.documento}` : 'Entradas, salidas y ventas de este producto'}
+          </span>
+        </span>
+        <span className="text-sm font-semibold text-primary group-open:hidden">Abrir</span>
+        <ChevronDown size={18} aria-hidden className="text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line p-3 md:p-4"><Contenido carga={carga} onTicket={(id, numero) => setTicket({ id, numero })} /></div>
+      {ticket && <HojaTicketVenta companyId={companyId} venta={ticket} empresa={empresa} onCerrar={() => setTicket(null)} />}
+    </details>
+  );
+}
+
+// Sin lotes con existencia no se muestra.
+export function LotesFicha({ carga }: { carga: Carga }) {
+  const datos = carga.data;
+  const grupos = agruparLotes(datos.lotes, hoyGT());
+  const lugar = (id: string) => datos.ubicaciones.find((u) => u.id === id)?.nombre ?? '';
+  if (grupos.length === 0) return null;
+  return (
+    <SeccionErp Icon={Layers} titulo="Lotes" ayuda="El que vence primero, arriba. Lo vencido no se vende: sacalo con una merma.">
+      <ul className="flex flex-col gap-2">
+        {grupos.map((g) => (
+          <li key={g.clave} className={cn('flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-tile px-3 py-2.5 text-sm ring-1',
+            g.vencido ? 'bg-gold-soft text-gold-ink ring-gold-soft' : 'bg-light ring-line')}>
+            <span><span className="font-semibold">{g.nombre}</span> · {lugar(g.ubicacionId)}</span>
+            <span className="tabular font-semibold">{g.cantidad.toLocaleString('es-GT')}</span>
+            <span className="w-full text-xs">{g.vence ? `Vence ${g.vence.split('-').reverse().join('/')}${g.vencido ? ' (vencido)' : ''}` : 'Sin vencimiento'}</span>
+          </li>
+        ))}
+      </ul>
+    </SeccionErp>
   );
 }

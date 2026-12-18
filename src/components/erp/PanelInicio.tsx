@@ -1,12 +1,14 @@
 /**
  * PanelInicio.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Inicio del ERP: empresa activa, tu rol, pendientes de
- *            autorización y un acceso a cada módulo.
+ * PROPÓSITO: Inicio del ERP, «Hoy»: qué hay que hacer hoy, las ventas
+ *            de hoy y del mes (si el rol las ve) y un acceso a cada módulo.
  *
- * POR QUÉ EXISTE: En el celular solo 4 módulos caben abajo; desde aquí
- *            se llega a todos. Más adelante muestra el resumen del día
- *            (ventas, efectivo, existencias bajas) — fase 7.
+ * POR QUÉ EXISTE: El cliente pidió (17-dic-2026) que el Panel diga qué
+ *            hacer hoy y no sea solo una lista de módulos. Los accesos
+ *            siguen abajo: en el celular solo 4 módulos caben en la barra.
+ *
+ * DEPENDE DE: components/erp/panel/ResumenDeHoy.tsx, lib/accesoErp.ts, lib/dates.ts
  *
  * USADO EN:   app/(erp)/panel/page.tsx
  * ---------------------------------------------------------------
@@ -16,9 +18,10 @@
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { puedeEntrar } from '@/lib/accesoErp';
-import { RUTA_PENDIENTES } from '@/lib/routes';
+import { fechaLarga } from '@/lib/dates';
 import { NOMBRE_RUBRO, type Empresa } from '@/types/erp';
 import { MODULOS } from './navegacionErp';
+import { ResumenDeHoy, type EstadoResumen } from './panel/ResumenDeHoy';
 
 const NOMBRE_ROL: Record<string, string> = {
   dueno: 'Dueño', gerente: 'Gerente', vendedor: 'Vendedor', cajero: 'Cajero',
@@ -29,6 +32,7 @@ interface PanelInicioProps {
   empresa: Empresa;
   esDueno: boolean;
   pendientes: number | null;
+  resumen: EstadoResumen;
 }
 
 function rolesDe(empresa: Empresa, esDueno: boolean): string {
@@ -37,23 +41,22 @@ function rolesDe(empresa: Empresa, esDueno: boolean): string {
   return roles.join(', ') || 'Sin rol';
 }
 
-export function PanelInicio({ empresa, esDueno, pendientes }: PanelInicioProps) {
+export function PanelInicio({ empresa, esDueno, pendientes, resumen }: PanelInicioProps) {
   return (
     <div className="flex flex-col gap-3.5 md:gap-5">
       <header className="border-b border-line pb-3 md:pb-5">
         <p className="text-xs font-medium text-muted">
-          {NOMBRE_RUBRO[empresa.rubro]} · <span className="font-mono">NIT {empresa.nit}</span>
+          {resumen.data ? `Hoy, ${fechaLarga(resumen.data.fecha).toLowerCase()}` : 'Hoy'}
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tighter text-dark md:text-3xl">{empresa.nombre}</h1>
-        <p className="mt-0.5 text-xs font-normal text-muted md:text-sm">Tu rol: {rolesDe(empresa, esDueno)}</p>
+        <p className="mt-0.5 text-xs font-normal text-muted md:text-sm">
+          {NOMBRE_RUBRO[empresa.rubro]} · <span className="font-mono">NIT {empresa.nit}</span> · Tu rol: {rolesDe(empresa, esDueno)}
+        </p>
       </header>
 
-      {pendientes !== null && pendientes > 0 && (
-        <Link href={RUTA_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-3.5 py-2.5 text-gold-ink ring-1 ring-gold-dark/20 transition-colors hover:bg-gold-soft/80">
-          <p className="text-sm font-medium">{pendientes} autorización{pendientes === 1 ? '' : 'es'} esperando respuesta</p>
-          <ArrowUpRight size={16} aria-hidden />
-        </Link>
-      )}
+      <ResumenDeHoy resumen={resumen} pendientes={pendientes} />
+
+      <h2 className="-mb-1 text-sm font-medium text-muted md:-mb-2">Ir a</h2>
 
       <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:[&:has(>li:nth-child(3):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(5):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(6):last-child)]:grid-cols-3 lg:[&:has(>li:nth-child(9):last-child)]:grid-cols-3">
         {MODULOS.filter((m) => puedeEntrar(m.href, esDueno, empresa.roles)).map(({ href, label, descripcion, Icon }) => (

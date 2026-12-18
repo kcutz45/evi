@@ -32,10 +32,11 @@ const LISTO: Record<string, string> = {
 function Inventario() {
   const { activa, esDueno } = useEmpresaActual();
   const categorias = useCategorias(activa?.id ?? null);
-  const inventario = useInventario(activa?.id ?? null, categorias.data);
+  const parametros = useSearchParams();
+  const inventario = useInventario(activa?.id ?? null, categorias.data, parametros.get('bajos') === '1');
   const [agrupar, setAgrupar] = useState(false);
   const { vista, elegir } = useVista('inventario', 'cuadricula');
-  const listo = useSearchParams().get('listo');
+  const listo = parametros.get('listo');
   const [aviso, setAviso] = useState<string | null>(listo ? LISTO[listo] ?? 'Guardado' : null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
   if (!activa) return null;

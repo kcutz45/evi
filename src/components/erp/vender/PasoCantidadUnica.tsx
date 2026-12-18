@@ -7,7 +7,7 @@
  *            cálculo en vivo con escala de mayoreo.
  *
  * POR QUÉ EXISTE: En un producto sin sabores, el flujo en caja debe ser
- *            Presentación → Tab → escribir número → Enter (o tocar −/+/+5
+ *            Presentación → Enter → escribir número → Enter (o tocar −/+/+5
  *            en pantalla táctil) sin perder la cantidad al cambiar de
  *            presentación.
  *
@@ -18,7 +18,6 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import type { KeyboardEvent } from 'react';
 import { tieneMouse } from '@/lib/dispositivo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { precioDe } from '@/lib/lineasMadre';
@@ -63,16 +62,12 @@ function ResumenPrecio({ producto, pres, cantidad, maximo }: {
 export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfocar = false, onCambiar }: PasoCantidadUnicaProps) {
   const titulo = producto.presentaciones.length > 1 ? '2. Cantidad' : 'Cantidad';
   const limitar = (n: number) => Math.max(0, Math.min(maximo, n));
-  const alTeclear = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowUp') { e.preventDefault(); onCambiar(limitar(cantidad + 1)); }
-    if (e.key === 'ArrowDown') { e.preventDefault(); onCambiar(limitar(cantidad - 1)); }
-  };
 
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor="cantidad-unica-pos" className="text-xs font-medium text-muted">{titulo}</label>
-        <span className="hidden text-xs text-muted-soft lg:inline">Escribí el número o ↑ ↓ · Enter agrega</span>
+        <span className="hidden text-xs text-muted-soft lg:inline">Escribí el número · Enter agrega</span>
       </div>
       <div className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-3.5 ring-1 ring-line">
         <div className="flex items-center gap-2">
@@ -80,7 +75,7 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
             onClick={() => onCambiar(limitar(cantidad - 1))} className={STEP}><Minus size={16} aria-hidden /></button>
           <input id="cantidad-unica-pos" type="text" inputMode="numeric" autoComplete="off" autoFocus={autoEnfocar && tieneMouse()}
             value={cantidad === 0 ? '' : String(cantidad)} placeholder="0" aria-label="Cantidad"
-            onFocus={(e) => e.target.select()} onKeyDown={alTeclear}
+            onFocus={(e) => e.target.select()}
             onChange={(e) => onCambiar(limitar(Number(e.target.value.replace(/\D/g, '')) || 0))}
             className="tabular h-11 w-24 rounded-tile bg-light text-center text-lg font-semibold text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte" />
           <button type="button" tabIndex={-1} aria-label="Sumar uno" disabled={cantidad >= maximo}

@@ -15,11 +15,11 @@
 
 import { useCallback } from 'react';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
-import { puedeEntrar } from '@/lib/accesoErp';
+import { puedeEntrar, tieneRegla } from '@/lib/accesoErp';
 
 export function useAccesoErp(): (href: string) => boolean {
   const { activa, esDueno } = useEmpresaActual();
   const roles = activa?.roles;
-  // Sin empresa todavía no se pinta el menú con datos: no se oculta nada.
-  return useCallback((href: string) => (roles ? puedeEntrar(href, esDueno, roles) : true), [roles, esDueno]);
+  // Sin empresa todavía no se sabe el rol: solo lo que todos pueden ver (sin flash de «Miembros»).
+  return useCallback((href: string) => (roles ? puedeEntrar(href, esDueno, roles) : !tieneRegla(href)), [roles, esDueno]);
 }

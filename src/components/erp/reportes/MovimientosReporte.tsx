@@ -18,7 +18,7 @@ import { nombreMotivo, type ReporteMes } from '@/lib/reporteContador';
 
 const esTraslado = (motivo: string) => motivo === 'traslado';
 const monto = (entra: boolean, neutro: boolean) =>
-  cn('shrink-0 whitespace-nowrap text-right font-semibold tabular-nums', neutro ? 'text-muted print:text-black/75' : entra && 'text-mint-ink dark:text-mint-dark print:text-black');
+  cn('shrink-0 whitespace-nowrap text-right font-semibold tabular-nums', neutro ? 'text-muted print:text-black/75' : entra && 'text-mint-ink dark:text-mint-dark print:text-black dark:print:text-black');
 const cifra = (total: number, entra: boolean, neutro: boolean) => (neutro ? formatCurrency(total) : formatSignedCurrency(total, entra));
 
 export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'dinero' | 'movimientos'>) {
@@ -26,7 +26,7 @@ export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'di
     <section aria-labelledby="movs" className="flex flex-col gap-2">
       <h2 id="movs" className="text-lg font-semibold">Movimientos de dinero</h2>
       {movimientos.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line">
+        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
           Este mes no hubo movimientos de dinero.
         </p>
       ) : (

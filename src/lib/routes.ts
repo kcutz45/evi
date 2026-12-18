@@ -44,17 +44,31 @@ export const rutaProducto = (id: string) => `/productos/${id}`;
 export const RUTA_INVENTARIO = '/inventario';
 export const RUTA_INVENTARIO_INICIAL = '/inventario/inicial';
 export const RUTA_MOVIMIENTO = '/inventario/movimiento';
+// Historial: ver todos los movimientos (y desde ahí hacer uno).
+export const RUTA_MOVIMIENTOS = '/inventario/movimientos';
 export const RUTA_LOTES_PENDIENTES = '/inventario/lotes-pendientes';
 export const rutaMovimiento = (tipo: 'ajuste' | 'merma' | 'traslado', productoId?: string) =>
   (productoId ? `${RUTA_MOVIMIENTO}?tipo=${tipo}&producto=${productoId}` : `${RUTA_MOVIMIENTO}?tipo=${tipo}`);
-export const rutaKardex = (productoId: string) => `${RUTA_INVENTARIO}/${productoId}`;
+// El Kardex son los «Movimientos recientes» de la ficha del producto.
+export const rutaKardex = (productoId: string) => `${rutaProducto(productoId)}#movimientos`;
 export const RUTA_COMPRAS = '/compras';
 export const RUTA_PROVEEDORES = '/compras/proveedores';
 export const RUTA_RECIBIR = '/compras/recibir';
+// Pedido del cliente (17-dic-2026): Compras en cinco pantallas.
+export const RUTA_QUE_COMPRAR = '/compras/que-comprar';
+export const RUTA_EN_CAMINO = '/compras/en-camino';
+export const RUTA_COMPRA_DIRECTA = '/compras/directa';
 // Calendario de pedidos a proveedores (docs/ERP_PEDIDOS.md).
 export const RUTA_PEDIDOS = '/compras/pedidos';
 export const RUTA_PEDIDO_NUEVO = '/compras/pedidos/nuevo';
 export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}` : RUTA_PEDIDO_NUEVO);
+// Desde la Recomendación de compras: el pedido o la compra llegan con esos productos y cantidades ya anotados.
+const conProductos = (ruta: string, lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  `${ruta}?productos=${lista.map((p) => `${p.id}:${p.cantidad}`).join(',')}${proveedorId ? `&proveedor=${proveedorId}` : ''}`;
+export const rutaPedidoConProductos = (lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  conProductos(RUTA_PEDIDO_NUEVO, lista, proveedorId);
+export const rutaCompraConProductos = (lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
+  conProductos(RUTA_COMPRA_DIRECTA, lista, proveedorId);
 export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';

@@ -69,7 +69,7 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
     <section className="flex flex-col gap-3" aria-label="Elegir productos">
       <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá o escaneá un código" value={texto}
         onChange={(e) => setTexto(e.target.value)} aria-label="Buscar producto" />
-      {visibles.length === 0 && <VacioErp mensaje="Nada coincide con tu búsqueda." />}
+      {visibles.length === 0 && <VacioErp Icon={Search} mensaje="Nada coincide con tu búsqueda." />}
       <ul className="flex flex-col gap-2">
         {visibles.map((producto) => (
           <li key={producto.id} className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-line">

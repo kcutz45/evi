@@ -36,7 +36,7 @@ export function EncabezadoReporte(p: EncabezadoReporteProps) {
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="flex flex-col gap-1">
         {p.empresa && <p className="hidden text-xs font-medium text-black/75 print:block">{p.empresa.nombre} · NIT {p.empresa.nit}</p>}
-        <h1 className="text-2xl font-semibold tracking-tight">Reporte para el contador</h1>
+        <h2 className="text-xl font-semibold tracking-tight print:text-2xl">Reporte para el contador</h2>
         <p className="text-sm font-medium text-muted print:text-black/75">Lo del mes, listo para mandar.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -51,7 +51,7 @@ export function EncabezadoReporte(p: EncabezadoReporteProps) {
         </div>
         <p className="hidden text-lg font-semibold capitalize print:block">{etiquetaDeMes(p.mes)}</p>
         {p.estado && (
-          <span className={cn('rounded-full px-3 py-1 text-xs font-medium', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
+          <span className={cn('rounded-full px-3 py-1 text-xs font-medium print:bg-white print:text-black print:ring-1 print:ring-black/25 dark:print:text-black', p.estado === 'abierto' ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-light text-muted ring-1 ring-line')}>
             {p.estado === 'abierto' ? 'Mes abierto' : 'Mes cerrado'}
           </span>
         )}

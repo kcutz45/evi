@@ -31,9 +31,211 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-> **Último estado (11-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
+> **Último estado (15-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
-> **RETOMAR AQUÍ (después de `/clear`):**
+> **RESUMEN PARA RETOMAR (15-dic, antes del `/clear`):**
+> - **Git:** `main` tiene todo hasta hoy (PR #10 fusionado, `5548109`). Seguimos en la rama `erp/punto-venta`
+>   (larga, la usa Aty; **no** crear otra): lo próximo se sube a esta rama y necesita **un PR nuevo** a `main`.
+>   Commit/push solo si el dueño lo pide; merge commit, nunca squash.
+> - **En curso:** Aty hace la **undécima ronda** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 62–66; informe en §18 de
+>   `ERP_CAMBIOS_SESION.md`). La décima está en el PR #11 (`6fc3c5c`), abierto hacia `main`.
+>   Al revisar la undécima: **borrar `src/app/(erp)/estres/`** (página de prueba temporal), conectar
+>   `PasosArranque` en `PanelInicio` (calcular `hecho` de cada paso; «agregar a tu equipo» solo para el Dueño).
+> - **Cajero (17-dic, sin commit):** arreglado en la pantalla y en la base; **SQL 42 corrido** y visto con la
+>   cuenta de cajero: Caja con 0 ventas y sin total, Registro igual, Reportes fuera del menú y del Panel,
+>   `/reportes-erp` dice «Tu rol no ve los reportes». El Dueño sigue viendo todo.
+> - **Ya no hay archivos «de Alegra» protegidos**: las ideas 1 y 2 están en `main`.
+> - **Siguiente después de Aty** (§8.2): «Guardar y crear otro» en Inventario inicial → crear categoría desde el
+>   selector → atajos en la ficha del producto → Inicio en dos etapas → ventas en espera → devoluciones (SQL).
+> - **Decisiones pendientes del dueño:** qué hacer con V-000025 y el abono de Q2 de prueba; qué pasa con una
+>   transferencia «no llegó» (¿deuda del cliente o anular?). Falta probar el menú con una cuenta de cajero (punto 60).
+> - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
+>
+> **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0. **17-dic: diseños de la ronda 12 de Aty CONECTADOS (sin commit); /muestra-compras borrada.**
+>    - Recomendación (/compras/que-comprar): `useRecomendacionCompras` + `lib/armarRecomendacion` (urgencia: agotado /
+>      ≤7 días al ritmo de 30 días / bajo mínimo), ventas de 30 días (`services/erp/ventasRecientesService`, por
+>      páginas) y última compra (`cargarUltimasCompras` en costoPapelService: proveedor, fecha, costo del papel).
+>      «Armar pedido» / «Comprar ahora» (todos o por proveedor) llevan ?productos=…&proveedor=… al pedido o a la compra.
+>    - En ruta (/compras/en-camino): `PantallaEnRuta` con `lib/enRutaDesdePedidos` (pedidos abiertos; pago =
+>      «Pendiente de documento»; destino null porque el pedido no lo guarda). Borrados enCamino/* y lib/enCamino.
+>    - Nueva compra: `PasoTipoCompra` arriba del paso Proveedor; «Va en ruta» sigue como pedido. Acepta ?proveedor y
+>      ?productos (`hooks/useSugeridosAlLlegar`, compartido con el pedido). PasoDestinoCompra/ResumenNuevaCompra/
+>      lib/nuevaCompra borrados: repetían pasos que ya existen y pedían forma de pago antes de la factura.
+>    - Sin probar con datos: tarjetas de En ruta (no hay pedidos abiertos). Falta en BD: destino del pedido.
+> 0000000000000000000000000000000000. **17-dic: doble IVA del costo sugerido ARREGLADO (sin commit).** La base guarda el costo
+>    de régimen general SIN IVA y el de pequeño/inventario inicial tal cual; sugerir «promedio × 1.12» duplicaba el
+>    IVA (COCA Q93.29). Ahora el sugerido es el costo del ÚLTIMO comprobante (`services/erp/costoPapelService`,
+>    `hooks/useCostoPapel`: unit_cost × IVA del régimen de ese proveedor ÷ factor) × factor; sin compras, el
+>    promedio sin sumar IVA. Lo mismo para el aviso «antes costaba». Probado: COCA sugiere Q88.00. Pedidos igual.
+>    «Guardar y pagar» de R-000013: revisado, la compra (recibo 320321, Q2,700) quedó registrada y pagada UNA vez
+>    (transferencia ref. 54). Sin el mensaje no se pudo saber qué falló el primer intento; ahora el error se ve
+>    dentro de HojaConfirmarCompra. Si vuelve a pasar, pedir el texto exacto.
+> 000000000000000000000000000000000. **17-dic: ficha, segunda vuelta con notas del cliente (sin commit; vista 1280/375).**
+>    Precios: se editan DENTRO de la tabla (lápiz por celda, editor debajo de la presentación; ya no sale el
+>    editor por lista aparte). Textos formales («Existencia», «Valor de la existencia al costo / a precio
+>    público», «Al vender toda la existencia…»). Intervalo: Hoy/7 días/mes/año/Elegir fechas (desde-hasta);
+>    cifras Ventas, Costo de lo vendido, Ganancia total (%), Ganancia cobrada y por cobrar (ventas no pagadas).
+>    Movimientos: módulo desplegable cerrado («Movimientos (22) · El último…»); cada movimiento se abre con
+>    de→a, costo, lote, cliente/proveedor, lo que llevó, total, pago y «Ver ticket» (`HojaTicketVenta`).
+> 00000000000000000000000000000000. **17-dic: ficha del producto con panel (sin commit; vista como Dueño 1280/375).** Con la
+>    referencia del cliente: sin pestañas. Arriba `productos/ficha/PanelFicha` (hay, costo, precio y ganancia por
+>    unidad; lo que hay vale a costo y a precio público; ganancia esperada; ventas del período Hoy/7 días/mes/año
+>    con ganancia generada — `hooks/useVentasProducto`, `reporteService.cargarVentasProducto` lee `sale_lines` de
+>    ventas confirmadas). Precios de TODAS las listas en una tabla (`ficha/TablaPrecios`, ganancia con la
+>    principal); el editor por lista sale al tocar Editar. Derecha: categoría, variantes, códigos, lotes. Abajo,
+>    `MovimientosRecientes` (15 y «Ver los N»). `rutaKardex` = ficha#movimientos. Combos (variant_id null) no
+>    cuentan en las ventas del producto.
+> 0000000000000000000000000000000. **17-dic: ficha ÚNICA del producto (vista en pantalla como Dueño a 1280 y 375).** `/productos/[id]`
+>    tiene pestañas Resumen · Movimientos · Lotes (`?vista=`, `productos/ficha/PestanasFicha`) y los botones Ajuste /
+>    Merma / Traslado arriba. El Kardex dejó de ser pantalla: `kardex/KardexProducto` ahora exporta
+>    `AccionesInventario` e `InventarioFicha`; `/inventario/[id]` redirige a la ficha; `rutaKardex` = ficha en
+>    Movimientos; la lista de Existencias abre la ficha (Resumen). Lotes agrupados por lote+ubicación+vence
+>    (`lib/lotes.agruparLotes`), ya no 6 pastillas «Pendiente · Bodega». Idea de Aty.
+> 000000000000000000000000000000. **17-dic: rondas 12 y 13 de Aty REVISADAS POR CLAUDE y en commit.** Bien: Compras con
+>    el orden del cliente y sin modismos; lista de Productos «compacta» (`productos/lista/PropuestaCompacta`,
+>    `lib/listaProductosVisual`) y Existencias por columnas de ubicación (`inventario/lista/PropuestaExistenciasMatriz`,
+>    `lib/listaExistenciasVisual`). Claude: borró `/muestra-productos` y las propuestas no elegidas; `text-[11px]` →
+>    `text-xs`; `FranjaNumeros` en 2 líneas; En ruta oculta «Ver recomendación» a quien no pide; «¿Quién la trajo?» →
+>    «Proveedor». **Se queda `/muestra-compras`** hasta conectar `nuevaCompra/*`, `enRuta/*`, `recomendacion/*`.
+>    **Bugs anotados por Aty, sin arreglar:** costo sugerido con doble IVA (`lib/recepcion.ts` `costoSugerido`, COCA
+>    Q93.29 > Q90.00) y error en «Guardar y pagar» de R-000013 (Señorial, transferencia). Claude no vio las listas
+>    nuevas en pantalla (el panel quedó sin sesión); Aty las probó como Cajero en 16 combinaciones.
+> 00000000000000000000000000000. **17-dic: el cliente vio las listas de Productos («aquí hacemos lo mismo») y de Existencias («igual esta pantalla») → DECIMOTERCERA RONDA PARA ATY (puntos 72–77).**
+>    Investigar primero cómo otros sistemas muestran productos con varias presentaciones y precios
+>    (`docs/investigacion/lista-productos.md`), tres propuestas en `/muestra-productos` (compacta, con subfilas, la
+>    suya), el dueño elige y Aty la aplica en `FilaProducto`/`ListaProductos`; punto 75, lo mismo para `/inventario`
+>    (`FilaExistencia`/`ListaInventario`: una cabecera de columnas, un lugar por columna, mínimo con texto); punto 76,
+>    validar lo de Claude del 17-dic (Clientes, Movimientos, Inventario inicial, ficha y alta de producto, Compras) y
+>    la regla de ancho. Claude rompió la regla de ancho en Movimientos y Productos (`max-w-*`): ya corregido. Informe en §20 de ERP_CAMBIOS_SESION.
+>    La duodécima ya tiene informe (§19): **falta que Claude la revise.**
+> 0000000000000000000000000000. **17-dic: INVENTARIO — historial de movimientos e inventario inicial (sin commit; visto a 1280 y 375).**
+>    - Nueva `/inventario/movimientos` (RUTA_MOVIMIENTOS; el menú «Movimientos y ajustes» ahora lleva aquí): cada
+>      documento (compra, venta, anulada, ajuste, merma, traslado, inventario inicial) en una tarjeta `<details>` con
+>      «Entraron / Salieron», y al abrirla cada producto (sabor si tiene varios), cantidad en unidad base y de → a.
+>      Filtros por tipo; `?tipo=inicial`. Botones Ajuste / Merma / Traslado según el rol (siguen en `/inventario/movimiento`).
+>      Lee las últimas 500 filas de `stock_moves` (`movimientosService`, `lib/movimientos.ts`, `useMovimientos`).
+>    - Inventario inicial: «cómo se hace» en 3 pasos mientras está vacío, lista «Sin existencia todavía (n)» con
+>      «Agregar» por producto y «Agregar los n» (máx. 30), enlace «Ver los ya cargados». No se confirmó nada.
+> 000000000000000000000000000. **17-dic: CLIENTES en lista (sin commit; visto a 1280, 768 y 375).**
+>    - PC: renglones con columnas Cliente / NIT / Teléfono / Debe / Vencido / Límite (con «Disponible» abajo) / Abonar;
+>      toda la fila abre la cuenta (enlace con `after:inset-0`), «Abonar» va a `?abonar=1`. Tablet: 2 tarjetas;
+>      celular: 1 tarjeta con los datos rotulados. Filtros «Todos / Deben / Vencido (n)» (`Segmentado`).
+>    - `lib/listaClientes.ts` (filtros y texto de columnas), `TarjetaCliente.tsx` reescrita, `PantallaClientes.tsx`
+>      con cabecera de columnas; la página guarda el filtro.
+> 00000000000000000000000000. **17-dic: PRODUCTOS (sin commit; SQL 45 corrido; visto en PC y celular).**
+>    - Lista: columnas Producto (marca · SKU) / Categoría / Hay / Precio de venta (una presentación por renglón) / Avisos;
+>      en celular, tarjeta con «Hay» y precios en renglones. Cuadrícula: tarjetas más grandes (máx. 3 por fila a 1280).
+>      `useExistenciasPorProducto` + `textoHay`. Aviso «N variantes».
+>    - Ficha: arriba Hay / Costo por unidad (promedio o **estimado**) / Precio / Ganancia (`lib/fichaCosto.ts`); tabla
+>      «Presentaciones: costo y ganancia» (`CostoProducto`); campo de costo estimado si no hay existencia.
+>    - Variantes una por una (`lib/variantes.ts`, `useVarianteProducto`, `productos/variantes/*`): nombre, código por
+>      presentación y precio propio. Se borraron `SaboresProducto`, `saborService` y lo de «separados por coma».
+>      Vender ya cobraba el precio propio del sabor (`precios_sabor`, 32).
+>    - Nuevo producto: paso «Costo y precio de venta» con costo opcional por presentación y «Ganás Q…»; se guarda con
+>      `set_estimated_cost` después de `create_product` (si falla, la ficha dice «Sin costo»).
+>    - Probado al guardar: corregir una variante de Golosina (sin cambios); en «PRUEBA Galleta Chiky» la original pasó a
+>      «Chocolate» y se agregó «Vainilla» (P-000001-02, código PRUEBAVAI01, precio propio Unidad Q3.00); costo estimado Q1.90
+>      → ficha «Estimado», ganancia Q0.60 (24 %). Compra directa R-000014 (1 u Vainilla a Q1.90, Distribuidora Prueba, sin factura ni pago) → en Vender, escanear PRUEBAVAI01 pone «1 × Unidad a Q3.00 · Vainilla» (ticket vaciado, sin cobrar).
+> 0000000000000000000000000. **17-dic: el cliente vio Compras → DUODÉCIMA RONDA PARA ATY (puntos 67–71 de `docs/ANTIGRAVITY_TAREAS.md`).**
+>    - Orden: Resumen, Nueva compra, Pedidos, En ruta (antes En camino), Recomendación de compras (antes Qué comprar), Recibir al final.
+>    - Nueva compra con dos tipos: «Ya la tengo aquí» (entra al inventario) y «Va en ruta» (queda en tránsito). Proveedor nuevo ahí mismo.
+>    - Recomendación de compras con detalle (por lugar, ventas de 30 días, días que alcanza, porqué, costo y proveedor).
+>    - Aty solo diseña con datos de muestra y deja las interfaces; **a Claude le toca después** la lógica: compra «Va en ruta»
+>      (guardarla como compra en tránsito), datos de En ruta (destino, pagada/crédito) y el SQL de la recomendación.
+> 000000000000000000000000. **17-dic: COMPRAS EN CINCO PANTALLAS (sin commit; sin SQL nuevo; visto en PC y celular).**
+>    - Menú: Compras = Resumen, Qué comprar, Pedidos a proveedores, En camino, Recibir mercadería, Compra directa;
+>      grupo nuevo «Pagos a proveedores» = Facturas de compra y Por pagar. Portada de Compras con los mismos accesos.
+>    - **Qué comprar** (`/compras/que-comprar`, `lib/queComprar.ts`, `useQueComprar`): bajo el mínimo menos lo que
+>      ya viene en pedidos abiertos, cantidad sugerida en la presentación más grande; «Armar pedido» abre el pedido
+>      nuevo ya lleno (`?productos=id:cant,…`, `useSugeridosEnPedido`).
+>    - **En camino** (`/compras/en-camino`, `lib/enCamino.ts`): pedidos abiertos en Atrasados / Llegan hoy /
+>      Esta semana / Más adelante, con etapas tipo paquetería y botón Recibir.
+>    - **Compra directa** (`/compras/directa`): el asistente de Recibir en modo directa; al guardar va a
+>      `/compras/facturas/nueva?recepcion=ID` (contado o crédito). «Producto nuevo» (`lib/productoRapido.ts`,
+>      `useProductoRapido`, `HojaProductoRapido`) crea el producto y lo agrega con su costo.
+>      `useRecepcion.seguir()` ahora devuelve el id de la recepción (o null).
+>    - **No probado de punta a punta:** crear un producto desde la hoja y guardar una compra directa (no metí datos).
+>    - Preguntas al cliente sin respuesta: «doble pantalla», si el costo estimado se reemplaza solo con la primera compra.
+> 00000000000000000000000. **17-dic: REPORTES EN DOS PESTAÑAS (SQL 44 corrido; visto en PC y celular).**
+>    - `supabase/erp/44_reporte_ventas.sql`: `sales_report(p_company, p_desde, p_hasta)` con `reportes.ver`.
+>    - `/reportes-erp?vista=ventas|contador`: «Ventas» (Día/Mes con flechas: vendido, ventas, ganancia y margen,
+>      anuladas, por hora o por día, «Qué se vendió» con ganancia por producto) y «Para el contador» (lo de antes).
+>      El Contador entra directo a su pestaña. `lib/barrasMes.ts` → `lib/barras.ts` + `components/erp/GraficaBarras.tsx`.
+> 0000000000000000000000. **17-dic: PANEL «HOY» (sin commit; SQL 43 corrido y visto en PC y celular).** «Bajo el mínimo» cuenta por producto con el mínimo de la primera variante, como `lib/inventario.ts`.
+>    - `supabase/erp/43_panel_hoy.sql`: `today_panel(p_company)` → `{fecha, ventas|null, tareas}`. Ventas (solo
+>      `reportes.ver`): hoy, cantidad, ayer a esta hora, mes, mes pasado a la misma fecha, días del mes, top 5 de hoy.
+>      Tareas por permiso: bajo mínimo (`compra.pedir`), pedidos hoy/atrasados/en camino (`compra.recibir`), cobros
+>      vencidos (`cobro.registrar`), facturas a 7 días (`pago.registrar`), turno propio sin montos (`caja.abrir`).
+>    - Front: `lib/panelHoy.ts` (Zod + `tareasDeHoy`, `variacion`, `cantidadConUnidad`), `lib/barrasMes.ts`,
+>      `services/erp/panelService.ts`, `hooks/usePanelHoy.ts`, `components/erp/panel/{ResumenDeHoy,TareasDeHoy,
+>      VentasDeHoy,BarrasDelMes}.tsx`; `PanelInicio` arriba «Hoy», abajo «Ir a» con los módulos. Inventario acepta
+>      `?bajos=1` (abre filtrado en los bajos). Sin el SQL, el Panel muestra el aviso y los módulos siguen.
+>    - Falta: Reportes de ventas (día, producto, mes) separado de lo del contador.
+> 000000000000000000000. **17-dic: PEDIDO DEL CLIENTE (lista grande) y Vender arreglado (sin commit).**
+>    - **Pedido, en este orden:** (1) Vender ✅; (2) Panel «Hoy» por rol + Reportes de ventas (día, producto, mes),
+>      lo del contador aparte; (3) Compras en 5 pantallas: Qué comprar (sugerencias por bajo mínimo), Pedidos
+>      (pre-compra, no mueve nada), En camino (tarjetas tipo paquetería), Recibir, Compra directa (inventario +
+>      costo en un paso, con «Producto nuevo» rápido); Facturas y Por pagar en «Pagos a proveedores»; (4) Productos:
+>      lista con «Desde Q… · N presentaciones», ficha en secciones con costo y ganancia, costo estimado opcional al
+>      crear, «Sabores» → «Variantes» una por una con códigos y precio propio; (5) Clientes en lista (NIT, tel.,
+>      debe, vencido, límite), Inventario (movimientos por tipo, inicial), revisión de celular (Aty). Sin modismos.
+>    - **Preguntas abiertas al dueño:** qué es el módulo de «doble pantalla»; si la compra directa puede quedar
+>      como deuda; si el costo estimado se reemplaza solo con la primera compra.
+>    - **Vender hecho:** F8 con texto marca primero la coincidencia (Enter la elige, ↑ ↓ mueven, «Consumidor final»
+>      al final, NIT y teléfono) en `BuscarClienteVenta.tsx`; ventana del producto solo ← → y 1–9, Enter pasa a la
+>      cantidad (o al primer sabor), sin ↑ ↓ en cantidad, `tamano="medio"` y botones de 52 px desde `md`. Atajos al día.
+>    - **Bug arreglado en `useVentana`:** en desarrollo (StrictMode) el foco volvía al botón que abrió la hoja y el
+>      autoFocus de adentro se perdía (F8 no dejaba escribir). Ahora solo devuelve el foco si el panel salió del DOM
+>      y no se lo quita a un campo de adentro. Visto en pantalla a 1280.
+> 00000000000000000000. **17-dic: undécima ronda de Aty TERMINADA Y REVISADA (sin commit). Aty NO dejó el informe §18.**
+>    Hizo: `print:` en reportes, estado de cuenta y `MarcoHoja` (`print:hidden`; seguro: ticket y etiquetas salen
+>    por portal), 44 px hasta `lg` en `LineaMadre` y reportes, cabecera de números en 1 columna bajo 360 px,
+>    Inventario/Clientes/Registro sin desbordes, `PasosArranque.tsx` + `lib/pasosArranque.ts` (sin conectar) y
+>    `/estres` (temporal). 13 capturas en `docs/capturas/ronda11/`. Lint y tsc en verde.
+>    - **Corregido por Claude:** la hoja de atajos le mostraba al cajero «Cuentas por pagar» → `GrupoAtajos.ruta`
+>      y `atajosPara(puedeEntrar)` en `MarcoErp` (visto como cajero: 3 grupos). `PasosArranque`: hover
+>      `primary-dark`; textos sin «invitá» (el personal se agrega, no se invita) ni «comprobante» (no hay FEL).
+>    - **`/estres` borrada** por Claude (era temporal). Sin informe no se sabe qué tamaños probó Aty ni si vio
+>      la vista previa de impresión: solo hay sus 13 capturas.
+>    - **Siguiente:** conectar `PasosArranque` en `PanelInicio` (saber qué está hecho: conviene una RPC nueva).
+> 0000000000000000000. **17-dic: SQL 42 escrito y CORRIDO en Supabase (sin commit).** `app.session_report` sin detalle manda
+>    `total` en null y solo las ventas que la persona puede leer (misma regla que `cash_row_visible`), así
+>    «Turno actual» y Registro de ventas del cajero cuentan lo mismo. `ventaSchemas`: `total` nullable;
+>    `PantallaCaja` muestra «vendido» solo si llega y quien mira supervisa (por si la base todavía es la vieja).
+>    Ojo: quien abrió el turno igual ve cada venta con su monto en la lista; sumarlas a mano sigue siendo posible.
+> 000000000000000000. **16-dic: lo del cajero que encontró Aty, ARREGLADO (sin commit, sin ver como cajero).**
+>    - `/reportes-erp`: regla `VEN_REPORTES` (gerente, contador; la base pide `reportes.ver`) en `accesoErp`, así
+>      sale del menú, «Más», Panel y Ctrl+K; la página dice «Tu rol no ve los reportes» en vez de «No pudimos
+>      cargar». Quien tenga `reportes.ver` como permiso extra queda bloqueado en pantalla (igual que Cuentas).
+>    - Flash de «Miembros»: mientras no hay rol, `useAccesoErp` oculta todo lo que tiene regla (`tieneRegla`).
+>    - «vendido en el turno» ya no se muestra a quien no supervisa la caja (cierre a ciegas: fondo + vendido
+>      en efectivo = esperado).
+>    - Registro de ventas del cajero vacío: **no es error de pantalla**. RLS (`35_cierre_a_ciegas.sql`) le deja ver
+>      solo lo que registró él o los turnos que abrió él; V-000028 la hizo otra persona en un turno abierto por
+>      otra persona. El aviso ahora lo dice. **Para decidir con el dueño (SQL):** `cash_session_summary` /
+>      `session_report` le mandan al cajero la lista y el `total` de TODO el turno (se ve en la red aunque la
+>      pantalla lo esconda): ¿mandar `total` solo con detalle y la lista solo con lo que él puede ver?
+> 00000000000000000. **16-dic: décima ronda en commit `6fc3c5c` (PR #11 abierto). Undécima ronda para Aty escrita**
+>    (`ANTIGRAVITY_TAREAS.md`, puntos 62–66): impresión leyendo las clases `print:` y con vista previa del dueño,
+>    estrés con una página de prueba temporal (`/estres`, datos en un archivo), hoja de atajos en pantalla,
+>    diseño de `PasosArranque` (idea 5, sin conectar) y cajero en oscuro/tablet si el dueño puede entrar.
+> 0000000000000000. **15-dic: décima ronda de Aty REVISADA POR CLAUDE. SIN COMMIT.** Bien: Inventario a 320,
+>    íconos en 17 vacíos (textos intactos), placeholder de Vender, `HojaAtajos` + `lib/atajosErp.ts` (atajos
+>    comprobados contra el código), rol cajero recorrido. Saltó impresión (57.1) y estrés inyectado (57.2).
+>    - **Corregido por Claude:** el campo de Vender volvía a `text-xs` en celular (letra de 12 px al escribir e iOS
+>      hace zoom): queda `text-sm`; `usePlaceholderVenta` sale de `BuscadorVenta` (198 líneas) a `hooks/` con
+>      `ANCHO_MIN_PLACEHOLDER_CON_TECLA` en `constants.ts`; `HojaAtajos` sin `autoFocus` en «Cerrar» (abría a media
+>      lista).
+>    - **Conectado:** `hooks/useHojaAtajos.ts` (estado + «?» fuera de campos de texto y Ctrl+/) en `MarcoErp`, y
+>      `BotonAtajos` (teclado, solo `lg:`) junto a Promos en Vender. Visto en pantalla a 1280 y 320.
+>    - **Pendientes que dejó Aty:** `/reportes-erp` deja entrar al cajero y falla con «No pudimos cargar» (debería
+>      bloquear por rol o salir del menú); flash de «Miembros» en la barra mientras carga el rol; Registro de ventas
+>      del cajero vacío aunque el turno tiene V-000028; ¿el cajero debe ver «Q695.60 vendido» en cierre a ciegas?
+>      Impresión y estrés siguen sin verse.
+> 000000000000000. **15-dic: PR #10 FUSIONADO a `main`** (merge commit `5548109`, verificación de GitHub en verde).
+>    La rama `erp/punto-venta` sigue viva (Aty trabaja ahí la décima ronda): lo próximo que se suba necesita
+>    **un PR nuevo**.
 > 00000000000000. **15-dic: ideas 1 y 2 de Alegra SUBIDAS** (franja de números en detalle de venta y ficha de
 >    producto; «Guardar y crear otro» en Nuevo producto). Antes de subir: «Atrás / Seguir» de `BarraAccionesPaso`
 >    y dos enlaces de volver (FichaProducto, AsistenteProducto) pasan de `md:` a `lg:` → 44 px en tablet (visto: 768

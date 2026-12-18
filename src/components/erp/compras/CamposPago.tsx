@@ -39,20 +39,30 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
   return (
     <div className="flex flex-col gap-3">
       {cuentas.length > 1 ? (
-        <Segmentado etiqueta="De dónde sale el dinero" valor={pago.cuentaId} onCambiar={(cuentaId) => onCambiar({ cuentaId })}
-          opciones={cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} />
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted">Cuenta de origen (efectivo o banco)</span>
+          <Segmentado etiqueta="De dónde sale el dinero" valor={pago.cuentaId} onCambiar={(cuentaId) => onCambiar({ cuentaId })}
+            opciones={cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} />
+        </div>
       ) : (
         <div className="flex flex-col gap-1">
           <p className="inline-flex items-center gap-2 text-sm font-medium text-muted">
             <Banknote size={18} className="text-mint-dark" aria-hidden /> Sale en efectivo del {cuenta?.nombre ?? 'Cajón'}.
           </p>
-          {/* Sin cuenta de banco no hay transferencia ni cheque: se agrega una vez. */}
           <Link href={RUTA_CUENTAS_DINERO} className="inline-flex min-h-11 w-fit items-center text-xs font-medium text-muted underline underline-offset-2 hover:text-dark lg:min-h-0">¿Pagás desde el banco? Agregá tu cuenta</Link>
         </div>
       )}
+      {metodos.length === 1 && pago.metodo === 'efectivo' && cuentas.length > 1 && (
+        <p className="inline-flex items-center gap-2 text-xs font-medium text-muted">
+          <Banknote size={16} className="text-mint-dark" aria-hidden /> Pago en efectivo desde «{cuenta?.nombre ?? 'Cajón'}».
+        </p>
+      )}
       {metodos.length > 1 && (
-        <Segmentado etiqueta="Cómo pagás" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
-          opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted">Medio de pago</span>
+          <Segmentado etiqueta="Cómo pagás" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
+            opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
+        </div>
       )}
       {pago.metodo !== 'efectivo' && (
         <Input label="Número de boleta o cheque" value={pago.referencia} onChange={(e) => onCambiar({ referencia: e.target.value })} autoComplete="off" />

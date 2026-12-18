@@ -2,8 +2,8 @@
  * PasoPresentacion.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Selector de presentaciones con soporte dual: teclado en PC
- *            (teclas 1–9, flechas ←/→ y roving tabIndex para que un solo
- *            Tab salte directo al siguiente paso) y botones amplios ≥44px
+ *            (teclas 1–9, flechas ←/→ y Enter para pasar a la cantidad o
+ *            a los sabores; sin ↑/↓) y botones amplios ≥44px
  *            para pantallas táctiles POS.
  *
  * POR QUÉ EXISTE: Si cada presentación fuera una parada de Tab distinta,
@@ -28,11 +28,14 @@ interface PasoPresentacionProps {
   marcada: string;
   autoEnfocar?: boolean;
   onMarcar: (id: string) => void;
+  /** Enter sobre una presentación: la elige y pasa al paso siguiente (cantidad o sabores). */
+  onSiguiente?: () => void;
 }
 
 function idPorTecla(e: KeyboardEvent, lista: Presentacion[], indice: number): string | null {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') return lista[(indice + 1) % lista.length]?.id ?? null;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') return lista[(indice - 1 + lista.length) % lista.length]?.id ?? null;
+  // Solo ← → y los números: ↑ ↓ confundían con la cantidad (pedido del cliente, 17-dic-2026).
+  if (e.key === 'ArrowRight') return lista[(indice + 1) % lista.length]?.id ?? null;
+  if (e.key === 'ArrowLeft') return lista[(indice - 1 + lista.length) % lista.length]?.id ?? null;
   const n = Number(e.key);
   if (Number.isInteger(n) && n >= 1 && n <= lista.length) return lista[n - 1]?.id ?? null;
   return null;
@@ -47,7 +50,7 @@ function BotonPres({ producto, pres, idx, activa, asignarRef, onClick, onKeyDown
     <button ref={asignarRef} type="button" role="radio" aria-checked={activa}
       onClick={onClick} onKeyDown={onKeyDown}
       className={cn(
-        'inline-flex min-h-[44px] items-center gap-2 rounded-tile px-3.5 text-sm ring-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-fuerte focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'inline-flex min-h-[44px] items-center gap-2 rounded-tile px-3.5 text-sm ring-1 md:min-h-[52px] md:px-4 md:text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-fuerte focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-dark ring-line hover:bg-track',
       )}>
       <kbd className={cn('hidden size-5 place-items-center rounded text-xs font-medium lg:inline-grid',
@@ -60,7 +63,7 @@ function BotonPres({ producto, pres, idx, activa, asignarRef, onClick, onKeyDown
   );
 }
 
-export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMarcar }: PasoPresentacionProps) {
+export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMarcar, onSiguiente }: PasoPresentacionProps) {
   const botones = useRef<Record<string, HTMLButtonElement | null>>({});
   const lista = [...producto.presentaciones].sort((a, b) => a.factor - b.factor);
 
@@ -70,6 +73,13 @@ export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMar
   }, []);
 
   const alTeclear = (e: KeyboardEvent, idx: number) => {
+    const actual = lista[idx];
+    if (e.key === 'Enter' && actual) {
+      e.preventDefault();
+      onMarcar(actual.id);
+      onSiguiente?.();
+      return;
+    }
     const id = idPorTecla(e, lista, idx);
     if (!id) return;
     e.preventDefault();
@@ -81,7 +91,7 @@ export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMar
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted">1. Elegí la presentación</p>
-        <span className="hidden text-xs text-muted-soft lg:inline">Tab mueve · Enter o 1–{lista.length} elige · ← → cambia</span>
+        <span className="hidden text-xs text-muted-soft lg:inline">← → o 1–{lista.length} cambia · Enter pasa a la cantidad</span>
       </div>
       <div role="radiogroup" aria-label="Presentación" className="flex flex-wrap gap-2">
         {lista.map((x, idx) => (

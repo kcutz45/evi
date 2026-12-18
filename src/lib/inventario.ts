@@ -89,3 +89,16 @@ export function lotesConExistencia(internas: Set<string>, niveles: StockLevelRow
     })
     .sort((a, b) => (a.vence ?? '9999').localeCompare(b.vence ?? '9999'));
 }
+
+// Para la lista de Productos: «4 cajas + 2 bolsas», «Agotado» o null (servicio, archivado o sin cargar).
+export function textoHay(p: Producto, existencias: Map<string, number> | null): string | null {
+  if (!existencias || !llevaExistencia(p)) return null;
+  const total = existencias.get(p.id) ?? 0;
+  return total > 0 ? enPresentaciones(total, p) : 'Agotado';
+}
+
+// Inventario inicial: los productos que llevan existencia, todavía no tienen y no están en la lista.
+export function sinExistencia(productos: Producto[], existencias: Existencia[], enLista: Set<string>): Producto[] {
+  const conAlgo = new Set(existencias.filter((e) => e.total > 0).map((e) => e.producto.id));
+  return productos.filter((p) => llevaExistencia(p) && !conAlgo.has(p.id) && !enLista.has(p.id));
+}

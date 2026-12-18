@@ -17,6 +17,7 @@
  */
 'use client';
 
+import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -88,7 +89,7 @@ export function PanelTransferencias({ cola, isLoading, error, guardando, onReint
           <ul className="flex flex-col gap-1.5">{cola.revisadas.map(fila)}</ul>
         </>
       )}
-      {vacia && <VacioErp mensaje="Cuando alguien cobre con transferencia o depósito, aparece aquí." />}
+      {vacia && <VacioErp Icon={ArrowLeftRight} mensaje="Cuando alguien cobre con transferencia o depósito, aparece aquí." />}
       {revisando && (
         <HojaRevisionTransferencia key={revisando.id} t={revisando} guardando={guardando === revisando.id}
           onGuardar={guardar} onCerrar={() => setRevisando(null)} />
