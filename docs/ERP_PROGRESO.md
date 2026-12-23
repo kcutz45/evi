@@ -24,13 +24,52 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
   Reglas del código: `AGENTS.md` y `EVI_SPEC.md`.
 - SQL: `supabase/erp/` en orden (ver `supabase/erp/README.md`). **Corridos en Supabase: 01 a 31** (el 30, en
   su versión final con bonificaciones; es re-ejecutable).
-- Última actualización: 11 de diciembre de 2026.
+- Última actualización: 23 de diciembre de 2026 (ver §0, «ÚLTIMO ESTADO»).
 - **Cambios recientes (5–6 dic 2026 — rediseño Apple/Vercel, POS dual, Fase 4 Partes D–E y pruebas de estrés):** ver detalle completo en `docs/ERP_CAMBIOS_SESION.md` antes de continuar o revisar la rama `erp/punto-venta`.
 
 ---
 
 ## 0. Dónde quedamos (leer primero)
 
+> **ÚLTIMO ESTADO (23-dic-2026, antes del `/clear`) — leer esto primero.**
+>
+> - **Git:** rama `erp/punto-venta`, PR #11 (https://github.com/kcutz45/evi/pull/11) abierto hacia `main`. Último
+>   commit `331756c` (subido). Árbol limpio. Commits de esta etapa: `8ebf935`/`c29f8a1` ronda 14 de Aty,
+>   `52d0d72` ficha del producto, `422c765` compra al instante fase 1, `b120a25` ronda 15 (Compras compactas),
+>   `331756c` menú por módulos + ronda 16 escrita.
+> - **Meta del dueño:** dejarlo presentable **hoy/ya** para que **el cliente** lo revise. Lo que pide en todo:
+>   menos texto, que lo entienda alguien sin conocimiento de sistemas, compacto (sobre todo en celular), acciones
+>   arriba como en «Compras registradas», cifras alineadas, animaciones sutiles.
+> - **Menú nuevo (`components/erp/gruposNavErp.ts`, 23-dic):** Panel · Pendientes · Vender · **Ventas** (Clientes y
+>   fiado, Combos, Listas de precios) · **Compras** (Resumen, Nueva compra, Pedidos a proveedores, En ruta, Recibir
+>   mercadería, Recomendación) · **Proveedores** (Lista de proveedores, Compras registradas, Por pagar) ·
+>   **Inventario** (Productos, Existencias, Movimientos, Inventario inicial, Lotes, Categorías, Etiquetas) · Caja y
+>   bancos · Reportes · Miembros. Salieron «Pagos a proveedores» y «Contactos». Las rutas NO cambiaron.
+>   El dueño corrigió: Compras y Proveedores son módulos **separados** (no juntarlos). **No visto en pantalla** (el
+>   navegador del panel quedó sin sesión; Claude no escribe contraseñas).
+> - **EN CURSO: Aty hace la ronda 16** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 86–88; informe en §23 de
+>   `ERP_CAMBIOS_SESION.md`; referencias del dueño en `docs/capturas/ronda16/`):
+>   86 cifras de `CabeceraPantalla` compactas en celular · 87 revisar TODAS las pantallas (la que está bien se queda)
+>   · 87b menú del celular tipo píldora flotante + «Más» (`referencia-menu-movil.webp`) · 87c Panel nuevo con
+>   gadgets ajustables, columna izquierda chica (hoy, recordatorios, calendario), 4 cifras + gráfica + dona por
+>   categoría + tablas (`referencia-panel.png`), en muestra `/muestra-panel` · 87d barra lateral (activa en píldora,
+>   grupos con flecha y línea guía, contadores, quién trabaja al pie) · 87e `CifraTabla` («Q» a la izquierda, cifra a
+>   la derecha, usa `formatCifra`) en todas las tablas · 87f menos texto, En ruta como tablero de seguimiento
+>   (fecha esperada, atrasado, botón Llamar), compra al instante en una pantalla (propuesta), animaciones
+>   150–300 ms con `motion-reduce` e iconos con micro-animación, horarios con interruptores (solo referencia),
+>   celular compacto y **prueba de estrés** de todas las pantallas.
+> - **Al revisar la ronda 16 (Claude):** leer §23; borrar `/muestra-panel` y cualquier muestra temporal; conectar
+>   sus «Pendientes para Claude». Ya se sabe que faltan datos para:
+>   - Panel: lo recibido hoy, dinero por cuenta, ventas por categoría, últimas ventas, recordatorios, y **guardar la
+>     preferencia de gadgets por persona** (tabla nueva o JSON en el miembro: necesita SQL).
+>   - En ruta: marcar «ya llamé / viene bien / con problema» (no existe en BD) y el destino del pedido.
+>   - Recomendación de compras: el dueño quiere que las sugerencias salgan **dentro** de Nueva compra/pedido al
+>     elegir proveedor (lo que se le compra a ese proveedor y está agotado o por acabarse, cantidad según ventas;
+>     los datos ya existen en `useRecomendacionCompras`/`lib/armarRecomendacion`). Luego quitar la pantalla aparte.
+>     Historial del año (temporadas): después.
+> - **Pendientes viejos que siguen:** fase 2 de la compra al instante (SQL: anticipo «Va en ruta» pagado antes de
+>   llegar y medio «tarjeta»); guardado real de Nueva compra ya probado por el dueño (Q1.90, 23-dic).
+>
 > **Último estado (15-dic-2026) — leer esto antes que la lista de abajo, que es histórica.**
 >
 > **RESUMEN PARA RETOMAR (15-dic, antes del `/clear`):**
