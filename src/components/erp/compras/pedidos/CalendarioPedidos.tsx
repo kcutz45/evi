@@ -47,12 +47,12 @@ interface CalendarioPedidosProps {
   onMandar: (pedido: Pedido) => void;
 }
 
-const FLECHA = 'grid size-11 flex-none place-items-center rounded-tile bg-surface ring-1 ring-line hover:bg-light lg:size-10';
+const FLECHA = 'grid size-11 flex-none place-items-center rounded-tile bg-surface ring-1 ring-line hover:bg-light lg:size-9';
 
 function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedor[]; puedeEditar: boolean; onEditar: (p: Proveedor) => void }) {
   if (proveedores.length === 0) return null;
   return (
-    <section aria-labelledby="sin-dias" className="flex flex-col gap-3 rounded-card bg-gold-soft p-4 ring-1 ring-gold md:p-5">
+    <section aria-labelledby="sin-dias" className="flex flex-col gap-2.5 rounded-card bg-gold-soft p-3 ring-1 ring-gold md:p-4">
       <div className="text-gold-ink">
         <h2 id="sin-dias" className="font-semibold">{proveedores.length === 1 ? '1 proveedor' : `${proveedores.length} proveedores`} sin día fijo</h2>
         <p className="text-sm font-normal">No salen en el calendario. Poneles el día en que pasan, les pedís o vas a comprar.</p>
@@ -65,7 +65,7 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
               <p className="text-xs font-normal text-muted">{TEXTO_FORMA[p.pedido.forma].nombre} · {resumenPedido(p.pedido)}</p>
             </div>
             {puedeEditar && (
-              <button type="button" onClick={() => onEditar(p)} className="min-h-11 rounded-tile bg-fuerte px-3 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
+              <button type="button" onClick={() => onEditar(p)} className="min-h-11 rounded-tile bg-fuerte px-3 text-xs font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-8 lg:min-h-0">
                 Poner días
               </button>
             )}
@@ -78,10 +78,10 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
 
 function Semana({ c }: { c: Calendario }) {
   return (
-    <section aria-labelledby="semana" className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+    <section aria-labelledby="semana" className="flex flex-col gap-2.5 rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="semana" className="min-w-0 flex-1 text-base font-semibold leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
-        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="min-h-11 rounded-tile px-3 text-sm font-medium ring-1 ring-line hover:bg-light lg:h-10 lg:min-h-0">Esta semana</button>}
+        {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="min-h-11 rounded-tile px-3 text-xs font-medium ring-1 ring-line hover:bg-light lg:h-9 lg:min-h-0">Esta semana</button>}
         <button type="button" onClick={c.anterior} aria-label="Semana anterior" className={FLECHA}><ChevronLeft size={18} aria-hidden /></button>
         <button type="button" onClick={c.siguiente} aria-label="Semana siguiente" className={FLECHA}><ChevronRight size={18} aria-hidden /></button>
       </div>
@@ -105,7 +105,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
     <>
       <ResumenPedidos n={numeros} puedePedir={props.puedePedir} />
       <Semana c={c} />
-      <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <HoyPedidos eventos={c.deHoy} abiertos={p.abiertos} atrasados={p.atrasados} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} />
         <ListaPedidos p={p} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} onCerrar={props.onCerrar} onMandar={props.onMandar} />
       </div>
@@ -129,7 +129,7 @@ export function CalendarioPedidos(props: CalendarioPedidosProps) {
   const { c } = props;
   const sinCabecera = (c.isLoading && c.proveedores.length === 0) || Boolean(c.error) || c.proveedores.length === 0;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       {sinCabecera && <Titulo />}
       <Cuerpo {...props} />
     </div>

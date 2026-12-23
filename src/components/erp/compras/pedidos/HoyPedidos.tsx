@@ -29,7 +29,7 @@ interface HoyPedidosProps {
   puedeRecibir: boolean;
 }
 
-const ACCION = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition lg:h-10 lg:min-h-0';
+const ACCION = 'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-3 text-xs font-semibold transition lg:h-8 lg:min-h-0';
 
 function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {
   if (e.tipo === 'llega') {
@@ -59,13 +59,13 @@ function TarjetaEventoHoy({ e, abiertos, puedePedir, puedeRecibir }: { e: Evento
   const llega = e.tipo === 'llega';
   const Icon = llega ? Truck : e.forma === 'mercado' ? ShoppingBasket : ClipboardList;
   return (
-    <li className={cn('flex flex-wrap items-center gap-3 rounded-tile p-3 motion-safe:animate-sube', llega ? 'bg-mint-soft' : 'bg-primary-soft')}>
-      <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full bg-surface', llega ? 'text-mint-ink dark:text-mint-dark' : 'text-primary')}>
-        <Icon size={20} aria-hidden />
+    <li className={cn('flex flex-wrap items-center gap-2.5 rounded-tile p-2.5 motion-safe:animate-sube', llega ? 'bg-mint-soft' : 'bg-primary-soft')}>
+      <span className={cn('grid size-8 flex-none place-items-center rounded-tile bg-surface', llega ? 'text-mint-ink dark:text-mint-dark' : 'text-primary')}>
+        <Icon size={16} aria-hidden />
       </span>
       <span className="min-w-[10rem] flex-1">
         <span className="block text-xs font-medium uppercase tracking-wide text-muted">{llega ? 'Llega' : e.forma === 'mercado' ? 'Ir a comprar' : 'Pedir'}</span>
-        <span className="block font-semibold leading-tight">{e.proveedor}</span>
+        <span className="block text-sm font-semibold leading-tight">{e.proveedor}</span>
         <span className="block text-xs font-normal text-muted">{detalle(e, abiertos)}</span>
       </span>
       <Accion e={e} abiertos={abiertos} puedePedir={puedePedir} puedeRecibir={puedeRecibir} />
@@ -76,7 +76,7 @@ function TarjetaEventoHoy({ e, abiertos, puedePedir, puedeRecibir }: { e: Evento
 export function HoyPedidos(props: HoyPedidosProps) {
   const { eventos, abiertos, atrasados } = props;
   return (
-    <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+    <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-2.5 rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-semibold"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
         {eventos.length > 0 && <span className="tabular text-xs font-medium text-muted">{eventos.length === 1 ? '1 pendiente' : `${eventos.length} pendientes`}</span>}

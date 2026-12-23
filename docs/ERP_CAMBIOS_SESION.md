@@ -1328,3 +1328,108 @@ Ruta temporal bloqueada en producción (`src/app/(erp)/muestra-productos/page.ts
 
 - **Tarjetas reales con pedidos abiertos en `/compras/en-camino` y botón `Recibir` en vivo con datos reales:** durante la prueba la BD no tenía pedidos abiertos activos en tránsito (`0 Compras en ruta`), por lo que en vivo solo se vio el estado vacío (las tarjetas con datos se validaron en `/muestra-compras`).
 - **Guardado real en base de datos y cobro real en `/vender`:** prohibidos por la regla de cero mutaciones de la ronda.
+
+
+---
+
+## 22. Decimoquinta ronda (Aty)
+
+**Fecha:** 2026-12-23  
+**Negocio / sesión al probar:** `Deposito Kandy · Abarrotería` (`http://localhost:3000`, menú completo de administración con acceso a `/compras/directa`, `Pagar` y `Anular`).  
+**Cero mutaciones:** no se confirmó ningún pago, anulación ni compra; en `/compras/directa` siempre se salió con `Cancelar` → `Sí, salir`. **Sin `git commit`**.
+
+---
+
+### 1. Qué se hizo y archivos tocados (`19` archivos, todos `<= 147` líneas)
+
+#### Punto 82 — Compras registradas compacta (`/compras/facturas`, ALTO)
+- **`src/components/erp/compras/registradas/MenuFilaFactura.tsx` (nuevo, `84` L):** menú desplegable `⋯` (`aria-haspopup="menu"`, `aria-expanded`, cierre con `Escape` y clic fuera) con acciones secundarias uniformes (`Anotar número` cuando falta número y `Anular compra`). Quita el ruido del botón `Anular` repetido en cada fila.
+- **`src/components/erp/compras/FilaFactura.tsx` (`129` L):** eliminado el círculo decorativo de la inicial; en PC (`lg:`) una fila de tabla densa (`Proveedor · Documento · Fecha · Total · Estado · Acciones`) con `tabular whitespace-nowrap` a la derecha para el total, etiqueta compacta de estado y aviso de vencimiento/saldo en la misma fila; en celular (`< lg`) diseño compacto sin círculo con wrap limpio en la píldora de saldo para que no se monte con `Pagar`. Ajuste final de proporción en `COLUMNAS_FACTURA` para leer completo `Sin documento (R-000014)` en `1280 px`.
+- **`src/components/erp/compras/registradas/TablaCompras.tsx` (`135` L):** en `Todas`, las compras con saldo se separan arriba bajo **`POR PAGAR · N`** (ordenadas por vencimiento, con `Pagar` visible) y abajo quedan las pagadas agrupadas por mes. Un solo encabezado de columnas por bloque y `overflow-visible` para que el menú `⋯` nunca se recorte. Se verificaron filtros (`Todas`, `Por pagar`, `Vencidas`, `Pagadas`, `Anuladas`) y búsqueda (`"zzzzzz"`, `"5525"` y vacío).
+- **`src/components/erp/compras/ListaFacturas.tsx` (`128` L):** `gap-5` → `gap-3.5`.
+- **`src/components/erp/compras/registradas/PapelesPendientes.tsx` (`93` L):** padding/gaps más compactos y botones `lg:h-8 lg:min-h-0`.
+- **`src/components/erp/compras/registradas/ListaAnuladas.tsx` (`60` L):** tarjetas sueltas convertidas en tabla dividida densa con encabezado único en PC.
+
+*(Hallazgo verificado en baseline antes de editar: en los 10 botones `Anular` anteriores **ninguno** tenía un fondo distinto — todos compartían exactamente las mismas clases; el ruido venía de repetirlos en cada fila.)*
+
+#### Punto 83 — Revisión compacta en Compras y Pagos (MEDIO)
+- **Portada de Compras y recepciones (`/compras`):**
+  - `src/components/erp/compras/ListaCompras.tsx` (`136` L): `gap-3.5`, `grid-cols-1` (corrige el desbordamiento horizontal que ocurría en `375×812`) y lista de entregas dentro de un solo contenedor dividido denso con encabezado único.
+  - `src/components/erp/compras/inicio/PanelCompras.tsx` (`99` L): agregado `min-w-0` en `<aside>` (junto con `grid-cols-1` elimina por completo el `scrollX` en `375 px`), compactados KPIs (`text-xl`), iconos (`size-8`), filas de acceso (`p-1.5`) y textos de ayuda más concisos.
+- **Pedidos (`/compras/pedidos`):**
+  - `src/components/erp/compras/pedidos/CalendarioPedidos.tsx` (`137` L): `gap-3.5`, `grid-cols-1`, padding `p-3 md:p-4`, botones `lg:h-8` / `lg:h-9`.
+  - `src/components/erp/compras/pedidos/ListaPedidos.tsx` (`110` L): padding `p-3 md:p-4`, filas de `Anteriores` más compactas (`py-1.5`).
+  - `src/components/erp/compras/pedidos/TarjetaPedido.tsx` (`123` L): eliminado círculo decorativo de 44×44 px, padding `p-3 gap-2`, botones `lg:h-8`.
+  - `src/components/erp/compras/pedidos/HoyPedidos.tsx` (`101` L): círculo de 44×44 px reemplazado por ícono compacto `size-8`, padding `p-2.5 gap-2.5`, botones `lg:h-8`.
+- **Pagos a proveedores (`/compras/por-pagar`):**
+  - `src/components/erp/compras/porPagar/PantallaPorPagar.tsx` (`87` L): `gap-3.5`.
+  - `src/components/erp/compras/porPagar/ListaPorPagar.tsx` (`147` L): celdas de tabla `px-3.5 py-2`, botón `Pagar` compacto `h-8` en PC y tarjetas móviles `p-2.5 gap-2`.
+- **Proveedores (`/compras/proveedores`):**
+  - `src/components/erp/compras/FilaProveedor.tsx` (nuevo, `101` L): fila de tabla densa en PC (sin cuadrado de iniciales de 48 px) y 2 líneas compactas en celular.
+  - `src/components/erp/compras/ListaProveedores.tsx` (`113` L): tarjetas en cuadrícula reemplazadas por tabla dividida densa, `gap-3.5` y botones `lg:h-10` (`min-h-11` en `< lg`).
+
+#### Punto 84 — Validación y ajuste compacto de «Documento y pago» (`/compras/directa`, MEDIO)
+- Recorrido completo hasta «Revisar y guardar» **sin guardar** (saliendo con `Cancelar` → `Sí, salir`), validando:
+  - `Sí, todo` → muestra cuenta de origen (`Cajón`) y nota de pago en efectivo.
+  - `Sí, una parte` → con monto vacío muestra `«Escribí cuánto pagaste hoy (solo números, ej. 1000.00).»`; con `40` actualiza `«Queda por pagar: Q48.00»`.
+  - `No, quedó a crédito` → oculta cuenta de origen y valida la fecha de vencimiento (`«La fecha de pago no puede ser antes de la fecha de la compra.»`).
+  - Frase exacta en «Revisar y guardar»: `«Entra al inventario de Tienda, se pagan Q88.00 en efectivo desde Cajón y no queda saldo.»` (`Comprobante: Factura sin número`).
+  - Revisado en `375`, `768`, `1280` y `1600`, claro y oscuro: `scrollX=false`, `chicos=0` (`< 1024 px`), `sub12=0` y contraste oscuro limpio una vez terminada la transición CSS del tema.
+- Ajustes compactos (solo clases, sin tocar lógica):
+  - `src/components/erp/compras/compraInstante/PasoDocumentoPago.tsx` (`81` L): `gap-4`, `pt-4`, `gap-3`, `whitespace-nowrap` en `Total: Q…`.
+  - `src/components/erp/compras/compraInstante/ModalidadPago.tsx` (`63` L): `gap-2`, `p-3`.
+  - `src/components/erp/compras/compraInstante/ResumenCompraDirecta.tsx` (`42` L): `mb-3.5`, `gap-2.5`, `p-3`.
+
+---
+
+### 2. Tabla de filas visibles a `1280 × 800` (antes → después)
+
+| Pantalla | Filas visibles a `1280 × 800` (antes → después) | Qué se cambió |
+| :--- | :--- | :--- |
+| **`/compras/facturas`** | **4 completas / 5 parciales → 7 completas / 8 parciales** (de 10 en DOM) | Tabla densa sin círculo inicial, «Por pagar» arriba con `Pagar`, `Anular` dentro de menú `⋯`, ajuste de columnas para mostrar `Sin documento (R-000014)` completo y `PapelesPendientes` / `ListaAnuladas` compactos. |
+| **`/compras`** | **7 completas / 8 parciales → 11 completas / 12 parciales** (de 13 en DOM) | Entregas en tabla dividida densa, `PanelCompras` compacto y corrección de `scrollX` en `375×812` (`grid-cols-1` + `min-w-0`). |
+| **`/compras/pedidos`** | **4 → 4** (solo había 4 eventos en calendario + 6 colapsados en `Anteriores`) | Sin círculos decorativos en `TarjetaPedido` y `HoyPedidos`, menor padding en `CalendarioPedidos`, `ListaPedidos` y botones `lg:h-8`. |
+| **`/compras/por-pagar`** | **1 → 1** (solo 1 proveedor con deuda en BD: `Señorial`) | Tabla más densa (`py-2` en vez de `py-3.5`, botón `Pagar` `h-8` en PC) y tarjeta móvil `p-2.5` para cuando crezca la lista. |
+| **`/compras/proveedores`** | **2 → 2** (solo 2 proveedores en BD: `Distribuidora Prueba`, `Señorial`) | De tarjetas grandes en cuadrícula con inicial `48×48` a tabla densa (`50 px` de alto por fila en PC, 2 líneas en celular). |
+
+---
+
+### 3. Textos cambiados (antes → después)
+
+| Archivo | Antes | Después |
+| :--- | :--- | :--- |
+| `PanelCompras.tsx` | Ayudas largas en accesos (ej. *"Calendario y órdenes para solicitar a proveedores"*, *"Compras y pedidos que se encuentran en tránsito"*, *"Productos sugeridos según existencias y mínimos"*, *"Confirmá ingresos pendientes a tienda o bodega"*, *"Comprobantes, pagos y saldos pendientes"*, *"A quién le debés y fecha de vencimiento"*, *"Caja y bancos para registrar pagos"*) | Ayudas breves de 1 línea (*"Calendario y órdenes para solicitar"*, *"Compras y pedidos en tránsito"*, *"Sugeridos según existencias"*, *"Confirmá ingresos pendientes"*, *"Comprobantes, pagos y saldos"*, *"A quién le debés y vencimientos"*, *"Caja y bancos para pagar"*) |
+| `MenuFilaFactura.tsx` | Botón visible `Anular` repetido en cada fila | Menú `⋯` con `Anular compra` y (si falta número) `Anotar número` |
+| `ListaFacturas` / `TablaCompras.tsx` | En `Todas`, compras con saldo mezcladas dentro del mes (`DICIEMBRE 2026 · 10`) | Bloque superior separado `POR PAGAR · N` y debajo los grupos mensuales de pagadas |
+| `FilaFactura.tsx` | `Factura · falta el número` | `Factura · falta número` (en PC) / `Factura sin núm.` (en `< lg`) |
+
+---
+
+### 4. Comprobaciones técnicas y capturas en `docs/capturas/ronda15/` (`38` archivos)
+
+- `npm run lint`: **`✔ No ESLint warnings or errors`** (código `0`).
+- `npx tsc --noEmit`: **código `0`** (sin errores de tipos).
+- `git status --short`: intactos los archivos protegidos (`hooks/`, `services/`, `lib/` existentes, `supabase/`, `tokens.ts`, `globals.css`) y el WIP de Claude en `compraDirecta` / `recepcion`.
+- **Capturas verificadas:**
+  - *Antes (`18`):* `{facturas,compras,pedidos,por-pagar,proveedores}-antes-{1280,375}-claro.png`, `directa-paso{4,5}-{1280,375}-{claro,oscuro}.png`.
+  - *Después (`20`):* `facturas-despues-{1280-claro,1280-oscuro,menu-1280,375-claro,375-oscuro,768-claro,1600-claro}.png`, `compras-despues-{1280-claro,375-claro,1280-oscuro}.png`, `{pedidos,por-pagar,proveedores}-despues-{1280,375}-claro.png`, `directa-paso4-despues-{1280-oscuro,1280-claro,375-claro}.png`, `directa-paso5-despues-1280-oscuro.png`.
+
+- **`docs/capturas/ronda15/` (`40` archivos):** incluye las capturas actualizadas `facturas-despues-menu-1280.png`, `facturas-despues-menu-arriba-1280.png` y `facturas-despues-menu-375.png`.
+
+*(Corrección posterior al reporte del dueño — menú `⋯` debajo de la siguiente fila: se quitó `enCascada(i)` de `FilaFactura` en `TablaCompras.tsx` para que la animación `transform` no creara un contexto de apilamiento por fila, se agregó `relative focus-within:z-30` en el `<li>` y `relative focus-within:z-20` en cada `BloqueTabla`, y `MenuFilaFactura.tsx` ahora mide `window.innerHeight - rect.bottom < 120` al abrir para desplegarse hacia arriba (`bottom-full mb-1`) cerca del borde inferior, con `z-50`. Verificado en `Todas`, `Pagadas`, última fila visible y `375×812`.)*
+
+---
+
+### Pendientes para Claude
+
+1. **Compras registradas (`/compras/facturas`) — compras con saldo:** hoy la BD tiene 1 sola compra con saldo; si en el futuro hay 20+, conviene evaluar un enlace o resumen directo hacia `/compras/por-pagar` o un límite inicial de filas pagadas.
+2. **Transición CSS al cambiar de tema (claro ↔ oscuro):** en `/compras/directa` Paso 4 se observó que durante ~500 ms tras cambiar de tema algunos elementos con `transition-colors` todavía mostraban fondo claro mientras el panel ya estaba oscuro; al terminar la transición (~800–1000 ms) el contraste queda perfecto.
+3. **Menú `⋯` en filas cercanas al fondo de la pantalla:** opcionalmente agregar detección de espacio inferior para abrir el menú hacia arriba (`bottom-full mb-1`) en las últimas filas.
+4. **En `/compras/facturas`, `375×812` — píldora `Debés … · abonaste …`:** el `wrap` en 2 líneas ya eliminó por completo el solapamiento con `Pagar`; si se busca aún más compacidad en móvil, podría separarse el texto `abonaste Q…` como subtexto de la línea siguiente.
+
+### No lo vi en pantalla
+
+- **Estados con `PapelesPendientes` activo (entregas sin registrar / compras sin número):** en la BD actual `Papeles · todo anotado` (`0`), así que se compactaron las clases pero no se vieron filas pendientes reales en vivo.
+- **Estado con compras `Vencidas` (> 0):** en la BD actual `Vencidas (0)` (la única compra por pagar vence en 3 días), por lo que solo se vio el estado vacío del filtro `Vencidas` y no el resaltado `bg-gold-soft/30`.
+- **Estado con 15+ filas en `/compras/por-pagar` y `/compras/proveedores`:** la BD actual solo tiene `1` proveedor por pagar y `2` proveedores activos.
+- **Guardado real de pagos, anulaciones o compra directa:** prohibido por la regla de cero mutaciones.

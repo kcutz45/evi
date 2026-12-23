@@ -37,7 +37,7 @@ interface ListaPorPagarProps {
 function TarjetaProveedor({ d, hoy, onPagar }: { d: DeudaProveedor; hoy: string; onPagar: (d: DeudaProveedor) => void }) {
   const vence = textoVence(d.vencePrimero, hoy);
   return (
-    <li className="flex flex-col gap-2.5 rounded-card bg-surface p-3 ring-1 ring-line">
+    <li className="flex flex-col gap-2 rounded-card bg-surface p-2.5 ring-1 ring-line">
       <Link href={rutaCuentaProveedor(d.id)} className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -60,7 +60,7 @@ function TarjetaProveedor({ d, hoy, onPagar }: { d: DeudaProveedor; hoy: string;
           <BarraAntiguedad deuda={d} />
         </div>
       </Link>
-      <div className="flex gap-2 border-t border-line pt-2.5">
+      <div className="flex gap-2 border-t border-line pt-2">
         {/* La tarjeta entera ya es el enlace: este no se repite al lector ni al Tab. */}
         <Link href={rutaCuentaProveedor(d.id)} tabIndex={-1} aria-hidden
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-tile bg-light px-3 text-sm font-medium text-dark ring-1 ring-line hover:bg-track">
@@ -87,28 +87,29 @@ function FilaProveedor({ d, hoy, onAbrir, onPagar }: {
   };
   return (
     <tr onKeyDown={alTeclear} className="border-t border-line transition-colors hover:bg-light/60">
-      <td className="px-4 py-3.5">
+      <td className="px-3.5 py-2">
         <button type="button" onClick={() => onAbrir(d.id)}
           className="group flex w-full flex-col rounded text-left">
           <span className="text-sm font-semibold text-dark group-hover:underline">{d.nombre}</span>
           <span className="font-mono text-xs text-muted">{nitProveedor(d.nit)}</span>
         </button>
       </td>
-      <td className="tabular px-4 py-3.5 text-base font-semibold text-dark">{formatCurrency(d.debe)}</td>
-      <td className="px-4 py-3.5">
+      <td className="tabular whitespace-nowrap px-3.5 py-2 text-sm font-semibold text-dark">{formatCurrency(d.debe)}</td>
+      <td className="px-3.5 py-2">
         {d.vencido > 0
-          ? <span className="tabular inline-block rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold-ink">{formatCurrency(d.vencido)}</span>
+          ? <span className="tabular inline-block whitespace-nowrap rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{formatCurrency(d.vencido)}</span>
           : <span className="text-xs text-muted">{formatCurrency(0)}</span>}
       </td>
-      <td className="px-4 py-3.5">
+      <td className="px-3.5 py-2">
         <p className={cn('text-xs', vence.vencido ? 'font-medium text-gold-ink' : 'text-muted')}>{vence.texto}</p>
         <p className="text-xs text-muted-soft">{textoDocumentos(d.documentos)}</p>
       </td>
-      <td className="px-4 py-3.5"><BarraAntiguedad deuda={d} /></td>
-      <td className="px-4 py-3.5 text-right">
-        <Button variant="primary" size="md" icon={<Banknote size={15} aria-hidden />} onClick={() => onPagar(d)}>
-          Pagar
-        </Button>
+      <td className="px-3.5 py-2"><BarraAntiguedad deuda={d} /></td>
+      <td className="px-3.5 py-2 text-right">
+        <button type="button" onClick={() => onPagar(d)}
+          className="inline-flex h-8 items-center gap-1.5 rounded-tile bg-fuerte px-3 text-xs font-semibold text-fuerte-ink hover:bg-fuerte-soft">
+          <Banknote size={14} aria-hidden /> Pagar
+        </button>
       </td>
     </tr>
   );
@@ -123,14 +124,14 @@ export function ListaPorPagar({ deudas, hoy, onAbrir, onPagar }: ListaPorPagarPr
       </ul>
       <div className="hidden overflow-hidden rounded-card bg-surface ring-1 ring-line lg:block">
         <table className="w-full text-left">
-          <thead className="bg-light text-xs font-medium uppercase tracking-wider text-muted">
+          <thead className="bg-light/70 text-xs font-medium uppercase tracking-wide text-muted">
             <tr>
-              <th className="px-4 py-3">Proveedor</th>
-              <th className="px-4 py-3">Debe</th>
-              <th className="px-4 py-3">Vencido</th>
-              <th className="px-4 py-3">Vence</th>
-              <th className="px-4 py-3">Antigüedad</th>
-              <th className="px-4 py-3 text-right">Acciones</th>
+              <th className="px-3.5 py-2">Proveedor</th>
+              <th className="px-3.5 py-2">Debe</th>
+              <th className="px-3.5 py-2">Vencido</th>
+              <th className="px-3.5 py-2">Vence</th>
+              <th className="px-3.5 py-2">Antigüedad</th>
+              <th className="px-3.5 py-2 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody ref={cuerpoRef}>
