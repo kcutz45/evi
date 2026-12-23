@@ -1728,3 +1728,220 @@ Arreglá lo que sea solo de clases (espacios, tarjetas de más, títulos que rep
   - textos que cambiaste (antes → después)
   - «Pendientes para Claude» y «No lo vi en pantalla»
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimosexta ronda (Aty) — todas las pantallas con el criterio de Compras registradas
+
+Fecha: 23-dic-2026. Claude ya revisó y subió la decimoquinta ronda (commit `b120a25`). Le cambió dos cosas:
+«sin núm.» → «sin número» y una condición repetida en `FilaFactura.tsx`.
+
+**Lo que dijo el dueño** (23-dic):
+- Compras registradas le gustó: es más sencilla y más intuitiva, con las acciones arriba y sin espacios grandes.
+- **Quiere lo mismo en todas las pantallas**: revisarlas una por una, con lo que ya estudiaste de cada una, y reajustarlas.
+- **Si una pantalla ya está bien, se queda como está**: no la toques solo por tocarla.
+
+**Menú nuevo (Claude, sin commit todavía)** en `components/erp/gruposNavErp.ts`:
+- **Ventas**: Clientes y fiado, Combos y Listas de precios.
+- **Compras**: Resumen de compras, Nueva compra, Pedidos a proveedores, En ruta, Recibir mercadería y Recomendación de
+  compras.
+- **Proveedores**: Lista de proveedores, Compras registradas y Por pagar.
+- **Inventario**: sin Combos ni Listas de precios.
+- Desaparecen «Pagos a proveedores» y «Contactos».
+- Las direcciones de las pantallas no cambian. Las migas de pan que digan «Compras» o «Contactos» se pueden ajustar
+  (solo el texto).
+
+## Reglas de esta ronda (las de la decimoquinta)
+
+- **El modelo es Compras registradas**:
+  - El título va con su frase corta y la acción principal arriba a la derecha.
+  - Filas densas en PC; en celular, dos líneas como máximo.
+  - Las acciones secundarias van en un menú «⋯».
+  - Lo urgente va arriba.
+  - Nada de círculos, iconos grandes ni aire que no ayude a decidir.
+- **Medí antes y después** cuántas filas o cuánto contenido útil se ve a 1280 × 800 y a 375 × 812.
+- **No guardes nada**: nunca el botón final, nunca Cobrar. Abrí las hojas y cerralas.
+- Solo componentes, clases y textos. No toques `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras
+  nuevas), `supabase/`, `tokens.ts` ni `globals.css`. Lo que necesite datos va a «Pendientes para Claude».
+- **Vender y Caja**: solo ajustes chicos y probados con teclado. Son las pantallas que más se usan y no se pueden romper.
+- 44 px de toque hasta `lg`, texto ≥ 12 px, carga / vacío / error, regla de ancho (nada de `max-w-*` + `mx-auto`).
+
+## 86. Las cifras de arriba en celular (ALTO)
+
+`CabeceraPantalla` (las tarjetas de números que usan muchas pantallas) apila las 3 cifras en celular. En Compras
+registradas, por ejemplo, ocupan media pantalla antes de la lista. Hacelas compactas en `< md`: una fila de 3 o
+una franja que se desliza de lado. Revisá cada pantalla que la usa, porque el cambio las afecta a todas.
+
+## 87. Revisión de todas las pantallas (ALTO)
+
+Recorré cada una a 375 y 1280, en claro y oscuro. Ajustá solo las que lo necesiten:
+
+| Módulo | Pantallas |
+|---|---|
+| Arriba | Panel, Pendientes |
+| Ventas | Vender (con cuidado), Clientes y la ficha del cliente con su fiado, Combos, Listas de precios |
+| Compras | Resumen, Pedidos y pedido nuevo, En ruta, Recibir, Recomendación |
+| Proveedores | Lista, la cuenta del proveedor (`/compras/proveedores/[id]`), Compras registradas, Por pagar |
+| Inventario | Productos y la ficha, Existencias, Movimientos, Inventario inicial, Lotes pendientes, Categorías, Etiquetas |
+| Caja y bancos | Turnos de caja (con cuidado), Cuentas de dinero |
+| Otros | Reportes, Miembros |
+
+Para cada pantalla anotá **«se quedó igual» (y por qué) o «se ajustó»**, con qué cambiaste.
+
+## 87b. Menú del celular según la referencia del dueño (ALTO)
+
+El dueño mandó una referencia: `docs/capturas/ronda16/referencia-menu-movil.webp`. **Usala por la forma, no por los
+colores**: nuestros colores salen de los tokens (violeta `primary` en vez del naranja).
+
+Lo que pide:
+- Hoy la barra de abajo se ve muy apretada y tiene demasiadas opciones.
+- Quiere **solo las que se usan todos los días** en la barra.
+- El resto va en **un botón aparte («Más») que abre un panel**.
+
+Cómo se ve en la referencia:
+1. **Barra flotante tipo píldora** separada del borde, con fondo oscuro, iconos claros y sin texto debajo. La opción
+   activa va dentro de un círculo de color. Máximo 5 botones; proponé cuáles (por ejemplo: Panel, Vender, Caja,
+   Productos y Más). Cada botón tiene nombre accesible (`aria-label`) y mide 44 px o más.
+2. **El panel de «Más»** es una lista de filas: icono, nombre y flecha `›`, con el espacio justo, agrupadas por módulo
+   según el menú nuevo (Ventas, Compras, Proveedores, Inventario, Caja y bancos, Reportes, Miembros).
+3. La barra no tapa contenido: revisá que las pantallas dejen espacio abajo, sobre todo Vender (barra del cobro) y
+   los asistentes (barra Atrás/Seguir).
+
+Archivos: `components/erp/NavInferiorErp.tsx`, `HojaMasErp.tsx` y las clases que hagan falta. Cuáles van en la barra
+se decide en la constante de botones de la barra; si eso vive en `lib/`, anotá tu propuesta para Claude.
+
+## 87c. Panel: un resumen real, armado con «gadgets» que se pueden ajustar (ALTO)
+
+**Lo que dijo el dueño** (23-dic):
+- El Panel de hoy no le gusta: es muy básico.
+- Quiere un **resumen real y estructurado**, donde encuentre lo que necesita:
+  - cuánto se vendió hoy
+  - qué se recibió
+  - cuánto dinero hay
+  - lo más vendido
+- **«Qué hay que hacer hoy»** se queda, pero en una parte chiquita al lado izquierdo, junto a recordatorios y su
+  calendario.
+- **Quiere poder ajustar el Panel**: elegir qué bloques ver y en qué orden, como gadgets.
+
+**Qué datos hay hoy** (`lib/panelHoy.ts`, de `today_panel`):
+- **Ventas**: hoy, número de ventas, ayer a esta hora, el mes contra el mes anterior, el total por día y lo más vendido.
+- **Tareas**:
+  - bajo mínimo
+  - pedidos de hoy, atrasados y en ruta
+  - cobros vencidos (cuántos y monto)
+  - pagos de la semana y vencidos
+  - desde cuándo está abierto el turno
+
+Lo demás («qué se recibió hoy», «cuánto dinero hay» por cuenta, recordatorios) **no viene en el panel**. Existe en
+otras pantallas, pero hay que traerlo.
+
+**Referencia del dueño**: `docs/capturas/ronda16/referencia-panel.png`. Usala por la estructura, no por los colores
+(los nuestros salen de los tokens) ni por los datos de ejemplo:
+- **Arriba, 4 tarjetas de cifras** con su línea de tendencia chica y el «contra el periodo anterior». Para nosotros:
+  ventas de hoy (contra ayer), ventas del mes (contra el mes anterior), dinero disponible y por pagar. Que se pueda
+  elegir cuáles.
+- **Una gráfica grande** de ventas del mes, con selector de periodo (los datos por día ya existen).
+- Al lado, una **dona de ventas por categoría** (eso **falta** en los datos).
+- **Abajo, tablas cortas con «Ver todo»**: lo más vendido (existe) y las últimas ventas o lo recibido hoy (falta).
+- El mapa de la referencia no aplica a nosotros: no lo pongas.
+- Un **selector de fechas** arriba a la derecha, que cambia todo el Panel.
+
+**Qué hacer**:
+1. En una página temporal `src/app/(erp)/muestra-panel/` (con `notFound()` en producción y la nota
+   `// TEMPORAL: la borra Claude al revisar la decimosexta ronda`), diseñá el Panel nuevo con datos inventados:
+   - **Columna izquierda angosta** (en PC): qué hay que hacer hoy, recordatorios y un calendario chico con los
+     pedidos y pagos de la semana.
+   - **Zona principal, en gadgets**:
+     - Ventas de hoy (contra ayer)
+     - Lo recibido hoy (entregas y su valor)
+     - Dinero disponible (caja abierta y cada cuenta)
+     - Lo más vendido
+     - Por pagar y por cobrar
+     - Ventas del mes
+   - Cada gadget lleva título, cifra principal, un detalle corto y un enlace a su pantalla, y se ve compacto, al
+     estilo de Compras registradas.
+   - **Modo «Ajustar panel»**: un botón arriba que permite mostrar u ocultar cada gadget y cambiar su orden
+     (con botones subir y bajar, que funcionen con teclado; no dependas solo de arrastrar). Un botón «Listo» sale
+     del modo.
+   - En celular, una columna, con lo de hoy arriba y los gadgets debajo.
+2. Componentes puros por props en `components/erp/panel/` (nuevos) y el contrato en `lib/panelGadgets.ts`: la lista de
+   gadgets con su clave, título y datos, **cada campo marcado «existe» o «falta»**. Guardar la preferencia de cada
+   persona (qué gadgets ve y en qué orden) es de Claude: anotá qué necesitás.
+3. A 375, 768, 1280 y 1600, en claro y oscuro. Con un gadget sin datos (vacío) y uno con error.
+
+## 87d. Barra lateral: que se note dónde estás (ALTO)
+
+**Lo que dijo el dueño** (23-dic): la barra lateral de PC es muy simple. Se pierde dónde está seleccionado, qué se
+está viendo y cómo se despliegan los grupos. Mirá la barra de la referencia del Panel
+(`docs/capturas/ronda16/referencia-panel.png`):
+1. **La pantalla activa con un fondo lleno y claro** (en la referencia, la «píldora» de Dashboard), y el grupo que la
+   contiene marcado aunque esté cerrado.
+2. **Grupos que se despliegan con una flecha** que gira, con los hijos un poco adentro y una línea guía. Al entrar a
+   una pantalla, su grupo se abre solo.
+3. **Quién está trabajando**: nombre, rol y negocio visibles. En la referencia va arriba a la derecha con la foto o la
+   inicial; proponé si va arriba o al pie de la barra.
+4. Con teclado: Tab recorre, Enter abre o cierra el grupo y el foco se ve.
+
+Archivos: `components/erp/BarraErp.tsx`, `EntradaBarraErp.tsx` y `AccionesBarraErp.tsx`. El orden de los grupos está
+en `gruposNavErp.ts`: no lo cambies.
+
+## 87e. Cifras alineadas en tablas: la «Q» a la izquierda y los números a la derecha (ALTO)
+
+**Lo que dijo el dueño** (23-dic): en las columnas de montos (por ejemplo TOTAL en Compras registradas) los números
+quedan desordenados porque la «Q» va pegada y cada monto empieza en otro lugar. Lo quiere **como en contabilidad**:
+- La «Q» siempre en el mismo lugar, al inicio de la celda.
+- La cifra alineada a la derecha, con `tabular`.
+- Los puntos decimales, uno debajo del otro.
+
+```
+Q        1.90
+Q    2,700.00
+Q   10,299.97
+```
+
+Ya existe `formatCifra` en `lib/formatCurrency.ts`: da solo la cifra, sin la «Q».
+Hacé un componente puro `components/erp/CifraTabla.tsx` (la «Q» a la izquierda y la cifra a la derecha, con el
+negativo bien puesto) y usalo **en todas las columnas de montos de las tablas**: Compras registradas, Por pagar,
+Existencias, Recomendación, Reportes, la cuenta del proveedor, Cuentas de dinero y las que encuentres. En las cifras
+grandes sueltas (tarjetas de arriba) no hace falta.
+
+## 87f. Lo que el dueño pidió además (23-dic, por llamada) — referencias en `docs/capturas/ronda16/`
+
+Meta del dueño: **subirlo hoy para que el cliente lo revise**. Hacé primero lo que más se nota.
+
+1. **Menos texto en todas las pantallas** (ALTO): el cliente y otras personas lo van a usar. Quitá explicaciones que
+   no hacen falta; dejá títulos cortos y una frase solo donde ayude a decidir. Que se entienda qué se está haciendo
+   sin leer un párrafo. Anotá en el informe los textos que quitaste.
+2. **En ruta como tablero de seguimiento** (ALTO, `referencia-ruta.png` y `referencia-tablero.png`): cada pedido en
+   ruta con proveedor, **fecha esperada** («llega el jueves 26», «atrasado 2 días»), qué trae y su total, y una
+   acción rápida «Llamar» (enlace `tel:` si el proveedor tiene teléfono). Arriba, cifras chicas: en ruta, llegan hoy,
+   atrasados. Marcar «ya llamé / viene bien / viene con problema» **no existe en la base**: dibujalo en una muestra y
+   anotalo en «Pendientes para Claude».
+3. **Compras al instante más rápidas** (ALTO): hoy tienen muchos pasos. Proponé (en muestra, sin tocar el hook) cómo
+   hacerla en una sola pantalla: proveedor → productos → cuánto pagué hoy → Guardar, con lo demás plegado.
+   Anotá qué del asistente actual sobra.
+4. **Animaciones sutiles que la hagan sentir real** (MEDIO, `video-referencia-2.mp4`: iconos con movimiento suave):
+   al abrir hojas, al cambiar de paso, al guardar (una marca ✓ que aparece), las cifras que suben al cargar, el
+   desplegar de la barra lateral, y **iconos con micro-animación** como en el video (el ícono de cada módulo o de
+   cada estado se mueve apenas al tocarlo, al cargar o al terminar). Cortas (150–300 ms), con `transition`/`animate-*` de Tailwind, y **respetando
+   `motion-reduce`**. Nada que demore usar la app.
+5. **Horarios con interruptores** (BAJO, `video-referencia-1.mp4`: días con un interruptor y franjas «De · A» con
+   «Agregar»): es la forma a usar cuando tengamos horarios (por ejemplo, días de visita de cada proveedor). Solo
+   tenelo en cuenta; no hace falta pantalla ahora.
+6. **Barra lateral** (refuerza 87d, `referencia-barra-lateral.png` y `referencia-tareas.png`): grupo abierto con línea
+   guía, la pantalla activa en una píldora blanca con sombra, **contadores** a la derecha (por ejemplo «Por pagar 3»,
+   «En ruta 2») y la persona al pie con su nombre y correo o rol.
+7. **Celular compacto** (ALTO): todo lo anterior a 375 px sin aire de sobra.
+8. **Prueba de estrés** (ALTO): antes de avisar, recorré **todas** las pantallas a 375, 768, 1280 y 1600, claro y
+   oscuro, con listas largas, nombres largos, montos de 7 cifras, sin datos y con error. Que el dueño no tenga que
+   encontrar nada roto. Anotá lo que probaste en el informe.
+
+## 88. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda16/`: antes y después de cada pantalla ajustada, a 375 y 1280.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«23. Decimosexta ronda (Aty)»**, con:
+  - la tabla de 87 (pantalla · igual o ajustada · filas visibles antes → después · archivos)
+  - textos cambiados
+  - «Pendientes para Claude»
+  - «No lo vi en pantalla»
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

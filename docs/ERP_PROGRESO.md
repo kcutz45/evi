@@ -58,7 +58,8 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >      Pago: todo, una parte (abono + vencimiento) o a crédito. Al guardar: `confirm_purchase_receipt` →
 >      `confirm_supplier_invoice` → `pay_supplier` (reparto a esa factura), con claves fijas: reintentar sigue desde lo
 >      que faltó. Ya no salta a /compras/facturas/nueva. Muestra de Aty (`/muestra-compra-instante`) borrada.
->    - Probado sin guardar (COCA JUMBO ×30 = Q2,640.00: parcial Q1,000 y crédito). **Falta probar un guardado real.**
+>    - Probado sin guardar (COCA JUMBO ×30 = Q2,640.00: parcial Q1,000 y crédito). El dueño hizo un guardado real el
+     23-dic (Distribuidora Prueba, sin documento R-000014, Q1.90).
 >    - **Fase 2 (necesita SQL):** compra «Va en ruta» pagada antes de llegar (anticipo al proveedor, hoy
 >      `pay_supplier` falla con PAGO_MAYOR_A_LA_DEUDA) y medio «tarjeta» (hoy solo efectivo/transferencia/depósito/cheque).
 >      «Efectivo que llevaba» ya se puede: una cuenta de efectivo aparte en Cuentas de dinero.
