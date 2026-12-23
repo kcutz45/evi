@@ -35,6 +35,7 @@ export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayud
   proveedor: { nombre: 'Proveedor', ayuda: 'Quién vendió la mercadería' },
   donde: { nombre: '¿Dónde la guardás?', ayuda: 'Tienda o bodega' },
   productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
+  pago: { nombre: 'Documento y pago', ayuda: 'Comprobante y cómo pagaste' },
   revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },
 };
 

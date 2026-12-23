@@ -84,7 +84,7 @@ export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes }: Rev
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Revisá y guardá</h2>
         <p className="text-sm font-normal text-muted">
-          Lo que trajo <b className="text-dark">{proveedor?.nombre}</b>. La factura o el recibo se registra después.
+          Lo que trajo <b className="text-dark">{proveedor?.nombre}</b>. {forma.pasos.includes('pago') ? 'Se guarda junto con el comprobante y el pago.' : 'La factura o el recibo se registra después.'}
         </p>
       </div>
       {hoy.length > 0 && <YaRecibido hoy={hoy} proveedor={proveedor?.nombre ?? 'este proveedor'} />}

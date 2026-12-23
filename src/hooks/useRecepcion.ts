@@ -33,6 +33,8 @@ import { useCostoPapel } from './useCostoPapel';
 import { useEnvio } from './useEnvio';
 
 export const PASOS_RECEPCION: PasoRecepcion[] = ['proveedor', 'donde', 'productos', 'revisar'];
+// Nueva compra: antes de revisar, el comprobante y cómo se pagó.
+export const PASOS_COMPRA_DIRECTA: PasoRecepcion[] = ['proveedor', 'donde', 'productos', 'pago', 'revisar'];
 
 // papel: producto → último costo por unidad base como venía en el comprobante (hooks/useCostoPapel.ts).
 // pedir: las mismas líneas sirven para el pedido (hooks/usePedidoNuevo.ts).
@@ -124,7 +126,8 @@ function useDesdePedido(pedido: Pedido | null, datos: DatosInventario, proveedor
 }
 
 // proveedorInicial: el que manda la Recomendación de compras (?proveedor=ID).
-export function useRecepcion(companyId: string, datos: DatosInventario, proveedores: Proveedor[], pedido: Pedido | null = null, proveedorInicial = '') {
+// pasos: PASOS_COMPRA_DIRECTA en Nueva compra (lo que falta en «pago» lo revisa la página).
+export function useRecepcion(companyId: string, datos: DatosInventario, proveedores: Proveedor[], pedido: Pedido | null = null, proveedorInicial = '', pasos: PasoRecepcion[] = PASOS_RECEPCION) {
   const [paso, setPaso] = useState(0);
   const [hecho, setHecho] = useState(0);
   const [marcar, setMarcar] = useState(false);
@@ -138,7 +141,7 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   useDesdePedido(pedido, datos, proveedores, (prov, lineas) => { setProveedorId(prov); l.cargar(lineas); setPaso(1); setHecho(1); });
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
-  const actual: PasoRecepcion = PASOS_RECEPCION[paso] ?? 'revisar';
+  const actual: PasoRecepcion = pasos[paso] ?? 'revisar';
   const costos = useConfirmarCostos(l);
   const falta = faltaDelPaso(actual, proveedorId, ubicacionId, l) ?? (actual === 'revisar' ? costos.faltaCostos : null);
 
@@ -164,7 +167,7 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
     return id;
   };
   return {
-    ...l, ...envio, ...costos, paso, hecho, actual, falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
+    ...l, ...envio, ...costos, pasos, paso, hecho, actual, falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
     atras: () => irA(Math.max(0, paso - 1)),
     elegirProveedor: setProveedorId, elegirUbicacion: setUbicacion,
   };

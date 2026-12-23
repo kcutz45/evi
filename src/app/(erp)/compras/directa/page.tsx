@@ -2,9 +2,9 @@
  * page.tsx (/compras/directa)
  * ---------------------------------------------------------------
  * PROPÓSITO: Compra directa: lo que se compró sin pedido (en el mercado,
- *            al vendedor que pasó) entra al inventario con su costo y
- *            enseguida se anota el documento y si se pagó al contado o
- *            queda a crédito (Facturas de compra, ?recepcion=ID).
+ *            al vendedor que pasó). En un solo asistente: proveedor,
+ *            dónde se guarda, productos con su costo, comprobante y pago
+ *            (todo, una parte o a crédito). Se guarda todo junto.
  *
  * POR QUÉ EXISTE: Pedido del cliente (17-dic-2026): una compra rápida con
  *            un botón «Producto nuevo» que guarde el costo de una vez. Usa
@@ -21,19 +21,24 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { HojaProductoRapido } from '@/components/erp/compras/directa/HojaProductoRapido';
+import { PasoDocumentoPago } from '@/components/erp/compras/compraInstante/PasoDocumentoPago';
+import { ResumenCompraDirecta } from '@/components/erp/compras/compraInstante/ResumenCompraDirecta';
 import { PasoTipoCompra } from '@/components/erp/compras/nuevaCompra/PasoTipoCompra';
 import { AsistenteRecepcion } from '@/components/erp/compras/recepcion/AsistenteRecepcion';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useCompraDirecta } from '@/hooks/useCompraDirecta';
 import { useInventario } from '@/hooks/useInventario';
 import { useProductoRapido } from '@/hooks/useProductoRapido';
 import { useProveedores } from '@/hooks/useProveedores';
-import { useRecepcion } from '@/hooks/useRecepcion';
+import { PASOS_COMPRA_DIRECTA, useRecepcion } from '@/hooks/useRecepcion';
 import { useRecepcionesRecientes } from '@/hooks/useRecepcionesRecientes';
 import { useSugeridosAlLlegar, type Sugeridos } from '@/hooks/useSugeridosAlLlegar';
 import { editaProveedores, facturaCompras, recibeCompras } from '@/lib/proveedores';
 import { leerProductosPedidos } from '@/lib/queComprar';
-import { RUTA_NUEVA_FACTURA, rutaPedidoConProductos, rutaPedidoNuevo } from '@/lib/routes';
+import { pagoDeHoy } from '@/lib/compraDirecta';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { RUTA_FACTURAS, rutaPedidoConProductos, rutaPedidoNuevo } from '@/lib/routes';
 
 // Desde la Recomendación de compras: ?proveedor=ID&productos=id:cantidad,… (se lee una vez por dirección).
 function useDesdeRecomendacion() {
@@ -52,24 +57,32 @@ function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: 
   const desde = useDesdeRecomendacion();
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
-  const forma = useRecepcion(companyId, inventario.data, proveedores.data, null, desde.proveedor);
+  const forma = useRecepcion(companyId, inventario.data, proveedores.data, null, desde.proveedor, PASOS_COMPRA_DIRECTA);
+  const compra = useCompraDirecta(companyId, proveedores.data.find((p) => p.id === forma.proveedorId), forma.total);
   useSugeridosAlLlegar(forma.actual === 'productos', desde.sugeridos, inventario.data, forma);
   const recientes = useRecepcionesRecientes(companyId, proveedores.data);
   const rapido = useProductoRapido(companyId, inventario.data.productos, inventario.recargar, forma.agregar);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
   if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
-  // Guardada la mercadería, se sigue con el documento y el pago de esa misma compra.
+  // En «Documento y pago» no se sigue con algo pendiente; al final se guarda mercadería, compra y pago.
   const seguir = () => {
-    void forma.seguir().then((id) => { if (id) router.push(`${RUTA_NUEVA_FACTURA}?recepcion=${id}`); });
+    if (forma.actual === 'pago' && compra.falta) { compra.marcarFaltas(); return; }
+    if (forma.actual !== 'revisar') { void forma.seguir(); return; }
+    void compra.guardar(forma.seguir).then((r) => { if (r) router.push(`${RUTA_FACTURAS}?listo=${r}`); });
   };
+  const ubicacion = inventario.data.ubicaciones.find((u) => u.id === forma.ubicacionId)?.nombre ?? '';
+  const hoy = pagoDeHoy(compra.doc, compra.montos.total);
+  const textoGuardar = hoy > 0 ? `Guardar y pagar ${formatCurrency(hoy)}` : 'Guardar compra';
   const tipo = <PasoTipoCompra tipo="en_sitio" onTipo={(t) => { if (t === 'en_ruta') router.push(rutaEnRuta(forma.proveedorId, desde.sugeridos)); }} />;
   return (
     <>
       <AsistenteRecepcion datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={puedeCrear}
-        recientes={recientes} onSeguir={seguir} directa onProductoNuevo={rapido.abrir} antesDelProveedor={tipo} />
+        recientes={recientes} onSeguir={seguir} directa onProductoNuevo={rapido.abrir} antesDelProveedor={tipo}
+        pasoPago={<PasoDocumentoPago c={compra} />} resumenPago={<ResumenCompraDirecta c={compra} ubicacion={ubicacion} />}
+        textoGuardar={compra.yaGuardada ? 'Terminar de guardar' : textoGuardar} enviando={compra.enviando} />
       {rapido.abierta && <HojaProductoRapido r={rapido} />}
-      <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
+      <AvisoErp texto={forma.error ?? compra.error} onCerrar={forma.error ? forma.cerrarError : compra.cerrarError} />
     </>
   );
 }

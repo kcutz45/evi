@@ -1650,3 +1650,81 @@ flujo**:
   qué viste · qué arreglaste), lo de 79, el contrato de 80 con «existe» / «falta», textos que cambiaste
   (antes → después), «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoquinta ronda (Aty) — pantallas compactas: Compras registradas primero
+
+Fecha: 23-dic-2026. Claude ya revisó y subió la decimocuarta ronda (commit `c29f8a1`).
+
+**Lo nuevo de Claude**, sin commit todavía. Es la compra al instante, fase 1:
+- `/compras/directa` tiene ahora 5 pasos. El nuevo es **«Documento y pago»**: comprobante; «Sí, todo / Sí, una parte /
+  No, quedó a crédito»; cuenta y medio de pago.
+- «Revisar y guardar» muestra arriba la frase «Qué va a pasar».
+- Un solo botón guarda la mercadería, la compra y el pago. Tu muestra `/muestra-compra-instante` ya se borró: quedó integrada.
+- Archivos: `components/erp/compras/compraInstante/{PasoDocumentoPago,ModalidadPago,ResumenCompraDirecta}.tsx`,
+  `hooks/useCompraDirecta.ts`, `lib/compraDirecta.ts`.
+
+**Qué dijo el dueño al probar** (23-dic):
+- **Compras registradas** (`/compras/facturas`) **se ve muy desordenada**.
+- Lo que se busca es **más compacto: no llenar pantallas por gusto**.
+- Hoy cada compra es una tarjeta alta, con el círculo de la inicial, mucho aire y el botón «Anular» en cada fila. Además,
+  uno de los «Anular» tiene fondo y los demás no.
+- La compra con saldo («Debés Q5,299.97 · abonaste Q5,000.00» y «Pagar») queda perdida en medio de las pagadas.
+- En 1280 × 800 apenas se ven 6 compras.
+
+## Reglas de esta ronda (las de la decimocuarta, más estas)
+
+- **Compacto es la meta**:
+  - Filas, no tarjetas, cuando la información cabe en una línea.
+  - Nada de aire, iconos ni círculos decorativos que no ayuden a decidir.
+  - Mide **cuántas filas se ven a 1280 × 800 antes y después**, y anotalo.
+- Lo compacto no rompe lo de siempre: **44 px de toque hasta `lg`** (en PC pueden ser 36–40 px), texto ≥ 12 px,
+  carga / vacío / error y teclado.
+- **No guardes nada**: no anules ni pagues ninguna compra, solo abrí las hojas y cerralas.
+- Solo componentes y clases o textos. No toques `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras
+  nuevas), `supabase/`, `tokens.ts` ni `globals.css`. Lo que necesite datos va a «Pendientes para Claude».
+
+## 82. Compras registradas compacta (ALTO)
+
+Archivos: `components/erp/compras/{ListaFacturas,FilaFactura}.tsx`, más los que usen.
+
+1. **Lo que se debe, primero**: arriba, las compras con saldo, con su «Pagar» bien visible. Abajo, las pagadas, más
+   discretas. Si ya hay filtros, revisá que sigan funcionando.
+2. **En PC, una fila por compra** (tabla densa): proveedor · documento · fecha · total · estado · acciones.
+   - Total alineado a la derecha y con `tabular`.
+   - El estado es una etiqueta chica.
+   - «Anular» es igual en todas las filas. Proponé llevarlo a un menú «⋯» o al detalle, para que no se repita.
+3. **En celular, dos líneas por compra** como máximo, sin el círculo de la inicial (o justificá por qué sirve).
+4. El aviso de vencimiento («Vence en 3 días») y el de saldo («Debés … · abonaste …») se mantienen, pero en la misma
+   fila, no como bloque aparte.
+5. A 375, 768, 1280 y 1600, en claro y oscuro. Con 0, 1 y muchas compras.
+
+## 83. Revisión de compactas en Compras y Pagos (MEDIO)
+
+Con el mismo criterio, revisá:
+- la portada de Compras
+- Pedidos
+- Recibir mercadería (la lista de recepciones)
+- Pagos a proveedores (`porPagar/PantallaPorPagar.tsx`)
+- Proveedores
+
+Arreglá lo que sea solo de clases (espacios, tarjetas de más, títulos que repiten). Lo que pida cambiar datos va a
+«Pendientes para Claude». Tabla: pantalla · filas visibles a 1280 × 800 antes → después · qué cambiaste.
+
+## 84. Validar el paso «Documento y pago» de Nueva compra (MEDIO)
+
+1. Recorré `/compras/directa` hasta «Revisar y guardar» **sin guardar**: los tres tipos de pago, el aviso cuando falta
+   el monto de una parte y la frase «Qué va a pasar». Para salir, usá Cancelar.
+2. Revisalo a 375, 768, 1280 y 1600, en claro y oscuro, con el mismo criterio compacto. Podés cambiar clases y textos
+   de los tres componentes de `compraInstante/`; la lógica no.
+
+## 85. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda15/`: antes y después de 82 y 83, y el paso de 84, a 375 y 1280 como mínimo.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«22. Decimoquinta ronda (Aty)»**:
+  - qué hiciste y en qué archivos
+  - la tabla de filas visibles
+  - textos que cambiaste (antes → después)
+  - «Pendientes para Claude» y «No lo vi en pantalla»
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

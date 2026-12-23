@@ -52,6 +52,16 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - **Fases que faltan:** cierre de mes, reportes (Fase 7), limpieza de EVI personal (Fase 8).
 >
 > **RETOMAR AQUÍ (detalle, lo más nuevo arriba):**
+> 0. **17-dic: Nueva compra guarda mercadería, comprobante y pago JUNTOS (fase 1 de la compra al instante).**
+>    - /compras/directa tiene 5 pasos (`PASOS_COMPRA_DIRECTA`): el nuevo «Documento y pago» (`hooks/useCompraDirecta`,
+>      `lib/compraDirecta`, `compras/compraInstante/{PasoDocumentoPago,ModalidadPago,ResumenCompraDirecta}`).
+>      Pago: todo, una parte (abono + vencimiento) o a crédito. Al guardar: `confirm_purchase_receipt` →
+>      `confirm_supplier_invoice` → `pay_supplier` (reparto a esa factura), con claves fijas: reintentar sigue desde lo
+>      que faltó. Ya no salta a /compras/facturas/nueva. Muestra de Aty (`/muestra-compra-instante`) borrada.
+>    - Probado sin guardar (COCA JUMBO ×30 = Q2,640.00: parcial Q1,000 y crédito). **Falta probar un guardado real.**
+>    - **Fase 2 (necesita SQL):** compra «Va en ruta» pagada antes de llegar (anticipo al proveedor, hoy
+>      `pay_supplier` falla con PAGO_MAYOR_A_LA_DEUDA) y medio «tarjeta» (hoy solo efectivo/transferencia/depósito/cheque).
+>      «Efectivo que llevaba» ya se puede: una cuenta de efectivo aparte en Cuentas de dinero.
 > 0. **17-dic: diseños de la ronda 12 de Aty CONECTADOS (sin commit); /muestra-compras borrada.**
 >    - Recomendación (/compras/que-comprar): `useRecomendacionCompras` + `lib/armarRecomendacion` (urgencia: agotado /
 >      ≤7 días al ritmo de 30 días / bajo mínimo), ventas de 30 días (`services/erp/ventasRecientesService`, por

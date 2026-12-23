@@ -117,6 +117,13 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
   });
 }
 
+// El número (R-000013) de una recepción recién guardada: la compra sin documento lo usa.
+export async function numeroRecepcion(companyId: string, id: string): Promise<string> {
+  const { data, error } = await supabaseErp.from('purchase_receipts').select('number').eq('company_id', companyId).eq('id', id).single();
+  if (error) falla(error, 'No pudimos leer la recepción.');
+  return data.number ?? '';
+}
+
 // p_payload como lo espera 11_rpc_compras_inventario.sql. Devuelve el id.
 export async function confirmarRecepcion(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('confirm_purchase_receipt', { p_company: companyId, p_key: clave, p_payload: payload });
