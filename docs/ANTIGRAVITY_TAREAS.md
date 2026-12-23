@@ -1945,3 +1945,137 @@ Meta del dueño: **subirlo hoy para que el cliente lo revise**. Hacé primero lo
   - «Pendientes para Claude»
   - «No lo vi en pantalla»
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoséptima ronda (Aty) — el Panel real, limpio, con 6 bloques
+
+Fecha: 23-dic-2026. Claude revisó la decimosexta ronda y le corrigió tres cosas:
+- las migas «Proveedores» ahora llevan a `/compras/proveedores`;
+- la fila de cliente ya no deja `<dt>/<dd>` fuera de un `<dl>`;
+- `CifraTabla` anuncia el monto con texto `sr-only`.
+
+**Lo que dijo el dueño** (23-dic) sobre `/muestra-panel`: **le gusta, pero está saturada y en partes no se entiende.**
+Claude investigó qué necesita el Panel: **leé completo `docs/PANEL_INVESTIGACION.md` antes de empezar**.
+El dueño aprobó la propuesta de **6 bloques** (§5 de ese documento).
+
+**Decidido** (no lo vuelvas a proponer):
+- **Sin selector de fechas** en el Panel: muestra hoy y este mes. Los rangos van en Reportes.
+- **Sin recordatorios, sin calendario de puntitos, sin dona por categoría y sin mini-gráficas** en las cifras.
+- **Lo más vendido es de hoy**: es lo que mandan los datos.
+- Cada persona ve **solo los bloques que su rol permite**. Un bloque sin datos por permiso no se pinta, y
+  tampoco se pinta vacío.
+- **Se quita la cuadrícula «Ir a»** de módulos del Panel: el menú y «Más» ya la cubren.
+
+## Reglas de esta ronda (las de la decimosexta, más estas)
+
+- **Cero rótulos técnicos en pantalla**: nada de «existe», «falta», «Dato:», «Propuesta» ni números de punto.
+- **Comparaciones en quetzales y en palabras**:
+  - «Q600 más que ayer a esta hora», «Q1,200 menos que el mes pasado a esta fecha».
+  - El % va solo de apoyo y siempre dice contra qué compara.
+- **Cada bloque dice su periodo en el título** («Ventas de hoy», «Ventas de diciembre») y tiene **un solo
+  enlace** «Ver todo ›» a su pantalla.
+- **Nombres completos**: productos, proveedores y cuentas no se cortan con «…»; si no caben, van en 2 líneas.
+- **Montos en tablas con `CifraTabla`**. En las cifras grandes de arriba no hace falta.
+- Podés tocar `src/components/erp/PanelInicio.tsx`, `src/components/erp/panel/*` y `src/lib/panelGadgets.ts`
+  (solo tipos y funciones puras). **No toques** `src/hooks/`, `src/services/`, `src/app/(erp)/panel/page.tsx`
+  ni `supabase/`: los datos nuevos los conecta Claude.
+- Ningún archivo pasa de 200 líneas. Componentes por props, sin consultar datos.
+
+## 89. El Panel real con 6 bloques (ALTO)
+
+Reemplazá el contenido de `PanelInicio.tsx` por este orden:
+
+| # | Bloque | Datos | Si no hay |
+|---|---|---|---|
+| 1 | **Cifras de arriba** (3 o 4): Ventas de hoy · Dinero disponible · Recibido hoy · Por pagar esta semana | Ventas: `resumen.data.ventas`. Por pagar: `tareas.pagos_semana_monto`. Dinero y Recibido: props nuevas (ver 90) | No se pinta la tarjeta |
+| 2 | **Lo de hoy** (tareas) | `tareasDeHoy()` de `lib/panelHoy.ts`, que ya existe | «Todo al día» en una línea |
+| 3 | **Ventas de diciembre** (barras por día + total del mes contra el mes pasado) | `ventas.dias`, `mes`, `mes_anterior_a_la_fecha`; reusá `BarrasDelMes.tsx` | No se pinta (sin permiso) |
+| 4 | **Lo más vendido hoy** (5) | `ventas.top` | «Todavía no hay ventas hoy» |
+| 5 | **Recibido hoy** (entregas, proveedor y valor) | prop nueva (ver 90) | «Hoy no ha llegado mercadería» |
+| 6 | **Dinero disponible** (caja abierta y cada cuenta) | prop nueva (ver 90) | No se pinta |
+
+**Forma:**
+- **PC (≥ 1024 px):**
+  - las cifras arriba en una fila;
+  - debajo, **2 columnas iguales**: Lo de hoy | Ventas del mes, y luego Lo más vendido | Recibido hoy;
+  - Dinero disponible va en el detalle de su cifra (al tocarla se abre) o como sexto bloque; proponé la más limpia.
+- **Nada de 3 columnas ni columna lateral.** Nada de `max-w-*` con `mx-auto`. Probalo a 1600 px.
+- **Celular (375 px):**
+  - **la primera cifra se ve sin desplazarse**: el título va en una línea («Hoy · martes 23 de diciembre»);
+  - las cifras van en una franja deslizable como `CabeceraPantalla`;
+  - luego Lo de hoy, Ventas del mes, Lo más vendido y Recibido hoy.
+- **Una sola cifra destacada** (Ventas de hoy) o ninguna.
+- Carga (esqueleto con la misma forma), error con «Reintentar» y vacío, en cada bloque.
+
+**Reusá** `TareasDeHoy`, `VentasDeHoy`, `BarrasDelMes` y lo que sirva de `TarjetasCifrasPanel` y `TablasPanelMuestra`.
+**Borrá** lo que quede sin uso.
+
+## 90. Props para los datos que conecta Claude (ALTO)
+
+En `lib/panelGadgets.ts` dejá **solo tipos** (quitá `existe`/`falta` y `GADGETS_PANEL` si ya no se usa):
+
+```ts
+export interface DineroPanel {
+  total: number;
+  cajaAbierta: { nombre: string; esperado: number } | null; // efectivo esperado del turno
+  cuentas: { id: string; nombre: string; tipo: 'efectivo' | 'banco' | 'tarjeta' | 'billetera'; saldo: number }[];
+}
+export interface RecibidoPanel {
+  total: number;
+  entregas: { id: string; proveedor: string; numero: string | null; valor: number }[]; // hasta 5
+}
+export type ClaveBloquePanel = 'cifras' | 'hoy' | 'ventas_mes' | 'mas_vendido' | 'recibido' | 'dinero';
+export interface PreferenciaPanel { orden: ClaveBloquePanel[]; ocultos: ClaveBloquePanel[] }
+```
+
+`PanelInicio` recibe `dinero?: DineroPanel | null`, `recibido?: RecibidoPanel | null` y
+`preferencia?: PreferenciaPanel`. Si `dinero` o `recibido` llegan `undefined`, su bloque y su cifra no se pintan.
+Así el Panel queda funcionando hoy con lo que existe, y Claude solo enchufa los datos.
+
+Para verlos con datos, usá **`/muestra-panel`**:
+- quitá las pestañas viejas del Panel;
+- mostrá el `PanelInicio` nuevo con datos inventados (montos de 7 cifras, nombres largos);
+- agregá un selector para verlo como **Dueño, Cajero y Bodega** (qué bloques llegan en cada caso) y en carga,
+  vacío y error;
+- dejá las pestañas «En ruta seguimiento» y «Compra rápida» como están;
+- en la página quitá los rótulos «Muestra temporal · Ronda 16» y los números de punto.
+
+## 91. Ajustar panel, sencillo (MEDIO)
+
+- Botón «Ajustar» arriba a la derecha.
+- En modo ajustar, cada bloque muestra:
+  - **ocultar o mostrar**;
+  - **subir y bajar**, con teclado y con `aria-label` claros («Subir Lo más vendido»);
+  - **«Listo»** sale del modo.
+- Los ocultos se ven en una fila «Ocultos: … (Mostrar)» solo mientras se ajusta.
+- El estado vive en `PanelInicio` con `useState` a partir de `preferencia`, y avisa con
+  `onCambiarPreferencia?: (p: PreferenciaPanel) => void`. **Guardarlo por persona es de Claude.**
+
+## 92. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y en oscuro, en `/panel` (datos reales) y en `/muestra-panel`
+  (Dueño, Cajero y Bodega).
+- Casos:
+  - montos de 7 cifras;
+  - 5 productos con nombres largos;
+  - sin ventas hoy;
+  - sin tareas;
+  - error.
+- **Medí**:
+  - cuánto hay que desplazarse en celular para ver la primera cifra (meta: 0);
+  - cuántos bloques se ven a 1280 × 800 sin desplazarse.
+- Teclado: Tab recorre los bloques y Ajustar, y el foco se ve.
+
+## 93. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda17/`:
+  - `/panel` antes y después, a 375 y 1280;
+  - `/muestra-panel` como Dueño, Cajero y Bodega a 1280;
+  - el modo Ajustar.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«24. Decimoséptima ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - las medidas del punto 92;
+  - los textos del Panel (antes → después);
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

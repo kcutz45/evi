@@ -47,7 +47,19 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   bancos · Reportes · Miembros. Salieron «Pagos a proveedores» y «Contactos». Las rutas NO cambiaron.
 >   El dueño corrigió: Compras y Proveedores son módulos **separados** (no juntarlos). **No visto en pantalla** (el
 >   navegador del panel quedó sin sesión; Claude no escribe contraseñas).
-> - **EN CURSO: Aty hace la ronda 16** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 86–88; informe en §23 de
+> - **Ronda 16 de Aty: REVISADA por Claude (23-dic), sin commit.** Lint y tsc en verde; visto a 375 y 1280.
+>   Claude corrigió: migas «Proveedores» de Compras registradas/Por pagar (y su esqueleto) ahora llevan a
+>   `/compras/proveedores` (antes iban a Compras); `TarjetaCliente` ya no deja `<dt>/<dd>` fuera de un `<dl>`;
+>   `CifraTabla` anuncia el monto con texto `sr-only` (no `aria-label` en un `span`). `/muestra-panel` **sigue**
+>   (bloqueada en producción) hasta que el dueño elija; sus piezas están en `components/erp/panel/` y
+>   `lib/panelGadgets.ts`. Contadores de la barra lateral: prop lista, sin datos todavía.
+> - **Ronda 17 de Aty ESCRITA (23-dic)** en `docs/ANTIGRAVITY_TAREAS.md`, puntos 89–93: el Panel real con 6 bloques
+>   (`docs/PANEL_INVESTIGACION.md`, aprobado por el dueño): sin selector de fechas, recordatorios, dona ni
+>   mini-gráficas; sin la cuadrícula «Ir a». `PanelInicio` recibe `dinero?`, `recibido?` y `preferencia?` (tipos en
+>   `lib/panelGadgets.ts`); `/muestra-panel` queda como banco de prueba (Dueño, Cajero y Bodega).
+>   **Luego Claude:** SQL `46_panel_v2.sql` (dinero, recibido hoy, deuda y fiado totales, `panel_prefs` en
+>   `company_members`) con el visto bueno del usuario; conectar en `usePanelHoy`; borrar `/muestra-panel`.
+> - **Lo que pedía la ronda 16** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 86–88; informe en §23 de
 >   `ERP_CAMBIOS_SESION.md`; referencias del dueño en `docs/capturas/ronda16/`):
 >   86 cifras de `CabeceraPantalla` compactas en celular · 87 revisar TODAS las pantallas (la que está bien se queda)
 >   · 87b menú del celular tipo píldora flotante + «Más» (`referencia-menu-movil.webp`) · 87c Panel nuevo con

@@ -24,6 +24,7 @@ import { nombreFormaPago } from '@/lib/formasPago';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_VENDER } from '@/lib/routes';
 import type { VentaTurno } from '@/lib/ventaSchemas';
+import { CifraTabla } from '../../CifraTabla';
 
 interface FilaProps {
   v: VentaTurno;
@@ -74,26 +75,29 @@ function Fila({ v, puedeAnular, onVerTicket, onAnular }: FilaProps) {
   const anulada = v.estado === 'anulada';
   const etiqueta = v.numero ?? 'venta';
   const resumen = [v.cliente, ...v.formas.map(nombreFormaPago)].join(' · ');
+  const resumenMovil = [v.hora ? horaGT(v.hora) : null, resumen].filter(Boolean).join(' · ');
   return (
     <li className="rounded-tile bg-surface px-3 py-2 ring-1 ring-line lg:px-4">
-      <div className="flex items-center gap-2 lg:grid lg:grid-cols-[1.25rem_9.25rem_5rem_minmax(0,1fr)_6.5rem_5.25rem_5.25rem] lg:items-center lg:gap-2.5">
+      <div className="flex items-center gap-2 lg:grid lg:grid-cols-[1.25rem_9.25rem_5rem_minmax(0,1fr)_6.75rem_5.25rem_5.25rem] lg:items-center lg:gap-2.5">
         <button type="button" aria-expanded={abierta} aria-label={`Ver detalles de ${etiqueta}`} onClick={() => setAbierta((x) => !x)}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:col-span-5 lg:grid lg:grid-cols-subgrid">
           <ChevronDown size={14} className={cn('shrink-0 text-muted transition-transform lg:order-1', abierta && 'rotate-180')} aria-hidden />
           {/* El botón sigue siendo una caja (subgrid en PC): «contents» le quitaría el rol y el foco. */}
           <span className="block min-w-0 flex-1 lg:contents">
-            <span className="flex items-center gap-1.5 lg:contents">
-              <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold lg:order-2">
-                <span className={cn('tabular whitespace-nowrap', anulada && 'text-muted line-through')}>{v.numero ?? 'Sin número'}</span>
-                {anulada && <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
-              </span>
-              {v.hora ? <span className="whitespace-nowrap text-xs font-medium text-muted lg:order-3">{horaGT(v.hora)}</span>
-                : <span className="hidden lg:order-3 lg:inline" aria-hidden />}
+            <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold lg:order-2">
+              <span className={cn('tabular truncate whitespace-nowrap', anulada && 'text-muted line-through')}>{v.numero ?? 'Sin número'}</span>
+              {anulada && <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
             </span>
-            <span className="block truncate text-xs font-normal text-muted lg:order-4">{resumen}</span>
+            {v.hora ? <span className="hidden whitespace-nowrap text-xs font-medium text-muted lg:order-3 lg:inline">{horaGT(v.hora)}</span>
+              : <span className="hidden lg:order-3 lg:inline" aria-hidden />}
+            <span className="block truncate text-xs font-normal text-muted lg:hidden">{resumenMovil}</span>
+            <span className="hidden truncate text-xs font-normal text-muted lg:order-4 lg:block">{resumen}</span>
           </span>
-          <span className={cn('tabular shrink-0 whitespace-nowrap text-sm font-semibold lg:order-5 lg:text-right', anulada && 'text-muted line-through')}>
+          <span className={cn('tabular shrink-0 whitespace-nowrap text-sm font-semibold lg:hidden', anulada && 'text-muted line-through')}>
             {formatCurrency(v.total)}
+          </span>
+          <span className={cn('hidden text-sm font-semibold lg:order-5 lg:block', anulada && 'text-muted line-through')}>
+            <CifraTabla monto={v.total} />
           </span>
         </button>
         <AccionesFila v={v} etiqueta={etiqueta} anulada={anulada} puedeAnular={puedeAnular} onVerTicket={onVerTicket} onAnular={onAnular} />

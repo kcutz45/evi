@@ -22,9 +22,10 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaConAnio } from '@/lib/dates';
 import { etiquetaDocumento, nombreFormaPagoProveedor, textoVence } from '@/lib/porPagarTextos';
 import type { DocumentoPorPagar, PagoProveedorHecho } from '@/types/porPagar';
+import { CifraTabla } from '../../CifraTabla';
 
-const SECCION = 'flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5 print:bg-white print:text-black print:ring-black/20';
-const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0 print:break-inside-avoid print:border-black/15';
+const SECCION = 'flex flex-col gap-2.5 rounded-card bg-surface p-3.5 ring-1 ring-line md:p-4 print:bg-white print:text-black print:ring-black/20';
+const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-2.5 first:border-t-0 first:pt-0 print:break-inside-avoid print:border-black/15';
 
 function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
   const vence = textoVence(d.vence, hoy);
@@ -43,7 +44,7 @@ function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
         </p>
       </div>
       <div className="flex-none text-right">
-        <p className="tabular whitespace-nowrap text-sm font-semibold text-dark print:text-black">{formatCurrency(d.pendiente)}</p>
+        <div className="text-sm font-semibold text-dark print:text-black"><CifraTabla monto={d.pendiente} /></div>
         <p className="text-xs text-muted print:text-black/75">Pendiente</p>
       </div>
     </li>
@@ -97,9 +98,9 @@ function FilaPago({ p, esDueno, onAnular }: { p: PagoProveedorHecho; esDueno: bo
         {anulado && p.motivoAnulacion && <p className="mt-1 text-xs text-gold-ink print:text-black">Motivo: {p.motivoAnulacion}</p>}
         <AccionPago p={p} esDueno={esDueno} onAnular={onAnular} />
       </div>
-      <p className={cn('tabular flex-none whitespace-nowrap text-sm font-semibold', anulado ? 'text-muted line-through print:text-black/60' : 'text-mint-dark print:text-black')}>
-        {formatCurrency(p.monto)}
-      </p>
+      <div className={cn('flex-none text-sm font-semibold', anulado ? 'text-muted line-through print:text-black/60' : 'text-mint-dark print:text-black')}>
+        <CifraTabla monto={p.monto} tonoQ={anulado ? 'text-muted' : 'text-mint-dark/80'} />
+      </div>
     </li>
   );
 }

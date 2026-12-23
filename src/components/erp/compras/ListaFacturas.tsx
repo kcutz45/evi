@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { resumenCompras } from '@/lib/comprasRegistradas';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_PROVEEDORES } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -102,7 +102,7 @@ export function ListaFacturas(props: ListaFacturasProps) {
       {/* Con datos, el título va en la cabecera violeta (ResumenCompras). */}
       {((props.isLoading && props.facturas.length === 0) || props.error) && (
         <header>
-          <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Compras</Link>
+          <Link href={RUTA_PROVEEDORES} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Proveedores</Link>
           <h1 className="text-2xl font-semibold tracking-tight">Compras registradas</h1>
         </header>
       )}

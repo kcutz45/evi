@@ -78,7 +78,7 @@ export function TarjetaRecomendacion(props: TarjetaRecomendacionProps) {
   const cobertura = item.diasRestantes === null ? 'Sin ventas recientes' : `Alcanza para ${item.diasRestantes === 0 ? 'menos de 1 día' : `unos ${item.diasRestantes} días`}`;
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+    <li className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold leading-snug text-dark">{item.nombre}</p>
@@ -87,12 +87,12 @@ export function TarjetaRecomendacion(props: TarjetaRecomendacionProps) {
         <Badge tone={badge.tone}>{badge.texto}</Badge>
       </div>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Dato etiqueta="Existencia actual" valor={`${item.existenciaTotal} ${item.unidadBase}`} detalle={`${lugares} · Mín. ${item.minimo}`} />
-        <Dato etiqueta="Ventas (30 días)" valor={`${item.ventas30Dias} ${item.unidadBase}`} detalle={cobertura} />
-        <Dato etiqueta="En ruta" valor={item.enRuta > 0 ? `${item.enRuta} ${item.unidadBase}` : 'Sin pedidos'}
-          detalle={item.enRuta > 0 ? 'Pendiente de recepción' : 'Nada en tránsito'} />
-        <Dato etiqueta="Última compra" valor={item.ultimoProveedorNombre ?? 'Sin proveedor'}
-          detalle={item.fechaUltimaCompra ? `Fecha: ${item.fechaUltimaCompra}` : 'Sin historial previo'} />
+        <Dato etiqueta="Existencia" valor={`${item.existenciaTotal} ${item.unidadBase}`} detalle={`${lugares} · Mín. ${item.minimo}`} />
+        <Dato etiqueta="Ventas 30d" valor={`${item.ventas30Dias} ${item.unidadBase}`} detalle={cobertura} />
+        <Dato etiqueta="En ruta" valor={item.enRuta > 0 ? `${item.enRuta} ${item.unidadBase}` : '—'}
+          detalle={item.enRuta > 0 ? 'Pendiente' : 'Nada en tránsito'} />
+        <Dato etiqueta="Última compra" valor={item.ultimoProveedorNombre ?? '—'}
+          detalle={item.fechaUltimaCompra ? item.fechaUltimaCompra : 'Sin historial'} />
       </div>
       {item.enRuta > 0 && (
         <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">

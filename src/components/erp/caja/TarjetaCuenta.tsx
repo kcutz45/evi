@@ -32,13 +32,13 @@ interface TarjetaProps {
 export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }: TarjetaProps) {
   const Icon = c.tipo === 'banco' ? Landmark : Wallet;
   return (
-    <li className={cn('flex flex-col gap-4 rounded-card p-5 ring-1 ring-line', c.archivada ? 'bg-light text-muted' : 'bg-surface', className)}>
-      <div className="flex items-start gap-3">
-        <span className={cn('grid size-12 flex-none place-items-center rounded-tile', c.tipo === 'banco' ? 'bg-fuerte text-fuerte-ink' : 'bg-mint text-mint-ink')}>
-          <Icon size={22} aria-hidden />
+    <li className={cn('flex flex-col gap-2.5 rounded-card p-3.5 ring-1 ring-line', c.archivada ? 'bg-light text-muted' : 'bg-surface', className)}>
+      <div className="flex items-start gap-2.5">
+        <span className={cn('grid size-9 flex-none place-items-center rounded-tile', c.tipo === 'banco' ? 'bg-fuerte text-fuerte-ink' : 'bg-mint text-mint-ink')}>
+          <Icon size={18} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-semibold leading-tight">{c.nombre}</p>
+          <p className="truncate text-base font-semibold leading-tight">{c.nombre}</p>
           <p className="truncate text-xs font-normal text-muted">{detalle(c)}</p>
         </div>
         {puedeEditar && c.tipo === 'banco' && (
@@ -60,7 +60,7 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
           </button>
         )}
       </div>
-      {c.saldo < 0 && <p className="text-xs font-normal text-gold-ink">Está en negativo: registrá el movimiento que falta (saldo al empezar, aporte, traslado…).</p>}
+      {c.saldo < 0 && <p className="text-xs font-normal text-gold-ink">Saldo negativo: registrá el movimiento faltante.</p>}
     </li>
   );
 }

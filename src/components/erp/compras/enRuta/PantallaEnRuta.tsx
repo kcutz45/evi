@@ -60,7 +60,7 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePe
   if (compras.length === 0) {
     return (
       <VacioErp Icon={CalendarClock} titulo="No hay compras en ruta"
-        mensaje="Cuando registrés un pedido a proveedor o una compra en tránsito, aquí verás su fecha de llegada."
+        mensaje="Los pedidos pendientes aparecerán aquí con su fecha de llegada."
         accion={puedePedir && enlaceVacio} />
     );
   }
@@ -94,9 +94,9 @@ export function PantallaEnRuta({ compras, hoy, isLoading, error, onRecibir, pued
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="En ruta"
-        frase="Pedidos y compras directas en tránsito hacia tienda o bodega." numeros={numeros} />
+        frase="Pedidos y compras en tránsito." numeros={numeros} />
       {error && (
         <VacioErp Icon={PackageX} titulo="No pudimos cargar las compras en ruta" mensaje={error}
           accion={<Button variant="soft" onClick={onReintentar}>Reintentar</Button>} />

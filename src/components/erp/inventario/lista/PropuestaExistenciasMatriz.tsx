@@ -17,12 +17,12 @@ import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { agruparPorCategoria } from '@/lib/categorias';
 import { cn } from '@/lib/cn';
-import { formatCurrency } from '@/lib/formatCurrency';
 import { nombreBase } from '@/lib/inventario';
 import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
 import { rutaProducto } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
 import type { Existencia, Ubicacion } from '@/types/inventario';
+import { CifraTabla } from '../../CifraTabla';
 import { AvisosExtraExistencia, CeldaTablaExistencia, TarjetaMovilExistencia } from './ComunExistencias';
 
 export interface TablaExistenciasProps {
@@ -49,20 +49,18 @@ function CeldasUbicaciones({ e, ubicaciones, href }: { e: Existencia; ubicacione
 }
 
 function CeldasMontosMatriz({ e, precio, href }: { e: Existencia; precio: number | null; href: string }) {
-  const textoCosto = e.costo > 0 ? formatCurrency(e.costo) : e.total > 0 ? 'Sin costo' : '—';
-  const claseCosto = e.costo > 0 ? 'text-dark' : e.total > 0 ? 'text-gold-ink' : 'text-muted';
   return (
     <>
       <CeldaTablaExistencia href={href} alinear="right" separador claseExtra="whitespace-nowrap">
-        <span className={cn('tabular whitespace-nowrap font-medium', claseCosto)}>{textoCosto}</span>
+        {e.costo > 0 ? <CifraTabla monto={e.costo} className="font-medium text-dark" ancho="min-w-[4.75rem]" />
+          : <span className={cn('text-xs font-medium', e.total > 0 ? 'text-gold-ink' : 'text-muted')}>{e.total > 0 ? 'Sin costo' : '—'}</span>}
       </CeldaTablaExistencia>
       <CeldaTablaExistencia href={href} alinear="right" claseExtra="whitespace-nowrap">
-        <span className={cn('tabular whitespace-nowrap font-medium', precio !== null ? 'text-dark' : 'text-muted')}>
-          {precio !== null ? formatCurrency(precio) : 'Sin precio'}
-        </span>
+        {precio !== null ? <CifraTabla monto={precio} className="font-medium text-dark" ancho="min-w-[4.75rem]" />
+          : <span className="text-xs font-medium text-muted">Sin precio</span>}
       </CeldaTablaExistencia>
       <CeldaTablaExistencia href={href} alinear="right" claseExtra="whitespace-nowrap">
-        <span className="tabular whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(e.valor)}</span>
+        <CifraTabla monto={e.valor} className="text-sm font-semibold text-dark" ancho="min-w-[5.25rem]" />
       </CeldaTablaExistencia>
       <CeldaTablaExistencia href={href} claseExtra="px-2 text-right">
         <ChevronRight size={16} className="inline-block text-muted-soft" aria-hidden />

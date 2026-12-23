@@ -66,9 +66,16 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
   );
 }
 
+function rolVisible(esDueno: boolean, roles: string[] | undefined, correo: string | undefined): string {
+  if (esDueno) return 'Dueño';
+  const primero = roles?.[0];
+  if (primero) return primero.charAt(0).toUpperCase() + primero.slice(1);
+  return correo ?? 'Equipo';
+}
+
 function Marco({ children }: { children: ReactNode }) {
-  const { empresas, activa, elegir } = useEmpresaActual();
-  const { cerrarSesion } = useAuth();
+  const { empresas, activa, esDueno, elegir } = useEmpresaActual();
+  const { usuario, perfil, cerrarSesion } = useAuth();
   useAtajoBuscador();
   useAtajoHojaAtajos();
   // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
@@ -80,12 +87,14 @@ function Marco({ children }: { children: ReactNode }) {
   const salir = async () => {
     if ((await cerrarSesion()).ok) navegarConRecarga(RUTA_LOGIN);
   };
+  const nombre = perfil?.fullName || usuario?.email?.split('@')[0] || 'Usuario';
+  const detalle = rolVisible(esDueno, activa?.roles, usuario?.email);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
-      <BarraErp empresas={empresas} activa={activa} onElegir={elegir} onSalir={() => void salir()} />
+      <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir()} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto px-3 py-3 md:px-5 md:py-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pt-2 [@media(max-height:480px)]:pb-5 print:overflow-visible print:p-0">
+        <main ref={principal} className="flex-1 overflow-y-auto px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir()}>{children}</Contenido>
           </div>

@@ -1,13 +1,13 @@
 /**
  * BarraErp.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Navegación de PC del ERP: barra negra a la izquierda con
- *            la empresa activa, los módulos agrupados con submenús y "Salir".
+ * PROPÓSITO: Navegación de PC del ERP: barra lateral adaptable al tema
+ *            (claro/oscuro) fiel a referencia-barra-lateral.png, con
+ *            empresa activa, buscador, grupos con árbol curvo y usuario.
  *
- * POR QUÉ EXISTE: En PC caben todos los módulos a la vista. Visual
- *            básico (gris, blanco, negro): lo importante es ubicarse
- *            rápido, no la decoración. Se abre solo un grupo a la vez: el
- *            de la pantalla actual al llegar, o el que el usuario elija.
+ * POR QUÉ EXISTE: Reemplaza la barra negra fija para que solo la
+ *            pantalla activa flote como píldora elevada (`bg-surface`) y
+ *            no haya botones aplastados. Respeta el orden de gruposNavErp.
  *
  * USADO EN:   components/erp/MarcoErp.tsx
  * ---------------------------------------------------------------
@@ -30,11 +30,13 @@ import { SelectorEmpresa } from './SelectorEmpresa';
 interface BarraErpProps {
   empresas: Empresa[];
   activa: Empresa | null;
+  usuarioNombre?: string;
+  usuarioDetalle?: string;
+  contadores?: Record<string, number>;
   onElegir: (empresaId: string) => void;
   onSalir: () => void;
 }
 
-// Al cambiar de pantalla (por un enlace del panel, por ejemplo), se abre su grupo.
 function useGrupoAbierto(pathname: string) {
   const estado = useState<string | undefined>(() => grupoDeRuta(pathname));
   const [, setAbierto] = estado;
@@ -45,7 +47,23 @@ function useGrupoAbierto(pathname: string) {
   return estado;
 }
 
-export function BarraErp({ empresas, activa, onElegir, onSalir }: BarraErpProps) {
+function FichaUsuario({ nombre, detalle, compacta }: { nombre: string; detalle: string; compacta: boolean }) {
+  const inicial = nombre.trim().charAt(0).toUpperCase() || '?';
+  return (
+    <div title={compacta ? `${nombre} · ${detalle}` : undefined}
+      className={cn('mb-1.5 flex flex-none items-center gap-2.5 rounded-tile bg-surface px-2.5 py-2 ring-1 ring-line', compacta && 'justify-center px-0')}>
+      <span className="grid size-8 flex-none place-items-center rounded-full bg-primary text-xs font-semibold text-white" aria-hidden>{inicial}</span>
+      {!compacta && (
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs font-semibold text-dark">{nombre}</span>
+          <span className="block truncate text-xs text-muted">{detalle}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, contadores, onElegir, onSalir }: BarraErpProps) {
   const pathname = usePathname();
   const { compacta, alternar } = useBarraCompacta();
   const [abierto, setAbierto] = useGrupoAbierto(pathname);
@@ -53,30 +71,27 @@ export function BarraErp({ empresas, activa, onElegir, onSalir }: BarraErpProps)
   const grupos = gruposVisibles(useAccesoErp());
   return (
     <aside className={cn('hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
-      <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-white/10 bg-carbon text-white', compacta ? 'p-3' : 'p-3.5')}>
-        <div className={cn('mb-3 flex items-center', compacta ? 'justify-center' : 'justify-between pl-2')}>
-          {!compacta && <p className="text-base font-semibold tracking-tight">EVI <span className="font-normal text-white/45">ERP</span></p>}
+      <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-line bg-light text-dark', compacta ? 'p-3' : 'p-3.5')}>
+        <div className={cn('mb-3 flex flex-none items-center', compacta ? 'justify-center' : 'justify-between pl-2')}>
+          {!compacta && <p className="text-base font-semibold tracking-tight text-dark">EVI <span className="font-normal text-muted">ERP</span></p>}
           <button type="button" onClick={alternar} aria-label={compacta ? 'Agrandar la barra' : 'Achicar la barra'} title={compacta ? 'Agrandar la barra' : 'Achicar la barra'}
-            className="grid h-8 w-8 place-items-center rounded-tile text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+            className="grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {compacta ? <PanelLeftOpen size={17} strokeWidth={1.75} aria-hidden /> : <PanelLeftClose size={17} strokeWidth={1.75} aria-hidden />}
           </button>
         </div>
-        {!compacta && (
-          <div className="mb-3">
-            <SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} oscuro />
-          </div>
-        )}
+        {!compacta && <div className="mb-3 flex-none"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div>}
         <AccionesBarraErp compacta={compacta} />
         <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {grupos.map((entrada) => (
             <EntradaBarraErp key={entrada.id} entrada={entrada} activo={activo} compacta={compacta} abierto={abierto === entrada.id}
-              onAlternar={() => setAbierto((actual) => (actual === entrada.id ? undefined : entrada.id))} />
+              contadores={contadores} onAlternar={() => setAbierto((actual) => (actual === entrada.id ? undefined : entrada.id))} />
           ))}
         </div>
-        <div className="mt-2 flex flex-col gap-1 border-t border-white/10 pt-2">
-          <BotonTemaErp compacto={compacta} oscuro />
+        <div className="mt-2 flex flex-none flex-col gap-1 border-t border-line pt-2">
+          {usuarioNombre && <FichaUsuario nombre={usuarioNombre} detalle={usuarioDetalle ?? ''} compacta={compacta} />}
+          <BotonTemaErp compacto={compacta} barra />
           <button type="button" onClick={onSalir} aria-label={compacta ? 'Salir' : undefined} title={compacta ? 'Salir' : undefined}
-            className={cn('flex min-h-11 items-center gap-2.5 rounded-tile text-sm font-normal text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white lg:h-10 lg:min-h-10', compacta ? 'justify-center' : 'px-3')}>
+            className={cn('flex min-h-11 flex-none items-center gap-2.5 rounded-tile text-sm font-medium text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:min-h-9', compacta ? 'justify-center' : 'px-3')}>
             <LogOut size={17} strokeWidth={1.65} aria-hidden /> {!compacta && 'Salir'}
           </button>
         </div>

@@ -1,17 +1,16 @@
 /**
  * CabeceraPantalla.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Cabecera editorial estilo Apple/Vercel de una pantalla del
- *            ERP: miga de pan arriba, título h1 protagonista, subtítulo,
- *            acción principal y franja de indicadores tabulares.
+ * PROPÓSITO: Cabecera compacta de una pantalla del ERP: miga de pan,
+ *            título h1, frase corta, acción principal y franja de cifras.
  *
  * POR QUÉ EXISTE: Agrupa navegación, título, CTA y KPIs en un bloque
- *            compacto con jerarquía tipográfica clara (h1 siempre mayor
- *            que el subtítulo y las etiquetas). Solo pinta.
+ *            compacto. En ronda 16 (punto 86), las cifras en celular van
+ *            en una sola franja horizontal compacta/deslizable en vez de
+ *            apilarse ocupando media pantalla.
  *
- * USADO EN:   components/erp/compras/pedidos/CalendarioPedidos.tsx,
- *             components/erp/compras/ListaFacturas.tsx,
- *             components/erp/caja/turno/PantallaCaja.tsx
+ * USADO EN:   Pantallas principales del ERP (Compras, Clientes, Caja,
+ *             En ruta, Recomendación, Movimientos, Pendientes, Miembros).
  * ---------------------------------------------------------------
  */
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
@@ -38,28 +37,28 @@ interface CabeceraPantallaProps {
   numeros: NumeroCabecera[];
 }
 
-function Numero({ n, anchoTotal }: { n: NumeroCabecera; anchoTotal: boolean }) {
+function Numero({ n, deslizable }: { n: NumeroCabecera; deslizable: boolean }) {
+  const tono = n.alerta
+    ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
+    : 'bg-surface text-dark ring-line hover:bg-track md:bg-light';
+  const base = deslizable ? 'min-w-[7.5rem] shrink-0 snap-start md:min-w-0 md:flex-1 md:basis-[11rem]' : 'min-w-0 flex-1 md:basis-[11rem]';
   return (
-    <button type="button" onClick={n.onClick} className={cn(
-      'flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-tile px-3 py-2 text-left ring-1 transition-colors md:flex-1 md:basis-[11.5rem] md:gap-3 md:px-3.5 md:py-2.5',
-      anchoTotal && 'min-[360px]:col-span-2 md:col-span-1',
-      n.alerta
-        ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
-        : 'bg-surface text-dark ring-line hover:bg-track md:bg-light',
-    )}>
-      <n.Icon size={16} strokeWidth={1.75} className={cn('flex-none', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
-      <span className="min-w-0">
-        <span className="tabular block whitespace-nowrap text-base font-semibold leading-tight tracking-tight sm:text-lg lg:text-xl">{n.valor}</span>
-        <span className={cn('line-clamp-2 text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
+    <button type="button" onClick={n.onClick}
+      className={cn('group flex min-h-11 items-center gap-1.5 overflow-hidden rounded-tile px-2.5 py-1.5 text-left ring-1 transition-colors duration-150 md:gap-2.5 md:px-3.5 md:py-2', base, tono)}>
+      <n.Icon size={15} strokeWidth={1.75} className={cn('hidden flex-none motion-safe:transition-transform duration-150 group-hover:scale-105 sm:block', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="tabular block whitespace-nowrap text-sm font-semibold leading-tight tracking-tight sm:text-base lg:text-xl">{n.valor}</span>
+        <span className={cn('block truncate text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
     </button>
   );
 }
 
 export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion, numeros }: CabeceraPantallaProps) {
+  const deslizable = numeros.length >= 4;
   return (
-    <header className="flex flex-col gap-2.5 md:gap-3.5 md:rounded-card md:bg-surface md:p-5 md:shadow-card md:ring-1 md:ring-line">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+    <header className="flex flex-col gap-2 md:gap-3 md:rounded-card md:bg-surface md:p-4 md:shadow-card md:ring-1 md:ring-line">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:items-start sm:gap-3">
         <div className="min-w-0 flex-1">
           <nav aria-label="Ruta" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted">
             <Link href={volver.href} className="inline-flex -my-2.5 min-h-11 items-center gap-1 transition-colors hover:text-dark lg:my-0 lg:min-h-0">
@@ -71,14 +70,17 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
             </span>
             {detalle && <span className="text-muted-soft">· {detalle}</span>}
           </nav>
-          <h1 className="mt-1 text-xl font-semibold leading-tight tracking-tighter text-dark md:text-2xl lg:text-[28px]">{titulo}</h1>
+          <h1 className="mt-0.5 text-xl font-semibold leading-tight tracking-tighter text-dark md:text-2xl lg:text-[26px]">{titulo}</h1>
           <p className="mt-0.5 text-xs font-normal text-muted md:text-sm">{frase}</p>
         </div>
         {accion && <div className="w-full sm:w-auto sm:flex-none [&>*]:w-full sm:[&>*]:w-auto">{accion}</div>}
       </div>
       {numeros.length > 0 && (
-        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 md:flex md:flex-wrap md:gap-2.5 md:border-t md:border-line md:pt-3.5">
-          {numeros.map((n, i) => <Numero key={n.texto} n={n} anchoTotal={numeros.length === 3 && i === 2} />)}
+        <div className={cn(
+          'flex gap-1.5 md:flex-wrap md:gap-2.5 md:overflow-visible md:border-t md:border-line md:pb-0 md:pt-3',
+          'overflow-x-auto snap-x pb-0.5',
+        )}>
+          {numeros.map((n) => <Numero key={n.texto} n={n} deslizable={deslizable || numeros.length === 3} />)}
         </div>
       )}
     </header>
@@ -86,4 +88,4 @@ export function CabeceraPantalla({ volver, Icon, titulo, frase, detalle, accion,
 }
 
 // Botón principal de la cabecera: negro puro en claro, blanco en oscuro (Vercel).
-export const ACCION_CABECERA = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-10 lg:min-h-0';
+export const ACCION_CABECERA = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-9 lg:min-h-0';

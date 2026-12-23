@@ -24,21 +24,21 @@ import { MenuCrearErp } from './MenuCrearErp';
 export function AccionesBarraErp({ compacta }: { compacta: boolean }) {
   const abrir = useBuscadorAbierto((s) => s.abrir);
   return (
-    <div className={cn('relative mb-3 flex gap-2', compacta ? 'flex-col items-center' : 'items-center')}>
+    <div className={cn('relative mb-3 flex flex-none gap-2', compacta ? 'flex-col items-center' : 'items-center')}>
       <button type="button" onClick={abrir} aria-label="Buscar" title="Buscar (Ctrl K)"
-        className={cn('flex h-9 items-center gap-2 rounded-tile bg-white/[0.08] text-sm text-white/55 transition-colors hover:bg-white/[0.14] hover:text-white',
+        className={cn('flex h-9 items-center gap-2 rounded-tile bg-surface text-sm text-muted ring-1 ring-line transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           compacta ? 'w-9 justify-center' : 'min-w-0 flex-1 px-3')}>
         <Search size={16} aria-hidden />
         {!compacta && (
           <>
             <span className="flex-1 truncate text-left">Buscar</span>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/55">Ctrl K</kbd>
+            <kbd className="rounded bg-light px-1.5 py-0.5 text-xs text-muted ring-1 ring-line">Ctrl K</kbd>
           </>
         )}
       </button>
       {compacta ? (
         <button type="button" onClick={abrir} aria-label="Crear" title="Crear"
-          className="grid h-9 w-9 place-items-center rounded-tile bg-white/[0.08] text-white/80 transition-colors hover:bg-white/[0.14] hover:text-white">
+          className="grid size-9 place-items-center rounded-tile bg-surface text-dark ring-1 ring-line transition-colors hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Plus size={18} strokeWidth={2} aria-hidden />
         </button>
       ) : <MenuCrearErp />}

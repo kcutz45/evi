@@ -1433,3 +1433,116 @@ Ruta temporal bloqueada en producción (`src/app/(erp)/muestra-productos/page.ts
 - **Estado con compras `Vencidas` (> 0):** en la BD actual `Vencidas (0)` (la única compra por pagar vence en 3 días), por lo que solo se vio el estado vacío del filtro `Vencidas` y no el resaltado `bg-gold-soft/30`.
 - **Estado con 15+ filas en `/compras/por-pagar` y `/compras/proveedores`:** la BD actual solo tiene `1` proveedor por pagar y `2` proveedores activos.
 - **Guardado real de pagos, anulaciones o compra directa:** prohibido por la regla de cero mutaciones.
+
+
+---
+
+## 23. Decimosexta ronda (Aty)
+
+**Fecha:** 2026-12-23  
+**Negocio / sesión al probar:** `Deposito Kandy · Abarrotería` (`http://localhost:3000`, `Kilmer Cutz · Dueño`).  
+**Cero mutaciones:** no se guardó, cobró, pagó ni anuló ningún registro real; en `/compras/directa` se salió con `Cancelar` → `Sí, salir`. **Sin `git commit`**.
+
+---
+
+### 1. Piezas transversales (Puntos 86, 87b, 87d, 87e, 87f.4 y 87f.6)
+
+- **Punto 86 — `CabeceraPantalla.tsx` compacta en celular:** en `< md` las cifras dejan de apilarse ocupando media pantalla y pasan a una franja horizontal compacta/deslizable (`overflow-x-auto snap-x`, `min-h-11`), manteniendo la barra de tarjetas en `md:`. Impactó positivamente todas las pantallas que usan la cabecera (por ejemplo, `/compras/facturas` en `375×812` pasó de **1 → 3 tarjetas visibles**).
+- **Punto 87b — Menú móvil flotante tipo píldora + `HojaMasErp`:**
+  - `NavInferiorErp.tsx`: píldora oscura flotante separada del borde (`bg-carbon/95`, `shadow-float`), solo íconos (`44×44 px`, `aria-label`, `title`, sin texto debajo), máximo 5 botones (4 diarios + `Más`) y opción activa dentro de círculo violeta (`bg-primary`).
+  - `HojaMasErp.tsx`: lista de filas (`ícono + nombre + ›`) agrupada según el menú nuevo (`Ventas`, `Compras`, `Proveedores`, `Inventario`, `Caja y bancos`, más accesos directos).
+  - `MarcoErp.tsx`: `pb-24 lg:pb-6` en `<main>` para que la píldora no tape `Cobrar` en `/vender` ni `Atrás / Seguir` en `/compras/directa` (confirmado en vivo).
+- **Puntos 87d y 87f.6 — Barra lateral de PC (`BarraErp.tsx`, `EntradaBarraErp.tsx`, `MarcoErp.tsx`):**
+  - Pantalla activa en **píldora blanca llena con sombra** (`bg-white text-carbon shadow-card`).
+  - Grupo padre marcado incluso cerrado (`bg-white/10` + punto `bg-primary`), flecha que gira (`duration-200`), línea guía vertical en hijos, soporte opcional de `contadores?: Record<string, number>`, foco visible con `focus-visible:ring-primary` y micro-animaciones suaves (`motion-safe:`).
+  - Ficha de usuario al pie (`Kilmer Cutz · Dueño` con avatar circular violeta, sobre `Tema` y `Salir`). No se cambió el orden de `gruposNavErp.ts`.
+- **Punto 87e — `CifraTabla.tsx` (alineación contable):** componente puro nuevo (`Q` fija a la izquierda, cifra `tabular` alineada a la derecha con `formatCifra`). Aplicado en: `FilaFactura`, `ListaAnuladas`, `ListaCompras`, `ListaPorPagar`, `ListasCuentaProveedor`, `PropuestaExistenciasMatriz`, `LibroCompras`, `ProductosVendidos`, `PagosYSaldos`, `ListaMovimientos`, `ListaVentasTurno` (PC) y `TarjetaCliente` (PC).
+
+---
+
+### 2. Tabla de revisión de pantallas (Punto 87)
+
+| Pantalla | Estado | Visibles `1280×800` (antes → después) | Visibles `375×812` (antes → después) | Qué cambió y archivos |
+| :--- | :--- | :--- | :--- | :--- |
+| **`/panel`** | **Se quedó igual** (propuesta en `/muestra-panel`) | `7 → 7` | `5 → 5` | El Panel real no se tocó; la propuesta nueva por gadgets está en `/muestra-panel` (87c). |
+| **`/pendientes`** | **Se ajustó** | `0 → 0` (vacío) | `0 → 0` (vacío) | Frase más corta y `gap-3.5` en `PantallaPendientes.tsx`. |
+| **`/vender`** | **Se quedó igual** (verificado) | Estado inicial limpio | Estado inicial limpio (`Cobrar` sobre píldora) | Solo protegido por `pb-24` de `MarcoErp`; probado con teclado `Tab` y `375×812`. |
+| **`/clientes`** | **Se ajustó** | `2/2 → 2/2` | `0/2 → 2/2` | Tabla dividida densa en PC con `CifraTabla`, sin cuadro decorativo `size-10`, frases cortas y fix `soloPc` en `TarjetaCliente.tsx` para evitar colisión móvil con `Abonar`. |
+| **`/clientes/[id]`** | **Se ajustó** | No medido con lista larga | — | `gap-3.5`, miga de pan `Clientes y fiado` (`PantallaCuentaCliente.tsx`). |
+| **`/productos/combos`** | **Se quedó igual** | Limpia (`1` combo) | — | Ya compacta y legible. |
+| **`/productos/listas`** | **Se quedó igual** | Limpia (`3` listas) | — | Ya compacta y con nota breve de 1 línea. |
+| **`/compras`** | **Se quedó igual** (solo `CifraTabla`) | `11/13 → 11/13` | — | Ya compactada en ronda 15; se agregó `CifraTabla` en `ListaCompras.tsx`. |
+| **`/compras/pedidos`** | **Se quedó igual** | `4 → 4` | — | Ya compactada en ronda 15; hereda `CabeceraPantalla` compacta. |
+| **`/compras/pedidos/nuevo`** | **Se quedó igual** | — | — | Hereda `pb-24` en móvil; sin cambios en asistente. |
+| **`/compras/en-camino`** | **Se ajustó** (+ muestra 87f.2) | `0 → 0` (vacío) | `0 → 0` (vacío) | Textos más cortos, `gap-3` y tarjetas `p-3.5 gap-2.5` (`PantallaEnRuta.tsx`, `TarjetaEnRuta.tsx`). Seguimiento de llamadas en `/muestra-panel`. |
+| **`/compras/recibir`** | **Se quedó igual** | — | — | Hereda `pb-24` en móvil; sin cambios de lógica. |
+| **`/compras/que-comprar`** | **Se ajustó** | `1/2 → 1/2` (con cabecera compacta) | `0/2 → 1/2` | Frases más cortas, tarjetas `p-3 gap-2` y rótulos breves (`PantallaRecomendacion.tsx`, `TarjetaRecomendacion.tsx`). |
+| **`/compras/proveedores`** | **Se quedó igual** | `2/2 → 2/2` | — | Ya compactada en tabla densa en ronda 15. |
+| **`/compras/por-pagar/[id]`** | **Se ajustó** | — | — | `CifraTabla` y padding compacto en `ListasCuentaProveedor.tsx`. |
+| **`/compras/facturas`** | **Se ajustó** | `7/10 → 7/10` (`10/10` en `1600×900`) | `1/10 → 3/10` | `CifraTabla` en `FilaFactura.tsx` y `ListaAnuladas.tsx`, miga `Proveedores` en `ResumenCompras.tsx` y cabecera compacta en móvil. |
+| **`/compras/por-pagar`** | **Se ajustó** | `1/1 → 1/1` | `1/1 → 1/1` | `CifraTabla` en `ListaPorPagar.tsx`, miga `Proveedores` y frase más corta en `PantallaPorPagar.tsx`. |
+| **`/productos` y `[id]`** | **Se quedó igual** | `7/8 → 7/8` | `2/8` | Ya rediseñada en ronda 13; `scrollX=false`. |
+| **`/inventario`** | **Se ajustó** | `5/8 → 5/8` | `0/8 → 0/8` | `CifraTabla` en `Costo u.`, `Precio u.` y `Valor` (`PropuestaExistenciasMatriz.tsx`). |
+| **`/inventario/movimientos`** | **Se quedó igual** | Densa y limpia | — | Ya compacta y ordenada. |
+| **`/inventario/inicial`** | **Se quedó igual** | — | — | Sin cambios de lógica. |
+| **`/inventario/lotes-pendientes`** | **Se ajustó** | `17` lotes compactos | — | `gap-3.5` y subtítulo corto (`LotesPendientes.tsx`). |
+| **`/productos/categorias`** | **Se quedó igual** | Limpia (`11` cat.) | — | Ya compacta. |
+| **`/productos/etiquetas`** | **Se quedó igual** | Cola vacía limpia | — | Lista de presentaciones sin texto de más. |
+| **`/caja`** | **Se ajustó** (fix móvil) | `2/2 → 2/2` | `0/2 → 2/2` (sin solape) | Corregido traslape `V-000029` / `2:16 p. m.` en `375×812` y agregada `CifraTabla` en PC (`ListaVentasTurno.tsx`). |
+| **`/caja/cuentas`** | **Se ajustó** | `7/7 → 7/7` | `2/7 → 4/7` | `CifraTabla` con signo en `ListaMovimientos.tsx`, íconos `size-9`, menor aire y textos breves (`ListaCuentas.tsx`, `TarjetaCuenta.tsx`). |
+| **`/reportes-erp`** | **Se ajustó** | `4/4` KPIs + gráfica | `4/4` KPIs + gráfica | `CifraTabla` en `LibroCompras.tsx`, `ProductosVendidos.tsx` y `PagosYSaldos.tsx`. |
+| **`/miembros`** | **Se ajustó** | `3/3 → 3/3` | `2/3` | Sin cuadro decorativo `size-11`, menor padding y frase más corta (`PantallaMiembros.tsx`, `TarjetaMiembro.tsx`). |
+
+---
+
+### 3. Muestra temporal `/muestra-panel/` (Puntos 87c, 87f.2 y 87f.3)
+
+Bloqueada en producción con `notFound()` y comentario `// TEMPORAL: la borra Claude al revisar la decimosexta ronda`.
+- **Contrato puro:** `src/lib/panelGadgets.ts` (`GADGETS_PANEL` con cada campo marcado **`existe`** o **`falta`**).
+- **Pestaña 1 — Panel nuevo por gadgets (`87c`):** columna izquierda angosta en PC (`ColumnaHoyMuestra.tsx`: tareas de hoy, recordatorios interactivos y mini calendario semanal), 4 tarjetas KPI con sparkline SVG (`TarjetasCifrasPanel.tsx`, ajustadas para que `Q1,234,567.89` se lea completo a `1280×800`), gráfica de ventas + dona por categoría (`GraficasPanelMuestra.tsx`), tablas compactas con `CifraTabla` + estados **vacío** y **error** (`TablasPanelMuestra.tsx`), selector de fechas y modo **«Ajustar panel»** (ocultar/mostrar y subir/bajar con teclado).
+- **Pestaña 2 — En ruta seguimiento (`87f.2`):** `MuestraEnRutaSeguimiento.tsx` con fecha esperada, resumen de productos, `CifraTabla`, botón **`Llamar` (`tel:`)** y cambio local de estado (`Sin revisar`, `Ya llamé`, `Viene bien`, `Con problema`).
+- **Pestaña 3 — Compra rápida en 1 pantalla (`87f.3`):** `MuestraCompraRapida.tsx` (`Proveedor → Productos → Cuánto pagaste hoy → Guardar`, con comprobante/ubicación/lotes plegados y análisis de qué pasos sobran del asistente actual).
+
+---
+
+### 4. Textos quitados / acortados (antes → después)
+
+| Archivo | Antes | Después |
+| :--- | :--- | :--- |
+| `PantallaClientes.tsx` | `"Clientes"` / `"Directorio de clientes, cuentas por cobrar y abonos."` | `"Clientes y fiado"` / `"Saldos por cobrar y abonos."` |
+| `PantallaCuentaCliente.tsx` | Miga `"Clientes"` | Miga `"Clientes y fiado"` |
+| `ResumenCompras.tsx` / `PantallaPorPagar.tsx` | Miga `"Compras"` / `"A quién le debés y cuándo vence cada factura."` | Miga `"Proveedores"` / `"Deuda por proveedor y vencimientos."` |
+| `PantallaEnRuta.tsx` | `"Pedidos y compras directas en tránsito hacia tienda o bodega."` | `"Pedidos y compras en tránsito."` |
+| `PantallaRecomendacion.tsx` | `"Sugerencias calculadas con la existencia por ubicación, las ventas de los últimos 30 días, los mínimos y lo que viene en ruta."` | `"Sugerencias según existencias, ventas y pedidos en ruta."` |
+| `ListaCuentas.tsx` / `ListaMovimientos.tsx` | `"Saldo consolidado en cuentas"` / explicación larga de movimientos en estado vacío | `"Saldo total"` / `"Todavía no hay movimientos."` |
+| `TarjetaCuenta.tsx` | `"Está en negativo: registrá el movimiento que falta (saldo al empezar, aporte, traslado…)"` | `"Saldo negativo: registrá el movimiento faltante."` |
+| `PantallaMiembros.tsx` / `PantallaPendientes.tsx` / `LotesPendientes.tsx` | Explicaciones de 2 líneas | Frases directas de 4–6 palabras |
+
+---
+
+### 5. Prueba de estrés y verificación técnica
+
+- `npm run lint`: **`✔ No ESLint warnings or errors`** (código `0`).
+- `npx tsc --noEmit`: **código `0`** (sin errores).
+- **Prueba de estrés en vivo:** `scrollX === false` en `375`, `768`, `1280` y `1600`, claro y oscuro, en `/compras/facturas`, `/clientes`, `/muestra-panel`, `/caja`, `/vender`, `/inventario`, `/caja/cuentas`, `/reportes-erp`, `/miembros`, `/pendientes`, `/compras/en-camino`, `/compras/que-comprar` y `/compras/directa`. Sin errores de consola ni respuestas HTTP `4xx/5xx`.
+- **Capturas reales en `docs/capturas/ronda16/` (`51` archivos PNG):** pares `-antes-`/`-despues-` en `1280` y `375`, `hoja-mas-375.png`, `caja-despues-375.png`, `vender-despues-375.png`, `directa-despues-375.png` y todas las pestañas de `muestra-panel`.
+
+---
+
+### Pendientes para Claude
+
+1. **Borrar `src/app/(erp)/muestra-panel/`** al revisar la decimosexta ronda (ya lleva `notFound()` en producción).
+2. **Panel real (`lib/panelGadgets.ts`):**
+   - Guardar preferencia por usuario (qué gadgets ve y en qué orden).
+   - Traer datos faltantes: dinero disponible por cuenta y caja abierta, lo recibido hoy, total deuda acumulada a proveedores, ventas por categoría (dona), serie sparkline por hora y filtro de fechas en `today_panel`.
+3. **En ruta (`87f.2`):** agregar teléfono del proveedor en `CompraEnRuta` y columna/tabla para persistir el estado de seguimiento (`sin_llamar | ya_llame | viene_bien | con_problema`).
+4. **Barra lateral (`BarraErp.tsx`):** pasar los contadores reales (`Por pagar`, `En ruta`, `Pendientes`) vía prop `contadores={{ [RUTA_POR_PAGAR]: n, ... }}`.
+5. **Constante de barra móvil (`87b`):** si se desea configurar por negocio/rol cuáles 4 botones van en la píldora flotante, mover la constante de `NavInferiorErp.tsx` a `lib/`.
+6. **Pulido menor en `/muestra-panel` a `1280×800`:** las líneas chicas de comparación junto a la mini-gráfica en `TarjetasCifrasPanel` (`+9 % v...`) y el margen derecho de los montos de `Ventas por categoría` pueden refinarse si se adopta ese layout en el Panel real.
+7. **Migas de pan de `ResumenCompras.tsx` / `PantallaPorPagar.tsx`:** el texto ya dice `Proveedores`, pero `href` sigue apuntando a `RUTA_COMPRAS` (respetando la regla de solo cambiar texto); si se prefiere, apuntarlo a `RUTA_PROVEEDORES`.
+
+### No lo vi en pantalla
+
+- **Pedidos en ruta reales en `/compras/en-camino`:** la BD sigue sin pedidos abiertos en tránsito (`0`); las tarjetas con datos y el tablero de seguimiento se validaron en `/muestra-panel`.
+- **Tarjetas reales con datos en `/pendientes`:** la BD está vacía (`0` autorizaciones esperando).
+- **Mutaciones reales (Guardar, Cobrar, Pagar, Anular):** prohibidas por la regla de cero mutaciones de la ronda.

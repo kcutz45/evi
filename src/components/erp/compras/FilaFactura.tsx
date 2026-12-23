@@ -18,6 +18,7 @@ import { cn } from '@/lib/cn';
 import { fechaCorta, saldoDe, textoVence, vencida } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { Factura, TipoDocumento } from '@/types/facturas';
+import { CifraTabla } from '../CifraTabla';
 import { MenuFilaFactura } from './registradas/MenuFilaFactura';
 
 export const COLUMNAS_FACTURA =
@@ -106,7 +107,9 @@ export function FilaFactura(props: FilaFacturaProps) {
         <p className={cn('truncate text-sm', debe ? 'font-semibold text-dark' : 'font-medium text-dark/85')} title={f.proveedor}>{f.proveedor}</p>
         <div className="min-w-0 truncate"><Documento f={f} puedeEditar={props.puedeEditar} onAnotar={props.onAnotar} /></div>
         <span className="whitespace-nowrap text-xs text-muted">{fechaCorta(f.fecha)}</span>
-        <p className={cn('tabular whitespace-nowrap text-right text-sm', debe ? 'font-semibold text-dark' : 'font-medium text-muted')}>{formatCurrency(f.total)}</p>
+        <div className={cn('text-sm', debe ? 'font-semibold text-dark' : 'font-medium text-muted')}>
+          <CifraTabla monto={f.total} />
+        </div>
         <div className="min-w-0"><EstadoInline f={f} /></div>
         <AccionesFila f={f} puedeEditar={props.puedeEditar} puedeAnular={props.puedeAnular} onPagar={props.onPagar} onAnotar={props.onAnotar} onAnular={props.onAnular} />
       </div>

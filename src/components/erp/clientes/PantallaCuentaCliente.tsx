@@ -103,8 +103,8 @@ export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
     if (p.abrirAbono) router.replace(rutaCliente(p.estado.cliente.id), { scroll: false });
   };
   return (
-    <div className="flex flex-col gap-5">
-      <CabeceraPantalla volver={{ href: RUTA_CLIENTES, texto: 'Clientes' }} Icon={UserRound} titulo={p.estado.cliente.nombre}
+    <div className="flex flex-col gap-3.5">
+      <CabeceraPantalla volver={{ href: RUTA_CLIENTES, texto: 'Clientes y fiado' }} Icon={UserRound} titulo={p.estado.cliente.nombre}
         frase={frase(p.estado)} detalle={p.estado.cliente.archivado ? 'archivado' : undefined} numeros={numeros(p, abrir)}
         accion={<Acciones p={p} abrir={abrir} />} />
       <div className="grid gap-5 lg:grid-cols-2">

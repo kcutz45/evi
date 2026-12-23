@@ -15,6 +15,7 @@
 import { formatCurrency } from '@/lib/formatCurrency';
 import { cantidadConUnidad } from '@/lib/panelHoy';
 import { ganancia, type ProductoVendido } from '@/lib/reporteVentas';
+import { CifraTabla } from '../../CifraTabla';
 
 const COLUMNAS = 'md:grid md:grid-cols-[2rem_minmax(0,1fr)_8rem_7rem_7rem] md:items-center md:gap-3';
 
@@ -30,8 +31,9 @@ function Fila({ p, puesto }: { p: ProductoVendido; puesto: number }) {
         </span>
       </span>
       <span className="hidden text-right text-sm tabular-nums text-muted md:block">{cantidadConUnidad(p.unidades, p.unidad)}</span>
-      <span className="hidden text-right text-sm tabular-nums text-muted md:block">{p.costo > 0 ? formatCurrency(g.monto) : 'Sin costo'}</span>
-      <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-dark">{formatCurrency(p.total)}</span>
+      <span className="hidden text-sm text-muted md:block">{p.costo > 0 ? <CifraTabla monto={g.monto} /> : <span className="block text-right">Sin costo</span>}</span>
+      <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-dark md:hidden">{formatCurrency(p.total)}</span>
+      <span className="hidden text-sm font-semibold text-dark md:block"><CifraTabla monto={p.total} /></span>
     </li>
   );
 }

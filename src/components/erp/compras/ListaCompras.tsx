@@ -24,6 +24,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { filtrarRecepciones, resumenRecepciones, type FiltroRecepciones } from '@/lib/resumenRecepciones';
 import { RUTA_NUEVA_FACTURA } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
+import { CifraTabla } from '../CifraTabla';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
@@ -70,7 +71,7 @@ function Fila({ r, puedeFacturar, className }: { r: Recepcion; puedeFacturar: bo
           {FECHA.format(new Date(r.fecha))}
           <span className="block truncate">{r.ubicacion}</span>
         </p>
-        <p className="tabular whitespace-nowrap text-right text-sm font-semibold text-dark">{formatCurrency(r.valor)}</p>
+        <div className="text-sm font-semibold text-dark"><CifraTabla monto={r.valor} /></div>
         <Estado r={r} puedeFacturar={puedeFacturar} />
       </div>
       <div className="flex flex-col gap-0.5 md:hidden">

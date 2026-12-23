@@ -81,12 +81,12 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
   }
   const visibles = filtrarClientes(p.clientes, p.filtro);
   return (
-    <div className="flex flex-col gap-2">
-      <div aria-hidden className={cn('hidden px-4 text-xs font-medium uppercase tracking-wide text-muted', COLUMNAS_CLIENTES)}>
+    <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line">
+      <div aria-hidden className={cn('hidden border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted', COLUMNAS_CLIENTES)}>
         <span>Cliente</span><span>NIT</span><span>Teléfono</span><span>Debe</span><span>Vencido</span><span>Límite</span><span />
       </div>
       {visibles.length === 0 ? <VacioErp Icon={Users} mensaje="Ningún cliente en este filtro." /> : (
-        <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="grid grid-cols-1 gap-2.5 outline-none md:grid-cols-2 lg:grid-cols-1 lg:gap-2">
+        <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="divide-y divide-line outline-none">
           {visibles.map((c) => <TarjetaCliente key={c.id} cliente={c} />)}
         </ul>
       )}
@@ -96,9 +96,9 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
 
 export function PantallaClientes(p: PantallaClientesProps) {
   return (
-    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes"
-        frase="Directorio de clientes, cuentas por cobrar y abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
+    <div className="flex flex-col gap-3">
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes y fiado"
+        frase="Saldos por cobrar y abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => p.onCreando(true)}>Nuevo cliente</Button>} />
       <Input label="Buscar" type="search" value={p.texto} onChange={(e) => p.onBuscar(e.target.value)}
         placeholder="Nombre o NIT" autoComplete="off" icon={<Search size={16} aria-hidden />}

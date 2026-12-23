@@ -91,7 +91,7 @@ function Listado({ p, modo, onModo }: { p: PantallaRecomendacionProps; modo: Mod
   if (activos.length === 0) {
     return (
       <VacioErp Icon={PackageCheck} titulo="No hay compras recomendadas por ahora"
-        mensaje="Todo tiene existencia por encima de su mínimo. Si algún producto aún no aparece cuando escasea, configurá su existencia mínima desde la ficha del producto." />
+        mensaje="Todo tiene existencia por encima de su mínimo." />
     );
   }
   const grupos = modo === 'urgencia' ? agruparPorUrgencia(activos) : null;
@@ -137,9 +137,9 @@ export function PantallaRecomendacion(p: PantallaRecomendacionProps) {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={ShoppingCart} titulo="Recomendación de compras"
-        frase="Sugerencias calculadas con la existencia por ubicación, las ventas de los últimos 30 días, los mínimos y lo que viene en ruta." numeros={numeros} />
+        frase="Sugerencias según existencias, ventas y pedidos en ruta." numeros={numeros} />
       {p.error && (
         <VacioErp Icon={PackageX} titulo="No pudimos generar la recomendación" mensaje={p.error}
           accion={<Button variant="soft" onClick={p.onReintentar}>Reintentar</Button>} />

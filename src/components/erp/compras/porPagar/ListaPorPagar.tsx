@@ -25,6 +25,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { nitProveedor, textoDocumentos, textoVence } from '@/lib/porPagarTextos';
 import { rutaCuentaProveedor } from '@/lib/routes';
 import type { DeudaProveedor } from '@/types/porPagar';
+import { CifraTabla } from '../../CifraTabla';
 import { BarraAntiguedad } from './BarraAntiguedad';
 
 interface ListaPorPagarProps {
@@ -94,11 +95,11 @@ function FilaProveedor({ d, hoy, onAbrir, onPagar }: {
           <span className="font-mono text-xs text-muted">{nitProveedor(d.nit)}</span>
         </button>
       </td>
-      <td className="tabular whitespace-nowrap px-3.5 py-2 text-sm font-semibold text-dark">{formatCurrency(d.debe)}</td>
+      <td className="px-3.5 py-2 text-sm font-semibold text-dark"><CifraTabla monto={d.debe} /></td>
       <td className="px-3.5 py-2">
         {d.vencido > 0
-          ? <span className="tabular inline-block whitespace-nowrap rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">{formatCurrency(d.vencido)}</span>
-          : <span className="text-xs text-muted">{formatCurrency(0)}</span>}
+          ? <span className="inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink"><CifraTabla monto={d.vencido} tonoQ="text-gold-ink/80" ancho="min-w-[5rem]" /></span>
+          : <span className="text-xs text-muted"><CifraTabla monto={0} ancho="min-w-[5rem]" /></span>}
       </td>
       <td className="px-3.5 py-2">
         <p className={cn('text-xs', vence.vencido ? 'font-medium text-gold-ink' : 'text-muted')}>{vence.texto}</p>

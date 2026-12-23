@@ -113,7 +113,7 @@ export function TarjetaEnRuta({ compra, hoy, onRecibir }: TarjetaEnRutaProps) {
   const tarde = esAtrasadaRuta(compra, hoy);
 
   return (
-    <li className={cn('flex min-w-0 flex-col gap-3.5 overflow-hidden rounded-card bg-surface p-4 shadow-card ring-1 md:p-5', tarde ? 'ring-gold' : 'ring-line')}>
+    <li className={cn('flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card bg-surface p-3.5 shadow-card ring-1', tarde ? 'ring-gold' : 'ring-line')}>
       <CabeceraTarjeta compra={compra} hoy={hoy} tarde={tarde} />
       <EtapasSeguimiento actual={compra.etapa} tarde={tarde} />
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
