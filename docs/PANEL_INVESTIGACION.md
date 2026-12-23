@@ -140,10 +140,10 @@ lo de hoy → ventas del mes → lo más vendido → recibido hoy. **La primera 
 
 | Pieza | Qué hacer | SQL | Tamaño |
 |---|---|---|---|
-| Dinero disponible | Agregar `dinero` a `today_panel`: saldo de cada `money_accounts` no archivada + efectivo esperado del turno abierto; solo dueño o gerente | Sí (`46_panel_v2.sql`) | Mediano |
+| Dinero disponible | Agregar `dinero` a `today_panel`: saldo de cada `money_accounts` no archivada + efectivo esperado del turno abierto; solo dueño o gerente | Sí (`46_panel_v2.sql`, **escrito**) | Mediano |
 | Recibido hoy | Agregar `recibido`: `purchase_receipts` confirmadas de hoy, con proveedor, n.º y valor (top 5 + total); permiso `compra.recibir` | Sí (mismo archivo) | Chico |
 | Totales por pagar y por cobrar | Agregar `deuda_total` y `fiado_total` a las tareas | Sí (mismo archivo) | Chico |
-| Preferencia de bloques | Columna `panel_prefs jsonb` en `company_members` (orden y ocultos) + RPC para guardarla, validada con Zod | Sí | Chico |
+| Preferencia de bloques | Tabla `panel_preferences` (una fila por persona y empresa; `company_members` tiene una por rol) + `save_panel_preferences`, validada con Zod | Sí | Chico |
 | Ventas por categoría | `sale_lines → product_variants → products.category_id`, del mes | Sí | Mediano (Luego) |
 | Recordatorios | Tabla, pantalla y permisos nuevos | Sí | Grande (no ahora) |
 

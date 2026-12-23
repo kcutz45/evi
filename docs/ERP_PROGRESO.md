@@ -57,8 +57,12 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   (`docs/PANEL_INVESTIGACION.md`, aprobado por el dueño): sin selector de fechas, recordatorios, dona ni
 >   mini-gráficas; sin la cuadrícula «Ir a». `PanelInicio` recibe `dinero?`, `recibido?` y `preferencia?` (tipos en
 >   `lib/panelGadgets.ts`); `/muestra-panel` queda como banco de prueba (Dueño, Cajero y Bodega).
->   **Luego Claude:** SQL `46_panel_v2.sql` (dinero, recibido hoy, deuda y fiado totales, `panel_prefs` en
->   `company_members`) con el visto bueno del usuario; conectar en `usePanelHoy`; borrar `/muestra-panel`.
+>   **SQL `supabase/erp/46_panel_v2.sql` CORRIDO en Supabase (23-dic)** y conectado: Zod en `lib/panelBloques.ts`
+>   (+ `lib/panelHoy.ts`), `guardarPreferenciaPanel` en `panelService`, `useGuardarPreferenciaPanel` en
+>   `usePanelHoy`, tipos RPC en `types/supabaseErpPanel.ts`. Verificado con datos reales: dinero Q86,028.84 (= Cuentas),
+>   Caja 1 esperado Q1,401.20, recibido hoy Q0 (última entrega 17-dic), deuda Q5,299.97, fiado Q192. Prueba
+>   PGlite `tests/panel.mjs` (26). **Falta (Claude, tras la ronda 17):** pasar `onCambiarPreferencia` en
+>   `app/(erp)/panel/page.tsx` y borrar `/muestra-panel`.
 > - **Lo que pedía la ronda 16** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 86–88; informe en §23 de
 >   `ERP_CAMBIOS_SESION.md`; referencias del dueño en `docs/capturas/ronda16/`):
 >   86 cifras de `CabeceraPantalla` compactas en celular · 87 revisar TODAS las pantallas (la que está bien se queda)

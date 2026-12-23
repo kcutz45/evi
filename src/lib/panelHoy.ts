@@ -10,12 +10,13 @@
  *            llega si el rol tiene permiso; aquí se decide qué renglón se
  *            muestra, con qué palabras y a qué pantalla lleva.
  *
- * DEPENDE DE: zod, lib/formatCurrency.ts, lib/routes.ts
+ * DEPENDE DE: zod, lib/formatCurrency.ts, lib/routes.ts, lib/panelBloques.ts
  * USADO EN:   services/erp/panelService.ts, components/erp/panel/*
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { dineroPanelSchema, preferenciaPanelSchema, recibidoPanelSchema } from '@/lib/panelBloques';
 import { RUTA_CAJA, RUTA_CLIENTES, RUTA_INVENTARIO, RUTA_POR_PAGAR, RUTA_RECIBIR } from '@/lib/routes';
 
 const monto = z.coerce.number();
@@ -42,12 +43,19 @@ const tareasSchema = z.object({
   pagos_semana_monto: monto.optional(),
   pagos_vencidos: cuenta.optional(),
   turno_abierto_desde: z.string().nullable().optional(),
+  // SQL 46: totales para las cifras de arriba (solo con su permiso).
+  deuda_total: monto.optional(),
+  fiado_total: monto.optional(),
 });
 
 export const panelHoySchema = z.object({
   fecha: z.string(),
   ventas: ventasHoySchema.nullable(),
   tareas: tareasSchema,
+  // SQL 46. Opcionales: una base sin el 46 no los manda; null = sin permiso.
+  dinero: dineroPanelSchema.nullable().optional(),
+  recibido: recibidoPanelSchema.nullable().optional(),
+  preferencia: preferenciaPanelSchema.nullable().optional(),
 });
 
 export type PanelHoy = z.infer<typeof panelHoySchema>;

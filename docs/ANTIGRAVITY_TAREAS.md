@@ -1978,7 +1978,7 @@ El dueño aprobó la propuesta de **6 bloques** (§5 de ese documento).
 - **Nombres completos**: productos, proveedores y cuentas no se cortan con «…»; si no caben, van en 2 líneas.
 - **Montos en tablas con `CifraTabla`**. En las cifras grandes de arriba no hace falta.
 - Podés tocar `src/components/erp/PanelInicio.tsx`, `src/components/erp/panel/*` y `src/lib/panelGadgets.ts`
-  (solo tipos y funciones puras). **No toques** `src/hooks/`, `src/services/`, `src/app/(erp)/panel/page.tsx`
+  (solo funciones puras; los tipos de datos ya están en `src/lib/panelBloques.ts`, que no se toca). **No toques** `src/hooks/`, `src/services/`, `src/app/(erp)/panel/page.tsx`
   ni `supabase/`: los datos nuevos los conecta Claude.
 - Ningún archivo pasa de 200 líneas. Componentes por props, sin consultar datos.
 
@@ -1988,12 +1988,12 @@ Reemplazá el contenido de `PanelInicio.tsx` por este orden:
 
 | # | Bloque | Datos | Si no hay |
 |---|---|---|---|
-| 1 | **Cifras de arriba** (3 o 4): Ventas de hoy · Dinero disponible · Recibido hoy · Por pagar esta semana | Ventas: `resumen.data.ventas`. Por pagar: `tareas.pagos_semana_monto`. Dinero y Recibido: props nuevas (ver 90) | No se pinta la tarjeta |
+| 1 | **Cifras de arriba** (3 o 4): Ventas de hoy · Dinero disponible · Recibido hoy · Por pagar | Ventas: `resumen.data.ventas`. Por pagar: `tareas.deuda_total` (y debajo, «Q… esta semana» con `pagos_semana_monto`). Dinero y Recibido: ver 90 | No se pinta la tarjeta |
 | 2 | **Lo de hoy** (tareas) | `tareasDeHoy()` de `lib/panelHoy.ts`, que ya existe | «Todo al día» en una línea |
 | 3 | **Ventas de diciembre** (barras por día + total del mes contra el mes pasado) | `ventas.dias`, `mes`, `mes_anterior_a_la_fecha`; reusá `BarrasDelMes.tsx` | No se pinta (sin permiso) |
 | 4 | **Lo más vendido hoy** (5) | `ventas.top` | «Todavía no hay ventas hoy» |
-| 5 | **Recibido hoy** (entregas, proveedor y valor) | prop nueva (ver 90) | «Hoy no ha llegado mercadería» |
-| 6 | **Dinero disponible** (caja abierta y cada cuenta) | prop nueva (ver 90) | No se pinta |
+| 5 | **Recibido hoy** (entregas, proveedor y valor) | `resumen.data.recibido` (ver 90) | «Hoy no ha llegado mercadería» |
+| 6 | **Dinero disponible** (caja abierta y cada cuenta) | `resumen.data.dinero` (ver 90) | No se pinta |
 
 **Forma:**
 - **PC (≥ 1024 px):**
@@ -2011,35 +2011,43 @@ Reemplazá el contenido de `PanelInicio.tsx` por este orden:
 **Reusá** `TareasDeHoy`, `VentasDeHoy`, `BarrasDelMes` y lo que sirva de `TarjetasCifrasPanel` y `TablasPanelMuestra`.
 **Borrá** lo que quede sin uso.
 
-## 90. Props para los datos que conecta Claude (ALTO)
+## 90. Los datos nuevos ya llegan (ALTO)
 
-En `lib/panelGadgets.ts` dejá **solo tipos** (quitá `existe`/`falta` y `GADGETS_PANEL` si ya no se usa):
+Claude ya corrió el SQL 46 y conectó los datos: **`resumen.data` ya trae `dinero`, `recibido` y `preferencia`**, y
+`tareas` trae `deuda_total` y `fiado_total`. Los tipos están en **`src/lib/panelBloques.ts`**: usalos tal cual y no
+los vuelvas a definir. En `lib/panelGadgets.ts` borrá `GADGETS_PANEL` y los rótulos `existe`/`falta`.
 
-```ts
-export interface DineroPanel {
-  total: number;
-  cajaAbierta: { nombre: string; esperado: number } | null; // efectivo esperado del turno
-  cuentas: { id: string; nombre: string; tipo: 'efectivo' | 'banco' | 'tarjeta' | 'billetera'; saldo: number }[];
-}
-export interface RecibidoPanel {
-  total: number;
-  entregas: { id: string; proveedor: string; numero: string | null; valor: number }[]; // hasta 5
-}
-export type ClaveBloquePanel = 'cifras' | 'hoy' | 'ventas_mes' | 'mas_vendido' | 'recibido' | 'dinero';
-export interface PreferenciaPanel { orden: ClaveBloquePanel[]; ocultos: ClaveBloquePanel[] }
-```
+| Dato | Tipo | Llega `null` cuando |
+|---|---|---|
+| `resumen.data.dinero` | `DineroPanel`: `total`, `cajaAbierta` (`{ nombre, esperado }` o `null`) y `cuentas[]` (`id`, `nombre`, `tipo`, `saldo`) | el rol no ve Cuentas y bancos |
+| `resumen.data.recibido` | `RecibidoPanel`: `total`, `cantidad` y `entregas[]` (hasta 5: `proveedor`, `numero`, `valor`) | el rol no recibe mercadería |
+| `resumen.data.preferencia` | `PreferenciaPanel`: `orden` y `ocultos` (`ClaveBloquePanel[]`) | la persona nunca ajustó el Panel |
+| `tareas.deuda_total` / `tareas.fiado_total` | número | el rol no paga o no cobra (la clave no viene) |
 
-`PanelInicio` recibe `dinero?: DineroPanel | null`, `recibido?: RecibidoPanel | null` y
-`preferencia?: PreferenciaPanel`. Si `dinero` o `recibido` llegan `undefined`, su bloque y su cifra no se pintan.
-Así el Panel queda funcionando hoy con lo que existe, y Claude solo enchufa los datos.
+**Con `null`, el bloque y su cifra no se pintan.** Datos reales de hoy, para que pruebes:
+- dinero Q86,028.84 en 2 cuentas;
+- Caja 1 abierta con Q1,401.20 esperados;
+- recibido hoy Q0 (la última entrega fue el 17-dic);
+- por pagar Q5,299.97 y fiado Q192.00.
 
-Para verlos con datos, usá **`/muestra-panel`**:
+**Ojo, que confunde:** la cuenta «Cajón» dice Q2,911.20 (su saldo en el libro) y el turno abierto espera Q1,401.20
+(el efectivo de este turno). Son dos cosas distintas. En el bloque de dinero:
+- la caja abierta va en su propio renglón: «Caja 1 · turno abierto · Q1,401.20 en efectivo»;
+- las cuentas van debajo, con su saldo.
+
+No las sumes ni pongas una al lado de la otra como si fueran lo mismo.
+
+`PanelInicio` recibe además `onCambiarPreferencia?: (p: PreferenciaPanel) => void`. **Claude lo conecta** en
+`app/(erp)/panel/page.tsx` con `useGuardarPreferenciaPanel` cuando termines (vos no tocás ese archivo).
+
+Para ver casos que hoy no hay en la base, usá **`/muestra-panel`**:
 - quitá las pestañas viejas del Panel;
-- mostrá el `PanelInicio` nuevo con datos inventados (montos de 7 cifras, nombres largos);
-- agregá un selector para verlo como **Dueño, Cajero y Bodega** (qué bloques llegan en cada caso) y en carga,
-  vacío y error;
+- mostrá el `PanelInicio` nuevo con datos inventados del mismo tipo: montos de 7 cifras, nombres largos y
+  5 entregas recibidas;
+- agregá un selector para verlo como **Dueño, Cajero y Bodega** (qué partes llegan `null` en cada caso) y en
+  carga, vacío y error;
 - dejá las pestañas «En ruta seguimiento» y «Compra rápida» como están;
-- en la página quitá los rótulos «Muestra temporal · Ronda 16» y los números de punto.
+- quitá los rótulos «Muestra temporal · Ronda 16» y los números de punto.
 
 ## 91. Ajustar panel, sencillo (MEDIO)
 

@@ -60,6 +60,7 @@ En el SQL Editor de Supabase, un archivo a la vez y en este orden:
 | 43 | `43_panel_hoy.sql` | Panel «Hoy»: `today_panel(p_company)` devuelve las ventas de hoy, ayer a esta hora, el mes contra el mes pasado a la misma fecha, las ventas por día y lo más vendido hoy (solo con `reportes.ver`), y lo que hay que hacer hoy según el permiso: productos bajo el mínimo (`compra.pedir`), pedidos que llegan o están atrasados (`compra.recibir`), cobros vencidos (`cobro.registrar`), facturas por pagar en 7 días (`pago.registrar`) y si tenés turno abierto, sin montos (`caja.abrir`). Solo lee. Se puede volver a correr |
 | 44 | `44_reporte_ventas.sql` | Reporte de ventas: `sales_report(p_company, p_desde, p_hasta)` (máx. 367 días, `reportes.ver`) devuelve total, costo, cantidad de ventas, anuladas, ventas por día y por hora, y los 50 productos que más vendieron con unidades, total y costo. Separado del reporte para el contador (25). Solo lee. Se puede volver a correr |
 | 45 | `45_variantes_y_costo_estimado.sql` | Variantes una por una: `save_variant(p_company, p_key, p_payload)` crea o corrige una variante (sabor) con sus códigos de barras y su precio propio por presentación en la lista principal (`catalogo.editar`; el precio pide `precios.editar`); `main_name` le pone nombre a la primera. `set_estimated_cost(p_company, p_product, p_cost)` pone el costo estimado por unidad base mientras no haya existencia (`precios.editar`); la primera compra lo reemplaza. Se puede volver a correr |
+| 46 | `46_panel_v2.sql` | Panel nuevo: `today_panel` suma `dinero` (saldo de cada cuenta del libro y efectivo esperado del turno abierto, `config.editar`), `recibido` (entregas confirmadas hoy con su valor como en el papel, IVA solo a proveedores de régimen general, `compra.recibir`), `tareas.deuda_total` (`pago.registrar`) y `tareas.fiado_total` (`cobro.registrar`), y `preferencia` (orden y bloques ocultos de quien pregunta). Tabla nueva `panel_preferences` (cada quien lee la suya) y `save_panel_preferences(p_company, p_layout)` con solo claves conocidas. Prueba: `tests/panel.mjs`. Se puede volver a correr |
 
 Después de aplicar:
 
@@ -104,6 +105,9 @@ mkdir $env:TEMP\evi-pgtest; cd $env:TEMP\evi-pgtest; npm init -y; npm install @e
 ```powershell
 node "<repo>\supabase\erp\tests\run.mjs" "<repo>\supabase\erp"
 ```
+
+`tests/panel.mjs` carga **01-46** y prueba el Panel (46): dinero, recibido, deudas, permisos por rol y preferencia
+(26 pruebas). Se corre igual, desde la carpeta con PGlite.
 
 Lo que PGlite **no** prueba: dos transacciones a la vez (bloqueos reales), Storage, ni la API de Supabase.
 Eso se verifica en un proyecto de Supabase de prueba.
