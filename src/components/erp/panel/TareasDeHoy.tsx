@@ -1,15 +1,15 @@
 /**
  * TareasDeHoy.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: «Qué hay que hacer hoy»: una lista corta de renglones que
- *            llevan a la pantalla donde se resuelve cada cosa (turno,
- *            pedidos, mínimos, cobros, pagos, autorizaciones).
+ * PROPÓSITO: Bloque «Lo de hoy»: lista corta de tareas que llevan a su
+ *            pantalla (turno, pedidos, mínimos, cobros, pagos,
+ *            autorizaciones), envuelto en MarcoBloquePanel.
  *
- * POR QUÉ EXISTE: El cliente pidió (17-dic-2026) que al entrar se vea
- *            qué hacer, no una lista de módulos. Cada rol ve solo lo
- *            suyo: la base manda cada parte según el permiso.
+ * POR QUÉ EXISTE: Ronda 17 (punto 89): unifica el estilo de los 6
+ *            bloques, deja nombres y textos completos en 2 líneas y
+ *            muestra «Todo al día.» en una línea cuando no hay tareas.
  *
- * DEPENDE DE: lib/panelHoy.ts, lib/routes.ts, lib/cn.ts
+ * DEPENDE DE: lib/panelHoy.ts, lib/routes.ts, MarcoBloquePanel.tsx
  * USADO EN:   components/erp/PanelInicio.tsx
  * ---------------------------------------------------------------
  */
@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import type { TareaHoy, Tono } from '@/lib/panelHoy';
 import { RUTA_PENDIENTES } from '@/lib/routes';
+import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
 
 const ICONO: Record<Tono, { Icon: typeof Circle; clase: string }> = {
   aviso: { Icon: AlertCircle, clase: 'bg-gold-soft text-gold-ink' },
@@ -28,42 +29,43 @@ const ICONO: Record<Tono, { Icon: typeof Circle; clase: string }> = {
 function conAutorizaciones(tareas: TareaHoy[], pendientes: number | null): TareaHoy[] {
   if (!pendientes) return tareas;
   const titulo = pendientes === 1 ? '1 autorización esperando respuesta' : `${pendientes} autorizaciones esperando respuesta`;
-  return [{ clave: 'autorizaciones', titulo, detalle: 'Aprobá o rechazá para que la venta o el ajuste siga.', href: RUTA_PENDIENTES, tono: 'aviso' }, ...tareas];
+  return [{ clave: 'autorizaciones', titulo, detalle: 'Aprobá o rechazá para continuar.', href: RUTA_PENDIENTES, tono: 'aviso' }, ...tareas];
 }
 
 interface TareasDeHoyProps {
   tareas: TareaHoy[];
   pendientes: number | null;
+  ajuste?: ControlesAjusteBloque;
 }
 
-export function TareasDeHoy({ tareas, pendientes }: TareasDeHoyProps) {
+export function TareasDeHoy({ tareas, pendientes, ajuste }: TareasDeHoyProps) {
   const lista = conAutorizaciones(tareas, pendientes);
   return (
-    <section aria-labelledby="titulo-tareas" className="flex flex-col gap-2.5 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
-      <h2 id="titulo-tareas" className="text-sm font-medium text-muted">Qué hay que hacer hoy</h2>
+    <MarcoBloquePanel titulo="Lo de hoy" enlace={pendientes ? { href: RUTA_PENDIENTES, texto: 'Ver todo' } : undefined} ajuste={ajuste}>
       {lista.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm font-normal text-dark">
-          <CheckCircle2 size={18} className="text-mint-dark" aria-hidden /> Todo al día. No hay nada pendiente por ahora.
+        <p className="flex items-center gap-2 text-sm text-dark">
+          <CheckCircle2 size={17} className="flex-none text-mint-dark" aria-hidden /> Todo al día.
         </p>
       ) : (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col divide-y divide-line">
           {lista.map(({ clave, titulo, detalle, href, tono }) => {
             const { Icon, clase } = ICONO[tono];
             return (
               <li key={clave}>
-                <Link href={href} className="group flex min-h-[44px] items-center gap-3 rounded-tile px-2 py-2 transition-colors hover:bg-track lg:min-h-0">
-                  <span className={cn('grid size-8 shrink-0 place-items-center rounded-full', clase)}><Icon size={16} aria-hidden /></span>
+                <Link href={href}
+                  className="group flex min-h-11 items-center gap-2.5 rounded-tile px-1.5 py-2 transition-colors hover:bg-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className={cn('grid size-8 flex-none place-items-center rounded-full', clase)}><Icon size={15} aria-hidden /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-dark">{titulo}</span>
-                    <span className="block text-xs font-normal text-muted">{detalle}</span>
+                    <span className="line-clamp-2 text-sm font-semibold leading-snug text-dark">{titulo}</span>
+                    <span className="line-clamp-2 text-xs leading-snug text-muted">{detalle}</span>
                   </span>
-                  <ArrowUpRight size={15} className="shrink-0 text-muted-faint transition-colors group-hover:text-dark" aria-hidden />
+                  <ArrowUpRight size={15} className="flex-none text-muted-soft transition-colors group-hover:text-dark" aria-hidden />
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
-    </section>
+    </MarcoBloquePanel>
   );
 }

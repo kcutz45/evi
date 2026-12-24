@@ -53,16 +53,13 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   `CifraTabla` anuncia el monto con texto `sr-only` (no `aria-label` en un `span`). `/muestra-panel` **sigue**
 >   (bloqueada en producción) hasta que el dueño elija; sus piezas están en `components/erp/panel/` y
 >   `lib/panelGadgets.ts`. Contadores de la barra lateral: prop lista, sin datos todavía.
-> - **Ronda 17 de Aty ESCRITA (23-dic)** en `docs/ANTIGRAVITY_TAREAS.md`, puntos 89–93: el Panel real con 6 bloques
->   (`docs/PANEL_INVESTIGACION.md`, aprobado por el dueño): sin selector de fechas, recordatorios, dona ni
->   mini-gráficas; sin la cuadrícula «Ir a». `PanelInicio` recibe `dinero?`, `recibido?` y `preferencia?` (tipos en
->   `lib/panelGadgets.ts`); `/muestra-panel` queda como banco de prueba (Dueño, Cajero y Bodega).
->   **SQL `supabase/erp/46_panel_v2.sql` CORRIDO en Supabase (23-dic)** y conectado: Zod en `lib/panelBloques.ts`
->   (+ `lib/panelHoy.ts`), `guardarPreferenciaPanel` en `panelService`, `useGuardarPreferenciaPanel` en
->   `usePanelHoy`, tipos RPC en `types/supabaseErpPanel.ts`. Verificado con datos reales: dinero Q86,028.84 (= Cuentas),
->   Caja 1 esperado Q1,401.20, recibido hoy Q0 (última entrega 17-dic), deuda Q5,299.97, fiado Q192. Prueba
->   PGlite `tests/panel.mjs` (26). **Falta (Claude, tras la ronda 17):** pasar `onCambiarPreferencia` en
->   `app/(erp)/panel/page.tsx` y borrar `/muestra-panel`.
+> - **Ronda 17 de Aty: REVISADA por Claude (23-dic), sin commit.** Panel real de 6 bloques en `PanelInicio.tsx` +
+>   `components/erp/panel/` (Cifras, Lo de hoy, Ventas del mes, Lo más vendido, Recibido hoy, Dinero), sin «Ir a».
+>   Lint y tsc en verde; visto a 375 y 1280 con datos reales. Claude: título sin cortar en celular, «Sin ventas
+>   ayer a esta hora» (sin «en»), y **«Ajustar» guardado** en `app/(erp)/panel/page.tsx` con
+>   `useGuardarPreferenciaPanel` (probado: ocultar → recargar → sigue oculto; dejado como estaba).
+>   SQL 46 corrido y conectado (commit `8557287`). **`/muestra-panel` sigue** porque guarda las propuestas de
+>   En ruta (seguimiento de llamadas) y Compra rápida, que el dueño aún no decide.
 > - **Lo que pedía la ronda 16** (`docs/ANTIGRAVITY_TAREAS.md`, puntos 86–88; informe en §23 de
 >   `ERP_CAMBIOS_SESION.md`; referencias del dueño en `docs/capturas/ronda16/`):
 >   86 cifras de `CabeceraPantalla` compactas en celular · 87 revisar TODAS las pantallas (la que está bien se queda)

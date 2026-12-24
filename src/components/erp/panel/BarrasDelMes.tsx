@@ -7,7 +7,7 @@
  *            se lee mejor con barras que con una tabla.
  *
  * DEPENDE DE: components/erp/GraficaBarras.tsx, lib/barras.ts, lib/dates.ts
- * USADO EN:   components/erp/panel/VentasDeHoy.tsx, components/erp/reportes/ventas/*
+ * USADO EN:   components/erp/panel/BloqueVentasMes.tsx, components/erp/reportes/ventas/*
  * ---------------------------------------------------------------
  */
 import { FRANJAS_MES, mayorBarra } from '@/lib/barras';

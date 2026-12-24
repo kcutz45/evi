@@ -1546,3 +1546,89 @@ Bloqueada en producción con `notFound()` y comentario `// TEMPORAL: la borra Cl
 - **Pedidos en ruta reales en `/compras/en-camino`:** la BD sigue sin pedidos abiertos en tránsito (`0`); las tarjetas con datos y el tablero de seguimiento se validaron en `/muestra-panel`.
 - **Tarjetas reales con datos en `/pendientes`:** la BD está vacía (`0` autorizaciones esperando).
 - **Mutaciones reales (Guardar, Cobrar, Pagar, Anular):** prohibidas por la regla de cero mutaciones de la ronda.
+
+
+---
+
+## 24. Decimoséptima ronda (Aty)
+
+**Fecha:** 2026-12-23  
+**Negocio / sesión al probar:** `Deposito Kandy · Abarrotería` (`http://localhost:3000`, `Dueño`, datos reales del SQL 46).  
+**Cero mutaciones:** no se guardó, cobró, pagó ni anuló ningún registro real. **Sin `git commit`**.
+
+---
+
+### 1. Qué se hizo y archivos (`13` archivos, todos `<= 152` líneas)
+
+Construido el **Panel real de 6 bloques** siguiendo `docs/PANEL_INVESTIGACION.md` §5 y los tipos reales de `src/lib/panelBloques.ts` (no se tocó `panelBloques.ts`, `panelHoy.ts`, `hooks/`, `services/`, `app/(erp)/panel/page.tsx` ni `supabase/`):
+
+- **Helpers puros (`src/lib/panelGadgets.ts`, `102` L):** eliminados `GADGETS_PANEL` y los rótulos `existe`/`falta`. Agregados `NOMBRE_BLOQUE`, `normalizarPreferencia`, `moverBloque`, `alternarOculto` y `comparacionEnPalabras` (ej. `«Q600.00 más que ayer a esta hora»` con `%` solo de apoyo).
+- **Componentes puros del Panel (`src/components/erp/panel/`):**
+  - `MarcoBloquePanel.tsx` (nuevo, `84` L): cabecera común con enlace único `Ver todo ›` y botones accesibles de modo `Ajustar` (`Subir …`, `Bajar …`, `Ocultar …`).
+  - `CifrasPanel.tsx` (nuevo, `116` L): 1 a 4 tarjetas según permiso (`Ventas de hoy` destacada, `Dinero disponible`, `Recibido hoy`, `Por pagar` con pagos de la semana). En `< md` va en franja horizontal deslizable; sin mini-gráficas ni `%` sin base.
+  - `TareasDeHoy.tsx` (actualizado, `71` L): título `Lo de hoy`, textos en 2 líneas sin corte, vacío en 1 línea (`Todo al día.`).
+  - `BloqueVentasMes.tsx` (nuevo, `45` L): título `Ventas de [mes]`, comparación en quetzales y `<BarrasDelMes />`.
+  - `BloqueMasVendido.tsx` (nuevo, `48` L): título `Lo más vendido · hoy` (hasta 5), nombres completos en 2 líneas y `CifraTabla`.
+  - `BloqueRecibidoHoy.tsx` (nuevo, `46` L): título `Recibido hoy` (hasta 5 entregas), proveedor completo en 2 líneas y `CifraTabla`.
+  - `BloqueDineroPanel.tsx` (nuevo, `65` L): **`Caja 1 · turno abierto · Q1,401.20 en efectivo`** en renglón separado arriba; debajo las cuentas y su saldo en el libro con `CifraTabla` (nunca se suman ni se mezclan).
+  - `EstadoPanel.tsx` (nuevo, `41` L): esqueleto con la misma forma (4 cifras + 2 columnas) y error con `Reintentar`.
+- **`src/components/erp/PanelInicio.tsx` (`152` L):** cabecera de 1 línea (`Hoy · miércoles 23 de diciembre` + botón `Ajustar` / `Listo`), eliminada la cuadrícula `Ir a`, 2 columnas iguales en PC (sin `max-w-*` + `mx-auto` ni 3 columnas), ocultos mostrados solo en modo `Ajustar`, y prop opcional `onCambiarPreferencia?: (p: PreferenciaPanel) => void` lista para conectar en `app/(erp)/panel/page.tsx`.
+- **Muestra temporal `/muestra-panel/`:** `datosMuestraPanel.ts` (`93` L), `VistaMuestraPanel.tsx` (`84` L) y `page.tsx` (`22` L, `notFound()` en producción, `// TEMPORAL: la borra Claude al revisar la decimoséptima ronda`). Renderiza el `PanelInicio` real con selector de rol (**Dueño**, **Cajero**, **Bodega**) y estado (**Con datos**, **Sin ventas hoy**, **Sin tareas**, **Cargando**, **Error**), montos de 7 cifras, 5 nombres largos y 5 entregas; eliminados rótulos técnicos y números de punto.
+- **Archivos obsoletos borrados (`6`):** `ColumnaHoyMuestra.tsx`, `GraficasPanelMuestra.tsx`, `TablasPanelMuestra.tsx`, `TarjetasCifrasPanel.tsx`, `ResumenDeHoy.tsx` y `VentasDeHoy.tsx`.
+
+---
+
+### 2. Medidas del punto 92 (`/panel`, antes → después)
+
+| Medida | Antes | Después |
+| :--- | :--- | :--- |
+| **Celular `375×812` — posición de la 1.ª cifra (`Ventas de hoy`)** | `top = 542.3 px` (debajo de 4 tareas) | **`top = 130 px` (`scrollNeeded = 0 px`)** |
+| **PC `1280×800` — bloques visibles sin desplazarse** | `3` secciones (`Ir a` cortado en `y = 800`) | **`5` de `6` bloques al 100 %** + encabezado y parte del 6.º (`Dinero disponible`, `y = 611..849`, solo `49 px` de scroll) |
+| **Alineación `CifraTabla` en `Dinero disponible`** | — | `Q` alineada en `x = 611`, montos en `right = 723` (`Q83,117.64`, `Q2,911.20`, `Q86,028.84`) |
+| **Rótulos técnicos en pantalla** | Presentes en muestra | **`0` coincidencias** |
+| **`scrollX` (`375`, `768`, `1280`, `1600`, claro y oscuro)** | — | **`false` en todos** |
+
+**Datos reales verificados en `/panel` (SQL 46):**
+- `Dinero disponible`: `Q86,028.84` (`Caja 1 · turno abierto · Q1,401.20 en efectivo` separado de `Bryan Nery Cutz Cale Q83,117.64` y `Cajón Q2,911.20`).
+- `Recibido hoy`: `Q0.00` (`Hoy no ha llegado mercadería.`).
+- `Por pagar`: `Q5,299.97` (`Q5,299.97 esta semana`).
+
+**Verificación en `/muestra-panel`:**
+- **Dueño:** 7 cifras (`Q1,234,567.89`, `Q1,286,028.84`, `Q1,252,788.36`, `Q2,450,890.50`), 5 productos con nombres largos en 2 líneas y 5 entregas.
+- **Cajero:** sin Ventas, Dinero ni Recibido; solo `Lo de hoy`.
+- **Bodega:** sin Ventas ni Dinero; `Recibido hoy` con 5 entregas y `Lo de hoy`.
+- **Estados:** `Sin ventas hoy`, `Sin tareas` (`Todo al día.`), `Cargando` (8 esqueletos) y `Error` (con `Reintentar`).
+- **Teclado y modo `Ajustar`:** `Tab` con foco visible en `Ajustar`, tarjetas y botones `Subir`/`Bajar`/`Ocultar`; ocultar `Lo más vendido hoy` → `Ocultos: Lo más vendido hoy` → mover `Lo de hoy` → restaurar → `Listo`.
+
+---
+
+### 3. Textos del Panel (antes → después)
+
+| Zona | Antes | Después |
+| :--- | :--- | :--- |
+| Cabecera | 3 líneas (`Hoy, miércoles…` / `Deposito Kandy` / `Abarrotería · NIT… · Tu rol: Dueño`) | 1 línea (`Hoy · miércoles 23 de diciembre`) + `Ajustar` |
+| Cuadrícula de módulos | `Ir a` (9 tarjetas) | **Eliminada** (ya vive en el menú y en `Más`) |
+| Comparaciones | `Ayer a esta hora: sin ventas para comparar` / `%` sin contexto | `Sin ventas en ayer a esta hora para comparar` o `Q… más/menos que ayer a esta hora` (`+… %`) |
+| Títulos de bloques | `Qué hay que hacer hoy`, `Vendido hoy`, `El mes hasta hoy`, `Lo más vendido hoy` | `Lo de hoy`, `Ventas de hoy`, `Ventas de diciembre`, `Lo más vendido · hoy`, `Recibido hoy`, `Dinero disponible` |
+| Vacío de tareas | `Todo al día. No hay nada pendiente por ahora.` | `Todo al día.` |
+
+---
+
+### 4. Comprobaciones técnicas y capturas (`docs/capturas/ronda17/`, `12` PNG)
+
+- `npm run lint`: **`✔ No ESLint warnings or errors`** (código `0`).
+- `npx tsc --noEmit`: **código `0`**.
+- **Capturas:** `panel-antes-1280.png`, `panel-antes-375.png`, `panel-despues-1280.png`, `panel-despues-1280-oscuro.png`, `panel-despues-375.png`, `panel-despues-1600.png`, `panel-ajustar-1280.png`, `muestra-dueno-1280.png`, `muestra-dueno-375.png`, `muestra-cajero-1280.png`, `muestra-bodega-1280.png`, `muestra-error-1280.png`.
+
+---
+
+### Pendientes para Claude
+
+1. **Conectar `onCambiarPreferencia` en `src/app/(erp)/panel/page.tsx`** usando `useGuardarPreferenciaPanel` para guardar por persona y empresa el orden y bloques ocultos del Panel.
+2. **Borrar `src/app/(erp)/muestra-panel/`** (y los tipos de seguimiento temporal al final de `src/lib/panelGadgets.ts` si ya no se usan) tras revisar la decimoséptima ronda.
+3. *(Menor, opcional)* En `comparacionEnPalabras`: cuando `base <= 0`, la frase dice `"Sin ventas en ayer a esta hora para comparar"`; si preferís más natural, `"Sin ventas ayer a esta hora para comparar"` (quitar la preposición `en` cuando `contra` empieza por `ayer`).
+
+### No lo vi en pantalla
+
+- **Persistencia real de `Ajustar` tras recargar `/panel`:** `onCambiarPreferencia` aún no está conectado en `app/(erp)/panel/page.tsx` (tarea de Claude).
+- **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.
