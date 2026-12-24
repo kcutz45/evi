@@ -130,3 +130,11 @@ export async function confirmarRecepcion(companyId: string, clave: string, paylo
   if (error) falla(error, 'No pudimos guardar la recepción.');
   return data;
 }
+
+// Dónde se guardó la última mercadería que entró: Confirmar la propone así no hay que elegirla cada vez.
+export async function ultimaUbicacionRecepcion(companyId: string): Promise<string | null> {
+  const { data, error } = await supabaseErp.from('purchase_receipts').select('location_id')
+    .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }).limit(1);
+  if (error) falla(error, 'No pudimos ver dónde guardaste la última compra.');
+  return data?.[0]?.location_id ?? null;
+}

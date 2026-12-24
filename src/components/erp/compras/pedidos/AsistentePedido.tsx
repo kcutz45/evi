@@ -49,6 +49,8 @@ const TITULO_PASO: Record<PasoPedido, { titulo: string; ayuda: string }> = {
   cuando: { titulo: '¿Cuándo llega?', ayuda: 'Fecha y nota' },
   productos: { titulo: '¿Qué le pedís?', ayuda: 'Cuántas, a cuánto y bonificaciones' },
   revisar: { titulo: 'Revisar y guardar', ayuda: 'Queda por llegar' },
+  armar: { titulo: 'Armar', ayuda: 'Proveedor y productos' },
+  confirmar: { titulo: 'Confirmar', ayuda: 'Cuándo llega y guardar' },
 };
 const RIEL = PASOS_PEDIDO.map((p) => TITULO_PASO[p]);
 

@@ -53,7 +53,16 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   `CifraTabla` anuncia el monto con texto `sr-only` (no `aria-label` en un `span`). `/muestra-panel` **sigue**
 >   (bloqueada en producción) hasta que el dueño elija; sus piezas están en `components/erp/panel/` y
 >   `lib/panelGadgets.ts`. Contadores de la barra lateral: prop lista, sin datos todavía.
-> - **Ronda 18 de Aty: REVISADA por Claude (23-dic), sin commit.** «Se te está acabando» en el paso Productos de
+> - **Ronda 19 de Aty ESCRITA (23-dic)** (`ANTIGRAVITY_TAREAS.md`, puntos 98–104; informe en §26): el dueño dice
+>   que Compras se volvió compleja. Pedir/comprar en 2 pasos (Armar → Confirmar, con cuándo/dónde/pago ya puestos),
+>   una sola entrada «Comprar» («Ya lo tengo» / «Va en camino»), «Llegó todo» en un toque desde En ruta con «¿Ya le
+>   pagaste?», menú Compras de 3 entradas, y ticket del pedido en imagen. **Punto 98 HECHO por Claude (23-dic), sin
+>   commit**: `lib/pasosCompra.ts` (`PASOS_ARMAR_CONFIRMAR`, `PASOS_LLEGO_TODO`, `esPasoFinal`), `forma.final` en
+>   `useRecepcion` y `usePedidoNuevo` (`PASOS_PEDIDO_CORTO`), ubicación sugerida = la de la última recepción
+>   (`ultimaUbicacionRecepcion`, probado: Tienda), `useRecibirYPagar` (Bodeguero solo recibe), `useCompartirTicket` +
+>   `lib/imagenSvg.ts` (SVG → PNG, compartir o bajar; **sin probar en pantalla**, no hay ticket todavía). La tabla
+>   para Aty está en el punto 98 de `ANTIGRAVITY_TAREAS.md`. Las pantallas de hoy siguen con los pasos largos.
+> - **Ronda 18 de Aty: REVISADA por Claude (23-dic), commit `2ce7975`, subido.** «Se te está acabando» en el paso Productos de
 >   Nueva compra y Nuevo pedido (`components/erp/compras/sugerencias/`), aviso de agotados en Revisar; Recibir
 >   mercadería no lo tiene. Lint y tsc en verde; probado en Nuevo pedido con Distribuidora Prueba (4 sugerencias,
 >   «Agregar» las pasa a la lista) a 1280 y 375. Claude: `useItemsRecomendados` para no volver a cargar inventario y

@@ -2182,3 +2182,164 @@ solo lo que falta.
   - los casos del punto 96 y qué viste;
   - «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimonovena ronda (Aty) — Compras en menos pasos y el ticket del pedido
+
+**Cómo quedó la ronda 18** (revisada por Claude, commit `2ce7975`, ya en GitHub): «Se te está acabando» funciona en
+Nueva compra y Nuevo pedido. Claude cambió tres cosas:
+- la fila muestra el total de la línea («2 fardos · Q176.00»), no el precio de uno;
+- las sugerencias usan el inventario y los proveedores que la pantalla ya cargó, sin pedirlos otra vez;
+- el bloque arranca igual en el servidor y en el navegador.
+
+**Lo que dijo el dueño** (23-dic): **«las compras se volvieron complejas, ya hay muchos pasos»**. Quiere un módulo
+sencillo, con pasos simplificados, **que mantenga el orden: pedir → llega → pagar**. También quiere mandarle al
+proveedor **un ticket** del pedido, además del mensaje de WhatsApp.
+
+**Así está hoy** (contado en el código):
+
+| Momento | Pantalla | Pasos |
+|---|---|---|
+| Pedir | Nuevo pedido | Proveedor → Cuándo → Productos → Revisar → Mandar |
+| Llega | En ruta → Recibir mercadería | Proveedor → Dónde → Productos → Revisar |
+| Pagar | Registrar compra | Elegir la entrega → Documento → Pago |
+| Compra en el momento | Nueva compra | Tipo → Proveedor → Dónde → Productos → Pago → Revisar |
+
+Un pedido, desde que se pide hasta que se paga, pasa por **unos 10 pasos en 3 pantallas**, y el menú de Compras
+tiene 6 entradas.
+
+**Decidido con el dueño** (no lo vuelvas a proponer):
+- **Pedir o comprar: 2 pasos.** «Armar» (proveedor y productos juntos) y «Confirmar» (resumen con lo demás ya
+  puesto y que se puede cambiar).
+- **Una sola entrada «Comprar».** Al entrar pregunta «¿Ya lo tenés o va en camino?». Nueva compra y Nuevo pedido
+  pasan a ser la misma pantalla.
+- **Recibir: «Llegó todo» en un toque** desde En ruta. «Llegó distinto» abre la lista para corregir. Al final, «¿Ya
+  le pagaste?».
+- **Menú de Compras con 3 entradas:** Comprar · En ruta · Resumen. La Recomendación vive dentro de Comprar como
+  sugerencias.
+- **Ticket en imagen** del pedido, sin precios salvo que la persona los encienda.
+- **Lo que ya guarda la base no cambia**: pedido, recepción, compra y pago se siguen guardando igual. Lo que cambia
+  es cuántas pantallas y pasos ve la persona.
+
+## Reglas de esta ronda (las de la decimoctava, más estas)
+
+- **El punto 98 ya está hecho por Claude** (23-dic): abajo está la tabla de lo que podés usar.
+- Podés tocar:
+  - `src/components/erp/compras/**` (y crear carpetas nuevas ahí);
+  - `src/components/erp/gruposNavErp.ts` (solo el grupo Compras);
+  - las páginas de `src/app/(erp)/compras/**`, **solo para usar los hooks que deje Claude y pasar props**.
+- **No toques** `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras de texto nuevas) ni `supabase/`.
+  Si te falta un dato, anotalo en «Pendientes para Claude».
+- **Las rutas viejas siguen funcionando**: alguien puede tener guardado `/compras/directa` o un enlace de WhatsApp.
+- **Menos texto**: un título corto por paso, sin párrafos de ayuda. Lo que se puede deducir no se pregunta.
+- Ningún archivo pasa de 200 líneas. Componentes por props, sin consultar datos. Voseo; montos con `CifraTabla`.
+
+## 98. Lo que deja Claude antes (no es tuyo)
+
+- **Pasos nuevos** en los hooks:
+  - comprar o pedir: `armar` → `confirmar`;
+  - recibir un pedido: `confirmar` directo con lo pedido («Llegó todo») o `armar` → `confirmar` («Llegó distinto»).
+- **Valores ya puestos** en «Confirmar»:
+  - **cuándo llega**: el próximo día de visita del proveedor;
+  - **dónde se guarda**: la última ubicación usada en una compra;
+  - **cómo se paga**: de contado o a crédito según los días de crédito del proveedor.
+- **Pago al recibir**: al confirmar una recepción, guardar también la compra y el pago, como ya lo hace Nueva compra.
+- **El ticket**: la función que convierte tu dibujo del ticket (punto 102) en imagen y lo comparte (en celular) o lo
+  descarga (en PC).
+
+### ✅ Hecho por Claude (23-dic) — lo que podés usar
+
+Las pantallas de hoy siguen igual (usan los pasos largos por defecto). Para las nuevas:
+
+| Para | Usá | Notas |
+|---|---|---|
+| **Comprar · «Ya lo tengo»** | `useRecepcion(companyId, datos, proveedores, null, proveedorInicial, PASOS_ARMAR_CONFIRMAR)` + `useCompraDirecta` como hoy en `compras/directa/page.tsx` | `forma.actual` es `'armar'` o `'confirmar'`. **`forma.final`** dice si es el paso que guarda (usalo en vez de `actual === 'revisar'`). En la página, `useSugeridosAlLlegar(forma.actual === 'armar' && Boolean(forma.proveedorId), …)` y `if (!forma.final) forma.seguir()`. El documento y el pago ya vienen puestos según el proveedor (`compra.doc.modalidad`: `'credito'` si tiene días de crédito, si no `'contado'`). |
+| **Comprar · «Va en camino»** | `usePedidoNuevo(companyId, datos, proveedores, inicial, sugeridos, PASOS_PEDIDO_CORTO)` | Pasos `'armar'` y `'confirmar'`; `forma.final` igual. `forma.llega` ya trae la fecha sugerida por el proveedor (`forma.elegirFecha` la cambia). |
+| **«Dónde se guarda»** | `forma.ubicacionId` / `forma.elegirUbicacion(id)` | Ya viene puesta: **la de la última compra** (probado: Tienda). Si no hay compras, la única que exista. Mostrala como renglón «Se guarda en Tienda» que se toca para cambiar. |
+| **«Llegó todo»** | `/compras/recibir?pedido=ID` con `useRecepcion(…, pedido, '', PASOS_LLEGO_TODO)` | Un solo paso: `'confirmar'`, con proveedor y líneas del pedido ya puestos. |
+| **«Llegó distinto»** | lo mismo con `PASOS_ARMAR_CONFIRMAR` | Empieza en Armar con lo pedido. Pasá en la dirección algo como `&distinto=1` para elegir los pasos. |
+| **«¿Ya le pagaste?» al recibir** | `useRecibirYPagar(companyId, forma, proveedor, puedePagar)` (`hooks/useRecibirYPagar.ts`) | `puedePagar = facturaCompras(esDueno, roles)`. Si es `false` (Bodeguero), `r.compra` es `null`: no muestres la pregunta. `await r.guardar()` devuelve `'recibido'`, `'pagada'`, `'parcial'`, `'credito'` o `null` (falló: mostrá `r.error`). Para la pregunta: `r.compra.doc.modalidad` y `r.compra.cambiar({ modalidad })`; cuenta: `r.compra.pago` / `r.compra.cambiarPago`. |
+| **Ticket** | `const t = useCompartirTicket('Pedido PE-000007')` (`hooks/useCompartirTicket.ts`) | Poné `ref={t.ref}` en el `<svg>` de `TicketPedido` y `onClick={() => void t.mandar()}` en «Mandar ticket». `t.enviando`, `t.error`, `t.resultado` (`'compartido'` o `'bajado'`: en PC avisá «Quedó en Descargas, adjuntalo en WhatsApp»). |
+
+**Ojo con el ticket:** se convierte en imagen fuera de la página, así que **las clases de Tailwind no llegan**.
+Colores, letra y tamaños van como atributos del SVG (`fill`, `font-family="Outfit, Arial, sans-serif"`,
+`font-size`), con los colores de `src/styles/tokens.ts`. Usá `viewBox` con el ancho del ticket y el alto según las
+líneas. El ticket siempre es claro, también en modo oscuro.
+
+Los títulos de los pasos nuevos ya existen: `TITULO_PASO_RECEPCION.armar/confirmar` (`lib/recepcion.ts`) y en
+`AsistentePedido.tsx`. Todo esto está en `lib/pasosCompra.ts`, `hooks/useRecepcion.ts`, `hooks/usePedidoNuevo.ts`,
+`hooks/useRecibirYPagar.ts`, `hooks/useCompartirTicket.ts` y `lib/imagenSvg.ts`.
+
+## 99. «Comprar»: Armar y Confirmar (ALTO)
+
+**Al entrar:** dos tarjetas grandes, «Ya lo tengo» (compra en el momento) y «Va en camino» (pedido). Un toque y
+pasás a Armar. Si llegás desde una sugerencia o un enlace, esta pregunta se salta.
+
+**Paso 1 · Armar**, en una sola pantalla:
+- **Arriba, el proveedor**: chips con los 4 más usados y un buscador «Otro proveedor». Al elegirlo, el chip queda
+  marcado y se puede cambiar sin salir.
+- **Debajo, los productos**: el bloque «Se te está acabando» de la ronda 18, el buscador y la lista.
+- **Barra de abajo fija**: «3 productos · Q1,468.80» y el botón «Seguir».
+
+**Paso 2 · Confirmar**, un resumen corto con renglones que se tocan para cambiar:
+- «Llega el **miércoles 30**» (solo pedido) · «Se guarda en **Bodega**» · «Pago **de contado · Cajón**» o «**A crédito,
+  30 días**» · «Documento: **Factura**» (solo compra en el momento);
+- la lista de productos plegada en una línea («3 productos · ver»);
+- el total grande y un botón: «Guardar y pagar Q1,468.80», «Guardar a crédito» o «Guardar pedido».
+
+**Celular (375 px):** los chips de proveedor van en una franja deslizable, la barra de abajo no tapa el menú
+píldora, y «Confirmar» cabe en una pantalla sin la lista desplegada.
+
+## 100. En ruta y «Llegó todo» (ALTO)
+
+- Cada pedido de En ruta lleva dos botones: **«Llegó todo»** (principal) y **«Llegó distinto»**.
+- **«Llegó todo»** abre directo «Confirmar» con lo pedido, dónde se guarda y «¿Ya le pagaste?» (Sí, de contado · A
+  crédito). Un toque en «Guardar» y listo.
+- **«Llegó distinto»** abre Armar con lo pedido ya puesto, para corregir cantidades, quitar o agregar.
+- «Recibir mercadería» sin pedido (lo que llegó sin pedirlo) queda como «Ya lo tengo» dentro de Comprar.
+
+## 101. Menú y pantallas que sobran (MEDIO)
+
+- **Grupo Compras**: Comprar · En ruta · Resumen.
+- **Pedidos a proveedores**: la lista y el calendario pasan a ser una pestaña de Resumen («Pedidos»).
+- **Recomendación de compras** y **Recibir mercadería** salen del menú. Sus rutas siguen abriendo (no las borres).
+- El grupo Proveedores no cambia.
+
+## 102. El ticket del pedido (ALTO)
+
+- **Diseñá el ticket** como un componente SVG puro, `TicketPedido.tsx`, que reciba por props:
+  - negocio, número de pedido, fecha y proveedor;
+  - las líneas (cantidad, presentación y producto);
+  - el día en que se espera;
+  - `conPrecios` (si va encendido: precio por línea y total).
+- Ancho de ticket (como de impresora de 80 mm), letra grande y legible en el celular del proveedor, la marca de EVI
+  discreta abajo, colores de `tokens.ts`. Sin fotos ni logos externos.
+- En la hoja «Pedido guardado: mandalo» agregá:
+  - el botón **«Mandar ticket»** junto a «Copiar» y «Abrir WhatsApp»;
+  - el interruptor **«Con precios»** (apagado);
+  - una vista chica del ticket.
+- Claude conecta la imagen y el compartir (punto 98).
+
+## 103. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y oscuro: Comprar («Ya lo tengo» y «Va en camino»), En ruta con
+  «Llegó todo» y «Llegó distinto», y el ticket.
+- Casos:
+  - un proveedor de contado y uno a crédito;
+  - un pedido de 1 producto y uno de 15;
+  - nombres largos en el ticket;
+  - cambiar el proveedor en Armar con productos ya puestos.
+- **Contá los toques** de punta a punta (antes → después) para: una compra en el momento de 2 productos, un pedido
+  de 2 productos y recibir ese pedido completo.
+- **No guardes** compras, pedidos ni recepciones reales: llegá a «Confirmar» y salí.
+
+## 104. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda19/`: Comprar (las dos tarjetas, Armar y Confirmar), En ruta con «Llegó todo», el
+  menú nuevo y el ticket con y sin precios, a 375 y 1280.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«26. Decimonovena ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - la tabla de toques antes → después del punto 103;
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

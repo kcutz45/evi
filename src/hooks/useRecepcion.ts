@@ -22,19 +22,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { aPayloadRecepcion, avisosRecepcion, bonificacionNueva, costoSugerido, faltaEnRecepcion, lineaRecepcion, totalRecepcion } from '@/lib/recepcion';
 import { separaIva } from '@/lib/proveedores';
+import { esPasoFinal, faltaDelPasoRecepcion, pasoInicialDesdePedido, PASOS_RECEPCION } from '@/lib/pasosCompra';
 import { lineasDesdePedido } from '@/lib/recepcionPedido';
-import { confirmarRecepcion } from '@/services/erp/compraService';
+import { confirmarRecepcion, ultimaUbicacionRecepcion } from '@/services/erp/compraService';
 import type { Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion, PasoRecepcion, Proveedor } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
+import { useAsyncData } from './useAsyncData';
 import { useAvisoAlSalir } from './useAvisoAlSalir';
 import { useCostoPapel } from './useCostoPapel';
 import { useEnvio } from './useEnvio';
 
-export const PASOS_RECEPCION: PasoRecepcion[] = ['proveedor', 'donde', 'productos', 'revisar'];
-// Nueva compra: antes de revisar, el comprobante y cómo se pagó.
-export const PASOS_COMPRA_DIRECTA: PasoRecepcion[] = ['proveedor', 'donde', 'productos', 'pago', 'revisar'];
+// Las listas de pasos viven en lib/pasosCompra.ts; se reexportan para las páginas que ya las usan.
+export { PASOS_ARMAR_CONFIRMAR, PASOS_COMPRA_DIRECTA, PASOS_LLEGO_TODO, PASOS_RECEPCION } from '@/lib/pasosCompra';
 
 // papel: producto → último costo por unidad base como venía en el comprobante (hooks/useCostoPapel.ts).
 // pedir: las mismas líneas sirven para el pedido (hooks/usePedidoNuevo.ts).
@@ -90,12 +91,16 @@ export type LineasRecepcion = ReturnType<typeof useLineasRecepcion>;
 // Lo que necesitan las filas y el paso de productos, al recibir o al pedir.
 export type FormaLineas = LineasRecepcion & { marcar: boolean; conIva: boolean };
 
-function faltaDelPaso(paso: PasoRecepcion, proveedorId: string, ubicacionId: string, l: LineasRecepcion): string | null {
-  if (paso === 'proveedor' && !proveedorId) return 'Elegí quién te trajo la mercadería.';
-  if (paso === 'donde' && !ubicacionId) return 'Elegí dónde la vas a guardar.';
-  if (paso !== 'productos') return null;
-  if (l.lineas.length === 0) return 'Agregá lo que llegó: buscalo o escaneá su código.';
-  return [...l.faltas.values()].some(Boolean) ? 'Hay productos con datos pendientes: revisá los marcados.' : null;
+const faltaDelPaso = (paso: PasoRecepcion, proveedorId: string, ubicacionId: string, l: LineasRecepcion) =>
+  faltaDelPasoRecepcion(paso, { proveedorId, ubicacionId, hayLineas: l.lineas.length > 0, hayFaltas: [...l.faltas.values()].some(Boolean) });
+
+// La ubicación que se propone: la elegida, si no la de la última compra (si sigue existiendo), si no la única.
+function useUbicacion(companyId: string, datos: DatosInventario) {
+  const [elegida, setElegida] = useState('');
+  const ultima = useAsyncData(() => ultimaUbicacionRecepcion(companyId).catch(() => null), null, companyId).data;
+  const existe = (id: string | null) => Boolean(id) && datos.ubicaciones.some((u) => u.id === id);
+  const unica = datos.ubicaciones.length === 1 ? datos.ubicaciones[0]?.id ?? '' : '';
+  return { ubicacionId: elegida || (existe(ultima) ? ultima ?? '' : unica), elegirUbicacion: setElegida };
 }
 
 // Un costo muy distinto al de siempre o que no deja ganancia: antes de guardar
@@ -132,18 +137,17 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   const [hecho, setHecho] = useState(0);
   const [marcar, setMarcar] = useState(false);
   const [proveedorId, setProveedorId] = useState(proveedorInicial);
-  const [ubicacionElegida, setUbicacion] = useState('');
-  // Si solo hay una ubicación en la empresa, queda seleccionada sin pedir clic extra.
-  const ubicacionId = ubicacionElegida || (datos.ubicaciones.length === 1 ? datos.ubicaciones[0]?.id ?? '' : '');
+  const { ubicacionId, elegirUbicacion } = useUbicacion(companyId, datos);
   const conIva = separaIva(proveedores.find((p) => p.id === proveedorId));
   const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos));
-  // Desde un pedido se empieza en «¿Dónde la guardás?».
-  useDesdePedido(pedido, datos, proveedores, (prov, lineas) => { setProveedorId(prov); l.cargar(lineas); setPaso(1); setHecho(1); });
+  // Desde un pedido se salta el proveedor: «¿Dónde la guardás?» con pasos largos; Armar o Confirmar con los cortos.
+  const inicioPedido = pasoInicialDesdePedido(pasos);
+  useDesdePedido(pedido, datos, proveedores, (prov, lineas) => { setProveedorId(prov); l.cargar(lineas); setPaso(inicioPedido); setHecho(inicioPedido); });
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
   const actual: PasoRecepcion = pasos[paso] ?? 'revisar';
   const costos = useConfirmarCostos(l);
-  const falta = faltaDelPaso(actual, proveedorId, ubicacionId, l) ?? (actual === 'revisar' ? costos.faltaCostos : null);
+  const falta = faltaDelPaso(actual, proveedorId, ubicacionId, l) ?? (esPasoFinal(actual) ? costos.faltaCostos : null);
 
   const irA = (n: number) => { if (n <= hecho) { setPaso(n); setMarcar(false); } };
   // El id de la recepción guardada (la página manda a Compras o, en compra directa, a registrar el pago); si no, null.
@@ -156,7 +160,7 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
       return null;
     }
     setMarcar(false);
-    if (actual !== 'revisar') {
+    if (!esPasoFinal(actual)) {
       setPaso(paso + 1);
       setHecho(Math.max(hecho, paso + 1));
       return null;
@@ -167,9 +171,10 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
     return id;
   };
   return {
-    ...l, ...envio, ...costos, pasos, paso, hecho, actual, falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
+    // final: el paso que guarda («Revisar» o «Confirmar»); el botón dice «Guardar».
+    ...l, ...envio, ...costos, pasos, paso, hecho, actual, final: esPasoFinal(actual), falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
     atras: () => irA(Math.max(0, paso - 1)),
-    elegirProveedor: setProveedorId, elegirUbicacion: setUbicacion,
+    elegirProveedor: setProveedorId, elegirUbicacion,
   };
 }
 

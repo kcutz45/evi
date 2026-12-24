@@ -185,3 +185,6 @@ export const VEN_REPORTES = ['gerente', 'contador'];
 
 // Desde este ancho el buscador de Vender muestra « · F2» (tailwind `sm`).
 export const ANCHO_MIN_PLACEHOLDER_CON_TECLA = 640;
+
+// Ticket del pedido (ronda 19): se dibuja al doble para que se lea nítido en el celular del proveedor.
+export const ESCALA_TICKET = 2;

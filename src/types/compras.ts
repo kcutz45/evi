@@ -161,4 +161,5 @@ export interface LotePendiente {
 }
 
 // 'pago' solo en Nueva compra: el comprobante y cómo se pagó (hooks/useCompraDirecta.ts).
-export type PasoRecepcion = 'proveedor' | 'donde' | 'productos' | 'pago' | 'revisar';
+// 'armar' y 'confirmar': los pasos cortos de la ronda 19 (lib/pasosCompra.ts).
+export type PasoRecepcion = 'proveedor' | 'donde' | 'productos' | 'pago' | 'revisar' | 'armar' | 'confirmar';

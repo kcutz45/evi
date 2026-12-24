@@ -37,6 +37,8 @@ export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayud
   productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
   pago: { nombre: 'Documento y pago', ayuda: 'Comprobante y cómo pagaste' },
   revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },
+  armar: { nombre: 'Armar', ayuda: 'Proveedor y productos' },
+  confirmar: { nombre: 'Confirmar', ayuda: 'Dónde, pago y guardar' },
 };
 
 // Lote y fecha: lo que comparten la línea pagada y la bonificación.

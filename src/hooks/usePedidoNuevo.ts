@@ -31,16 +31,24 @@ import { useEnvio } from './useEnvio';
 import { useLineasRecepcion, type LineasRecepcion } from './useRecepcion';
 import { useSugeridosAlLlegar, type Sugeridos } from './useSugeridosAlLlegar';
 
-export type PasoPedido = 'proveedor' | 'cuando' | 'productos' | 'revisar';
+// 'armar' (proveedor y productos) y 'confirmar' (cuándo llega y guardar): los pasos cortos de la ronda 19.
+export type PasoPedido = 'proveedor' | 'cuando' | 'productos' | 'revisar' | 'armar' | 'confirmar';
 export const PASOS_PEDIDO: PasoPedido[] = ['proveedor', 'cuando', 'productos', 'revisar'];
+export const PASOS_PEDIDO_CORTO: PasoPedido[] = ['armar', 'confirmar'];
 
-function faltaDelPaso(paso: PasoPedido, proveedorId: string, llega: string, l: LineasRecepcion): string | null {
-  if (paso === 'proveedor' && !proveedorId) return 'Elegí a qué proveedor le pedís.';
-  if (paso === 'cuando' && (!llega || llega < hoyGT())) return 'Elegí cuándo llega: hoy o después.';
-  if (paso !== 'productos') return null;
+const esFinalPedido = (p: PasoPedido) => p === 'revisar' || p === 'confirmar';
+
+function faltaEnProductos(l: LineasRecepcion): string | null {
   if (l.lineas.length === 0) return 'Agregá lo que le pedís: buscalo o escaneá su código.';
   if ([...l.faltas.values()].some(Boolean)) return 'Hay productos con datos pendientes: revisá los marcados.';
   return presentacionRepetida(l.lineas);
+}
+
+function faltaDelPaso(paso: PasoPedido, proveedorId: string, llega: string, l: LineasRecepcion): string | null {
+  if ((paso === 'proveedor' || paso === 'armar') && !proveedorId) return 'Elegí a qué proveedor le pedís.';
+  if ((paso === 'cuando' || paso === 'confirmar') && (!llega || llega < hoyGT())) return 'Elegí cuándo llega: hoy o después.';
+  if (paso === 'productos' || paso === 'armar') return faltaEnProductos(l);
+  return null;
 }
 
 // A quién y cuándo. Otro proveedor: otra fecha sugerida y otro IVA; lo anotado se queda.
@@ -56,10 +64,10 @@ function useProveedorPedido(proveedores: Proveedor[], inicial: string) {
 }
 
 
-// Con ?proveedor=ID se empieza en «¿Cuándo llega?».
-export function usePedidoNuevo(companyId: string, datos: DatosInventario, proveedores: Proveedor[], inicial: string, sugeridos: Sugeridos = []) {
-  const [paso, setPaso] = useState(inicial ? 1 : 0);
-  const [hecho, setHecho] = useState(inicial ? 1 : 0);
+// Con ?proveedor=ID y pasos largos se empieza en «¿Cuándo llega?»; con los cortos, en Armar.
+export function usePedidoNuevo(companyId: string, datos: DatosInventario, proveedores: Proveedor[], inicial: string, sugeridos: Sugeridos = [], pasos: PasoPedido[] = PASOS_PEDIDO) {
+  const inicio = inicial ? Math.max(0, pasos.indexOf('cuando')) : 0;
+  const [[paso, hecho], setAvance] = useState([inicio, inicio]);
   const [marcar, setMarcar] = useState(false);
   const [notas, setNotas] = useState('');
   const quien = useProveedorPedido(proveedores, inicial), { proveedor, proveedorId, llega } = quien;
@@ -67,10 +75,11 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
   const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos), true);
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
-  const actual: PasoPedido = PASOS_PEDIDO[paso] ?? 'revisar';
+  const actual: PasoPedido = pasos[paso] ?? 'revisar';
   const falta = faltaDelPaso(actual, proveedorId, llega, l);
-  useSugeridosAlLlegar(actual === 'productos', sugeridos, datos, l);
-  const irA = (n: number) => { if (n <= hecho) { setPaso(n); setMarcar(false); } };
+  // En Armar se esperan los costos del proveedor ya elegido (vienen de ?proveedor=).
+  useSugeridosAlLlegar(actual === 'productos' || (actual === 'armar' && Boolean(proveedorId)), sugeridos, datos, l);
+  const irA = (n: number) => { if (n <= hecho) { setAvance([n, hecho]); setMarcar(false); } };
   // El id del pedido guardado (la página manda a Pedidos a mandarlo), o null.
   const seguir = async (): Promise<string | null> => {
     if (falta) {
@@ -80,11 +89,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
       return null;
     }
     setMarcar(false);
-    if (actual !== 'revisar') {
-      setPaso(paso + 1);
-      setHecho(Math.max(hecho, paso + 1));
-      return null;
-    }
+    if (!esFinalPedido(actual)) { setAvance([paso + 1, Math.max(hecho, paso + 1)]); return null; }
     const payload = aPayloadPedido(proveedorId, llega, notas, l.lineas, datos.productos, conIva);
     let id = '';
     const ok = await envio.enviar(async (clave) => { id = await confirmarPedido(companyId, clave, payload); });
@@ -93,7 +98,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
     return id;
   };
   return {
-    ...l, ...envio, ...quien, paso, hecho, actual, falta, marcar, notas, conIva, irA, seguir,
+    ...l, ...envio, ...quien, pasos, paso, hecho, actual, final: esFinalPedido(actual), falta, marcar, notas, conIva, irA, seguir,
     atras: () => irA(Math.max(0, paso - 1)),
     escribirNotas: setNotas,
   };
