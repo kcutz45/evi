@@ -34,8 +34,8 @@ interface LineaMadreProps {
   onCambiarTodas: (ids: number[], presentacionId: string) => boolean;
 }
 
-const ACCION = 'inline-flex h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track';
-const MINI = 'grid size-7 place-items-center rounded-tile bg-light text-dark ring-1 ring-line transition-colors hover:bg-track';
+const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:h-8 lg:min-h-0 lg:px-3';
+const MINI = 'grid size-11 place-items-center rounded-tile bg-light text-dark ring-1 ring-line transition-colors hover:bg-track lg:size-7';
 
 function AccionesSabor({ p, linea, varianteId, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onHecho }: {
   p: ProductoMadre; linea: LineaCobro; varianteId: string;
@@ -120,7 +120,7 @@ function ChipsSabores({ p, factor, sabores, abierto, onElegir }: {
     <div className="flex flex-wrap gap-1.5">
       {sabores.map(([id, n]) => (
         <button key={id} type="button" tabIndex={-1} aria-expanded={abierto === id} onClick={() => onElegir(id)}
-          className={cn('tabular h-7 rounded-full px-2.5 text-xs font-medium ring-1 transition-colors',
+          className={cn('tabular min-h-11 rounded-full px-3 text-xs font-medium ring-1 transition-colors lg:h-7 lg:min-h-0 lg:px-2.5',
             abierto === id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-muted ring-line hover:bg-track hover:text-dark')}>
           {nombreSabor(p, id)} {enPresentacion(n, factor)}
         </button>
@@ -144,16 +144,16 @@ function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, o
             onSumar={onSumar} onSinStock={() => setSinStock(true)} />
         )}
         <button type="button" tabIndex={-1} disabled={!puedeCambiarPres} onClick={() => puedeCambiarPres && alternar('fila')}
-          className={cn('flex min-w-0 flex-1 items-center gap-2 text-left', puedeCambiarPres && 'group')}>
-          <span className={cn('tabular inline-flex items-center gap-1 text-sm font-medium text-dark',
+          className={cn('flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-left lg:min-h-0', puedeCambiarPres && 'group')}>
+          <span className={cn('tabular inline-flex max-w-full items-center gap-1 text-sm font-medium text-dark',
             puedeCambiarPres && 'rounded-tile bg-light px-2 py-0.5 ring-1 ring-line transition-colors group-hover:bg-track')}>
-            {variosSabores ? `${linea.cantidad} × ` : ''}{linea.presentacion.nombre}
-            {puedeCambiarPres && <ChevronDown size={13} className="text-muted" aria-hidden />}
+            <span className="truncate">{variosSabores ? `${linea.cantidad} × ` : ''}{linea.presentacion.nombre}</span>
+            {puedeCambiarPres && <ChevronDown size={13} className="shrink-0 text-muted" aria-hidden />}
           </span>
-          <span className="tabular text-xs font-normal text-muted">{linea.precio === null ? '' : `a ${formatCurrency(linea.precio)}`}</span>
+          <span className="tabular whitespace-nowrap text-xs font-normal text-muted">{linea.precio === null ? '' : `a ${formatCurrency(linea.precio)}`}</span>
         </button>
         {(!simple || linea.precio === null) && (
-          <span className={cn('tabular text-sm font-semibold', linea.precio === null ? 'text-gold-ink' : 'text-dark')}>
+          <span className={cn('tabular shrink-0 whitespace-nowrap text-sm font-semibold', linea.precio === null ? 'text-gold-ink' : 'text-dark')}>
             {linea.precio === null ? 'Sin precio' : formatCurrency(totalDeLineas([linea]))}
           </span>
         )}
@@ -179,7 +179,7 @@ export function LineaMadre({ producto: p, lineas, onQuitar, onQuitarTodas, onSum
         <span className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-dark sm:text-base">{p.nombre}</span>
         <span className="tabular text-sm font-semibold tracking-tight text-dark sm:text-base">{formatCurrency(totalDeLineas(lineas))}</span>
         <button type="button" aria-label={`Eliminar ${p.nombre} del ticket`} onClick={() => onQuitarTodas(todasIds)}
-          className="grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark">
+          className="grid size-11 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark lg:size-8">
           <Trash2 size={14} aria-hidden />
         </button>
       </div>

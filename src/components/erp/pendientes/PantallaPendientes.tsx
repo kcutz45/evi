@@ -71,9 +71,9 @@ function Contenido({ p }: { p: PantallaPendientesProps }) {
 export function PantallaPendientes(p: PantallaPendientesProps) {
   const esperando = p.datos.lista.filter((a) => a.estado === 'pendiente').length;
   return (
-    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
+    <div className="flex flex-col gap-3.5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={ClipboardCheck} titulo="Pendientes"
-        frase={p.datos.puedeDecidir ? 'Lo que el equipo te pide autorizar.' : 'Lo que pediste autorizar y qué te respondieron.'}
+        frase={p.datos.puedeDecidir ? 'Autorizaciones por revisar.' : 'Tus solicitudes.'}
         detalle={p.isLoading || p.error ? undefined : `${esperando} esperando`} numeros={[]}
         accion={<Button variant="soft" icon={<RefreshCw size={16} aria-hidden />} onClick={p.onRecargar} disabled={p.isLoading}>Actualizar</Button>} />
       <Contenido p={p} />

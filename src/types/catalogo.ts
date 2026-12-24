@@ -86,10 +86,10 @@ export type PresentationRow = {
   valid_to: string | null;
 };
 
-export type BarcodeRow = { id: string; company_id: string; code: string; presentation_id: string; is_internal: boolean; valid_to: string | null };
+export type BarcodeRow = { id: string; company_id: string; code: string; presentation_id: string; variant_id: string | null; is_internal: boolean; valid_to: string | null };
 
-// Un código vigente de una presentación (interno = generado por EVI).
-export interface CodigoBarras { id: string; codigo: string; interno: boolean }
+// Un código vigente de una presentación (interno = generado por EVI). varianteId: de qué sabor es (null = de todos).
+export interface CodigoBarras { id: string; codigo: string; interno: boolean; varianteId: string | null }
 
 export type PriceRow = {
   id: string;

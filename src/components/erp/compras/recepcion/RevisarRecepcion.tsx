@@ -18,11 +18,13 @@
 
 import { AlertTriangle, Copy, Store, Warehouse } from 'lucide-react';
 import type { FormaRecepcion } from '@/hooks/useRecepcion';
+import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { horaDe, recibidasHoy } from '@/lib/repetidos';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
+import { AvisoAgotadosRevisar } from '../sugerencias/AvisoAgotadosRevisar';
 import { FilaResumen, Total } from './PasosFinRecepcion';
 
 interface RevisarRecepcionProps {
@@ -30,6 +32,7 @@ interface RevisarRecepcionProps {
   datos: DatosInventario;
   proveedor: Proveedor | undefined;
   recientes: Recepcion[];
+  sugerencias?: SugerenciasProveedor;
 }
 
 // «Hoy ya recibiste de X: R-000006 a las 10:35 por Q4,400.00». No bloquea.
@@ -74,7 +77,7 @@ function ConfirmarCostos({ forma, avisos }: { forma: FormaRecepcion; avisos: str
   );
 }
 
-export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes }: RevisarRecepcionProps) {
+export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes, sugerencias }: RevisarRecepcionProps) {
   const porId = new Map(datos.productos.map((p) => [p.id, p]));
   const donde = datos.ubicaciones.find((u) => u.id === forma.ubicacionId);
   const avisos = [...forma.avisos.values()].flat();
@@ -84,7 +87,7 @@ export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes }: Rev
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Revisá y guardá</h2>
         <p className="text-sm font-normal text-muted">
-          Lo que trajo <b className="text-dark">{proveedor?.nombre}</b>. La factura o el recibo se registra después.
+          Lo que trajo <b className="text-dark">{proveedor?.nombre}</b>. {forma.pasos.includes('pago') ? 'Se guarda junto con el comprobante y el pago.' : 'La factura o el recibo se registra después.'}
         </p>
       </div>
       {hoy.length > 0 && <YaRecibido hoy={hoy} proveedor={proveedor?.nombre ?? 'este proveedor'} />}
@@ -93,6 +96,7 @@ export function PasoRevisarRecepcion({ forma, datos, proveedor, recientes }: Rev
         {forma.lineas.map((l) => <FilaResumen key={l.clave} l={l} porId={porId} />)}
       </ul>
       <Total forma={forma} />
+      <AvisoAgotadosRevisar sugerencias={sugerencias} />
       {avisos.length > 0 && <ConfirmarCostos forma={forma} avisos={avisos} />}
     </div>
   );

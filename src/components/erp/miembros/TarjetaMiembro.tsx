@@ -81,9 +81,9 @@ export function TarjetaMiembro({ miembro, nombreRol, onCambiar, onPermisos, onCa
   const contacto = miembro.personal && miembro.telefono ? `Tel. ${telefonoLegible(miembro.telefono)} · con PIN` : miembro.correo;
   const activo = estaActivo(miembro.roles);
   return (
-    <li className={cn('flex flex-col gap-3 rounded-card p-4 ring-1 ring-line', activo ? 'bg-surface' : 'bg-light text-muted')}>
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={20} /></span>
+    <li className={cn('flex flex-col gap-2.5 rounded-card p-3.5 ring-1 ring-line', activo ? 'bg-surface' : 'bg-light text-muted')}>
+      <div className="flex items-start gap-2.5">
+        <span className="grid size-9 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={17} /></span>
         <div className="min-w-0 flex-1">
           <p className="break-words text-base font-semibold leading-tight">
             {miembro.nombre || contacto}

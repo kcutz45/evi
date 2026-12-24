@@ -1,31 +1,19 @@
 /**
- * page.tsx (/inventario/[id])
+ * page.tsx — /inventario/[id]
  * ---------------------------------------------------------------
- * PROPÓSITO: El Kardex de un producto de la empresa activa.
+ * PROPÓSITO: Llevar los enlaces viejos del Kardex a la ficha única
+ *            del producto (/productos/[id]).
  *
- * POR QUÉ EXISTE: Une la empresa, sus permisos y useKardex con la
- *            pantalla, que solo pinta. Cualquier miembro puede verlo;
- *            los botones de ajuste, merma y traslado salen según el rol.
- *            Fase 3.
+ * POR QUÉ EXISTE: El Kardex ahora es la pestaña «Movimientos» de la
+ *            ficha (17-dic-2026); esta dirección sigue sirviendo.
  *
- * USADO EN:   ruta /inventario/<productoId> (rutaKardex)
+ * DEPENDE DE: lib/routes.ts
+ * USADO EN:   ruta /inventario/<productoId>
  * ---------------------------------------------------------------
  */
-'use client';
-
-import { EstadoErp } from '@/components/erp/EstadoErp';
-import { KardexProducto } from '@/components/erp/kardex/KardexProducto';
-import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
-import { useKardex } from '@/hooks/useKardex';
-import { tiposPermitidos } from '@/lib/movimientoInventario';
+import { redirect } from 'next/navigation';
+import { rutaProducto } from '@/lib/routes';
 
 export default function KardexPage({ params }: { params: { id: string } }) {
-  const { activa, esDueno } = useEmpresaActual();
-  const kardex = useKardex(activa?.id ?? null, params.id);
-  if (!activa) return null;
-  if (kardex.isLoading) return <EstadoErp tipo="cargando" />;
-  if (kardex.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los movimientos" mensaje={kardex.error} onReintentar={kardex.recargar} />;
-  const { producto } = kardex.data;
-  if (!producto) return <EstadoErp tipo="error" titulo="No encontramos ese producto" mensaje="Puede que sea de otra empresa. Volvé a Inventario." />;
-  return <KardexProducto datos={{ ...kardex.data, producto }} tipos={tiposPermitidos(esDueno, activa.roles)} />;
+  redirect(rutaProducto(params.id));
 }

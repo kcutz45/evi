@@ -55,10 +55,10 @@ function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
   const sinBanco = !cuentas.some((c) => c.tipo === 'banco' && !c.archivada);
   return (
     <>
-      <div className="rounded-card bg-surface p-5 shadow-card ring-1 ring-line">
-        <p className="text-sm font-medium text-muted">Saldo consolidado en cuentas</p>
-        <p className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight">{formatCurrency(total)}</p>
-        {sinBanco && <p className="mt-1 text-sm font-normal text-gold-ink">Aún no hay una cuenta bancaria registrada. Los pagos con tarjeta, transferencia o a proveedores requieren una cuenta bancaria.</p>}
+      <div className="rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4">
+        <p className="text-xs font-medium text-muted">Saldo total</p>
+        <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight md:text-3xl">{formatCurrency(total)}</p>
+        {sinBanco && <p className="mt-1 text-xs font-normal text-gold-ink">Registrá una cuenta bancaria para pagos con transferencia o tarjeta.</p>}
       </div>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {cuentas.map((c, i) => <TarjetaCuenta key={c.id} c={c} puedeEditar={props.puedeEditar} className={enCascada(i)} onMover={() => props.onAbrir({ hoja: 'movimiento', id: c.id })} onArchivar={() => props.onArchivar(c)} />)}
@@ -73,7 +73,7 @@ export function ListaCuentas(props: ListaCuentasProps) {
   const cerrar = () => setAbierta(null);
   const cuenta = abierta?.hoja === 'movimiento' ? props.cuentas.find((c) => c.id === abierta.id) : undefined;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {!props.embebida && (
@@ -82,7 +82,7 @@ export function ListaCuentas(props: ListaCuentasProps) {
           <h2 className={props.embebida ? 'text-lg font-semibold tracking-tight text-dark' : 'text-2xl font-semibold tracking-tight text-dark'}>
             Cuentas y bancos
           </h2>
-          <p className="text-sm font-normal text-muted">Saldos y movimientos de caja, cuentas bancarias y caja chica.</p>
+          <p className="text-xs font-normal text-muted md:text-sm">Saldos y movimientos de caja y bancos.</p>
         </div>
         {props.puedeEditar && (
           <button type="button" onClick={() => setAbierta({ hoja: 'nueva' })} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">

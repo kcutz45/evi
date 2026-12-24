@@ -47,7 +47,7 @@ function Formulario({ companyId, puedeCrear, pedido }: FormularioProps) {
   if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const seguir = () => {
-    void forma.seguir().then((ok) => { if (ok) router.push(`${RUTA_COMPRAS}?listo=recepcion`); });
+    void forma.seguir().then((id) => { if (id) router.push(`${RUTA_COMPRAS}?listo=recepcion`); });
   };
   return (
     <>

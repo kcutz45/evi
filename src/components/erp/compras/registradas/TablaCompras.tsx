@@ -1,28 +1,29 @@
 /**
  * TablaCompras.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La lista de compras registradas: buscador por proveedor o
- *            número, filtro (todas, por pagar, vencidas, pagadas,
- *            anuladas) y las compras agrupadas por mes.
+ * PROPÓSITO: Lista compacta de compras registradas: buscador, filtros
+ *            (todas, por pagar, vencidas, pagadas, anuladas), compras
+ *            con saldo arriba y pagadas abajo agrupadas por mes.
  *
- * POR QUÉ EXISTE: Con muchas compras no había cómo encontrar una, y la
- *            tabla cortaba los nombres. Por pagar y vencidas se ordenan
- *            por lo que vence primero. Solo pinta.
+ * POR QUÉ EXISTE: Ronda 15 (punto 82): la deuda quedaba perdida entre
+ *            compras pagadas. En «Todas» ahora se muestra primero «Por
+ *            pagar» (vencidas arriba) y abajo las pagadas, en tabla densa.
  *
- * DEPENDE DE: lib/comprasRegistradas.ts
+ * DEPENDE DE: lib/comprasRegistradas.ts, ../FilaFactura.tsx
  * USADO EN:   components/erp/compras/ListaFacturas.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { Search } from 'lucide-react';
+import { FileText, Search } from 'lucide-react';
 import { useState } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
-import { buscarCompras, filtrarCompras, porMes, type FiltroCompras } from '@/lib/comprasRegistradas';
+import { cn } from '@/lib/cn';
+import { buscarCompras, debeDe, filtrarCompras, porMes, type FiltroCompras } from '@/lib/comprasRegistradas';
 import type { Factura, FacturaAnulada } from '@/types/facturas';
 import { enCascada } from '../../movimiento';
 import { Segmentado } from '../../Segmentado';
-import { FilaFactura } from '../FilaFactura';
+import { COLUMNAS_FACTURA, FilaFactura } from '../FilaFactura';
 import { ListaAnuladas } from './ListaAnuladas';
 
 export type FiltroLista = FiltroCompras | 'anuladas';
@@ -46,23 +47,59 @@ const TEXTO_VACIO: Record<FiltroCompras, string> = {
   pagadas: 'Todavía no hay compras pagadas.',
 };
 
-function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: FiltroCompras } & Omit<TablaComprasProps, 'facturas' | 'anuladas' | 'filtro' | 'onFiltro'>) {
-  if (lista.length === 0) return <VacioErp mensaje={TEXTO_VACIO[filtro]} />;
-  // Por pagar y vencidas van por fecha de vencimiento: no se parten por mes.
-  const grupos = filtro === 'debe' || filtro === 'vencidas' ? [{ mes: '', facturas: lista }] : porMes(lista);
+type Acciones = Omit<TablaComprasProps, 'facturas' | 'anuladas' | 'filtro' | 'onFiltro'>;
+
+function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; tono?: 'debe' | 'mes'; lista: Factura[] } & Acciones) {
   return (
-    <div className="flex flex-col gap-4">
-      {grupos.map((g) => (
-        <section key={g.mes || 'lista'} aria-label={g.mes || 'Compras'} className="flex flex-col gap-2">
-          {g.mes && <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-muted">{g.mes} · {g.facturas.length}</h3>}
-          <ul className="flex flex-col gap-2">
-            {g.facturas.map((f, i) => (
-              <FilaFactura key={f.id} f={f} puedeEditar={acciones.puedeEditar} puedeAnular={acciones.puedeAnular} className={enCascada(i)}
-                onPagar={() => acciones.onPagar(f)} onAnotar={() => acciones.onAnotar(f)} onAnular={() => acciones.onAnular(f)} />
-            ))}
-          </ul>
-        </section>
-      ))}
+    <section aria-label={titulo ?? 'Compras'} className="relative flex flex-col gap-1.5 focus-within:z-20">
+      {titulo && (
+        <h3 className={cn('px-1 text-xs font-semibold uppercase tracking-wide', tono === 'debe' ? 'text-gold-ink' : 'text-muted')}>
+          {titulo} · {lista.length}
+        </h3>
+      )}
+      <div className="overflow-visible rounded-card bg-surface ring-1 ring-line">
+        <div className={cn('hidden items-center gap-x-3 rounded-t-card border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS_FACTURA)} aria-hidden>
+          <span>Proveedor</span>
+          <span>Documento</span>
+          <span>Fecha</span>
+          <span className="text-right">Total</span>
+          <span>Estado</span>
+          <span className="text-right">Acciones</span>
+        </div>
+        <ul className="divide-y divide-line">
+          {lista.map((f) => (
+            <FilaFactura
+              key={f.id}
+              f={f}
+              puedeEditar={acciones.puedeEditar}
+              puedeAnular={acciones.puedeAnular}
+              onPagar={() => acciones.onPagar(f)}
+              onAnotar={() => acciones.onAnotar(f)}
+              onAnular={() => acciones.onAnular(f)}
+            />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: FiltroCompras } & Acciones) {
+  if (lista.length === 0) return <VacioErp Icon={filtro === 'todas' ? Search : FileText} mensaje={TEXTO_VACIO[filtro]} />;
+  if (filtro === 'debe' || filtro === 'vencidas') return <BloqueTabla lista={lista} {...acciones} />;
+  if (filtro === 'pagadas') {
+    return (
+      <div className="flex flex-col gap-3">
+        {porMes(lista).map((g) => <BloqueTabla key={g.mes} titulo={g.mes} tono="mes" lista={g.facturas} {...acciones} />)}
+      </div>
+    );
+  }
+  const deben = lista.filter(debeDe).sort((a, b) => a.vence.localeCompare(b.vence));
+  const pagadas = lista.filter((f) => !debeDe(f));
+  return (
+    <div className="flex flex-col gap-3">
+      {deben.length > 0 && <BloqueTabla titulo="Por pagar" tono="debe" lista={deben} {...acciones} />}
+      {porMes(pagadas).map((g) => <BloqueTabla key={g.mes} titulo={g.mes} tono="mes" lista={g.facturas} {...acciones} />)}
     </div>
   );
 }
@@ -74,7 +111,7 @@ export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones
   const anuladasFiltradas = q ? anuladas.filter((a) => `${a.proveedor} ${a.numero}`.toLowerCase().includes(q)) : anuladas;
   const cuenta = (f: FiltroCompras) => filtrarCompras(encontradas, f).length;
   return (
-    <section id="lista-compras" aria-label="Compras" className="flex scroll-mt-5 flex-col gap-3">
+    <section id="lista-compras" aria-label="Compras" className="flex scroll-mt-5 flex-col gap-2.5">
       <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <Segmentado etiqueta="Qué compras ver" valor={filtro} onCambiar={onFiltro} opciones={[
           { valor: 'todas', texto: `Todas (${cuenta('todas')})` },
@@ -83,7 +120,7 @@ export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones
           { valor: 'pagadas', texto: `Pagadas (${cuenta('pagadas')})` },
           { valor: 'anuladas', texto: `Anuladas (${anuladasFiltradas.length})` },
         ]} />
-        <label className="flex h-11 min-w-0 flex-none items-center xl:flex-1 gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte">
+        <label className="flex h-11 min-w-0 flex-none items-center gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:h-10 xl:flex-1">
           <Search size={16} className="flex-none text-muted" aria-hidden />
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscá por proveedor o número"
             aria-label="Buscar compras por proveedor o número" className="min-w-0 flex-1 bg-transparent text-sm font-normal outline-none" />

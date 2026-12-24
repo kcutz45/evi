@@ -24,20 +24,20 @@ import { cn } from '@/lib/cn';
 import { fechaCorta } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { facturaSinIva, TEXTO_DOCUMENTO, totalesCompras, type CompraReporte } from '@/lib/reporteContador';
+import { CifraTabla } from '../CifraTabla';
 
 const TH = 'px-2 py-2 text-xs font-medium uppercase tracking-wide text-muted xl:px-3 print:text-black/75';
 const CEL = 'px-2 py-2.5 xl:px-3';
-const NUM = `${CEL} whitespace-nowrap text-right tabular-nums`;
 const COLUMNAS = ['Fecha', 'Documento', 'Serie y número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'];
 const DERECHA = ['Base', 'IVA', 'Total'];
-const CHIP = 'ml-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink ring-1 ring-gold';
+const CHIP = 'ml-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink ring-1 ring-gold print:bg-white print:text-black print:ring-black/30';
 const AYUDA_SIN_IVA = 'Esta factura no da crédito de IVA: revisá si el proveedor es pequeño contribuyente.';
 
 function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
   if (!onCorregir) return <span title={AYUDA_SIN_IVA} className={CHIP}>Sin IVA</span>;
   return (
     <button type="button" onClick={onCorregir} title={AYUDA_SIN_IVA}
-      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8`}>
+      className={`${CHIP} min-h-11 hover:bg-gold hover:text-carbon lg:min-h-8 print:min-h-0`}>
       Sin IVA<span className="print:hidden"> · Corregir</span>
     </button>
   );
@@ -55,9 +55,9 @@ function FilaCompra({ c, onCorregir }: { c: CompraReporte; onCorregir?: (c: Comp
       </td>
       <td className={`${CEL} whitespace-nowrap font-mono font-normal text-muted print:text-black/75`}>{c.nit ?? '—'}</td>
       <td className={`${CEL} min-w-0 font-semibold`}>{c.proveedor}</td>
-      <td className={NUM}>{formatCurrency(c.base)}</td>
-      <td className={NUM}>{formatCurrency(c.iva)}</td>
-      <td className={`${NUM} font-semibold`}>{formatCurrency(c.total)}</td>
+      <td className={CEL}><CifraTabla monto={c.base} ancho="min-w-[5rem]" /></td>
+      <td className={CEL}><CifraTabla monto={c.iva} ancho="min-w-[4.75rem]" /></td>
+      <td className={`${CEL} font-semibold`}><CifraTabla monto={c.total} ancho="min-w-[5.25rem]" /></td>
     </tr>
   );
 }
@@ -123,9 +123,9 @@ function TablaEscritorio({ compras, totales, onCorregir }: {
             <tfoot>
               <tr className="border-t-2 border-line bg-light font-semibold print:border-black/30 print:bg-white">
                 <th scope="row" colSpan={5} className={`${CEL} text-left`}>Totales</th>
-                <td className={NUM}>{formatCurrency(totales.base)}</td>
-                <td className={NUM}>{formatCurrency(totales.iva)}</td>
-                <td className={NUM}>{formatCurrency(totales.total)}</td>
+                <td className={CEL}><CifraTabla monto={totales.base} ancho="min-w-[5rem]" /></td>
+                <td className={CEL}><CifraTabla monto={totales.iva} ancho="min-w-[4.75rem]" /></td>
+                <td className={CEL}><CifraTabla monto={totales.total} ancho="min-w-[5.25rem]" /></td>
               </tr>
             </tfoot>
           </table>

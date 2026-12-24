@@ -15,12 +15,12 @@
  */
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { resumenCompras } from '@/lib/comprasRegistradas';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_PROVEEDORES } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
 import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -83,7 +83,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
       {facturas.length === 0 && anuladas.length === 0 ? (
-        <VacioErp mensaje="Todavía no hay compras registradas." />
+        <VacioErp Icon={FileText} mensaje="Todavía no hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
           onPagar={(f) => onAbrir({ hoja: 'pagar', factura: f })} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
@@ -98,11 +98,11 @@ export function ListaFacturas(props: ListaFacturasProps) {
   const cerrar = () => setAbierta(null);
   const abrir: Abrir = (a) => { props.onLimpiarAnular(); setAbierta(a); };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       {/* Con datos, el título va en la cabecera violeta (ResumenCompras). */}
       {((props.isLoading && props.facturas.length === 0) || props.error) && (
         <header>
-          <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Compras</Link>
+          <Link href={RUTA_PROVEEDORES} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Proveedores</Link>
           <h1 className="text-2xl font-semibold tracking-tight">Compras registradas</h1>
         </header>
       )}

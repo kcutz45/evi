@@ -36,7 +36,7 @@ interface TarjetaPedidoProps {
   onMandar: (pedido: Pedido) => void;
 }
 
-const BOTON = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold transition lg:h-10 lg:min-h-0';
+const BOTON = 'inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-xs font-semibold transition lg:h-8 lg:min-h-0';
 
 function cuando(p: Pedido, hoy: string): string {
   if (atrasado(p, hoy)) return `Atrasado · debía llegar el ${textoDia(p.llega)}`;
@@ -98,16 +98,13 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
   const tarde = atrasado(pedido, hoy);
   const avance = progresoPedido(pedido);
   return (
-    <li className={cn('flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 transition hover:shadow-float motion-safe:animate-sube', tarde ? 'ring-gold' : 'ring-line')}>
-      <div className="flex items-start gap-3">
-        <span className={cn('grid h-11 w-11 flex-none place-items-center rounded-full text-lg font-semibold', tarde ? 'bg-gold-soft text-gold-ink' : 'bg-primary-soft text-primary')}>
-          {pedido.proveedor.charAt(0).toUpperCase() || '?'}
-        </span>
+    <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 transition hover:shadow-float motion-safe:animate-sube', tarde ? 'ring-gold' : 'ring-line')}>
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
-          <p className={cn('text-sm font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
+          <p className="truncate text-sm font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
+          <p className={cn('text-xs font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
         </div>
-        <p className="tabular whitespace-nowrap flex-none text-right font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-medium text-muted">sin IVA</span></p>
+        <p className="tabular whitespace-nowrap flex-none text-right text-sm font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-normal text-muted">sin IVA</span></p>
       </div>
       <div className="flex flex-col gap-1">
         <Barra parte={avance.parte} tarde={tarde} />

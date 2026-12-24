@@ -20,12 +20,14 @@
 import { useState } from 'react';
 import {
   aNuevoProducto,
+  costoEstimadoDe,
   erroresPrecios,
   erroresPresentaciones,
   erroresQueEs,
   type Errores,
 } from '@/lib/productoSchema';
 import { crearProducto } from '@/services/erp/productoService';
+import { ponerCostoEstimado } from '@/services/erp/varianteService';
 import { useFormaProducto, type BaseProducto } from './useFormaProducto';
 import { nuevoUuid } from '@/lib/uuid';
 
@@ -64,7 +66,11 @@ export function useNuevoProducto(companyId: string, conPrecios: boolean, base?: 
     setEnviando(true);
     setErrorServidor(null);
     try {
-      return await crearProducto(companyId, clave, aNuevoProducto(borrador.forma, borrador.filas, conPrecios));
+      const id = await crearProducto(companyId, clave, aNuevoProducto(borrador.forma, borrador.filas, conPrecios));
+      const costo = conPrecios ? costoEstimadoDe(borrador.filas) : null;
+      // Si el costo no se guarda, el producto ya existe: la ficha avisa «Sin costo» y se escribe ahí.
+      if (costo !== null) await ponerCostoEstimado(companyId, id, costo).catch(() => undefined);
+      return id;
     } catch (err) {
       setErrorServidor(err instanceof Error ? err.message : 'No pudimos crear el producto.');
       return null;

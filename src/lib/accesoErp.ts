@@ -23,6 +23,7 @@ import {
   EDITAN_CLIENTES,
   PAGAN_PROVEEDORES,
   USAN_CAJA,
+  VEN_REPORTES,
   VENDEN,
 } from './constants';
 import { editaCuentas } from './cuentasDinero';
@@ -33,6 +34,7 @@ import {
   RUTA_CATEGORIAS,
   RUTA_CLIENTES,
   RUTA_COMBOS,
+  RUTA_COMPRA_DIRECTA,
   RUTA_CUENTAS_DINERO,
   RUTA_ETIQUETAS,
   RUTA_INVENTARIO_INICIAL,
@@ -45,7 +47,9 @@ import {
   RUTA_POR_PAGAR,
   RUTA_PRODUCTO_NUEVO,
   RUTA_PROVEEDORES,
+  RUTA_QUE_COMPRAR,
   RUTA_RECIBIR,
+  RUTA_REPORTES_ERP,
   RUTA_VENDER,
 } from './routes';
 
@@ -63,6 +67,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_LOTES_PENDIENTES]: recibeCompras,
   [RUTA_NUEVA_FACTURA]: facturaCompras,
   [RUTA_PEDIDO_NUEVO]: pideCompras,
+  [RUTA_QUE_COMPRAR]: pideCompras,
+  // Recibe y registra el documento en un solo recorrido: pide los dos permisos.
+  [RUTA_COMPRA_DIRECTA]: (esDueno, roles) => recibeCompras(esDueno, roles) && facturaCompras(esDueno, roles),
   [RUTA_POR_PAGAR]: conRol(PAGAN_PROVEEDORES),
   [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
   [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
@@ -74,7 +81,15 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_COMBOS]: soloGerente,
   [RUTA_LISTAS_PRECIOS]: soloGerente,
   [RUTA_MIEMBROS]: (esDueno, roles) => esDueno || roles.includes('dueno'),
+  [RUTA_REPORTES_ERP]: conRol(VEN_REPORTES),
 };
+
+// Mientras no se sabe el rol, lo que tiene regla no se muestra: mejor que aparezca
+// un instante después que enseñar «Miembros» a un cajero y quitárselo.
+export function tieneRegla(href: string): boolean {
+  const [ruta = href] = href.split('?');
+  return href in REGLAS || ruta in REGLAS;
+}
 
 export function puedeEntrar(href: string, esDueno: boolean, roles: string[]): boolean {
   const [ruta = href] = href.split('?');

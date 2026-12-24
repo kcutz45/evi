@@ -19,6 +19,7 @@
 import { useEffect, useRef } from 'react';
 import type { useProveedores } from '@/hooks/useProveedores';
 import { PASOS_PEDIDO, type FormaPedidoNuevo, type PasoPedido } from '@/hooks/usePedidoNuevo';
+import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { RUTA_PEDIDOS } from '@/lib/routes';
 import type { DatosInventario } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
@@ -39,6 +40,8 @@ interface AsistentePedidoProps {
   // Pedidos abiertos: avisa si ya hay uno con el mismo proveedor.
   abiertos: Pedido[];
   onSeguir: () => void;
+  // Ronda 18: sugerencias del proveedor elegido.
+  sugerencias?: SugerenciasProveedor;
 }
 
 const TITULO_PASO: Record<PasoPedido, { titulo: string; ayuda: string }> = {
@@ -46,17 +49,19 @@ const TITULO_PASO: Record<PasoPedido, { titulo: string; ayuda: string }> = {
   cuando: { titulo: '¿Cuándo llega?', ayuda: 'Fecha y nota' },
   productos: { titulo: '¿Qué le pedís?', ayuda: 'Cuántas, a cuánto y bonificaciones' },
   revisar: { titulo: 'Revisar y guardar', ayuda: 'Queda por llegar' },
+  armar: { titulo: 'Armar', ayuda: 'Proveedor y productos' },
+  confirmar: { titulo: 'Confirmar', ayuda: 'Cuándo llega y guardar' },
 };
 const RIEL = PASOS_PEDIDO.map((p) => TITULO_PASO[p]);
 
-function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, abiertos }: Omit<AsistentePedidoProps, 'onSeguir'>) {
+function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, abiertos, sugerencias }: Omit<AsistentePedidoProps, 'onSeguir'>) {
   if (forma.actual === 'proveedor') {
     return <PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor}
       titulo="¿A quién le pedís?" ayuda="El proveedor al que le hacés el pedido. La fecha sale de sus días." />;
   }
   if (forma.actual === 'cuando') return <PasoCuandoPedido forma={forma} abiertos={abiertos} />;
-  if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} />;
-  return <PasoRevisarPedido forma={forma} datos={datos} />;
+  if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} sugerencias={sugerencias} proveedorNombre={forma.proveedor?.nombre} proveedorClave={forma.proveedorId} />;
+  return <PasoRevisarPedido forma={forma} datos={datos} sugerencias={sugerencias} />;
 }
 
 export function AsistentePedido(props: AsistentePedidoProps) {

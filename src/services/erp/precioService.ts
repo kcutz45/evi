@@ -63,7 +63,7 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
   const ids = (presentaciones.data ?? []).map((p) => p.id);
   const variantIds = (variantes.data ?? []).map((v) => v.id);
   const [codigos, precios, principal, costos, niveles, ubicaciones] = await Promise.all([
-    supabaseErp.from('barcodes').select('id, code, presentation_id, is_internal, valid_to').in('presentation_id', ids).is('valid_to', null),
+    supabaseErp.from('barcodes').select('id, code, presentation_id, variant_id, is_internal, valid_to').in('presentation_id', ids).is('valid_to', null),
     supabaseErp.from('prices').select('id, price_list_id, presentation_id, variant_id, min_qty, price, valid_to')
       .in('presentation_id', ids).is('valid_to', null),
     supabaseErp.from('price_lists').select('id').eq('company_id', companyId).eq('is_default', true).maybeSingle(),
@@ -75,6 +75,7 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
   if (error2) falla(error2, 'No pudimos cargar los precios.');
 
   const vigentes = precios.data ?? [];
+  const reales = (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id));
   const unoPorUno = vigentes.filter((p) => Number(p.min_qty) === 1);
   const [armado] = armarProductos({
     productos: [producto.data], variantes: variantes.data ?? [], presentaciones: presentaciones.data ?? [],
@@ -85,8 +86,10 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
     producto: armado,
     precios: vigentes.map((p) => ({ ...p, min_qty: Number(p.min_qty), price: Number(p.price) })),
     // Solo lo que hay en tienda y bodega pesa en el costo (no las ubicaciones virtuales).
-    costo: costoDeSabores(costos.data ?? [], (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id))),
+    costo: costoDeSabores(costos.data ?? [], reales),
     existencia: existenciaPorUbicacion(niveles.data ?? [], ubicaciones.data ?? []),
+    porSabor: reales.reduce<Record<string, number>>((t, n) => ({ ...t, [n.variant_id]: (t[n.variant_id] ?? 0) + Number(n.quantity) }), {}),
+    listaPrincipal: principal.data?.id ?? null,
   };
 }
 

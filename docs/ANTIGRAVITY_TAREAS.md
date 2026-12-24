@@ -1188,3 +1188,1158 @@ Pieza nueva de la idea 11 de Alegra (ver `docs/ERP_PROGRESO.md` §8.2). Hoy Vend
   qué encontraste y qué arreglaste (archivos); tabla de estrés; tabla de impresión; tabla del rol cajero (pantalla ×
   qué ve); «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Undécima ronda (Aty) — ver por fin la impresión y el estrés, la hoja de atajos en pantalla y una pieza nueva
+
+Fecha: 16-dic-2026. Claude revisó la décima ronda: **quedó bien** y está en el PR
+[kcutz45/evi#11](https://github.com/kcutz45/evi/pull/11) (commit `6fc3c5c`). Los atajos de `lib/atajosErp.ts` se
+comprobaron uno por uno contra el código, y los íconos de los 17 vacíos no cambiaron ningún texto.
+
+**No deshagas** lo que Claude cambió encima de tu trabajo:
+- `BuscadorVenta.tsx`: el campo vuelve a `text-sm` también en celular. Con `text-xs` lo que se escribe queda en
+  12 px y el iPhone acerca la pantalla al tocar el campo (pasa con cualquier campo de menos de 16 px en iOS, pero
+  14 px ya era lo de antes). **No bajes la letra de un campo donde se escribe.**
+- El texto de ayuda de Vender vive ahora en `hooks/usePlaceholderVenta.ts`, con el ancho en
+  `ANCHO_MIN_PLACEHOLDER_CON_TECLA` (`lib/constants.ts`). `BuscadorVenta` había llegado a 198 líneas.
+- `HojaAtajos.tsx`: sin `autoFocus` en «Cerrar». Al estar abajo y fijo, el foco hacía que la hoja abriera a media
+  lista, sin el título. **En una hoja larga, no pongas `autoFocus` en un botón de abajo.**
+- La hoja **ya está conectada** (Claude): «?» fuera de un campo de texto, Ctrl + / en todo el ERP
+  (`hooks/useHojaAtajos.ts`, en `MarcoErp`) y `BotonAtajos.tsx` (un teclado junto a Promos en Vender, solo `lg:`).
+
+## Reglas de esta ronda (las mismas de la décima, más estas)
+
+- **Si el navegador no funciona o no hay sesión, pará y avisale al dueño.** No escribas contraseñas ni PIN.
+- Si una prueba **no se puede hacer** con tus herramientas, decilo **al empezar** y saltala; no la marques como
+  hecha. Esta vez cada prueba que saltaste en la décima trae otra forma de hacerla: usala.
+- **Solo diseño** (`src/components/`, `src/app/(erp)/`, archivos nuevos en `src/lib/`). No toques `supabase/`,
+  `src/services/`, `src/hooks/`, `src/app/api/`, `lib/accesoErp.ts`, `lib/cn.ts`, `lib/constants.ts`, `tokens.ts` ni
+  `globals.css`.
+- **No crees datos**: nada de vender, cobrar, abonar, pagar, anular, recibir ni guardar. En asistentes, nunca el
+  botón final. Los datos de prueba de esta ronda viven **solo en un archivo** (punto 62.2), nunca en la base.
+- Reglas de diseño de siempre: 44 px hasta `lg` (nunca `md:h-*`), texto ≥ 12 px (≥ 14 px en campos donde se
+  escribe), `cn()` no resuelve conflictos (ternario), sin `style`, sin hex, 200 líneas por archivo, 40 por función,
+  cabecera, voseo, `Q1,250.00`. `npm run lint` y `npx tsc --noEmit` en verde.
+
+## 62. Lo que quedó sin ver en la décima, de otra forma (ALTO)
+
+1. **Impresión, con ayuda del dueño.** Vos no podés emular `print`, así que:
+   - Primero **leé el código**: buscá `print:` en `src/components` (hoy hay 12 archivos: `BarraErp`, `MarcoErp`,
+     `NavInferiorErp`, `etiquetas/Etiquetas.tsx`, `reportes/*`, `compras/porPagar/*Cuenta*`) y `Ticket80mm.tsx`.
+     Anotá en una tabla qué se esconde al imprimir y qué **no** se esconde y debería (botones, barras, avisos,
+     el botón del teclado nuevo, el «+» y el buscador).
+   - Después **pedile al dueño** que abra Ctrl + P (**sin imprimir**, solo la vista previa) en: etiquetas con 3
+     productos en la cola, `/reportes-erp`, el estado de cuenta de un proveedor y el ticket de una venta ya hecha
+     (desde Caja → detalle → reimprimir, si existe). En claro y en oscuro. Que guarde las capturas en
+     `docs/capturas/ronda11/` y mirá vos que no salgan barras ni botones, que nada se corte entre páginas y que el
+     oscuro imprima igual que el claro.
+   - Lo que encuentres en el código y se arregle solo con clases `print:hidden` / `print:…`, arreglalo. Si hace
+     falta lógica (por ejemplo, otra ventana para el ticket), anotalo para Claude.
+2. **Estrés con una página de prueba**, ya que no podés usar la consola:
+   - Creá `src/app/(erp)/estres/page.tsx` y sus datos en `src/app/(erp)/estres/datosEstres.ts`. La página muestra,
+     **con datos inventados en ese archivo**, los componentes que solo reciben props: la lista de ventas de Caja,
+     la lista de Productos, la de Inventario, la de Clientes, la tabla de Compras, el ticket de Vender y
+     `CabeceraPantalla` con 4 y con 8 números. Nombres de 60 letras, `Q1,234,567.89`, `V-001234567`, 50 filas.
+   - **Ningún servicio ni hook que hable con Supabase**: si un componente necesita un hook para funcionar, no lo
+     pongas y anotalo.
+   - La página empieza con `if (process.env.NODE_ENV === 'production') notFound();`, con un comentario
+     `// TEMPORAL: la borra Claude al revisar la undécima ronda`, y **no se enlaza** desde el menú ni el buscador.
+   - Mirala a 320, 375, 768 y 1280, y a 1280 con zoom de 200 % (si el navegador no deja hacer zoom, 640 px de ancho
+     es lo mismo). Claro y oscuro. Tabla en el informe: componente × tamaño × qué se rompe.
+   - Lo que se rompa y se arregle con clases (`min-w-0`, `truncate`/`line-clamp-2`, `tabular`, `break-words`),
+     arreglalo **en el componente**, no en la página de prueba.
+
+## 63. La hoja de atajos en pantalla (MEDIO)
+
+Nadie la vio todavía con el ojo de diseño. Ya se abre: tecla «?» (con el foco fuera de un campo), Ctrl + / o el
+botón del teclado junto a Promos en `/vender`.
+- A 768 y 1280, claro y oscuro: que los `<kbd>` se lean bien en oscuro (anillo y fondo), que los grupos se
+  separen, que la franja de «Cerrar» de abajo no tape la última fila al bajar hasta el final.
+- Teclado: Tab recorre la hoja sin focos ocultos, Esc la cierra y el foco **vuelve al botón del teclado** (si
+  abriste con el botón). Si no vuelve, anotalo para Claude (eso es de `useVentana`).
+- A 375: abrila con «?» desde el teclado del navegador; que no se rompa (no tiene que verse perfecta).
+- El botón del teclado junto a Promos: mismo alto y misma familia visual que Promos, en claro y oscuro. Si no
+  combina, ajustá **solo clases** en `BotonAtajos.tsx`.
+- Comprobá que «?» **no** abre la hoja mientras escribís en el buscador de Vender, en Ctrl + K ni en un campo de
+  un asistente.
+
+## 64. Pasos de arranque — solo el diseño (MEDIO)
+
+Pieza nueva de la idea 5 de Alegra (`docs/ERP_PROGRESO.md` §8.2: «Inicio en dos etapas»). Una empresa nueva hoy
+cae en el Panel con tarjetas y nadie le dice por dónde empezar.
+
+- Creá `components/erp/PasosArranque.tsx`: una tarjeta para el Panel que recibe por props la lista
+  `{ id: string; titulo: string; texto: string; hecho: boolean; href: string; accion: string }[]` y la pinta como
+  lista con marca de hecho (menta) o número, con **el primer paso sin hacer** resaltado (violeta, botón con
+  `accion`) y los demás discretos. Arriba, «Vas 2 de 5» y una barra de avance hecha con **SVG** (no `style`).
+- Cuando todos estén hechos no se pinta nada (`return null`): eso lo decide la lista que le llegue.
+- Los pasos, en un archivo **nuevo** `src/lib/pasosArranque.ts` como constante (sin `hecho`, que lo calculará
+  Claude): crear tus productos (`/productos/nuevo`), cargar el inventario inicial, abrir la caja, agregar a tu
+  equipo (solo lo verá el Dueño: anotalo, no lo filtres vos) y hacer tu primera venta. **Leé las rutas reales**
+  en `lib/routes.ts`; no inventes direcciones. Textos con voseo.
+- Mostrala en la página de prueba del punto 62.2 con 0, 2 y 4 pasos hechos. A 320, 768 y 1280, claro y oscuro.
+- **No la conectes** al Panel (saber qué está hecho es lógica): anotá en «Pendientes para Claude» dónde proponés
+  ponerla dentro de `PanelInicio.tsx` y cómo debería verse junto a las tarjetas.
+
+## 65. Cajero en oscuro y en tablet (BAJO, con el dueño)
+
+En la décima solo se vio el cajero en claro. Si el dueño puede volver a entrar con la cuenta de **cajero**
+(vos no escribís el PIN): Panel, Caja y Vender a 768 y 1280 **en oscuro**, más la hoja de atajos. Nada de vender ni
+cobrar. Al terminar, avisale para que vuelva a entrar como Dueño. Si no puede, saltalo y decilo.
+
+Lo que la décima encontró del cajero (`/reportes-erp` que falla en vez de bloquear, el «Miembros» que aparece un
+instante, Registro de ventas vacío) **es lógica y lo hace Claude**: no lo toques.
+
+## 66. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda11/` (antes y después de lo que cambies, vistas de impresión, página de
+  estrés, hoja de atajos, pasos de arranque).
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«18. Undécima ronda (Aty)»**: por punto qué probaste, en qué
+  tamaños, qué encontraste y qué arreglaste (archivos); tabla de impresión (código y vista previa); tabla de
+  estrés; «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Duodécima ronda (Aty) — Compras como la quiere el cliente: nueva compra, en ruta y recomendación de compras
+
+Fecha: 17-dic-2026. **La undécima ronda no tiene informe**: la §18 de `docs/ERP_CAMBIOS_SESION.md` no existe. Si la
+terminaste, escribí primero ese informe y después empezá esta.
+
+Claude ya dividió Compras en pantallas (sin commit todavía; leelas antes de diseñar):
+- `/compras/que-comprar`: `components/erp/compras/queComprar/*`, `lib/queComprar.ts`, `hooks/useQueComprar.ts`.
+- `/compras/en-camino`: `components/erp/compras/enCamino/*`, `lib/enCamino.ts`.
+- `/compras/directa`: usa el asistente de Recibir (`compras/recepcion/*`) con `directa` y la hoja
+  `compras/directa/HojaProductoRapido.tsx`. Al guardar manda a `/compras/facturas/nueva?recepcion=ID`.
+- Menú en `components/erp/gruposNavErp.ts` y portada en `compras/inicio/PanelCompras.tsx`.
+
+**Qué dijo el cliente al verlas** (17-dic, resumido):
+- Lo importante en Compras es **comprar**: hacer una compra nueva, pedirle al proveedor, ver qué viene en ruta y
+  qué conviene comprar. **Recibir mercadería no es la prioridad**: va al final o dentro de «En ruta».
+- **Compra directa:** el proveedor puede ser cualquiera, también uno nuevo que se crea ahí mismo. Hay **dos tipos**:
+  la compra que se hace y ya queda en la tienda o bodega, y la compra que se hace en la tienda del proveedor y se
+  lleva **en tránsito**: al terminar, esa tiene que quedar «en ruta», no en el inventario.
+- **«En camino» se llama «En ruta».**
+- **«Qué comprar» no se entiende**: dice «Falta pedir» y un número, pero no explica qué pasa con cada producto.
+  Lo quiere como **módulo de recomendación de compras**, con detalles claros y espacios separados. Puede vivir en
+  otro módulo: por ahora dejalo en Compras y proponé dónde iría mejor en el informe.
+- Lo de siempre: **evitemos modismos**. Textos claros y formales, con voseo, sin frases coloquiales.
+
+## Reglas de esta ronda (las mismas de la undécima, más estas)
+
+- **Solo diseño**: `src/components/`, `src/app/(erp)/`, archivos nuevos en `src/lib/` (funciones puras y tipos).
+  No toques `supabase/`, `src/services/`, `src/hooks/`, `lib/accesoErp.ts`, `lib/constants.ts`, `tokens.ts` ni
+  `globals.css`. **Lo que necesite datos nuevos lo hace Claude**: vos definís qué datos necesita la pantalla.
+- Cada pantalla nueva o rediseñada se arma con **componentes que solo reciben props** y una **interfaz de datos**
+  en un archivo nuevo de `src/lib/` (por ejemplo `lib/recomendacionCompras.ts` con `interface ProductoRecomendado`).
+  Esa interfaz es el contrato con Claude: escribí al lado de cada campo de dónde sale o si hoy **no existe**.
+- Para verlas con datos, una página temporal `src/app/(erp)/muestra-compras/page.tsx` con datos inventados en
+  `muestra-compras/datosMuestra.ts`. Empieza con `if (process.env.NODE_ENV === 'production') notFound();` y el
+  comentario `// TEMPORAL: la borra Claude al revisar la duodécima ronda`. **No se enlaza** desde el menú. Casos:
+  lista vacía, 1 producto, 40 productos, nombres de 60 letras, montos de `Q1,234,567.89`.
+- Las pantallas reales (`/compras/que-comprar`, `/compras/en-camino`, `/compras/directa`) **no se conectan** a lo
+  nuevo: Claude las conecta después. Sí podés cambiar textos, orden y clases de lo que ya existe.
+- **No crees datos**: nada de guardar compras, pedidos, productos ni proveedores. En asistentes, nunca el botón final.
+- Reglas de diseño de siempre: 44 px hasta `lg`, texto ≥ 12 px (≥ 14 px en campos), sin `style`, sin hex, 200
+  líneas por archivo, 40 por función, cabecera, voseo, `Q1,250.00`, carga / vacío / error. Lint y tsc en verde.
+
+## 67. Menú y portada de Compras en el orden del cliente (ALTO)
+
+1. En `gruposNavErp.ts`, Compras queda: **Resumen de compras**, **Nueva compra** (hoy «Compra directa»,
+   `/compras/directa`), **Pedidos a proveedores**, **En ruta** (hoy «En camino», `/compras/en-camino`),
+   **Recomendación de compras** (hoy «Qué comprar», `/compras/que-comprar`) y al final **Recibir mercadería**.
+   Las rutas no cambian (Claude las renombra si hace falta); cambian las etiquetas y el orden.
+2. `PanelCompras.tsx`: la tarjeta grande de arriba hoy es «Recibir mercadería». Pasa a ser **«Nueva compra»**, y
+   Recibir queda como un acceso más. Mismo orden que el menú.
+3. Cambiá «En camino» por «En ruta» en títulos, botones y textos de esas pantallas (`PantallaEnCamino`,
+   `SeguimientoPedido`, `lib/enCamino.ts` en los textos, la portada). Revisá con `grep -rn "camino" src`.
+4. Revisá los textos de Compras buscando modismos («¿Llegó el camión?», «te las deja», «tocalo para abrirlo»…) y
+   proponé otros más formales. Cambiá los que estén en componentes; los que estén en `hooks/` anotalos para Claude.
+
+## 68. Nueva compra: dos tipos y proveedor nuevo (ALTO)
+
+Hoy es el asistente de Recibir con otro título (proveedor → dónde → productos → revisar). Diseñalo como compra:
+
+1. **Primer paso nuevo: «¿Qué tipo de compra es?»** con dos opciones grandes:
+   - **«Ya la tengo aquí»**: entra al inventario ahora, en la tienda o bodega que se elija.
+   - **«Va en ruta»**: se compró en el local del proveedor y viene en tránsito; no entra al inventario hasta que
+     se reciba, y queda en «En ruta» con la fecha en que se espera.
+   Con «Va en ruta», el paso «¿Dónde la guardás?» cambia a **«¿A dónde va y cuándo llega?»** (destino y fecha).
+   El último paso dice claramente qué va a pasar: «Entra al inventario de la Tienda» o «Queda en ruta hacia la
+   Bodega; llega el jueves 19».
+2. **Proveedor:** que se vea igual de fácil elegir uno de la lista que **crear uno nuevo** sin salir de la compra
+   (hoy está el botón «+ Nuevo proveedor»; revisá que se note y que su hoja pida solo lo mínimo). Proponé si hace
+   falta una opción «Proveedor sin registrar» y anotala para Claude.
+3. **Productos:** el buscador y el botón «Producto nuevo» lado a lado (ya están; pulí cómo se ven a 375, 768 y
+   1280). La hoja «Producto nuevo» está en `compras/directa/HojaProductoRapido.tsx`: revisá textos y orden.
+4. Al final, el resumen muestra el **total** y si se pagó al contado o queda **a crédito** (eso se anota en la
+   pantalla siguiente, la de factura: dejalo dicho en el resumen para que no sorprenda).
+5. Arreglá lo que se vea en la captura del cliente: en «¿Dónde la guardás?», Tienda y Bodega dicen las dos «Se
+   vende desde aquí.»; si las dos se venden, el texto no ayuda a elegir. Proponé un texto que diga qué es cada
+   lugar (eso sale de `PasosInicioRecepcion.tsx`).
+6. Todo con datos de muestra. **Lo que necesita lógica** (el tipo «Va en ruta» guardado como compra en tránsito,
+   el paso nuevo dentro de `useRecepcion`) lo hace Claude: dejá los componentes listos con props
+   (`tipo`, `onTipo`, `destino`, `llega`…) y escribí en el informe qué recibe y qué devuelve cada uno.
+
+## 69. En ruta (ALTO)
+
+Hoy muestra solo pedidos abiertos en tarjetas con etapas. Diseñala como «qué tengo en tránsito»:
+
+1. Arriba, cifras claras: cuántas compras vienen en ruta, cuánto dinero suman, cuántas atrasadas y cuántas
+   llegan hoy.
+2. Cada compra en ruta muestra: proveedor, número, **de dónde viene** (pedido o compra directa «Va en ruta»),
+   **a dónde va** (tienda o bodega), fecha de compra y fecha esperada, total, **si está pagada o a crédito**, y la
+   lista de productos con cantidades (desplegable o en una ficha; vos decidís cuál se lee mejor en celular).
+3. Las etapas tipo paquetería se quedan, con textos formales. El botón principal de cada una es **«Recibir»**.
+4. Filtros o pestañas: Todas · Atrasadas · Hoy · Esta semana.
+5. Interfaz de datos en `lib/` con lo que necesitás; marcá lo que hoy no existe (por ejemplo, el destino de un
+   pedido y el «pagada / a crédito» no están en `types/pedidos.ts`).
+
+## 70. Recomendación de compras con detalle (ALTO)
+
+Es lo que el cliente dijo que no se entiende. Hoy cada fila dice: nombre, «Agotado · mínimo 34 bolsas» y una
+cantidad sugerida. Rediseñala para que **explique cada recomendación**:
+
+1. **Encabezado** con: cuántos productos conviene comprar, **cuánto costaría** comprar todo lo sugerido, y cuántos
+   están agotados.
+2. **Grupos separados** por urgencia, cada uno con su título y una frase que explique el grupo: «Agotados», «Se
+   acaban en pocos días», «Bajo el mínimo». Y una forma de verlos **por proveedor** (para armar un pedido por
+   proveedor).
+3. **Cada producto** muestra, bien separado y con etiquetas:
+   - cuánto hay en **cada lugar** (tienda, bodega) y el mínimo;
+   - cuánto se vendió en los **últimos 30 días** y **para cuántos días alcanza** lo que hay;
+   - lo que **ya viene en ruta**;
+   - **el porqué** en una frase: «Se agotó hace 3 días y se venden unas 12 bolsas por semana».
+   - **la sugerencia**: cuántas cajas, a qué costo (el último que se pagó) y el subtotal; último proveedor y fecha
+     de la última compra.
+   - la cantidad se puede cambiar y se puede quitar de la lista (como hoy).
+4. Al final, por proveedor: **«Armar pedido a Distribuidora…»** y, si aplica, **«Comprar ahora»** (lleva a Nueva
+   compra con los productos).
+5. Vacío: que explique por qué no hay nada («Todo tiene existencia por encima de su mínimo») y qué hacer si a un
+   producto le falta mínimo.
+6. Interfaz `ProductoRecomendado` en `lib/recomendacionCompras.ts` con todos esos campos. Hoy **no existen**:
+   ventas de 30 días por producto, existencia por lugar dentro de esta lista, último proveedor y última fecha de
+   compra. Claude los saca de la base después: usá datos de muestra y marcalos.
+7. En el informe, proponé si este módulo queda en Compras o se mueve (por ejemplo a Inventario o al Panel) y por qué.
+
+## 71. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda12/`: antes y después de cada pantalla, a 375, 768 y 1280, en claro y oscuro.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«19. Duodécima ronda (Aty)»** (y la §18 de la undécima, si faltaba):
+  por punto qué hiciste y en qué archivos; **las interfaces de datos** de 68, 69 y 70 con cada campo marcado
+  «existe» o «falta»; textos que cambiaste (antes → después); «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimotercera ronda (Aty) — Listas de Productos y de Existencias: investigar primero, después rediseñar
+
+Fecha: 17-dic-2026. Claude revisa la duodécima (§19 de `docs/ERP_CAMBIOS_SESION.md`) aparte; esta ronda no la toca.
+
+**Qué hizo Claude en Productos** (sin commit; leelo antes de diseñar):
+- Lista: `components/erp/productos/FilaProducto.tsx` (columnas Producto / Categoría / Hay / Precio de venta /
+  Avisos; `PreciosEnRenglones` pone una presentación por renglón), `ListaProductos.tsx`, `TarjetaProducto.tsx`
+  (cuadrícula), `FiltrosProductos.tsx`. «Hay» sale de `textoHay` en `lib/inventario.ts`.
+- Ficha: `components/erp/precios/FichaProducto.tsx`, `productos/CostoProducto.tsx`, `productos/variantes/*`.
+
+**Qué dijo el cliente al ver la lista nueva** (17-dic, con captura a 1600 px): «aquí hacemos lo mismo». La lista
+sigue sin verse bien. Lo que se ve en la captura:
+- Un producto con 4 presentaciones ocupa **4 renglones de alto** (Bolsa, Media Docena, Docena, Caja): la lista se
+  vuelve larga y desigual (filas de 1, 2 y 4 renglones).
+- «Hay» se parte en dos líneas: «24 Caja + 1 Media Docena + 2 Bolsa».
+- Mucho espacio vacío: la columna «Avisos» casi siempre está vacía y los precios quedan lejos de su nombre.
+- Mayúsculas y minúsculas mezcladas que vienen de los datos («CAJA», «Caja»).
+- En la cuadrícula dijo antes que se ve mejor, pero que las tarjetas eran chicas (ya se agrandaron).
+
+**Y de la lista de Existencias** (`/inventario`, captura a 1600 px): «igual esta pantalla». Lo que se ve:
+- Cada fila repite sus propios rótulos («DÓNDE», «MÍNIMO 15», «COSTO / BOLSA», «PRECIO / BOLSA», «VALE») en vez de
+  una sola cabecera de columnas: mucho texto gris que se repite.
+- «Dónde» apila Tienda y Bodega con los números lejos, a la derecha; la barra del mínimo no dice qué significa.
+- El renglón de abajo del nombre repite lo mismo dos veces: «368 bolsas · 24 Caja + 1 Media Docena + 2 Bolsa».
+- Filas altas y muy separadas: en una pantalla de PC caben 3 productos.
+
+## Reglas de esta ronda
+
+- **Primero investigar, después diseñar.** Nada de código hasta terminar el punto 72.
+- Podés cambiar: `components/erp/productos/{FilaProducto,ListaProductos,TarjetaProducto,FiltrosProductos}.tsx`,
+  `components/erp/inventario/{ListaInventario,FilaExistencia,TarjetaExistencia,BarraExistencia,FiltrosInventario}.tsx`,
+  componentes nuevos en `components/erp/productos/lista/` o `components/erp/inventario/lista/`, funciones puras nuevas en `src/lib/` y una página
+  temporal `src/app/(erp)/muestra-productos/` (con `if (process.env.NODE_ENV === 'production') notFound();` y
+  `// TEMPORAL: la borra Claude al revisar la decimotercera ronda`; no se enlaza desde el menú).
+- No toques `supabase/`, `src/services/`, `src/hooks/`, `lib/accesoErp.ts`, `lib/constants.ts`, `tokens.ts`,
+  `globals.css` ni la ficha del producto. **Si el diseño necesita un dato que hoy no llega** (por ejemplo cuánto hay
+  por presentación, costo o ganancia en la lista, última venta), no lo inventes en la pantalla real: usalo en la
+  muestra y anotalo para Claude.
+- **No crees datos**: no guardes productos, precios ni archivados. Nada de «Archivar» en productos reales.
+- Reglas de diseño de siempre: 44 px hasta `lg`, texto ≥ 12 px, sin `style`, sin hex, 200 líneas por archivo,
+  40 por función, cabecera, voseo, `Q1,250.00`, carga / vacío / error, teclado. Sin modismos. Lint y tsc en verde.
+
+## 72. Investigación de pantallas (ALTO, antes de diseñar)
+
+1. Mirá cómo muestran **una lista de productos con varias presentaciones o variantes y varios precios**, y **una
+   lista de existencias por bodega** (cuánto hay en cada lugar, mínimo, costo y valor), al menos
+   6 sistemas, solo en páginas públicas (documentación, centro de ayuda, demos abiertas, capturas oficiales; **sin
+   crear cuentas ni iniciar sesión**). Por ejemplo: Shopify (Productos y variantes), Square for Retail, Loyverse,
+   Odoo Inventario / Punto de venta, Zoho Inventory, Alegra (Guatemala), Lightspeed Retail, Bind ERP, Vend, y las
+   guías de tablas de Material Design, Atlassian, Shopify Polaris o Carbon (IBM).
+2. Para cada uno anotá: qué columnas muestra, **cómo resuelve varias presentaciones o precios** (un rango «Desde
+   Q10.00», un número «4 precios», filas que se abren, subfilas, chips), cómo muestra la existencia, qué hace en
+   celular y qué tiene de bueno o de malo para una tienda de barrio o una abarrotería de Guatemala.
+3. Escribilo en `docs/investigacion/lista-productos.md` (las dos listas): una tabla de comparación, el enlace de cada fuente y una
+   **recomendación**. Capturas propias de páginas públicas en `docs/capturas/ronda13/referencias/` (si la página no
+   deja, describila; no copies textos largos).
+
+## 73. Tres propuestas en la muestra (ALTO)
+
+En `/muestra-productos`, con datos inventados en `muestra-productos/datosMuestra.ts` (1 presentación, 2, 4 y 7;
+nombres de 60 letras; existencia en varias presentaciones; sin precio; sin código; 16 variantes; archivado;
+`Q1,234,567.89`), armá **tres maneras** de la lista, una al lado de la otra o con un selector:
+- **A. Compacta**: una fila por producto de alto parejo, con el precio principal (o «Desde Q10.00 · 4 precios») y
+  el detalle al abrir la fila.
+- **B. Con subfilas**: el producto arriba y sus presentaciones como subfilas (presentación · trae · precio · hay).
+- **C. La que salga de tu investigación** si es distinta.
+Cada una a 375, 768, 1280 y 1600, en claro y oscuro. En celular, ninguna puede verse amontonada.
+
+## 74. Aplicar la que elija el dueño (MEDIO)
+
+Mostrale las tres al dueño (capturas en el informe). Cuando elija, pasala a la lista real (`FilaProducto`,
+`ListaProductos`, y la cuadrícula si hace falta para que se parezcan). Con los datos que ya llegan; lo que falte,
+para Claude. Probá con el buscador, los filtros, «Por categoría», «Archivados» y el teclado (Tab, Enter abre la
+ficha). Si el dueño todavía no eligió al terminar, dejá aplicada la que recomendás y decilo en el informe.
+
+## 75. Lista de Existencias (ALTO)
+
+1. Con lo que aprendiste en 72, armá en la muestra (`/muestra-productos?lista=existencias` o una sección aparte)
+   **dos propuestas** para `/inventario`: una sola cabecera de columnas en PC (sin rótulos repetidos por fila),
+   cuánto hay **en cada lugar en columnas propias** (Tienda, Bodega, o las que tenga la empresa: pueden ser 1 o 5),
+   el mínimo con texto claro («Bajo: faltan 12») en vez de una barra sola, costo, precio y valor alineados a la
+   derecha, y el total en presentaciones **una sola vez**.
+2. Casos de muestra: 1 lugar y 4 lugares, producto agotado, bajo el mínimo, sin costo, con lotes, 16 variantes,
+   número de `Q1,234,567.89`. Las tarjetas de arriba (Vale el inventario, Con existencia…) y el aviso de lotes se
+   quedan, pero revisá que no ocupen media pantalla en celular.
+3. Igual que en 74: el dueño elige y la pasás a `FilaExistencia`/`ListaInventario` (y `TarjetaExistencia` en la
+   cuadrícula), con los datos que ya llegan. Probá los filtros Todas / Tienda / Bodega / Solo bajos, «Por categoría»
+   y el teclado. Los botones Ajuste, Merma, Traslado e Inventario inicial no se tocan.
+
+## 76. Validar todo lo que hizo Claude hoy (ALTO)
+
+Claude hizo estas pantallas el 17-dic sin commit. Revisalas como usuaria, **sin guardar nada** (en asistentes, nunca
+el botón final; en hojas, cerrar sin guardar):
+
+| Pantalla | Archivos |
+|---|---|
+| Clientes en lista: columnas en PC, tarjetas en celular, filtros Todos / Deben / Vencido | `clientes/{PantallaClientes,TarjetaCliente}.tsx`, `lib/listaClientes.ts` |
+| Movimientos (`/inventario/movimientos`): historial por tipo, tarjetas que se abren | `inventario/historial/*`, `lib/movimientos.ts` |
+| Inventario inicial: 3 pasos, «Sin existencia todavía», «Ver los ya cargados» | `inventario/{InventarioInicial,SinExistenciaInicial}.tsx` |
+| Ficha del producto: Hay / Costo / Precio / Ganancia, tabla de presentaciones, costo estimado, variantes | `precios/FichaProducto.tsx`, `productos/CostoProducto.tsx`, `productos/ficha/*`, `productos/variantes/*` |
+| Nuevo producto, paso 3 «Costo y precio de venta» y Revisar | `productos/{PasoPrecios,PasoRevisar}.tsx` |
+| Compras: Recomendación de compras, En ruta, Nueva compra con «Producto nuevo» | `compras/{queComprar,enCamino,directa}/*` |
+
+1. **Regla de ancho** (`docs/ERP_DISENO.md` §«Regla de ancho»): nada de `max-w-*` + `mx-auto` en pantallas. Claude
+   la rompió en Movimientos y en la lista de Productos (ya corregido); buscá si quedó otra con
+   `grep -rn "max-w-" src/components/erp src/app/\(erp\)` y en PC a 1600 px que no queden franjas vacías.
+2. Cada una a 375, 768, 1280 y 1600, en claro y oscuro: nada amontonado, cortado ni encimado; 44 px hasta `lg`;
+   texto ≥ 12 px; estados de carga, vacío y error; teclado (Tab, Enter, Escape cierra hojas, foco visible).
+3. Textos: sin modismos, voseo, `Q1,250.00`. Anotá los que cambiarías.
+4. Lo que sea de clases o textos en `components/` lo arreglás vos; lo que sea de datos o lógica (`lib/`, `hooks/`,
+   `services/`) va a «Pendientes para Claude» con la pantalla, el tamaño y qué pasa.
+
+## 77. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda13/`: las dos listas de antes, las propuestas y las finales, a 375, 768, 1280 y 1600,
+  en claro y oscuro.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«20. Decimotercera ronda (Aty)»**: resumen de la investigación y enlace
+  al documento, cuál eligió el dueño en cada lista (o cuál recomendás y por qué), qué archivos cambiaste, **datos que faltan** para
+  Claude, **la validación del punto 76 en una tabla** (pantalla · tamaño · qué viste · qué arreglaste), «Pendientes
+  para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimocuarta ronda (Aty) — validar lo nuevo como Dueño y diseñar la compra al instante con su pago
+
+Fecha: 17-dic-2026. Claude ya revisó y subió la decimotercera ronda y tus cambios en Pedidos y en Vender
+(commits `5b08dcf` y `27bef77`). En Vender corrigió una cosa: en PC, con un ticket largo, **Cobrar se salía de la
+pantalla**; ahora la pantalla mide lo que la ventana y el ticket se desplaza por dentro (`PantallaVender.tsx`,
+`TicketVenta.tsx`). Tenelo en cuenta si volvés a tocar ese diseño.
+
+**Qué hizo Claude hoy** (ya está en el PR; leelo antes de empezar):
+- **Ficha del producto** (`/productos/[id]`): panel «Por unidad», «Existencia valorada» y «Ventas y ganancias» con
+  intervalo (Hoy, Esta semana, Este mes, Este año, Elegir fechas); tabla de precios con el editor dentro de la misma
+  fila; «Movimientos» desplegable, cada movimiento se abre con su detalle y el botón «Ver ticket».
+  Archivos: `productos/ficha/*`, `precios/FichaProducto.tsx`, `kardex/{KardexProducto,FilaKardex}.tsx`.
+- **Recomendación de compras** (`/compras/que-comprar`): ya usa datos reales (ventas de 30 días, existencia por
+  ubicación, última compra). «Armar pedido» y «Comprar ahora» llevan la lista al pedido o a la compra.
+  Archivos: `compras/recomendacion/*`, `lib/armarRecomendacion.ts`.
+- **En ruta** (`/compras/en-camino`): tus tarjetas con los pedidos abiertos (`compras/enRuta/*`).
+- **Nueva compra** (`/compras/directa`): «Ya la tengo aquí / Va en ruta» arriba del paso Proveedor; «Va en ruta»
+  sigue como pedido. `PasoDestinoCompra` y `ResumenNuevaCompra` se borraron porque repetían pasos que ya existían.
+- **Costo sugerido al comprar**: ahora es el del último comprobante. La COCA JUMBO sugiere Q88.00, ya no Q93.29.
+
+**Lo que pidió el dueño y todavía no existe** (§20 de `docs/ERP_CAMBIOS_SESION.md`, «Retroalimentación del dueño»):
+quien sale a comprar fuera del local quiere registrar **en un solo flujo** qué compró, si ya entró o viene en ruta y
+**cómo pagó**: con qué cuenta (efectivo que llevaba, caja o banco), con qué medio, cuánto (todo o una parte) o si
+quedó a crédito. Hoy Nueva compra guarda la mercadería y después salta a otra pantalla («Registrar compra») para el
+documento y el pago: son dos momentos y confunde.
+
+## Reglas de esta ronda
+
+- **Probá como Dueño.** En la ronda anterior todo se vio como Cajero y varias pantallas quedaron sin ver. Si la
+  sesión dice «Tu rol: Cajero», pedile al dueño que entre con su cuenta de Dueño; vos no escribís contraseñas.
+- **No guardes nada**: en asistentes, nunca el botón final; en hojas, cerrar sin guardar; en Vender, nunca Cobrar
+  (si armás un ticket de prueba, vacialo al terminar). No crees pedidos, compras, productos ni pagos.
+- Podés cambiar: componentes en `components/erp/` de las pantallas que validás (clases y textos), componentes nuevos
+  en `components/erp/compras/compraInstante/`, funciones puras nuevas en `src/lib/` y una página temporal
+  `src/app/(erp)/muestra-compra-instante/` (con `if (process.env.NODE_ENV === 'production') notFound();` y
+  `// TEMPORAL: la borra Claude al revisar la decimocuarta ronda`; no se enlaza desde el menú).
+- No toques `supabase/`, `src/services/`, `src/hooks/`, `lib/accesoErp.ts`, `lib/constants.ts`, `tokens.ts` ni
+  `globals.css`. Lo que necesite datos o lógica va a «Pendientes para Claude».
+- **Regla de ancho**: nada de `max-w-*` + `mx-auto` en pantallas; revisá a 1600 px que no queden franjas vacías.
+- Lo de siempre: 44 px hasta `lg`, texto ≥ 12 px, sin `style`, sin hex, 200 líneas por archivo, 40 por función,
+  cabecera, voseo sin modismos, `Q1,250.00`, carga / vacío / error, teclado. Lint y tsc en verde. No hagas commit.
+
+## 78. Validar lo de Claude como Dueño (ALTO)
+
+Cada pantalla a 375, 768, 1280 y 1600, en claro y oscuro:
+
+| Pantalla | Qué revisar |
+|---|---|
+| Ficha del producto (COCA JUMBO, Bom Bom Colombina) | Los tres bloques del panel; cambiar el intervalo y «Elegir fechas»; abrir el editor de precios en la fila y **cancelar**; abrir movimientos, abrir uno de venta y «Ver ticket» |
+| Recomendación de compras | «Por urgencia» y «Por proveedor»; cambiar una cantidad y «Quitar»; «Armar pedido» y «Comprar ahora» abren el asistente con la lista (salí con Cancelar) |
+| En ruta | Hoy no hay pedidos abiertos: revisá el vacío y los filtros. Si el dueño tiene un pedido abierto, revisá las tarjetas, el detalle de productos y «Recibir» (sin guardar) |
+| Nueva compra | «Ya la tengo aquí» sigue los 4 pasos; «Va en ruta» abre el pedido; el costo sugerido de COCA JUMBO con Distribuidora Prueba es Q88.00 |
+| Pantallas que no viste en la 13 | `/inventario/inicial`, `/productos/nuevo` (pasos 3 y Revisar), «Producto nuevo» dentro de Nueva compra |
+
+Anotá en una tabla qué viste, qué arreglaste (clases o textos) y qué queda para Claude.
+
+## 79. Tus cambios de Vender y Pedidos en oscuro y con teclado (ALTO)
+
+1. `/vender` y `/compras/pedidos` en **oscuro** (no se vieron) y a 1024 y 1600: contraste de los accesos rápidos
+   (Escanear, Promos, Elegir cliente, Cliente nuevo), del día de hoy en el calendario y de los fondos suaves.
+2. Vender con el teclado: F2, F6, F8, F9 (no cobres: cerrá con Escape), Tab entre líneas del ticket.
+3. **Ticket largo**: agregá unos 8 productos distintos (sin cobrar) y comprobá a 1280 × 800 y a 1280 × 560 que el
+   ticket se desplaza por dentro y «Cobrar» siempre queda a la vista. Después vaciá el ticket.
+
+## 80. Compra al instante: diseño del flujo con su pago (ALTO)
+
+En `/muestra-compra-instante`, con datos inventados, armá cómo sería Nueva compra **de principio a fin en un solo
+flujo**:
+1. **Tipo**: «Ya la tengo aquí» o «Va en ruta» (reusá `nuevaCompra/PasoTipoCompra.tsx`).
+2. Proveedor, dónde se guarda (o a dónde llega y cuándo, si va en ruta) y productos: los pasos que ya existen,
+   sin rehacerlos.
+3. **Paso nuevo «Pago»**: ¿pagaste ahora? **Sí, todo** · **Sí, una parte** · **No, quedó a crédito**. Si pagó:
+   cuenta de origen (caja abierta, efectivo que llevaba, banco), medio (efectivo, transferencia, cheque, tarjeta),
+   referencia cuando haga falta y monto. Si fue una parte, cuánto queda por pagar y cuándo vence.
+4. **Revisar y guardar**: una sola frase de lo que va a pasar, por ejemplo «Entra al inventario de Tienda, se pagan
+   Q2,700.00 por transferencia desde Banco Industrial y no queda saldo».
+5. Casos de muestra: contado completo, pago parcial, crédito, va en ruta ya pagada, proveedor régimen pequeño
+   (sin IVA separado), total de `Q1,234,567.89`, caja cerrada (no se puede pagar desde caja: decirlo claro).
+6. Componentes puros por props en `components/erp/compras/compraInstante/` y un contrato de datos en
+   `lib/compraInstante.ts` con **cada campo marcado «existe» o «falta»**, como en la ronda 12. Reusá
+   `compras/CamposPago.tsx` si sirve. Hoy el pago de una compra se registra con `confirmarFactura` y
+   `pagarProveedor` (lectura: `hooks/useCompra.ts`); **una compra en ruta pagada por adelantado no existe en la
+   base**: marcalo «falta».
+7. A 375, 768, 1280 y 1600, en claro y oscuro. En celular, el paso Pago no puede verse amontonado.
+
+## 81. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda14/`: lo que arreglaste (antes y después) y cada paso de la muestra de 80, a 375,
+  768, 1280 y 1600, en claro y oscuro.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«21. Decimocuarta ronda (Aty)»**: la tabla de 78 (pantalla · tamaño ·
+  qué viste · qué arreglaste), lo de 79, el contrato de 80 con «existe» / «falta», textos que cambiaste
+  (antes → después), «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoquinta ronda (Aty) — pantallas compactas: Compras registradas primero
+
+Fecha: 23-dic-2026. Claude ya revisó y subió la decimocuarta ronda (commit `c29f8a1`).
+
+**Lo nuevo de Claude**, sin commit todavía. Es la compra al instante, fase 1:
+- `/compras/directa` tiene ahora 5 pasos. El nuevo es **«Documento y pago»**: comprobante; «Sí, todo / Sí, una parte /
+  No, quedó a crédito»; cuenta y medio de pago.
+- «Revisar y guardar» muestra arriba la frase «Qué va a pasar».
+- Un solo botón guarda la mercadería, la compra y el pago. Tu muestra `/muestra-compra-instante` ya se borró: quedó integrada.
+- Archivos: `components/erp/compras/compraInstante/{PasoDocumentoPago,ModalidadPago,ResumenCompraDirecta}.tsx`,
+  `hooks/useCompraDirecta.ts`, `lib/compraDirecta.ts`.
+
+**Qué dijo el dueño al probar** (23-dic):
+- **Compras registradas** (`/compras/facturas`) **se ve muy desordenada**.
+- Lo que se busca es **más compacto: no llenar pantallas por gusto**.
+- Hoy cada compra es una tarjeta alta, con el círculo de la inicial, mucho aire y el botón «Anular» en cada fila. Además,
+  uno de los «Anular» tiene fondo y los demás no.
+- La compra con saldo («Debés Q5,299.97 · abonaste Q5,000.00» y «Pagar») queda perdida en medio de las pagadas.
+- En 1280 × 800 apenas se ven 6 compras.
+
+## Reglas de esta ronda (las de la decimocuarta, más estas)
+
+- **Compacto es la meta**:
+  - Filas, no tarjetas, cuando la información cabe en una línea.
+  - Nada de aire, iconos ni círculos decorativos que no ayuden a decidir.
+  - Mide **cuántas filas se ven a 1280 × 800 antes y después**, y anotalo.
+- Lo compacto no rompe lo de siempre: **44 px de toque hasta `lg`** (en PC pueden ser 36–40 px), texto ≥ 12 px,
+  carga / vacío / error y teclado.
+- **No guardes nada**: no anules ni pagues ninguna compra, solo abrí las hojas y cerralas.
+- Solo componentes y clases o textos. No toques `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras
+  nuevas), `supabase/`, `tokens.ts` ni `globals.css`. Lo que necesite datos va a «Pendientes para Claude».
+
+## 82. Compras registradas compacta (ALTO)
+
+Archivos: `components/erp/compras/{ListaFacturas,FilaFactura}.tsx`, más los que usen.
+
+1. **Lo que se debe, primero**: arriba, las compras con saldo, con su «Pagar» bien visible. Abajo, las pagadas, más
+   discretas. Si ya hay filtros, revisá que sigan funcionando.
+2. **En PC, una fila por compra** (tabla densa): proveedor · documento · fecha · total · estado · acciones.
+   - Total alineado a la derecha y con `tabular`.
+   - El estado es una etiqueta chica.
+   - «Anular» es igual en todas las filas. Proponé llevarlo a un menú «⋯» o al detalle, para que no se repita.
+3. **En celular, dos líneas por compra** como máximo, sin el círculo de la inicial (o justificá por qué sirve).
+4. El aviso de vencimiento («Vence en 3 días») y el de saldo («Debés … · abonaste …») se mantienen, pero en la misma
+   fila, no como bloque aparte.
+5. A 375, 768, 1280 y 1600, en claro y oscuro. Con 0, 1 y muchas compras.
+
+## 83. Revisión de compactas en Compras y Pagos (MEDIO)
+
+Con el mismo criterio, revisá:
+- la portada de Compras
+- Pedidos
+- Recibir mercadería (la lista de recepciones)
+- Pagos a proveedores (`porPagar/PantallaPorPagar.tsx`)
+- Proveedores
+
+Arreglá lo que sea solo de clases (espacios, tarjetas de más, títulos que repiten). Lo que pida cambiar datos va a
+«Pendientes para Claude». Tabla: pantalla · filas visibles a 1280 × 800 antes → después · qué cambiaste.
+
+## 84. Validar el paso «Documento y pago» de Nueva compra (MEDIO)
+
+1. Recorré `/compras/directa` hasta «Revisar y guardar» **sin guardar**: los tres tipos de pago, el aviso cuando falta
+   el monto de una parte y la frase «Qué va a pasar». Para salir, usá Cancelar.
+2. Revisalo a 375, 768, 1280 y 1600, en claro y oscuro, con el mismo criterio compacto. Podés cambiar clases y textos
+   de los tres componentes de `compraInstante/`; la lógica no.
+
+## 85. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda15/`: antes y después de 82 y 83, y el paso de 84, a 375 y 1280 como mínimo.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«22. Decimoquinta ronda (Aty)»**:
+  - qué hiciste y en qué archivos
+  - la tabla de filas visibles
+  - textos que cambiaste (antes → después)
+  - «Pendientes para Claude» y «No lo vi en pantalla»
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimosexta ronda (Aty) — todas las pantallas con el criterio de Compras registradas
+
+Fecha: 23-dic-2026. Claude ya revisó y subió la decimoquinta ronda (commit `b120a25`). Le cambió dos cosas:
+«sin núm.» → «sin número» y una condición repetida en `FilaFactura.tsx`.
+
+**Lo que dijo el dueño** (23-dic):
+- Compras registradas le gustó: es más sencilla y más intuitiva, con las acciones arriba y sin espacios grandes.
+- **Quiere lo mismo en todas las pantallas**: revisarlas una por una, con lo que ya estudiaste de cada una, y reajustarlas.
+- **Si una pantalla ya está bien, se queda como está**: no la toques solo por tocarla.
+
+**Menú nuevo (Claude, sin commit todavía)** en `components/erp/gruposNavErp.ts`:
+- **Ventas**: Clientes y fiado, Combos y Listas de precios.
+- **Compras**: Resumen de compras, Nueva compra, Pedidos a proveedores, En ruta, Recibir mercadería y Recomendación de
+  compras.
+- **Proveedores**: Lista de proveedores, Compras registradas y Por pagar.
+- **Inventario**: sin Combos ni Listas de precios.
+- Desaparecen «Pagos a proveedores» y «Contactos».
+- Las direcciones de las pantallas no cambian. Las migas de pan que digan «Compras» o «Contactos» se pueden ajustar
+  (solo el texto).
+
+## Reglas de esta ronda (las de la decimoquinta)
+
+- **El modelo es Compras registradas**:
+  - El título va con su frase corta y la acción principal arriba a la derecha.
+  - Filas densas en PC; en celular, dos líneas como máximo.
+  - Las acciones secundarias van en un menú «⋯».
+  - Lo urgente va arriba.
+  - Nada de círculos, iconos grandes ni aire que no ayude a decidir.
+- **Medí antes y después** cuántas filas o cuánto contenido útil se ve a 1280 × 800 y a 375 × 812.
+- **No guardes nada**: nunca el botón final, nunca Cobrar. Abrí las hojas y cerralas.
+- Solo componentes, clases y textos. No toques `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras
+  nuevas), `supabase/`, `tokens.ts` ni `globals.css`. Lo que necesite datos va a «Pendientes para Claude».
+- **Vender y Caja**: solo ajustes chicos y probados con teclado. Son las pantallas que más se usan y no se pueden romper.
+- 44 px de toque hasta `lg`, texto ≥ 12 px, carga / vacío / error, regla de ancho (nada de `max-w-*` + `mx-auto`).
+
+## 86. Las cifras de arriba en celular (ALTO)
+
+`CabeceraPantalla` (las tarjetas de números que usan muchas pantallas) apila las 3 cifras en celular. En Compras
+registradas, por ejemplo, ocupan media pantalla antes de la lista. Hacelas compactas en `< md`: una fila de 3 o
+una franja que se desliza de lado. Revisá cada pantalla que la usa, porque el cambio las afecta a todas.
+
+## 87. Revisión de todas las pantallas (ALTO)
+
+Recorré cada una a 375 y 1280, en claro y oscuro. Ajustá solo las que lo necesiten:
+
+| Módulo | Pantallas |
+|---|---|
+| Arriba | Panel, Pendientes |
+| Ventas | Vender (con cuidado), Clientes y la ficha del cliente con su fiado, Combos, Listas de precios |
+| Compras | Resumen, Pedidos y pedido nuevo, En ruta, Recibir, Recomendación |
+| Proveedores | Lista, la cuenta del proveedor (`/compras/proveedores/[id]`), Compras registradas, Por pagar |
+| Inventario | Productos y la ficha, Existencias, Movimientos, Inventario inicial, Lotes pendientes, Categorías, Etiquetas |
+| Caja y bancos | Turnos de caja (con cuidado), Cuentas de dinero |
+| Otros | Reportes, Miembros |
+
+Para cada pantalla anotá **«se quedó igual» (y por qué) o «se ajustó»**, con qué cambiaste.
+
+## 87b. Menú del celular según la referencia del dueño (ALTO)
+
+El dueño mandó una referencia: `docs/capturas/ronda16/referencia-menu-movil.webp`. **Usala por la forma, no por los
+colores**: nuestros colores salen de los tokens (violeta `primary` en vez del naranja).
+
+Lo que pide:
+- Hoy la barra de abajo se ve muy apretada y tiene demasiadas opciones.
+- Quiere **solo las que se usan todos los días** en la barra.
+- El resto va en **un botón aparte («Más») que abre un panel**.
+
+Cómo se ve en la referencia:
+1. **Barra flotante tipo píldora** separada del borde, con fondo oscuro, iconos claros y sin texto debajo. La opción
+   activa va dentro de un círculo de color. Máximo 5 botones; proponé cuáles (por ejemplo: Panel, Vender, Caja,
+   Productos y Más). Cada botón tiene nombre accesible (`aria-label`) y mide 44 px o más.
+2. **El panel de «Más»** es una lista de filas: icono, nombre y flecha `›`, con el espacio justo, agrupadas por módulo
+   según el menú nuevo (Ventas, Compras, Proveedores, Inventario, Caja y bancos, Reportes, Miembros).
+3. La barra no tapa contenido: revisá que las pantallas dejen espacio abajo, sobre todo Vender (barra del cobro) y
+   los asistentes (barra Atrás/Seguir).
+
+Archivos: `components/erp/NavInferiorErp.tsx`, `HojaMasErp.tsx` y las clases que hagan falta. Cuáles van en la barra
+se decide en la constante de botones de la barra; si eso vive en `lib/`, anotá tu propuesta para Claude.
+
+## 87c. Panel: un resumen real, armado con «gadgets» que se pueden ajustar (ALTO)
+
+**Lo que dijo el dueño** (23-dic):
+- El Panel de hoy no le gusta: es muy básico.
+- Quiere un **resumen real y estructurado**, donde encuentre lo que necesita:
+  - cuánto se vendió hoy
+  - qué se recibió
+  - cuánto dinero hay
+  - lo más vendido
+- **«Qué hay que hacer hoy»** se queda, pero en una parte chiquita al lado izquierdo, junto a recordatorios y su
+  calendario.
+- **Quiere poder ajustar el Panel**: elegir qué bloques ver y en qué orden, como gadgets.
+
+**Qué datos hay hoy** (`lib/panelHoy.ts`, de `today_panel`):
+- **Ventas**: hoy, número de ventas, ayer a esta hora, el mes contra el mes anterior, el total por día y lo más vendido.
+- **Tareas**:
+  - bajo mínimo
+  - pedidos de hoy, atrasados y en ruta
+  - cobros vencidos (cuántos y monto)
+  - pagos de la semana y vencidos
+  - desde cuándo está abierto el turno
+
+Lo demás («qué se recibió hoy», «cuánto dinero hay» por cuenta, recordatorios) **no viene en el panel**. Existe en
+otras pantallas, pero hay que traerlo.
+
+**Referencia del dueño**: `docs/capturas/ronda16/referencia-panel.png`. Usala por la estructura, no por los colores
+(los nuestros salen de los tokens) ni por los datos de ejemplo:
+- **Arriba, 4 tarjetas de cifras** con su línea de tendencia chica y el «contra el periodo anterior». Para nosotros:
+  ventas de hoy (contra ayer), ventas del mes (contra el mes anterior), dinero disponible y por pagar. Que se pueda
+  elegir cuáles.
+- **Una gráfica grande** de ventas del mes, con selector de periodo (los datos por día ya existen).
+- Al lado, una **dona de ventas por categoría** (eso **falta** en los datos).
+- **Abajo, tablas cortas con «Ver todo»**: lo más vendido (existe) y las últimas ventas o lo recibido hoy (falta).
+- El mapa de la referencia no aplica a nosotros: no lo pongas.
+- Un **selector de fechas** arriba a la derecha, que cambia todo el Panel.
+
+**Qué hacer**:
+1. En una página temporal `src/app/(erp)/muestra-panel/` (con `notFound()` en producción y la nota
+   `// TEMPORAL: la borra Claude al revisar la decimosexta ronda`), diseñá el Panel nuevo con datos inventados:
+   - **Columna izquierda angosta** (en PC): qué hay que hacer hoy, recordatorios y un calendario chico con los
+     pedidos y pagos de la semana.
+   - **Zona principal, en gadgets**:
+     - Ventas de hoy (contra ayer)
+     - Lo recibido hoy (entregas y su valor)
+     - Dinero disponible (caja abierta y cada cuenta)
+     - Lo más vendido
+     - Por pagar y por cobrar
+     - Ventas del mes
+   - Cada gadget lleva título, cifra principal, un detalle corto y un enlace a su pantalla, y se ve compacto, al
+     estilo de Compras registradas.
+   - **Modo «Ajustar panel»**: un botón arriba que permite mostrar u ocultar cada gadget y cambiar su orden
+     (con botones subir y bajar, que funcionen con teclado; no dependas solo de arrastrar). Un botón «Listo» sale
+     del modo.
+   - En celular, una columna, con lo de hoy arriba y los gadgets debajo.
+2. Componentes puros por props en `components/erp/panel/` (nuevos) y el contrato en `lib/panelGadgets.ts`: la lista de
+   gadgets con su clave, título y datos, **cada campo marcado «existe» o «falta»**. Guardar la preferencia de cada
+   persona (qué gadgets ve y en qué orden) es de Claude: anotá qué necesitás.
+3. A 375, 768, 1280 y 1600, en claro y oscuro. Con un gadget sin datos (vacío) y uno con error.
+
+## 87d. Barra lateral: que se note dónde estás (ALTO)
+
+**Lo que dijo el dueño** (23-dic): la barra lateral de PC es muy simple. Se pierde dónde está seleccionado, qué se
+está viendo y cómo se despliegan los grupos. Mirá la barra de la referencia del Panel
+(`docs/capturas/ronda16/referencia-panel.png`):
+1. **La pantalla activa con un fondo lleno y claro** (en la referencia, la «píldora» de Dashboard), y el grupo que la
+   contiene marcado aunque esté cerrado.
+2. **Grupos que se despliegan con una flecha** que gira, con los hijos un poco adentro y una línea guía. Al entrar a
+   una pantalla, su grupo se abre solo.
+3. **Quién está trabajando**: nombre, rol y negocio visibles. En la referencia va arriba a la derecha con la foto o la
+   inicial; proponé si va arriba o al pie de la barra.
+4. Con teclado: Tab recorre, Enter abre o cierra el grupo y el foco se ve.
+
+Archivos: `components/erp/BarraErp.tsx`, `EntradaBarraErp.tsx` y `AccionesBarraErp.tsx`. El orden de los grupos está
+en `gruposNavErp.ts`: no lo cambies.
+
+## 87e. Cifras alineadas en tablas: la «Q» a la izquierda y los números a la derecha (ALTO)
+
+**Lo que dijo el dueño** (23-dic): en las columnas de montos (por ejemplo TOTAL en Compras registradas) los números
+quedan desordenados porque la «Q» va pegada y cada monto empieza en otro lugar. Lo quiere **como en contabilidad**:
+- La «Q» siempre en el mismo lugar, al inicio de la celda.
+- La cifra alineada a la derecha, con `tabular`.
+- Los puntos decimales, uno debajo del otro.
+
+```
+Q        1.90
+Q    2,700.00
+Q   10,299.97
+```
+
+Ya existe `formatCifra` en `lib/formatCurrency.ts`: da solo la cifra, sin la «Q».
+Hacé un componente puro `components/erp/CifraTabla.tsx` (la «Q» a la izquierda y la cifra a la derecha, con el
+negativo bien puesto) y usalo **en todas las columnas de montos de las tablas**: Compras registradas, Por pagar,
+Existencias, Recomendación, Reportes, la cuenta del proveedor, Cuentas de dinero y las que encuentres. En las cifras
+grandes sueltas (tarjetas de arriba) no hace falta.
+
+## 87f. Lo que el dueño pidió además (23-dic, por llamada) — referencias en `docs/capturas/ronda16/`
+
+Meta del dueño: **subirlo hoy para que el cliente lo revise**. Hacé primero lo que más se nota.
+
+1. **Menos texto en todas las pantallas** (ALTO): el cliente y otras personas lo van a usar. Quitá explicaciones que
+   no hacen falta; dejá títulos cortos y una frase solo donde ayude a decidir. Que se entienda qué se está haciendo
+   sin leer un párrafo. Anotá en el informe los textos que quitaste.
+2. **En ruta como tablero de seguimiento** (ALTO, `referencia-ruta.png` y `referencia-tablero.png`): cada pedido en
+   ruta con proveedor, **fecha esperada** («llega el jueves 26», «atrasado 2 días»), qué trae y su total, y una
+   acción rápida «Llamar» (enlace `tel:` si el proveedor tiene teléfono). Arriba, cifras chicas: en ruta, llegan hoy,
+   atrasados. Marcar «ya llamé / viene bien / viene con problema» **no existe en la base**: dibujalo en una muestra y
+   anotalo en «Pendientes para Claude».
+3. **Compras al instante más rápidas** (ALTO): hoy tienen muchos pasos. Proponé (en muestra, sin tocar el hook) cómo
+   hacerla en una sola pantalla: proveedor → productos → cuánto pagué hoy → Guardar, con lo demás plegado.
+   Anotá qué del asistente actual sobra.
+4. **Animaciones sutiles que la hagan sentir real** (MEDIO, `video-referencia-2.mp4`: iconos con movimiento suave):
+   al abrir hojas, al cambiar de paso, al guardar (una marca ✓ que aparece), las cifras que suben al cargar, el
+   desplegar de la barra lateral, y **iconos con micro-animación** como en el video (el ícono de cada módulo o de
+   cada estado se mueve apenas al tocarlo, al cargar o al terminar). Cortas (150–300 ms), con `transition`/`animate-*` de Tailwind, y **respetando
+   `motion-reduce`**. Nada que demore usar la app.
+5. **Horarios con interruptores** (BAJO, `video-referencia-1.mp4`: días con un interruptor y franjas «De · A» con
+   «Agregar»): es la forma a usar cuando tengamos horarios (por ejemplo, días de visita de cada proveedor). Solo
+   tenelo en cuenta; no hace falta pantalla ahora.
+6. **Barra lateral** (refuerza 87d, `referencia-barra-lateral.png` y `referencia-tareas.png`): grupo abierto con línea
+   guía, la pantalla activa en una píldora blanca con sombra, **contadores** a la derecha (por ejemplo «Por pagar 3»,
+   «En ruta 2») y la persona al pie con su nombre y correo o rol.
+7. **Celular compacto** (ALTO): todo lo anterior a 375 px sin aire de sobra.
+8. **Prueba de estrés** (ALTO): antes de avisar, recorré **todas** las pantallas a 375, 768, 1280 y 1600, claro y
+   oscuro, con listas largas, nombres largos, montos de 7 cifras, sin datos y con error. Que el dueño no tenga que
+   encontrar nada roto. Anotá lo que probaste en el informe.
+
+## 88. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda16/`: antes y después de cada pantalla ajustada, a 375 y 1280.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«23. Decimosexta ronda (Aty)»**, con:
+  - la tabla de 87 (pantalla · igual o ajustada · filas visibles antes → después · archivos)
+  - textos cambiados
+  - «Pendientes para Claude»
+  - «No lo vi en pantalla»
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoséptima ronda (Aty) — el Panel real, limpio, con 6 bloques
+
+Fecha: 23-dic-2026. Claude revisó la decimosexta ronda y le corrigió tres cosas:
+- las migas «Proveedores» ahora llevan a `/compras/proveedores`;
+- la fila de cliente ya no deja `<dt>/<dd>` fuera de un `<dl>`;
+- `CifraTabla` anuncia el monto con texto `sr-only`.
+
+**Lo que dijo el dueño** (23-dic) sobre `/muestra-panel`: **le gusta, pero está saturada y en partes no se entiende.**
+Claude investigó qué necesita el Panel: **leé completo `docs/PANEL_INVESTIGACION.md` antes de empezar**.
+El dueño aprobó la propuesta de **6 bloques** (§5 de ese documento).
+
+**Decidido** (no lo vuelvas a proponer):
+- **Sin selector de fechas** en el Panel: muestra hoy y este mes. Los rangos van en Reportes.
+- **Sin recordatorios, sin calendario de puntitos, sin dona por categoría y sin mini-gráficas** en las cifras.
+- **Lo más vendido es de hoy**: es lo que mandan los datos.
+- Cada persona ve **solo los bloques que su rol permite**. Un bloque sin datos por permiso no se pinta, y
+  tampoco se pinta vacío.
+- **Se quita la cuadrícula «Ir a»** de módulos del Panel: el menú y «Más» ya la cubren.
+
+## Reglas de esta ronda (las de la decimosexta, más estas)
+
+- **Cero rótulos técnicos en pantalla**: nada de «existe», «falta», «Dato:», «Propuesta» ni números de punto.
+- **Comparaciones en quetzales y en palabras**:
+  - «Q600 más que ayer a esta hora», «Q1,200 menos que el mes pasado a esta fecha».
+  - El % va solo de apoyo y siempre dice contra qué compara.
+- **Cada bloque dice su periodo en el título** («Ventas de hoy», «Ventas de diciembre») y tiene **un solo
+  enlace** «Ver todo ›» a su pantalla.
+- **Nombres completos**: productos, proveedores y cuentas no se cortan con «…»; si no caben, van en 2 líneas.
+- **Montos en tablas con `CifraTabla`**. En las cifras grandes de arriba no hace falta.
+- Podés tocar `src/components/erp/PanelInicio.tsx`, `src/components/erp/panel/*` y `src/lib/panelGadgets.ts`
+  (solo funciones puras; los tipos de datos ya están en `src/lib/panelBloques.ts`, que no se toca). **No toques** `src/hooks/`, `src/services/`, `src/app/(erp)/panel/page.tsx`
+  ni `supabase/`: los datos nuevos los conecta Claude.
+- Ningún archivo pasa de 200 líneas. Componentes por props, sin consultar datos.
+
+## 89. El Panel real con 6 bloques (ALTO)
+
+Reemplazá el contenido de `PanelInicio.tsx` por este orden:
+
+| # | Bloque | Datos | Si no hay |
+|---|---|---|---|
+| 1 | **Cifras de arriba** (3 o 4): Ventas de hoy · Dinero disponible · Recibido hoy · Por pagar | Ventas: `resumen.data.ventas`. Por pagar: `tareas.deuda_total` (y debajo, «Q… esta semana» con `pagos_semana_monto`). Dinero y Recibido: ver 90 | No se pinta la tarjeta |
+| 2 | **Lo de hoy** (tareas) | `tareasDeHoy()` de `lib/panelHoy.ts`, que ya existe | «Todo al día» en una línea |
+| 3 | **Ventas de diciembre** (barras por día + total del mes contra el mes pasado) | `ventas.dias`, `mes`, `mes_anterior_a_la_fecha`; reusá `BarrasDelMes.tsx` | No se pinta (sin permiso) |
+| 4 | **Lo más vendido hoy** (5) | `ventas.top` | «Todavía no hay ventas hoy» |
+| 5 | **Recibido hoy** (entregas, proveedor y valor) | `resumen.data.recibido` (ver 90) | «Hoy no ha llegado mercadería» |
+| 6 | **Dinero disponible** (caja abierta y cada cuenta) | `resumen.data.dinero` (ver 90) | No se pinta |
+
+**Forma:**
+- **PC (≥ 1024 px):**
+  - las cifras arriba en una fila;
+  - debajo, **2 columnas iguales**: Lo de hoy | Ventas del mes, y luego Lo más vendido | Recibido hoy;
+  - Dinero disponible va en el detalle de su cifra (al tocarla se abre) o como sexto bloque; proponé la más limpia.
+- **Nada de 3 columnas ni columna lateral.** Nada de `max-w-*` con `mx-auto`. Probalo a 1600 px.
+- **Celular (375 px):**
+  - **la primera cifra se ve sin desplazarse**: el título va en una línea («Hoy · martes 23 de diciembre»);
+  - las cifras van en una franja deslizable como `CabeceraPantalla`;
+  - luego Lo de hoy, Ventas del mes, Lo más vendido y Recibido hoy.
+- **Una sola cifra destacada** (Ventas de hoy) o ninguna.
+- Carga (esqueleto con la misma forma), error con «Reintentar» y vacío, en cada bloque.
+
+**Reusá** `TareasDeHoy`, `VentasDeHoy`, `BarrasDelMes` y lo que sirva de `TarjetasCifrasPanel` y `TablasPanelMuestra`.
+**Borrá** lo que quede sin uso.
+
+## 90. Los datos nuevos ya llegan (ALTO)
+
+Claude ya corrió el SQL 46 y conectó los datos: **`resumen.data` ya trae `dinero`, `recibido` y `preferencia`**, y
+`tareas` trae `deuda_total` y `fiado_total`. Los tipos están en **`src/lib/panelBloques.ts`**: usalos tal cual y no
+los vuelvas a definir. En `lib/panelGadgets.ts` borrá `GADGETS_PANEL` y los rótulos `existe`/`falta`.
+
+| Dato | Tipo | Llega `null` cuando |
+|---|---|---|
+| `resumen.data.dinero` | `DineroPanel`: `total`, `cajaAbierta` (`{ nombre, esperado }` o `null`) y `cuentas[]` (`id`, `nombre`, `tipo`, `saldo`) | el rol no ve Cuentas y bancos |
+| `resumen.data.recibido` | `RecibidoPanel`: `total`, `cantidad` y `entregas[]` (hasta 5: `proveedor`, `numero`, `valor`) | el rol no recibe mercadería |
+| `resumen.data.preferencia` | `PreferenciaPanel`: `orden` y `ocultos` (`ClaveBloquePanel[]`) | la persona nunca ajustó el Panel |
+| `tareas.deuda_total` / `tareas.fiado_total` | número | el rol no paga o no cobra (la clave no viene) |
+
+**Con `null`, el bloque y su cifra no se pintan.** Datos reales de hoy, para que pruebes:
+- dinero Q86,028.84 en 2 cuentas;
+- Caja 1 abierta con Q1,401.20 esperados;
+- recibido hoy Q0 (la última entrega fue el 17-dic);
+- por pagar Q5,299.97 y fiado Q192.00.
+
+**Ojo, que confunde:** la cuenta «Cajón» dice Q2,911.20 (su saldo en el libro) y el turno abierto espera Q1,401.20
+(el efectivo de este turno). Son dos cosas distintas. En el bloque de dinero:
+- la caja abierta va en su propio renglón: «Caja 1 · turno abierto · Q1,401.20 en efectivo»;
+- las cuentas van debajo, con su saldo.
+
+No las sumes ni pongas una al lado de la otra como si fueran lo mismo.
+
+`PanelInicio` recibe además `onCambiarPreferencia?: (p: PreferenciaPanel) => void`. **Claude lo conecta** en
+`app/(erp)/panel/page.tsx` con `useGuardarPreferenciaPanel` cuando termines (vos no tocás ese archivo).
+
+Para ver casos que hoy no hay en la base, usá **`/muestra-panel`**:
+- quitá las pestañas viejas del Panel;
+- mostrá el `PanelInicio` nuevo con datos inventados del mismo tipo: montos de 7 cifras, nombres largos y
+  5 entregas recibidas;
+- agregá un selector para verlo como **Dueño, Cajero y Bodega** (qué partes llegan `null` en cada caso) y en
+  carga, vacío y error;
+- dejá las pestañas «En ruta seguimiento» y «Compra rápida» como están;
+- quitá los rótulos «Muestra temporal · Ronda 16» y los números de punto.
+
+## 91. Ajustar panel, sencillo (MEDIO)
+
+- Botón «Ajustar» arriba a la derecha.
+- En modo ajustar, cada bloque muestra:
+  - **ocultar o mostrar**;
+  - **subir y bajar**, con teclado y con `aria-label` claros («Subir Lo más vendido»);
+  - **«Listo»** sale del modo.
+- Los ocultos se ven en una fila «Ocultos: … (Mostrar)» solo mientras se ajusta.
+- El estado vive en `PanelInicio` con `useState` a partir de `preferencia`, y avisa con
+  `onCambiarPreferencia?: (p: PreferenciaPanel) => void`. **Guardarlo por persona es de Claude.**
+
+## 92. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y en oscuro, en `/panel` (datos reales) y en `/muestra-panel`
+  (Dueño, Cajero y Bodega).
+- Casos:
+  - montos de 7 cifras;
+  - 5 productos con nombres largos;
+  - sin ventas hoy;
+  - sin tareas;
+  - error.
+- **Medí**:
+  - cuánto hay que desplazarse en celular para ver la primera cifra (meta: 0);
+  - cuántos bloques se ven a 1280 × 800 sin desplazarse.
+- Teclado: Tab recorre los bloques y Ajustar, y el foco se ve.
+
+## 93. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda17/`:
+  - `/panel` antes y después, a 375 y 1280;
+  - `/muestra-panel` como Dueño, Cajero y Bodega a 1280;
+  - el modo Ajustar.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«24. Decimoséptima ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - las medidas del punto 92;
+  - los textos del Panel (antes → después);
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoctava ronda (Aty) — las sugerencias de compra dentro de Nueva compra y Nuevo pedido
+
+**Cómo quedó la ronda 17** (revisada por Claude, commit `501c94c`, ya en GitHub): el Panel de 6 bloques quedó muy
+bien. Claude cambió tres cosas:
+- el título del Panel ya no se corta en celular: la fecha baja a una segunda línea;
+- la frase dice «Sin ventas ayer a esta hora para comparar» (sin «en»);
+- **«Ajustar» ya se guarda por persona**: se probó ocultando un bloque y recargando.
+
+**Lo que pidió el dueño** (23-dic): las sugerencias de compra tienen que salir **dentro de Nueva compra y de Nuevo
+pedido**, apenas se elige el proveedor. Ahí se ve lo que se le compra a ese proveedor y está agotado o por acabarse,
+con la cantidad según lo vendido. Hoy eso vive aparte, en «Recomendación de compras» (`/compras/que-comprar`), y
+casi nadie llega a esa pantalla.
+
+**Decidido** (no lo vuelvas a proponer):
+- **Solo en Nueva compra** (`/compras/directa`) **y en Nuevo pedido** (`/compras/pedidos/nuevo`). En «Recibir
+  mercadería» no van: lo que llega lo manda el pedido.
+- **No se borra** «Recomendación de compras» en esta ronda. El dueño decide al ver esto funcionando.
+- **No toques `/muestra-panel`**: guarda las propuestas de En ruta y Compra rápida, que el dueño aún no decide.
+
+## Reglas de esta ronda (las de la decimoséptima, más estas)
+
+- **Los datos ya están listos** (Claude): `useSugerenciasProveedor(companyId, proveedorId, datos, forma)` en
+  `src/hooks/useSugerenciasProveedor.ts`. Devuelve:
+  - `items`: los productos de **ese proveedor**, agotados primero, sin los que ya están en la lista
+    (`ProductoRecomendado` de `lib/recomendacionCompras.ts`);
+  - `isLoading` y `error`;
+  - `agregar(items)`: los pone en la lista **con la cantidad sugerida**, en la presentación más grande y con el
+    costo de la última compra. Sirve para uno o para todos.
+- Podés tocar:
+  - `src/components/erp/compras/recepcion/*` y `src/components/erp/compras/pedidos/*`;
+  - un componente nuevo en `src/components/erp/compras/sugerencias/`;
+  - `src/app/(erp)/compras/directa/page.tsx` y `src/app/(erp)/compras/pedidos/nuevo/page.tsx`, **solo para llamar
+    `useSugerenciasProveedor` y pasar el resultado por props**.
+- **No toques** `src/hooks/`, `src/services/`, `src/lib/recomendacionCompras.ts`, `src/lib/armarRecomendacion.ts`
+  ni `supabase/`.
+- **Las sugerencias nunca frenan la compra**: mientras cargan no se ve nada (o una línea chica), y si fallan el
+  bloque no se pinta. El paso «Productos» se usa igual que hoy.
+- Ningún archivo pasa de 200 líneas. Montos con `CifraTabla` en listas; textos con voseo y sin rótulos técnicos.
+
+## 94. «Se está acabando» dentro del paso Productos (ALTO)
+
+En el paso **Productos** (`PasoProductosRecepcion`, que comparten la compra y el pedido), **arriba del buscador**,
+un bloque que se pinta solo si hay sugerencias:
+
+- **Título** corto con el proveedor: «Se te está acabando · de Distribuidora La Paz». A la derecha, el botón
+  **«Agregar todo»**.
+- **Cada fila** lleva:
+  - el nombre completo (en 2 líneas si no cabe, sin «…»);
+  - una línea gris con lo que queda: «Agotado», o «Quedan 4 · alcanza 2 días», o «Quedan 6, el mínimo es 10»;
+  - la cantidad sugerida en su presentación («2 cajas»);
+  - el costo de la última compra con `CifraTabla`;
+  - el botón **«Agregar»**.
+- **Agotados primero**, y se marcan en dorado (nunca en rojo).
+- **Al agregar, la fila desaparece** del bloque (el hook ya la quita) y el producto aparece en la lista de abajo con
+  su cantidad, que se puede cambiar como cualquier otra.
+- **Con muchas sugerencias**, se ven 5 y abajo «Ver 7 más». El bloque **se puede plegar**, y queda plegado si la
+  persona lo pliega.
+- **Celular (375 px)**: el bloque no puede tapar el buscador. Si hay más de 3 sugerencias, empieza plegado y
+  muestra solo «Se te está acabando · 8 productos ›».
+
+Si venís desde «Recomendación de compras» con productos ya elegidos, esos ya están en la lista: el bloque muestra
+solo lo que falta.
+
+## 95. El resto del flujo (MEDIO)
+
+- **Nuevo pedido**: en el paso «Revisar», si quedó algo agotado de ese proveedor sin pedir, mostrá una línea gris:
+  «Quedaron 3 agotados sin pedir · Agregar». No es obligatorio pedirlos.
+- **Nueva compra**: lo mismo en «Revisar».
+- **Cambio de proveedor**: si la persona vuelve y cambia de proveedor, las sugerencias pasan a ser las del nuevo.
+  Lo ya agregado se queda.
+
+## 96. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y en oscuro, en Nueva compra y en Nuevo pedido.
+- Casos:
+  - un proveedor **sin** sugerencias (el bloque no aparece);
+  - uno con **muchas** (buscá en la base el que más tenga);
+  - nombres largos;
+  - «Agregar todo» y luego cambiar una cantidad;
+  - llegar desde «Recomendación de compras» con productos.
+- **No guardes** ninguna compra ni pedido real: llegá hasta «Revisar» y salí.
+- Teclado: Tab llega a «Agregar», «Agregar todo» y «Ver más», y el foco se ve.
+
+## 97. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda18/`: Nueva compra y Nuevo pedido con sugerencias, a 375 y 1280, una en oscuro
+  y el bloque plegado en celular.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«25. Decimoctava ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - los casos del punto 96 y qué viste;
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimonovena ronda (Aty) — Compras en menos pasos y el ticket del pedido
+
+**Cómo quedó la ronda 18** (revisada por Claude, commit `2ce7975`, ya en GitHub): «Se te está acabando» funciona en
+Nueva compra y Nuevo pedido. Claude cambió tres cosas:
+- la fila muestra el total de la línea («2 fardos · Q176.00»), no el precio de uno;
+- las sugerencias usan el inventario y los proveedores que la pantalla ya cargó, sin pedirlos otra vez;
+- el bloque arranca igual en el servidor y en el navegador.
+
+**Lo que dijo el dueño** (23-dic): **«las compras se volvieron complejas, ya hay muchos pasos»**. Quiere un módulo
+sencillo, con pasos simplificados, **que mantenga el orden: pedir → llega → pagar**. También quiere mandarle al
+proveedor **un ticket** del pedido, además del mensaje de WhatsApp.
+
+**Así está hoy** (contado en el código):
+
+| Momento | Pantalla | Pasos |
+|---|---|---|
+| Pedir | Nuevo pedido | Proveedor → Cuándo → Productos → Revisar → Mandar |
+| Llega | En ruta → Recibir mercadería | Proveedor → Dónde → Productos → Revisar |
+| Pagar | Registrar compra | Elegir la entrega → Documento → Pago |
+| Compra en el momento | Nueva compra | Tipo → Proveedor → Dónde → Productos → Pago → Revisar |
+
+Un pedido, desde que se pide hasta que se paga, pasa por **unos 10 pasos en 3 pantallas**, y el menú de Compras
+tiene 6 entradas.
+
+**Decidido con el dueño** (no lo vuelvas a proponer):
+- **Pedir o comprar: 2 pasos.** «Armar» (proveedor y productos juntos) y «Confirmar» (resumen con lo demás ya
+  puesto y que se puede cambiar).
+- **Una sola entrada «Comprar».** Al entrar pregunta «¿Ya lo tenés o va en camino?». Nueva compra y Nuevo pedido
+  pasan a ser la misma pantalla.
+- **Recibir: «Llegó todo» en un toque** desde En ruta. «Llegó distinto» abre la lista para corregir. Al final, «¿Ya
+  le pagaste?».
+- **Menú de Compras con 3 entradas:** Comprar · En ruta · Resumen. La Recomendación vive dentro de Comprar como
+  sugerencias.
+- **Ticket en imagen** del pedido, sin precios salvo que la persona los encienda.
+- **Lo que ya guarda la base no cambia**: pedido, recepción, compra y pago se siguen guardando igual. Lo que cambia
+  es cuántas pantallas y pasos ve la persona.
+
+## Reglas de esta ronda (las de la decimoctava, más estas)
+
+- **El punto 98 ya está hecho por Claude** (23-dic): abajo está la tabla de lo que podés usar.
+- Podés tocar:
+  - `src/components/erp/compras/**` (y crear carpetas nuevas ahí);
+  - `src/components/erp/gruposNavErp.ts` (solo el grupo Compras);
+  - las páginas de `src/app/(erp)/compras/**`, **solo para usar los hooks que deje Claude y pasar props**.
+- **No toques** `src/hooks/`, `src/services/`, `src/lib/` (salvo funciones puras de texto nuevas) ni `supabase/`.
+  Si te falta un dato, anotalo en «Pendientes para Claude».
+- **Las rutas viejas siguen funcionando**: alguien puede tener guardado `/compras/directa` o un enlace de WhatsApp.
+- **Menos texto**: un título corto por paso, sin párrafos de ayuda. Lo que se puede deducir no se pregunta.
+- Ningún archivo pasa de 200 líneas. Componentes por props, sin consultar datos. Voseo; montos con `CifraTabla`.
+
+## 98. Lo que deja Claude antes (no es tuyo)
+
+- **Pasos nuevos** en los hooks:
+  - comprar o pedir: `armar` → `confirmar`;
+  - recibir un pedido: `confirmar` directo con lo pedido («Llegó todo») o `armar` → `confirmar` («Llegó distinto»).
+- **Valores ya puestos** en «Confirmar»:
+  - **cuándo llega**: el próximo día de visita del proveedor;
+  - **dónde se guarda**: la última ubicación usada en una compra;
+  - **cómo se paga**: de contado o a crédito según los días de crédito del proveedor.
+- **Pago al recibir**: al confirmar una recepción, guardar también la compra y el pago, como ya lo hace Nueva compra.
+- **El ticket**: la función que convierte tu dibujo del ticket (punto 102) en imagen y lo comparte (en celular) o lo
+  descarga (en PC).
+
+### ✅ Hecho por Claude (23-dic) — lo que podés usar
+
+Las pantallas de hoy siguen igual (usan los pasos largos por defecto). Para las nuevas:
+
+| Para | Usá | Notas |
+|---|---|---|
+| **Comprar · «Ya lo tengo»** | `useRecepcion(companyId, datos, proveedores, null, proveedorInicial, PASOS_ARMAR_CONFIRMAR)` + `useCompraDirecta` como hoy en `compras/directa/page.tsx` | `forma.actual` es `'armar'` o `'confirmar'`. **`forma.final`** dice si es el paso que guarda (usalo en vez de `actual === 'revisar'`). En la página, `useSugeridosAlLlegar(forma.actual === 'armar' && Boolean(forma.proveedorId), …)` y `if (!forma.final) forma.seguir()`. El documento y el pago ya vienen puestos según el proveedor (`compra.doc.modalidad`: `'credito'` si tiene días de crédito, si no `'contado'`). |
+| **Comprar · «Va en camino»** | `usePedidoNuevo(companyId, datos, proveedores, inicial, sugeridos, PASOS_PEDIDO_CORTO)` | Pasos `'armar'` y `'confirmar'`; `forma.final` igual. `forma.llega` ya trae la fecha sugerida por el proveedor (`forma.elegirFecha` la cambia). |
+| **«Dónde se guarda»** | `forma.ubicacionId` / `forma.elegirUbicacion(id)` | Ya viene puesta: **la de la última compra** (probado: Tienda). Si no hay compras, la única que exista. Mostrala como renglón «Se guarda en Tienda» que se toca para cambiar. |
+| **«Llegó todo»** | `/compras/recibir?pedido=ID` con `useRecepcion(…, pedido, '', PASOS_LLEGO_TODO)` | Un solo paso: `'confirmar'`, con proveedor y líneas del pedido ya puestos. |
+| **«Llegó distinto»** | lo mismo con `PASOS_ARMAR_CONFIRMAR` | Empieza en Armar con lo pedido. Pasá en la dirección algo como `&distinto=1` para elegir los pasos. |
+| **«¿Ya le pagaste?» al recibir** | `useRecibirYPagar(companyId, forma, proveedor, puedePagar)` (`hooks/useRecibirYPagar.ts`) | `puedePagar = facturaCompras(esDueno, roles)`. Si es `false` (Bodeguero), `r.compra` es `null`: no muestres la pregunta. `await r.guardar()` devuelve `'recibido'`, `'pagada'`, `'parcial'`, `'credito'` o `null` (falló: mostrá `r.error`). Para la pregunta: `r.compra.doc.modalidad` y `r.compra.cambiar({ modalidad })`; cuenta: `r.compra.pago` / `r.compra.cambiarPago`. |
+| **Ticket** | `const t = useCompartirTicket('Pedido PE-000007')` (`hooks/useCompartirTicket.ts`) | Poné `ref={t.ref}` en el `<svg>` de `TicketPedido` y `onClick={() => void t.mandar()}` en «Mandar ticket». `t.enviando`, `t.error`, `t.resultado` (`'compartido'` o `'bajado'`: en PC avisá «Quedó en Descargas, adjuntalo en WhatsApp»). |
+
+**Ojo con el ticket:** se convierte en imagen fuera de la página, así que **las clases de Tailwind no llegan**.
+Colores, letra y tamaños van como atributos del SVG (`fill`, `font-family="Outfit, Arial, sans-serif"`,
+`font-size`), con los colores de `src/styles/tokens.ts`. Usá `viewBox` con el ancho del ticket y el alto según las
+líneas. El ticket siempre es claro, también en modo oscuro.
+
+Los títulos de los pasos nuevos ya existen: `TITULO_PASO_RECEPCION.armar/confirmar` (`lib/recepcion.ts`) y en
+`AsistentePedido.tsx`. Todo esto está en `lib/pasosCompra.ts`, `hooks/useRecepcion.ts`, `hooks/usePedidoNuevo.ts`,
+`hooks/useRecibirYPagar.ts`, `hooks/useCompartirTicket.ts` y `lib/imagenSvg.ts`.
+
+## 99. «Comprar»: Armar y Confirmar (ALTO)
+
+**Al entrar:** dos tarjetas grandes, «Ya lo tengo» (compra en el momento) y «Va en camino» (pedido). Un toque y
+pasás a Armar. Si llegás desde una sugerencia o un enlace, esta pregunta se salta.
+
+**Paso 1 · Armar**, en una sola pantalla:
+- **Arriba, el proveedor**: chips con los 4 más usados y un buscador «Otro proveedor». Al elegirlo, el chip queda
+  marcado y se puede cambiar sin salir.
+- **Debajo, los productos**: el bloque «Se te está acabando» de la ronda 18, el buscador y la lista.
+- **Barra de abajo fija**: «3 productos · Q1,468.80» y el botón «Seguir».
+
+**Paso 2 · Confirmar**, un resumen corto con renglones que se tocan para cambiar:
+- «Llega el **miércoles 30**» (solo pedido) · «Se guarda en **Bodega**» · «Pago **de contado · Cajón**» o «**A crédito,
+  30 días**» · «Documento: **Factura**» (solo compra en el momento);
+- la lista de productos plegada en una línea («3 productos · ver»);
+- el total grande y un botón: «Guardar y pagar Q1,468.80», «Guardar a crédito» o «Guardar pedido».
+
+**Celular (375 px):** los chips de proveedor van en una franja deslizable, la barra de abajo no tapa el menú
+píldora, y «Confirmar» cabe en una pantalla sin la lista desplegada.
+
+## 100. En ruta y «Llegó todo» (ALTO)
+
+- Cada pedido de En ruta lleva dos botones: **«Llegó todo»** (principal) y **«Llegó distinto»**.
+- **«Llegó todo»** abre directo «Confirmar» con lo pedido, dónde se guarda y «¿Ya le pagaste?» (Sí, de contado · A
+  crédito). Un toque en «Guardar» y listo.
+- **«Llegó distinto»** abre Armar con lo pedido ya puesto, para corregir cantidades, quitar o agregar.
+- «Recibir mercadería» sin pedido (lo que llegó sin pedirlo) queda como «Ya lo tengo» dentro de Comprar.
+
+## 101. Menú y pantallas que sobran (MEDIO)
+
+- **Grupo Compras**: Comprar · En ruta · Resumen.
+- **Pedidos a proveedores**: la lista y el calendario pasan a ser una pestaña de Resumen («Pedidos»).
+- **Recomendación de compras** y **Recibir mercadería** salen del menú. Sus rutas siguen abriendo (no las borres).
+- El grupo Proveedores no cambia.
+
+## 102. El ticket del pedido (ALTO)
+
+- **Diseñá el ticket** como un componente SVG puro, `TicketPedido.tsx`, que reciba por props:
+  - negocio, número de pedido, fecha y proveedor;
+  - las líneas (cantidad, presentación y producto);
+  - el día en que se espera;
+  - `conPrecios` (si va encendido: precio por línea y total).
+- Ancho de ticket (como de impresora de 80 mm), letra grande y legible en el celular del proveedor, la marca de EVI
+  discreta abajo, colores de `tokens.ts`. Sin fotos ni logos externos.
+- En la hoja «Pedido guardado: mandalo» agregá:
+  - el botón **«Mandar ticket»** junto a «Copiar» y «Abrir WhatsApp»;
+  - el interruptor **«Con precios»** (apagado);
+  - una vista chica del ticket.
+- Claude conecta la imagen y el compartir (punto 98).
+
+## 103. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y oscuro: Comprar («Ya lo tengo» y «Va en camino»), En ruta con
+  «Llegó todo» y «Llegó distinto», y el ticket.
+- Casos:
+  - un proveedor de contado y uno a crédito;
+  - un pedido de 1 producto y uno de 15;
+  - nombres largos en el ticket;
+  - cambiar el proveedor en Armar con productos ya puestos.
+- **Contá los toques** de punta a punta (antes → después) para: una compra en el momento de 2 productos, un pedido
+  de 2 productos y recibir ese pedido completo.
+- **No guardes** compras, pedidos ni recepciones reales: llegá a «Confirmar» y salí.
+
+## 104. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda19/`: Comprar (las dos tarjetas, Armar y Confirmar), En ruta con «Llegó todo», el
+  menú nuevo y el ticket con y sin precios, a 375 y 1280.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«26. Decimonovena ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - la tabla de toques antes → después del punto 103;
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.

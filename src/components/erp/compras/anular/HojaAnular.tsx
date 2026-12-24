@@ -94,7 +94,7 @@ export function HojaAnular({ factura, anulando, error, onAnular, onCerrar }: Hoj
       )}
       <Mercaderia queda={queda} onCambiar={setQueda} />
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={anulando}
-        placeholder={queda ? 'Se registró con otro total' : 'El camión no traía esto'} textoBoton="Anular compra" />
+        placeholder={queda ? 'Se registró con otro total' : 'La mercadería no fue entregada'} textoBoton="Anular compra" />
     </Hoja>
   );
 }

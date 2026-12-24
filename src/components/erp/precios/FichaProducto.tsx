@@ -1,17 +1,19 @@
 /**
  * FichaProducto.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La ficha de un producto: encabezado (nombre, tipo, SKU),
- *            cifras rápidas y sus precios por lista y escala.
+ * PROPÓSITO: La ficha única de un producto: encabezado con Ajuste /
+ *            Merma / Traslado y Editar; el panel de cifras; precios de
+ *            todas las listas; a la derecha categoría, variantes, códigos
+ *            y lotes; abajo, a todo el ancho, los movimientos recientes.
  *
  * POR QUÉ EXISTE: Fase 2b. Desde la lista de productos se entra aquí a
  *            revisar o cambiar precios sin volver a crear el producto.
  *
- * DEPENDE DE: components/erp/precios/PreciosProducto.tsx,
+ * DEPENDE DE: components/erp/precios/PreciosProducto.tsx, productos/ficha/*,
  *             components/erp/productos/CategoriaFicha.tsx,
  *             components/erp/productos/CodigosProducto.tsx,
  *             components/erp/productos/CostoProducto.tsx,
- *             components/erp/productos/SaboresProducto.tsx
+ *             components/erp/productos/variantes/VariantesProducto.tsx
  * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
@@ -31,7 +33,7 @@ import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { CategoriaFicha } from '../productos/CategoriaFicha';
 import { CodigosProducto } from '../productos/CodigosProducto';
 import { CostoProducto } from '../productos/CostoProducto';
-import { SaboresProducto } from '../productos/SaboresProducto';
+import { VariantesProducto } from '../productos/variantes/VariantesProducto';
 import { PreciosProducto } from './PreciosProducto';
 
 interface FichaProductoProps {
@@ -44,7 +46,16 @@ interface FichaProductoProps {
   onGuardar: (clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>;
   onNuevoCodigo: (presentacionId: string, codigo: string | null) => Promise<void>;
   onQuitarCodigo: (barcodeId: string) => Promise<void>;
-  onSabores: (texto: string) => Promise<void>;
+  // null = no maneja precios: no escribe el costo estimado.
+  onCostoEstimado: ((costo: number) => Promise<void>) | null;
+  onAgregarVariante: () => void;
+  onEditarVariante: (varianteId: string) => void;
+  // Ajuste / Merma / Traslado, junto a «Editar».
+  acciones: ReactNode;
+  // Cifras y ganancias (solo quien ve costos); null = las cifras simples.
+  panel: ReactNode | null;
+  movimientos: ReactNode;
+  lotes: ReactNode;
 }
 
 function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) {
@@ -69,21 +80,49 @@ function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) 
   );
 }
 
-export function FichaProducto({ ficha, listas, puedeEditarPrecios, onGuardar, ...cat }: FichaProductoProps) {
-  const p = ficha.producto;
+export function FichaProducto({ ficha, acciones, panel, movimientos, lotes, ...resto }: FichaProductoProps) {
   // Se abre en modo consulta: los cambios piden tocar "Editar" primero.
   const [editando, setEditando] = useState(false);
-  const puede = puedeEditarPrecios || cat.puedeEditarCatalogo;
+  const puede = resto.puedeEditarPrecios || resto.puedeEditarCatalogo;
+  const editaCat = resto.puedeEditarCatalogo && editando;
+  const p = ficha.producto;
   return (
-    <div className="flex flex-col gap-6">
-      <Encabezado ficha={ficha}>{puede && <BotonEditar editando={editando} onCambiar={setEditando} />}</Encabezado>
+    <div className="flex flex-col gap-5 lg:gap-6">
+      <Encabezado ficha={ficha}>
+        <div className="flex flex-wrap gap-2">
+          {acciones}
+          {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
+        </div>
+      </Encabezado>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
-      <CategoriaFicha categoriaId={p.categoriaId} categorias={cat.categorias} puedeEditar={cat.puedeEditarCatalogo && editando} onCambiar={cat.onCategoria} />
-      <FranjaNumeros cifras={cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />
-      {puede && <CostoProducto ficha={ficha} />}
-      <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={puedeEditarPrecios && editando} onGuardar={onGuardar} />
-      <SaboresProducto producto={p} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onSabores} />
-      <CodigosProducto producto={p} puedeEditar={cat.puedeEditarCatalogo && editando} onAgregar={cat.onNuevoCodigo} onQuitar={cat.onQuitarCodigo} />
+      {panel ?? <FranjaNumeros cifras={cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />}
+      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+          <Precios ficha={ficha} editando={editando} {...resto} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+          <CategoriaFicha categoriaId={p.categoriaId} categorias={resto.categorias} puedeEditar={editaCat} onCambiar={resto.onCategoria} />
+          <VariantesProducto ficha={ficha} puedeEditar={editaCat} onAgregar={resto.onAgregarVariante} onEditar={resto.onEditarVariante} />
+          <CodigosProducto producto={p} puedeEditar={editaCat} onAgregar={resto.onNuevoCodigo} onQuitar={resto.onQuitarCodigo} />
+          {lotes}
+        </div>
+      </div>
+      {movimientos}
     </div>
+  );
+}
+
+type PreciosProps = Omit<FichaProductoProps, 'acciones' | 'panel' | 'movimientos' | 'lotes'> & { editando: boolean };
+
+// Quien ve costos: la tabla con todas las listas; en modo edición cada
+// precio se cambia ahí mismo. Los demás: los precios por lista, solo lectura.
+function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado }: PreciosProps) {
+  const p = ficha.producto;
+  if (!puedeEditarPrecios && !puedeEditarCatalogo) {
+    return <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={false} onGuardar={onGuardar} />;
+  }
+  return (
+    <CostoProducto ficha={ficha} listas={listas} onCostoEstimado={puedeEditarPrecios ? onCostoEstimado : null}
+      onGuardar={puedeEditarPrecios && editando ? onGuardar : null} />
   );
 }

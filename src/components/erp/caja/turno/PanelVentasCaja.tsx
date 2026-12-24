@@ -130,7 +130,7 @@ export function PanelVentasCaja({
     <section aria-label="Registro histórico de ventas" className="flex flex-col gap-3">
       {verTotales ? <KpisVentas confirmadas={kpis.confirmadas} anuladas={kpis.anuladas} total={kpis.totalConfirmado} /> : (
         <p className="rounded-tile bg-light px-3.5 py-2 text-xs font-medium text-muted ring-1 ring-line">
-          Aquí ves las ventas de tu turno abierto. El historial completo lo revisa el gerente o el dueño.
+          Aquí ves las ventas que registraste vos en el turno abierto (todas, si el turno lo abriste vos). El historial completo lo revisa el gerente o el dueño.
         </p>
       )}
       {verTotales && cortado && (

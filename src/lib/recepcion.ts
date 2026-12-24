@@ -32,10 +32,13 @@ import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que dice el riel de pasos.
 export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayuda: string }> = {
-  proveedor: { nombre: '¿Quién la trajo?', ayuda: 'El proveedor' },
+  proveedor: { nombre: 'Proveedor', ayuda: 'Quién vendió la mercadería' },
   donde: { nombre: '¿Dónde la guardás?', ayuda: 'Tienda o bodega' },
   productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
+  pago: { nombre: 'Documento y pago', ayuda: 'Comprobante y cómo pagaste' },
   revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },
+  armar: { nombre: 'Armar', ayuda: 'Proveedor y productos' },
+  confirmar: { nombre: 'Confirmar', ayuda: 'Dónde, pago y guardar' },
 };
 
 // Lote y fecha: lo que comparten la línea pagada y la bonificación.
@@ -54,16 +57,24 @@ export const factorIva = (conIva: boolean) => (conIva ? 1 + TASA_IVA : 1);
 // La base guarda el costo por presentación con 4 decimales.
 const DECIMALES_COSTO = 10_000;
 
-// Costo actual de la presentación (promedio × factor, con IVA si toca), con 2 decimales; '' si no hay.
-export function costoSugerido(producto: Producto, presentacionId: string, existencia: Existencia | undefined, conIva: boolean): string {
+// Costo por unidad base para comparar con lo que se anota: el del último
+// comprobante (papel) o, sin compras, el promedio tal cual. No se le suma
+// IVA al promedio: el de inventario inicial o pequeño contribuyente ya lo
+// trae y el resultado salía con IVA doble.
+const costoBase = (existencia: Existencia | undefined, papel: number | undefined) =>
+  papel ?? (existencia && existencia.costo > 0 ? existencia.costo : 0);
+
+// Costo sugerido de la presentación, con 2 decimales; '' si no hay.
+export function costoSugerido(producto: Producto, presentacionId: string, existencia: Existencia | undefined, papel: number | undefined): string {
   const factor = producto.presentaciones.find((p) => p.id === presentacionId)?.factor ?? 1;
-  return existencia && existencia.costo > 0 ? (existencia.costo * factor * factorIva(conIva)).toFixed(2) : '';
+  const base = costoBase(existencia, papel);
+  return base > 0 ? (base * factor).toFixed(2) : '';
 }
 
 // La línea nueva ya trae el costo de la última vez: casi siempre es el mismo.
-export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, conIva: boolean, presentacionId?: string): LineaRecepcion {
+export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, papel: number | undefined, presentacionId?: string): LineaRecepcion {
   const base = lineaNueva(p, presentacionId ?? masGrande(p));
-  return { ...base, bonificaciones: [], costo: costoSugerido(p, base.presentacionId, existencia, conIva), costoAuto: true };
+  return { ...base, bonificaciones: [], costo: costoSugerido(p, base.presentacionId, existencia, papel), costoAuto: true };
 }
 
 // «Lo mismo» trae el sabor de la línea pagada (la bonificación suele ser del mismo).
@@ -104,12 +115,12 @@ export function faltaEnRecepcion(l: LineaRecepcion, porId: Map<string, Producto>
 }
 
 // El costo comparado con el promedio que ya hay, y contra el precio de venta.
-export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existencia: Existencia | undefined, conIva: boolean): string[] {
+export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existencia: Existencia | undefined, papel: number | undefined): string[] {
   const pres = presentacionDe(l, producto);
   const costo = leerMonto(l.costo);
   if (!pres || costo === null) return [];
   const avisos: string[] = [];
-  const antes = (existencia?.costo ?? 0) * pres.factor * factorIva(conIva);
+  const antes = costoBase(existencia, papel) * pres.factor;
   if (antes > 0 && Math.abs(costo - antes) / antes > CAMBIO_COSTO_AVISO) {
     avisos.push(`Antes el ${pres.nombre.toLowerCase()} costaba ${formatCurrency(antes)} y ahora ${formatCurrency(costo)}. ¿Está bien?`);
   }

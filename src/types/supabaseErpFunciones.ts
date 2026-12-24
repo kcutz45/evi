@@ -7,7 +7,7 @@
  *            funciones crecen con cada SQL nuevo y viven aparte.
  *
  * DEPENDE DE: types/supabaseErp.ts (Json), types/erp.ts, types/supabaseErpEquipo.ts,
- *             types/supabaseErpFiado.ts, types/supabaseErpPorPagar.ts,
+ *             types/supabaseErpFiado.ts, types/supabaseErpPanel.ts, types/supabaseErpPorPagar.ts,
  *             types/supabaseErpTransferencias.ts
  * USADO EN:   types/supabaseErp.ts
  * ---------------------------------------------------------------
@@ -15,12 +15,14 @@
 import type { Rubro } from './erp';
 import type { FuncionesEquipo } from './supabaseErpEquipo';
 import type { FuncionesFiado } from './supabaseErpFiado';
+import type { FuncionesPanel } from './supabaseErpPanel';
 import type { FuncionesPorPagar } from './supabaseErpPorPagar';
 import type { FuncionesTransferencias } from './supabaseErpTransferencias';
 import type { Json } from './supabaseErp';
 
-// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts; las del fiado (38), en supabaseErpFiado.ts.
-export type FuncionesErp = FuncionesEquipo & FuncionesFiado & FuncionesPorPagar & FuncionesTransferencias & {
+// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts; las del fiado (38), en supabaseErpFiado.ts;
+// las del Panel y el reporte de ventas (43, 44 y 46), en supabaseErpPanel.ts.
+export type FuncionesErp = FuncionesEquipo & FuncionesFiado & FuncionesPanel & FuncionesPorPagar & FuncionesTransferencias & {
   // 13_arranque.sql: empresa lista para vender (solo el Dueño).
   create_company: {
     Args: { p_code: string; p_name: string; p_nit: string; p_business_line: Rubro; p_legal_name?: string };
@@ -125,6 +127,8 @@ export type FuncionesErp = FuncionesEquipo & FuncionesFiado & FuncionesPorPagar 
     Args: { p_company: string; p_year: number; p_month: number };
     Returns: Json;
   };
+  save_variant: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  set_estimated_cost: { Args: { p_company: string; p_product: string; p_cost: number }; Returns: undefined };
   // 30_pedidos.sql: pedido al proveedor (PE-000001) y cerrar lo que ya no llega.
   confirm_purchase_order: {
     Args: { p_company: string; p_key: string; p_payload: Json };

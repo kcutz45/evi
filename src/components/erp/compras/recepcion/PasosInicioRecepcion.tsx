@@ -52,13 +52,13 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
   const lista = proveedores.data.filter((p) => !p.archivado && (!buscado || sinTildes(`${p.nombre} ${p.nit}`).includes(buscado)));
   return (
     <div>
-      <Titulo titulo={titulo ?? '¿Quién la trajo?'} ayuda={ayuda ?? 'El proveedor que entrega. Después se registra su factura o recibo.'} />
-      <div className="mb-3 flex flex-wrap gap-2">
-        <div className="min-w-[14rem] flex-1">
+      <Titulo titulo={titulo ?? 'Seleccioná el proveedor'} ayuda={ayuda ?? 'Elegí el proveedor de la entrega o creá uno nuevo. Después se registra su factura o recibo.'} />
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className="min-w-0 flex-1 sm:min-w-[14rem]">
           <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre o NIT" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
         </div>
         {puedeCrear && (
-          <button type="button" onClick={() => setCreando(true)} className="inline-flex h-12 items-center gap-2 rounded-tile bg-surface px-4 text-sm font-semibold ring-1 ring-line hover:ring-dark">
+          <button type="button" onClick={() => setCreando(true)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-surface px-4 text-sm font-semibold text-dark ring-1 ring-fuerte/25 transition-colors hover:bg-track sm:w-auto">
             <Plus size={18} aria-hidden /> Nuevo proveedor
           </button>
         )}
@@ -85,14 +85,22 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
   );
 }
 
+function ayudaUbicacion(u: Ubicacion, variasVendibles: boolean): string {
+  if (!u.vendible) return 'Solo almacenamiento: para vender en mostrador se traslada luego.';
+  if (variasVendibles && /bodega/i.test(u.nombre)) return 'Bodega con despacho habilitado: almacena volumen y permite vender.';
+  if (variasVendibles) return 'Punto de venta principal: disponible para vender de inmediato en caja.';
+  return 'Disponible para vender de inmediato en caja.';
+}
+
 export function PasoDondeRecepcion({ forma, ubicaciones }: { forma: FormaRecepcion; ubicaciones: Ubicacion[] }) {
+  const variasVendibles = ubicaciones.filter((u) => u.vendible).length > 1;
   return (
     <div>
-      <Titulo titulo="¿Dónde la guardás?" ayuda="Ahí se suma la existencia. Si después la pasás a la tienda, hacé un traslado." />
+      <Titulo titulo="¿Dónde la guardás?" ayuda="Aquí se suma la existencia. Si luego necesitás moverla a otra área, hacé un traslado." />
       <div role="radiogroup" aria-label="Ubicación" className={GRUPO}>
         {ubicaciones.map((u) => (
           <TarjetaOpcion key={u.id} Icon={u.vendible ? Store : Warehouse} titulo={u.nombre}
-            ayuda={u.vendible ? 'Se vende desde aquí.' : 'Solo se guarda; para venderlo se traslada.'}
+            ayuda={ayudaUbicacion(u, variasVendibles)}
             elegida={forma.ubicacionId === u.id} onElegir={() => forma.elegirUbicacion(u.id)} />
         ))}
       </div>

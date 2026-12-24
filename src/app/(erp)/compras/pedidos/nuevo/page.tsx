@@ -16,7 +16,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { AsistentePedido } from '@/components/erp/compras/pedidos/AsistentePedido';
 import { EstadoErp } from '@/components/erp/EstadoErp';
@@ -25,15 +25,22 @@ import { useInventario } from '@/hooks/useInventario';
 import { usePedidoNuevo } from '@/hooks/usePedidoNuevo';
 import { usePedidos } from '@/hooks/usePedidos';
 import { useProveedores } from '@/hooks/useProveedores';
+import { useSugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { editaProveedores, pideCompras } from '@/lib/proveedores';
+import { leerProductosPedidos } from '@/lib/queComprar';
 import { RUTA_PEDIDOS } from '@/lib/routes';
 
 function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: boolean }) {
   const router = useRouter();
-  const inicial = useSearchParams().get('proveedor') ?? '';
+  const parametros = useSearchParams();
+  const inicial = parametros.get('proveedor') ?? '';
+  // Desde «Qué comprar»: ?productos=id:cantidad,… (se calcula una vez por dirección).
+  const textoProductos = parametros.get('productos');
+  const sugeridos = useMemo(() => leerProductosPedidos(textoProductos), [textoProductos]);
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
-  const forma = usePedidoNuevo(companyId, inventario.data, proveedores.data, inicial);
+  const forma = usePedidoNuevo(companyId, inventario.data, proveedores.data, inicial, sugeridos);
+  const sugerencias = useSugerenciasProveedor(companyId, forma.proveedorId, inventario.data, proveedores.data, forma);
   // Para avisar si ya hay un pedido abierto con el proveedor elegido.
   const { abiertos } = usePedidos(companyId, proveedores.data);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
@@ -45,7 +52,7 @@ function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: 
   };
   return (
     <>
-      <AsistentePedido datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={puedeCrear} abiertos={abiertos} onSeguir={seguir} />
+      <AsistentePedido datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={puedeCrear} abiertos={abiertos} onSeguir={seguir} sugerencias={sugerencias} />
       <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
     </>
   );

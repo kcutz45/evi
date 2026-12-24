@@ -16,7 +16,7 @@
  */
 'use client';
 
-import { Ban, Eye, Printer } from 'lucide-react';
+import { Ban, Eye, Printer, Search } from 'lucide-react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
@@ -64,10 +64,10 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
   const anulada = v.estado === 'anulada';
   const formas = v.formas.length > 0 ? v.formas.map(nombreFormaPago).join(', ') : 'Sin pago registrado';
   return (
-    <li className="rounded-tile bg-surface px-3 py-2.5 ring-1 ring-line lg:grid lg:grid-cols-[8.75rem_6.5rem_minmax(0,1fr)_5.75rem_2.5rem_2.5rem_2.5rem] lg:items-center lg:gap-2 lg:px-4 lg:py-2.5 xl:grid-cols-[9.25rem_7rem_minmax(0,1fr)_6.25rem_5rem_5rem_5rem] xl:gap-2.5">
-      <div className="flex items-baseline justify-between gap-2 lg:contents">
-        <div className="flex min-w-0 items-center gap-1.5 overflow-hidden lg:contents">
-          <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold lg:order-1">
+    <li className="rounded-tile bg-surface px-3 py-2.5 ring-1 ring-line lg:grid lg:grid-cols-[11rem_6.75rem_minmax(0,1fr)_6.75rem_2.5rem_2.5rem_2.5rem] lg:items-center lg:gap-2 lg:px-4 lg:py-2.5 xl:grid-cols-[11.5rem_7.25rem_minmax(0,1fr)_7.25rem_5rem_5rem_5rem] xl:gap-2.5">
+      <div className="flex items-start justify-between gap-2 lg:contents">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 lg:contents">
+          <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-semibold lg:order-1">
             <span className={cn('tabular whitespace-nowrap', anulada && 'text-muted line-through')}>{v.numero ?? 'Sin número'}</span>
             {anulada && <span className="shrink-0 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink">Anulada</span>}
           </p>
@@ -75,7 +75,7 @@ function FilaVenta({ v, esTurnoAbierto, puedeAnular, onVerDetalle, onVerTicket, 
             {diaDeMarcaGT(v.hora)} · {horaGT(v.hora)}
           </span>
         </div>
-        <span className={cn('tabular whitespace-nowrap text-base font-semibold lg:order-4 lg:text-right lg:text-sm', anulada && 'text-muted line-through')}>
+        <span className={cn('tabular shrink-0 whitespace-nowrap text-base font-semibold lg:order-4 lg:text-right lg:text-sm', anulada && 'text-muted line-through')}>
           {formatCurrency(v.total)}
         </span>
       </div>
@@ -109,6 +109,7 @@ export function ListaVentasHistorial(p: ListaVentasHistorialProps) {
   if (p.filtradas.length === 0) {
     return (
       <VacioErp
+        Icon={Search}
         titulo="Sin ventas para mostrar con este filtro"
         mensaje="Ajustá el período, el estado o el término de búsqueda."
         accion={p.periodo !== 'todas' ? <Button variant="soft" onClick={p.onTodos}>Ver todo el historial</Button> : undefined}

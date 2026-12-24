@@ -75,7 +75,7 @@ export function armarProductos(filas: FilasCatalogo): Producto[] {
       nombre: x.name,
       factor: Number(x.factor),
       codigos: (codigosPorPres.get(x.id) ?? []).map((c) => c.code),
-      codigosDetalle: (codigosPorPres.get(x.id) ?? []).map((c) => ({ id: c.id, codigo: c.code, interno: c.is_internal })),
+      codigosDetalle: (codigosPorPres.get(x.id) ?? []).map((c) => ({ id: c.id, codigo: c.code, interno: c.is_internal, varianteId: c.variant_id })),
       precio: precioPorPres.get(x.id) ?? null,
     })),
   }));

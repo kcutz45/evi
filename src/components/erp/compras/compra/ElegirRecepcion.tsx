@@ -12,7 +12,7 @@
  * USADO EN:   app/(erp)/compras/facturas/nueva/page.tsx
  * ---------------------------------------------------------------
  */
-import { ChevronRight, X } from 'lucide-react';
+import { CheckCircle2, ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { fechaCorta } from '@/lib/comprasRegistradas';
@@ -35,7 +35,7 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
         </Link>
       </header>
       {pendientes.length === 0 ? (
-        <VacioErp mensaje="Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra." />
+        <VacioErp Icon={CheckCircle2} mensaje="Todas las entregas ya tienen su compra registrada. Primero se recibe la mercadería y después se registra." />
       ) : (
         <ul className="flex flex-col gap-2">
           {pendientes.map((r) => (

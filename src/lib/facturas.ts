@@ -93,13 +93,16 @@ export function numeroDocumento(tipo: TipoDocumento, serie: string, numero: stri
 export const numeroPendiente = () => `${PREFIJO_SIN_NUMERO}${nuevoUuid().slice(0, LARGO_CLAVE).toUpperCase()}`;
 
 // Sin número: PEND-… para anotarlo después. Sin documento: el de la recepción.
-function numeroParaGuardar(d: DatosCompra, recepciones: Recepcion[], pendiente: string): string {
+// Solo hace falta el id y el número (la compra directa no tiene la lista completa).
+type RecepcionDoc = Pick<Recepcion, 'id' | 'numero'>;
+
+function numeroParaGuardar(d: DatosCompra, recepciones: RecepcionDoc[], pendiente: string): string {
   if (d.tipo === 'sin_documento') return recepciones.map((r) => r.numero).join(', ');
   return d.numero.trim() || pendiente;
 }
 
 // p_payload como lo espera 21_compra_simple.sql.
-export function aPayloadCompra(proveedorId: string, recepciones: Recepcion[], d: DatosCompra, separa: boolean, pendiente: string): Json {
+export function aPayloadCompra(proveedorId: string, recepciones: RecepcionDoc[], d: DatosCompra, separa: boolean, pendiente: string): Json {
   const m = montosCompra(d, separa);
   return {
     supplier_id: proveedorId, receipt_ids: recepciones.map((r) => r.id), doc_kind: d.tipo,

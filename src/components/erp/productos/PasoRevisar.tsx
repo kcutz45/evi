@@ -28,13 +28,15 @@ interface PasoRevisarProps {
   // "Bebidas › Gaseosas" o null.
   categoria: string | null;
   conPrecios: boolean;
+  // Costo estimado por unidad base (null = no se escribió).
+  costo: number | null;
   errorServidor: string | null;
 }
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-tile bg-surface p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{titulo}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</p>
       <p className="text-xl font-semibold">{valor}</p>
     </div>
   );
@@ -68,7 +70,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   );
 }
 
-export function PasoRevisar({ producto, unidad, categoria, conPrecios, errorServidor }: PasoRevisarProps) {
+export function PasoRevisar({ producto, unidad, categoria, conPrecios, costo, errorServidor }: PasoRevisarProps) {
   return (
     <SeccionErp Icon={ClipboardList} titulo="Revisá antes de crear" ayuda="Después podés archivarlo, pero no borrarlo: queda en la bitácora.">
       <dl className="grid grid-cols-2 gap-4 rounded-tile bg-light p-4 sm:grid-cols-3">
@@ -79,6 +81,7 @@ export function PasoRevisar({ producto, unidad, categoria, conPrecios, errorServ
         <Dato titulo="Categoría" valor={categoria ?? 'Sin categoría'} />
         <Dato titulo="SKU" valor={producto.sku ?? 'Automático'} />
         <Dato titulo="Vencimiento" valor={producto.controlaVencimiento ? 'Lleva lote y fecha' : 'No controla'} />
+        {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo todavía' : `${formatCurrency(costo)} por ${unidad.toLowerCase()}`} />}
       </dl>
       <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
         {producto.presentaciones.map((p) => (
