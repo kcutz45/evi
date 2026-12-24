@@ -53,7 +53,13 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   `CifraTabla` anuncia el monto con texto `sr-only` (no `aria-label` en un `span`). `/muestra-panel` **sigue**
 >   (bloqueada en producción) hasta que el dueño elija; sus piezas están en `components/erp/panel/` y
 >   `lib/panelGadgets.ts`. Contadores de la barra lateral: prop lista, sin datos todavía.
-> - **Ronda 17 de Aty: REVISADA por Claude (23-dic), sin commit.** Panel real de 6 bloques en `PanelInicio.tsx` +
+> - **Ronda 18 de Aty ESCRITA (23-dic)** (`ANTIGRAVITY_TAREAS.md`, puntos 94–97; informe en §25): sugerencias
+>   «Se te está acabando» dentro del paso Productos de Nueva compra y Nuevo pedido, según el proveedor elegido.
+>   Claude dejó los datos: `hooks/useSugerenciasProveedor.ts` (filtra la recomendación por `ultimoProveedorId`,
+>   agotados primero, sin los ya puestos; `agregar()` pone la cantidad sugerida) y exportó `lineasSugeridas` de
+>   `useSugeridosAlLlegar`. Al revisar: ver que no duplique cargas (el hook vuelve a pedir inventario y
+>   proveedores), y con el dueño decidir si se quita «Recomendación de compras».
+> - **Ronda 17 de Aty: REVISADA por Claude (23-dic), commit `501c94c`, subido.** Panel real de 6 bloques en `PanelInicio.tsx` +
 >   `components/erp/panel/` (Cifras, Lo de hoy, Ventas del mes, Lo más vendido, Recibido hoy, Dinero), sin «Ir a».
 >   Lint y tsc en verde; visto a 375 y 1280 con datos reales. Claude: título sin cortar en celular, «Sin ventas
 >   ayer a esta hora» (sin «en»), y **«Ajustar» guardado** en `app/(erp)/panel/page.tsx` con

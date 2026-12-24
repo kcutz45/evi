@@ -23,7 +23,7 @@ import type { LineasRecepcion } from './useRecepcion';
 export type Sugeridos = { id: string; cantidad: number }[];
 
 // En la presentación más grande y con el costo de la última compra.
-function lineasSugeridas(datos: DatosInventario, sugeridos: Sugeridos, papel: Map<string, number>) {
+export function lineasSugeridas(datos: DatosInventario, sugeridos: Sugeridos, papel: Map<string, number>) {
   const existencia = new Map(datos.existencias.map((e) => [e.producto.id, e]));
   return sugeridos.flatMap(({ id, cantidad }) => {
     const p = datos.productos.find((x) => x.id === id);

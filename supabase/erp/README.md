@@ -109,6 +109,11 @@ node "<repo>\supabase\erp\tests\run.mjs" "<repo>\supabase\erp"
 `tests/panel.mjs` carga **01-46** y prueba el Panel (46): dinero, recibido, deudas, permisos por rol y preferencia
 (26 pruebas). Se corre igual, desde la carpeta con PGlite.
 
+**Datos de prueba a mano** (`pruebas/`, no son migraciones): `sugerencias_preparar.sql` sube el mínimo de lo que ya
+se le compró a cada proveedor a «lo que hay + 12», para ver las sugerencias de Nueva compra y Nuevo pedido; no toca
+existencias, ventas ni contabilidad, y guarda el mínimo original en el esquema `prueba` (la API no lo ve).
+`sugerencias_deshacer.sql` lo devuelve todo como estaba. Probados con `tests/sugerencias_datos.mjs` (14 pruebas).
+
 Lo que PGlite **no** prueba: dos transacciones a la vez (bloqueos reales), Storage, ni la API de Supabase.
 Eso se verifica en un proyecto de Supabase de prueba.
 

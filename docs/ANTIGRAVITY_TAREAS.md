@@ -2087,3 +2087,98 @@ Para ver casos que hoy no hay en la base, usá **`/muestra-panel`**:
   - los textos del Panel (antes → después);
   - «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Decimoctava ronda (Aty) — las sugerencias de compra dentro de Nueva compra y Nuevo pedido
+
+**Cómo quedó la ronda 17** (revisada por Claude, commit `501c94c`, ya en GitHub): el Panel de 6 bloques quedó muy
+bien. Claude cambió tres cosas:
+- el título del Panel ya no se corta en celular: la fecha baja a una segunda línea;
+- la frase dice «Sin ventas ayer a esta hora para comparar» (sin «en»);
+- **«Ajustar» ya se guarda por persona**: se probó ocultando un bloque y recargando.
+
+**Lo que pidió el dueño** (23-dic): las sugerencias de compra tienen que salir **dentro de Nueva compra y de Nuevo
+pedido**, apenas se elige el proveedor. Ahí se ve lo que se le compra a ese proveedor y está agotado o por acabarse,
+con la cantidad según lo vendido. Hoy eso vive aparte, en «Recomendación de compras» (`/compras/que-comprar`), y
+casi nadie llega a esa pantalla.
+
+**Decidido** (no lo vuelvas a proponer):
+- **Solo en Nueva compra** (`/compras/directa`) **y en Nuevo pedido** (`/compras/pedidos/nuevo`). En «Recibir
+  mercadería» no van: lo que llega lo manda el pedido.
+- **No se borra** «Recomendación de compras» en esta ronda. El dueño decide al ver esto funcionando.
+- **No toques `/muestra-panel`**: guarda las propuestas de En ruta y Compra rápida, que el dueño aún no decide.
+
+## Reglas de esta ronda (las de la decimoséptima, más estas)
+
+- **Los datos ya están listos** (Claude): `useSugerenciasProveedor(companyId, proveedorId, datos, forma)` en
+  `src/hooks/useSugerenciasProveedor.ts`. Devuelve:
+  - `items`: los productos de **ese proveedor**, agotados primero, sin los que ya están en la lista
+    (`ProductoRecomendado` de `lib/recomendacionCompras.ts`);
+  - `isLoading` y `error`;
+  - `agregar(items)`: los pone en la lista **con la cantidad sugerida**, en la presentación más grande y con el
+    costo de la última compra. Sirve para uno o para todos.
+- Podés tocar:
+  - `src/components/erp/compras/recepcion/*` y `src/components/erp/compras/pedidos/*`;
+  - un componente nuevo en `src/components/erp/compras/sugerencias/`;
+  - `src/app/(erp)/compras/directa/page.tsx` y `src/app/(erp)/compras/pedidos/nuevo/page.tsx`, **solo para llamar
+    `useSugerenciasProveedor` y pasar el resultado por props**.
+- **No toques** `src/hooks/`, `src/services/`, `src/lib/recomendacionCompras.ts`, `src/lib/armarRecomendacion.ts`
+  ni `supabase/`.
+- **Las sugerencias nunca frenan la compra**: mientras cargan no se ve nada (o una línea chica), y si fallan el
+  bloque no se pinta. El paso «Productos» se usa igual que hoy.
+- Ningún archivo pasa de 200 líneas. Montos con `CifraTabla` en listas; textos con voseo y sin rótulos técnicos.
+
+## 94. «Se está acabando» dentro del paso Productos (ALTO)
+
+En el paso **Productos** (`PasoProductosRecepcion`, que comparten la compra y el pedido), **arriba del buscador**,
+un bloque que se pinta solo si hay sugerencias:
+
+- **Título** corto con el proveedor: «Se te está acabando · de Distribuidora La Paz». A la derecha, el botón
+  **«Agregar todo»**.
+- **Cada fila** lleva:
+  - el nombre completo (en 2 líneas si no cabe, sin «…»);
+  - una línea gris con lo que queda: «Agotado», o «Quedan 4 · alcanza 2 días», o «Quedan 6, el mínimo es 10»;
+  - la cantidad sugerida en su presentación («2 cajas»);
+  - el costo de la última compra con `CifraTabla`;
+  - el botón **«Agregar»**.
+- **Agotados primero**, y se marcan en dorado (nunca en rojo).
+- **Al agregar, la fila desaparece** del bloque (el hook ya la quita) y el producto aparece en la lista de abajo con
+  su cantidad, que se puede cambiar como cualquier otra.
+- **Con muchas sugerencias**, se ven 5 y abajo «Ver 7 más». El bloque **se puede plegar**, y queda plegado si la
+  persona lo pliega.
+- **Celular (375 px)**: el bloque no puede tapar el buscador. Si hay más de 3 sugerencias, empieza plegado y
+  muestra solo «Se te está acabando · 8 productos ›».
+
+Si venís desde «Recomendación de compras» con productos ya elegidos, esos ya están en la lista: el bloque muestra
+solo lo que falta.
+
+## 95. El resto del flujo (MEDIO)
+
+- **Nuevo pedido**: en el paso «Revisar», si quedó algo agotado de ese proveedor sin pedir, mostrá una línea gris:
+  «Quedaron 3 agotados sin pedir · Agregar». No es obligatorio pedirlos.
+- **Nueva compra**: lo mismo en «Revisar».
+- **Cambio de proveedor**: si la persona vuelve y cambia de proveedor, las sugerencias pasan a ser las del nuevo.
+  Lo ya agregado se queda.
+
+## 96. Prueba de estrés (ALTO)
+
+- Probá a **375, 768, 1280 y 1600**, en claro y en oscuro, en Nueva compra y en Nuevo pedido.
+- Casos:
+  - un proveedor **sin** sugerencias (el bloque no aparece);
+  - uno con **muchas** (buscá en la base el que más tenga);
+  - nombres largos;
+  - «Agregar todo» y luego cambiar una cantidad;
+  - llegar desde «Recomendación de compras» con productos.
+- **No guardes** ninguna compra ni pedido real: llegá hasta «Revisar» y salí.
+- Teclado: Tab llega a «Agregar», «Agregar todo» y «Ver más», y el foco se ve.
+
+## 97. Informe (obligatorio)
+
+- Capturas en `docs/capturas/ronda18/`: Nueva compra y Nuevo pedido con sugerencias, a 375 y 1280, una en oscuro
+  y el bloque plegado en celular.
+- En `docs/ERP_CAMBIOS_SESION.md`, sección **«25. Decimoctava ronda (Aty)»**, con:
+  - qué hiciste y en qué archivos;
+  - los casos del punto 96 y qué viste;
+  - «Pendientes para Claude» y «No lo vi en pantalla».
+- `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
