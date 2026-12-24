@@ -10,7 +10,7 @@
  *            Reusa la recomendación que ya existe; si falla o tarda, la
  *            compra sigue igual: las sugerencias son solo una ayuda.
  *
- * DEPENDE DE: hooks/useRecomendacionCompras.ts, hooks/useSugeridosAlLlegar.ts
+ * DEPENDE DE: hooks/useRecomendacionCompras.ts (useItemsRecomendados), hooks/useSugeridosAlLlegar.ts
  * USADO EN:   app/(erp)/compras/directa/page.tsx, app/(erp)/compras/pedidos/nuevo/page.tsx
  * ---------------------------------------------------------------
  */
@@ -18,9 +18,10 @@
 
 import { useCallback, useMemo } from 'react';
 import type { ProductoRecomendado, UrgenciaRecomendacion } from '@/lib/recomendacionCompras';
+import type { Proveedor } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import type { LineasRecepcion } from './useRecepcion';
-import { useRecomendacionCompras } from './useRecomendacionCompras';
+import { useItemsRecomendados } from './useRecomendacionCompras';
 import { lineasSugeridas } from './useSugeridosAlLlegar';
 
 const PESO_URGENCIA: Record<UrgenciaRecomendacion, number> = { agotado: 0, pocos_dias: 1, bajo_minimo: 2 };
@@ -35,9 +36,10 @@ export interface SugerenciasProveedor {
 }
 
 export function useSugerenciasProveedor(
-  companyId: string, proveedorId: string, datos: DatosInventario, l: LineasRecepcion,
+  companyId: string, proveedorId: string, datos: DatosInventario, proveedores: Proveedor[], l: LineasRecepcion,
 ): SugerenciasProveedor {
-  const reco = useRecomendacionCompras(companyId);
+  // Con el inventario y los proveedores que la pantalla ya tiene: no se vuelven a pedir.
+  const reco = useItemsRecomendados(companyId, datos, proveedores);
   const puestos = useMemo(() => new Set(l.lineas.map((x) => x.productoId)), [l.lineas]);
   const items = useMemo(() => {
     if (!proveedorId) return [];

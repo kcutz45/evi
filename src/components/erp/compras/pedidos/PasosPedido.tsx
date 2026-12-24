@@ -18,6 +18,7 @@
 import { CalendarCheck, Copy, NotebookPen, Truck } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import type { FormaPedidoNuevo } from '@/hooks/usePedidoNuevo';
+import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { cn } from '@/lib/cn';
 import { resumenPedido, sumarDias, textoDia, TEXTO_FORMA } from '@/lib/calendarioPedidos';
 import { hoyGT } from '@/lib/dates';
@@ -25,6 +26,7 @@ import { llegadaSugerida } from '@/lib/pedidos';
 import { pedidosAbiertosDe } from '@/lib/repetidos';
 import type { Pedido } from '@/types/pedidos';
 import type { DatosInventario } from '@/types/inventario';
+import { AvisoAgotadosRevisar } from '../sugerencias/AvisoAgotadosRevisar';
 import { FilaResumen, Total } from '../recepcion/PasosFinRecepcion';
 import { Titulo } from '../recepcion/PasosInicioRecepcion';
 
@@ -88,7 +90,7 @@ export function PasoCuandoPedido({ forma, abiertos }: PasoProps & { abiertos: Pe
   );
 }
 
-export function PasoRevisarPedido({ forma, datos }: PasoProps & { datos: DatosInventario }) {
+export function PasoRevisarPedido({ forma, datos, sugerencias }: PasoProps & { datos: DatosInventario; sugerencias?: SugerenciasProveedor }) {
   const porId = new Map(datos.productos.map((p) => [p.id, p]));
   const avisos = [...forma.avisos.values()].flat();
   return (
@@ -104,6 +106,7 @@ export function PasoRevisarPedido({ forma, datos }: PasoProps & { datos: DatosIn
         {forma.lineas.map((l) => <FilaResumen key={l.clave} l={l} porId={porId} />)}
       </ul>
       <Total forma={forma} />
+      <AvisoAgotadosRevisar sugerencias={sugerencias} />
       {forma.notas.trim() && <p className="rounded-tile bg-light px-4 py-2.5 text-sm font-normal">Nota: «{forma.notas.trim()}»</p>}
       {avisos.length > 0 && <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">Revisá: {avisos.join(' ')}</p>}
     </div>

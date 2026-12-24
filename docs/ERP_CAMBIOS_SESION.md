@@ -1632,3 +1632,77 @@ Construido el **Panel real de 6 bloques** siguiendo `docs/PANEL_INVESTIGACION.md
 
 - **Persistencia real de `Ajustar` tras recargar `/panel`:** `onCambiarPreferencia` aún no está conectado en `app/(erp)/panel/page.tsx` (tarea de Claude).
 - **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.
+
+---
+
+## 25. Decimoctava ronda (Aty)
+
+**Fecha:** 2026-12-23  
+**Negocio / sesión al probar:** `Deposito Kandy · Abarrotería` (`http://localhost:3000`, `Kilmer Cutz · Dueño`).  
+**Cero mutaciones:** no se guardó ninguna compra, pedido ni recepción real; todas las salidas se hicieron con `Cancelar` → `Sí, salir`. **Sin `git commit`**.
+
+---
+
+### 1. Qué se hizo y archivos (`10` archivos, todos `<= 140` líneas)
+
+Integrado el bloque **«Se te está acabando»** dentro del paso **Productos** y el aviso opcional de agotados en **Revisar**, únicamente en **Nueva compra** (`/compras/directa`) y **Nuevo pedido** (`/compras/pedidos/nuevo`). No se tocó `src/hooks/`, `src/services/`, `src/lib/`, `supabase/`, `/compras/recibir`, `/compras/que-comprar` ni `/muestra-panel`:
+
+- **Componentes nuevos (`src/components/erp/compras/sugerencias/`):**
+  - `FilaSugerenciaProveedor.tsx` (`101` L): nombre completo sin truncar (`break-words`), agotados destacados en dorado (`border-l-2 border-gold bg-gold-soft/40` + pill `Agotado`, nunca rojo), línea gris de estado (`Queda 1, el mínimo es …` / `Quedan N · alcanza D días`), cantidad sugerida en su presentación, costo con `CifraTabla` y botón `Agregar` (`>= 44 px` en móvil/tablet).
+  - `SugerenciasProveedor.tsx` (`137` L): título `Se te está acabando · de [Proveedor]` con botón `Agregar todo`, plegable y recuerda la decisión del usuario, muestra hasta `5` filas con botón `Ver N más` / `Ver menos`, y en celular (`< 768 px`) con más de `3` productos arranca plegado (`Se te está acabando · N productos ›`) para no tapar el buscador. En error o con `0` sugerencias no pinta nada ni frena el flujo.
+  - `AvisoAgotadosRevisar.tsx` (`45` L): línea gris discreta en «Revisar» cuando quedan productos agotados de ese proveedor sin agregar (`Quedó 1 agotado sin pedir · Agregar` / `Quedaron N agotados sin pedir · Agregar`). Nunca bloquea guardar.
+- **Integración (props opcionales; «Recibir mercadería» no recibe `sugerencias`):**
+  - `src/components/erp/compras/recepcion/PasosFinRecepcion.tsx` (`131` L): extrajo `ListaLineas` y ubicó `<SugerenciasProveedor />` arriba del buscador.
+  - `src/components/erp/compras/recepcion/RevisarRecepcion.tsx` (`103` L): `<AvisoAgotadosRevisar />` debajo de `<Total />`.
+  - `src/components/erp/compras/recepcion/AsistenteRecepcion.tsx` (`103` L): reenvía `sugerencias`, `proveedorNombre` y `proveedorClave`.
+  - `src/components/erp/compras/pedidos/PasosPedido.tsx` (`114` L): `<AvisoAgotadosRevisar />` debajo de `<Total />`.
+  - `src/components/erp/compras/pedidos/AsistentePedido.tsx` (`95` L): reenvía `sugerencias`, `proveedorNombre` y `proveedorClave`.
+  - `src/app/(erp)/compras/directa/page.tsx` (`104` L) y `src/app/(erp)/compras/pedidos/nuevo/page.tsx` (`73` L): **solo** llaman `useSugerenciasProveedor(companyId, forma.proveedorId, inventario.data, forma)` y pasan el resultado por props.
+- **Pulido tras revisar capturas en `375×812`:** en `SugerenciasProveedor.tsx` y `FilaSugerenciaProveedor.tsx` se ajustó la cabecera a `flex-col gap-2 sm:flex-row sm:items-center sm:justify-between` y los botones `Agregar todo` / `Agregar` a `w-full justify-center sm:w-auto` para que en celular el título tenga todo el ancho en lugar de envolverse en 4 líneas junto al botón.
+
+---
+
+### 2. Casos del punto 96 y qué se vio
+
+Datos reales en `/compras/que-comprar` (`8` productos por comprar, `Q1,522.90`, `2` agotados):
+- **`Distribuidora Prueba`:** `4` productos (`0` agotados, todos bajo el mínimo: `PRUEBA Galleta Chiky`, `GALLETA MARIA`, `TRIDENT`, `COCA JUMBO 2.5 LT`, subtotal `Q1,377.60`).
+- **`Señorial`:** `2` productos (`0` agotados: `Bom Bom Colombina`, `Golosina Señorial Q1`, subtotal `Q145.30`).
+- **`Sin proveedor anterior asignado`:** `2` agotados (`Galleta Wafer Rich Fresa`, `Golosiona para dar a Q1`, sin costo/proveedor).
+
+| Caso | Resultado |
+| :--- | :--- |
+| **Nueva compra `1280×800` (claro, `Distribuidora Prueba`)** | Correcto. Título `Se te está acabando · de Distribuidora Prueba`, `+ Agregar todo`, nombres completos sin `…`, estado en gris, presentación (`1 caja 24`, `1 caja`, `2 fardos`), `CifraTabla` alineada (`Q` fija a la izquierda, cifras a la derecha: `45.60`, `56.00`, `1,100.00`, `88.00`). `scrollX === false`. |
+| **Modo oscuro `1280×800`** | Correcto tras esperar ~950 ms (`html.classList.contains('dark') === true`). Contraste legible en textos, botones y `CifraTabla`. |
+| **Plegar y desplegar** | Al hacer clic en el título se pliega a `Se te está acabando · 4 productos` (`aria-expanded="false"`) y vuelve a desplegarse (`aria-expanded="true"`). |
+| **Teclado (`Tab`)** | Foco violeta (`focus-visible:ring-primary`) claramente visible al recorrer el botón de plegar, `+ Agregar todo` y `+ Agregar`. |
+| **`Agregar` y `Agregar todo` + editar cantidad** | Al pulsar `Agregar` en `PRUEBA Galleta Chiky`, desaparece del bloque (quedan `3`) y baja a la lista (`Q45.60`). Al pulsar `Agregar todo`, se suman los `3` restantes (`4` en total, `Q1,468.80`), se editó la cantidad a `3` (`Q136.80`) y el bloque desapareció al vaciarse. |
+| **Cambio de proveedor** | Al volver a Paso 1, cambiar a `Señorial` y regresar a Productos, `PRUEBA Galleta Chiky` permaneció en la lista y el bloque pasó a `Se te está acabando · de Señorial` (`2` productos). |
+| **Responsive `768×1024`, `1600×900` y `375×812`** | `scrollX === false` en `768` y `1600`. En `375×812` arrancó **plegado** (`Se te está acabando · 4 productos ›`) sin tapar el buscador; al abrirlo se detectó que la cabecera se estrechaba en 4 líneas junto a `Agregar todo` (ya corregido en código). Detalle menor: `scrollWidth` reportó `375.2 px` frente a `375 px` (subpíxel de `0.2 px`). |
+| **Nuevo pedido (`1280×800` y `375×812`)** | Mismo comportamiento limpio: `4` sugerencias en `1280` (`scrollX === false`) y plegado inicial en `375` con buscador visible debajo. |
+| **Llegar desde `/compras/que-comprar`** | Quitando `COCA JUMBO 2.5 LT` de `Distribuidora Prueba` y pulsando `Armar pedido`, los `3` productos elegidos llegaron precargados en la lista inferior (`Q1,201.60`) y «Se te está acabando» mostró **únicamente** `COCA JUMBO 2.5 LT` (`2 fardos`, `Q88.00`), sin duplicados. |
+| **Recibir mercadería (`/compras/recibir`)** | Confirmado que el bloque **no** aparece. |
+| **Proveedor con `0` sugerencias** | En una corrida previa (antes de agregar datos de prueba en la BD), tanto `Distribuidora Prueba` como `Señorial` tenían `0` sugerencias y se confirmó que el bloque no aparecía ni en Nueva compra ni en Nuevo pedido. |
+| **Consola y red** | Sin errores de consola ni respuestas HTTP `4xx/5xx` de negocio (solo `net::ERR_ABORTED` en prefetches `_rsc` al cancelar/navegar). |
+
+---
+
+### 3. Comprobaciones técnicas y capturas (`docs/capturas/ronda18/`, `10` PNG)
+
+- `npm run lint`: **`✔ No ESLint warnings or errors`** (código `0`, también tras el pulido móvil).
+- `npx tsc --noEmit`: **código `0`** (también tras el pulido móvil).
+- **Capturas verificadas:** `nueva-compra-1280.png`, `nueva-compra-oscuro-1280.png`, `nueva-compra-375-plegado.png`, `nueva-compra-375-abierto.png`, `nuevo-pedido-1280.png`, `nuevo-pedido-revisar-1280.png`, `nuevo-pedido-375.png`, `revisar-nueva-compra-1280.png`, `teclado-focus-agregar-todo-1280.png`, `teclado-focus-agregar-1280.png`.
+
+---
+
+### Pendientes para Claude
+
+1. **Productos agotados sin proveedor (`Sin proveedor anterior asignado`):** en la BD actual los 2 únicos agotados (`Galleta Wafer Rich Fresa` y `Golosiona para dar a Q1`) no tienen compra previa ni proveedor asignado, así que no salen en «Se te está acabando» de ningún proveedor. Decidir si quedan solo en `/compras/que-comprar` o si se permite asignar proveedor preferido al producto.
+2. **Desborde subpíxel en `375×812` (`0.2 px`):** `document.documentElement.scrollWidth` marcó `375.2 px` frente a `375 px` tanto en Nueva compra como en Nuevo pedido (no produce recorte visual, viene del marco general de la página).
+3. **Capturas extra si se cargan más datos:** con un proveedor que tenga `>= 6` sugerencias y al menos `1` agotado, validar visualmente `Ver N más`, el resaltado dorado y la línea `Quedaron N agotados sin pedir · Agregar`.
+
+### No lo vi en pantalla
+
+- **Resaltado dorado (`Agotado`) y línea gris en «Revisar» (`Quedaron N agotados sin pedir · Agregar`):** ninguno de los 2 proveedores activos tiene productos agotados en la BD actual (los 2 agotados pertenecen a `Sin proveedor anterior asignado`).
+- **Botón `Ver N más` / `Ver menos`:** el proveedor con más sugerencias (`Distribuidora Prueba`) tiene `4` productos (`<= 5`).
+- **Recaptura tras el pulido móvil en `375×812` (`nueva-compra-375-abierto.png`):** al recargar para verificar el cambio CSS (`flex-col` + botones `w-full sm:w-auto`), la sesión del navegador expiró y redirigió a `/login`. La captura guardada `nueva-compra-375-abierto.png` refleja el estado previo al pulido.
+- **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.

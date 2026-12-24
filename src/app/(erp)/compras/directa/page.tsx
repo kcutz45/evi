@@ -33,6 +33,7 @@ import { useProductoRapido } from '@/hooks/useProductoRapido';
 import { useProveedores } from '@/hooks/useProveedores';
 import { PASOS_COMPRA_DIRECTA, useRecepcion } from '@/hooks/useRecepcion';
 import { useRecepcionesRecientes } from '@/hooks/useRecepcionesRecientes';
+import { useSugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { useSugeridosAlLlegar, type Sugeridos } from '@/hooks/useSugeridosAlLlegar';
 import { editaProveedores, facturaCompras, recibeCompras } from '@/lib/proveedores';
 import { leerProductosPedidos } from '@/lib/queComprar';
@@ -58,6 +59,7 @@ function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: 
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
   const forma = useRecepcion(companyId, inventario.data, proveedores.data, null, desde.proveedor, PASOS_COMPRA_DIRECTA);
+  const sugerencias = useSugerenciasProveedor(companyId, forma.proveedorId, inventario.data, proveedores.data, forma);
   const compra = useCompraDirecta(companyId, proveedores.data.find((p) => p.id === forma.proveedorId), forma.total);
   useSugeridosAlLlegar(forma.actual === 'productos', desde.sugeridos, inventario.data, forma);
   const recientes = useRecepcionesRecientes(companyId, proveedores.data);
@@ -80,7 +82,7 @@ function Formulario({ companyId, puedeCrear }: { companyId: string; puedeCrear: 
       <AsistenteRecepcion datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={puedeCrear}
         recientes={recientes} onSeguir={seguir} directa onProductoNuevo={rapido.abrir} antesDelProveedor={tipo}
         pasoPago={<PasoDocumentoPago c={compra} />} resumenPago={<ResumenCompraDirecta c={compra} ubicacion={ubicacion} />}
-        textoGuardar={compra.yaGuardada ? 'Terminar de guardar' : textoGuardar} enviando={compra.enviando} />
+        textoGuardar={compra.yaGuardada ? 'Terminar de guardar' : textoGuardar} enviando={compra.enviando} sugerencias={sugerencias} />
       {rapido.abierta && <HojaProductoRapido r={rapido} />}
       <AvisoErp texto={forma.error ?? compra.error} onCerrar={forma.error ? forma.cerrarError : compra.cerrarError} />
     </>

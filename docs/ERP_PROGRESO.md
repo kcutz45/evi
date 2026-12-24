@@ -53,6 +53,13 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 >   `CifraTabla` anuncia el monto con texto `sr-only` (no `aria-label` en un `span`). `/muestra-panel` **sigue**
 >   (bloqueada en producción) hasta que el dueño elija; sus piezas están en `components/erp/panel/` y
 >   `lib/panelGadgets.ts`. Contadores de la barra lateral: prop lista, sin datos todavía.
+> - **Ronda 18 de Aty: REVISADA por Claude (23-dic), sin commit.** «Se te está acabando» en el paso Productos de
+>   Nueva compra y Nuevo pedido (`components/erp/compras/sugerencias/`), aviso de agotados en Revisar; Recibir
+>   mercadería no lo tiene. Lint y tsc en verde; probado en Nuevo pedido con Distribuidora Prueba (4 sugerencias,
+>   «Agregar» las pasa a la lista) a 1280 y 375. Claude: `useItemsRecomendados` para no volver a cargar inventario y
+>   proveedores; la fila muestra el total de la línea (2 fardos → Q176, no Q88); `useEsMovil` arranca en false.
+>   **Datos de prueba corridos en Supabase** (`pruebas/sugerencias_preparar.sql`): falta correr
+>   `sugerencias_deshacer.sql` cuando el dueño termine de probar. Sin ver: «Agotado» de un proveedor y «Ver más».
 > - **Ronda 18 de Aty ESCRITA (23-dic)** (`ANTIGRAVITY_TAREAS.md`, puntos 94–97; informe en §25): sugerencias
 >   «Se te está acabando» dentro del paso Productos de Nueva compra y Nuevo pedido, según el proveedor elegido.
 >   Claude dejó los datos: `hooks/useSugerenciasProveedor.ts` (filtra la recomendación por `ultimoProveedorId`,

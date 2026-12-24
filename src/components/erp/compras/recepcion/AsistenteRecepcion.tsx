@@ -17,6 +17,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { useProveedores } from '@/hooks/useProveedores';
 import type { FormaRecepcion } from '@/hooks/useRecepcion';
+import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { TITULO_PASO_RECEPCION } from '@/lib/recepcion';
 import { RUTA_COMPRAS } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
@@ -48,16 +49,19 @@ interface AsistenteRecepcionProps {
   resumenPago?: ReactNode;
   textoGuardar?: string;
   enviando?: boolean;
+  // Compra directa (Ronda 18): sugerencias del proveedor elegido; Recibir mercadería no las pasa.
+  sugerencias?: SugerenciasProveedor;
 }
 
-function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, recientes, onProductoNuevo, antesDelProveedor, pasoPago, resumenPago }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
+function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, recientes, onProductoNuevo, antesDelProveedor, pasoPago, resumenPago, sugerencias }: Omit<AsistenteRecepcionProps, 'onSeguir'>) {
+  const proveedor = proveedores.data.find((p) => p.id === forma.proveedorId);
   if (forma.actual === 'proveedor') {
     return <>{antesDelProveedor && <div className="mb-6 border-b border-line pb-6">{antesDelProveedor}</div>}<PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor} /></>;
   }
   if (forma.actual === 'donde') return <PasoDondeRecepcion forma={forma} ubicaciones={datos.ubicaciones} />;
-  if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} onProductoNuevo={onProductoNuevo} />;
+  if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} onProductoNuevo={onProductoNuevo} sugerencias={sugerencias} proveedorNombre={proveedor?.nombre} proveedorClave={forma.proveedorId} />;
   if (forma.actual === 'pago') return <>{pasoPago}</>;
-  return <>{resumenPago}<PasoRevisarRecepcion forma={forma} datos={datos} recientes={recientes} proveedor={proveedores.data.find((p) => p.id === forma.proveedorId)} /></>;
+  return <>{resumenPago}<PasoRevisarRecepcion forma={forma} datos={datos} recientes={recientes} proveedor={proveedor} sugerencias={sugerencias} /></>;
 }
 
 
