@@ -39,7 +39,7 @@ function Resumen({ frase, avisos }: Pick<PieConfirmarProps, 'frase' | 'avisos'>)
     <div className="flex flex-col gap-1 text-sm font-normal">
       <p className="font-semibold">{frase}</p>
       <p className="text-muted">No se puede deshacer: si algo queda mal, después se corrige con un ajuste.</p>
-      {avisos > 0 && <p className="font-medium text-gold-dark">Hay {avisos} aviso{avisos === 1 ? '' : 's'} en amarillo arriba. Revisalos antes.</p>}
+      {avisos > 0 && <p className="font-medium text-gold-dark">Hay {avisos} aviso{avisos === 1 ? '' : 's'} en amarillo arriba. Revíselos antes.</p>}
     </div>
   );
 }

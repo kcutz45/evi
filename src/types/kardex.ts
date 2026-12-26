@@ -27,6 +27,13 @@ export type InventoryDocumentRow = { id: string; company_id: string; kind: strin
 export type DocumentoNumeroRow = { id: string; company_id: string; number: string | null };
 
 // ----------------------------------------------------------- dominio
+// Lo que se ve al abrir un movimiento: a quién se vendió (y su ticket) o
+// a quién se compró.
+export type DetalleMovimiento =
+  | { tipo: 'venta'; ventaId: string; numero: string | null; cliente: string; total: number;
+      pago: 'pendiente' | 'parcial' | 'pagada'; lineas: string[] }
+  | { tipo: 'compra'; proveedor: string };
+
 // Un movimiento con nombres en vez de ids (lo arma el servicio).
 export interface MovimientoKardex {
   id: number;
@@ -40,6 +47,7 @@ export interface MovimientoKardex {
   costo: number;
   lote: string | null;
   nota: string | null;
+  detalle: DetalleMovimiento | null;
 }
 
 // Lo que pinta la app: entra o sale de las ubicaciones reales (tienda,

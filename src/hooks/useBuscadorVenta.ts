@@ -53,7 +53,7 @@ async function leerSeguro(companyId: string, cajaId: string | null, listaId: str
   try {
     return await buscarConCantidad(companyId, cajaId, q, listaId ?? undefined);
   } catch (err) {
-    setError(err instanceof Error ? err.message : 'No pudimos buscar.');
+    setError(err instanceof Error ? err.message : 'No fue posible buscar.');
     return null;
   }
 }

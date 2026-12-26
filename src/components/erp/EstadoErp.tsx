@@ -21,13 +21,13 @@ const BASE: Record<TipoEstado, { Icon: LucideIcon; titulo: string; texto: string
   cargando: { Icon: Loader2, titulo: 'Cargando…', texto: '' },
   error: {
     Icon: AlertTriangle,
-    titulo: 'No pudimos cargar tus empresas',
-    texto: 'Revisá el internet. Si sigue igual, puede que la base del ERP todavía no esté instalada.',
+    titulo: 'No fue posible cargar sus empresas',
+    texto: 'Revise el internet. Si sigue igual, puede que la base del ERP todavía no esté instalada.',
   },
   'sin-empresa': {
     Icon: UserX,
-    titulo: 'Todavía no tenés empresa asignada',
-    texto: 'Pedile al Dueño que te agregue a una empresa con tu rol.',
+    titulo: 'Todavía no tiene empresa asignada',
+    texto: 'Solicite al Dueño que lo agregue a una empresa con su rol.',
   },
   construccion: { Icon: Hammer, titulo: 'En construcción', texto: '' },
 };

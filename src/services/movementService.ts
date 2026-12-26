@@ -40,7 +40,7 @@ export async function obtenerResumenDelMes(client: Cliente, inicioDeMes: string)
     .select('income, expense, balance')
     .eq('month', inicioDeMes)
     .maybeSingle();
-  if (error) throw new Error('No pudimos cargar tu balance del mes.', { cause: error });
+  if (error) throw new Error('No fue posible cargar su balance del mes.', { cause: error });
   if (!data) return RESUMEN_VACIO;
   // Number(): PostgREST puede enviar numeric como texto si es muy grande.
   return { income: Number(data.income), expense: Number(data.expense), balance: Number(data.balance) };
@@ -94,7 +94,7 @@ export async function listarRecientes(client: Cliente, limite: number): Promise<
     .order('occurred_on', { ascending: false })
     .order('created_at', { ascending: false })
     .limit(limite);
-  if (error) throw new Error('No pudimos cargar tus movimientos.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus movimientos.', { cause: error });
   return data.map(toDetalle);
 }
 
@@ -108,7 +108,7 @@ export async function listarUsoDeCategorias(client: Cliente, limite: number): Pr
     .not('category_id', 'is', null)
     .order('created_at', { ascending: false })
     .limit(limite);
-  if (error) throw new Error('No pudimos cargar tus categorías frecuentes.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus categorías frecuentes.', { cause: error });
   return data.flatMap((fila) => (fila.category_id ? [fila.category_id] : []));
 }
 
@@ -131,7 +131,7 @@ export async function crearMovimiento(client: Cliente, draft: MovementDraft): Pr
   if (error) {
     const mensaje = error.message.includes(ERROR_EVENTO_CERRADO)
       ? 'Ese evento ya se cerró: no acepta gastos nuevos.'
-      : 'No pudimos guardar el movimiento. Intentá de nuevo.';
+      : 'No fue posible guardar el movimiento. Intentá de nuevo.';
     throw new Error(mensaje, { cause: error });
   }
   return data.status;
@@ -147,7 +147,7 @@ export async function listarDelMes(client: Cliente, inicioDeMes: string, inicioS
     .lt('occurred_on', inicioSiguiente)
     .order('occurred_on', { ascending: false })
     .order('created_at', { ascending: false });
-  if (error) throw new Error('No pudimos cargar los movimientos del mes.', { cause: error });
+  if (error) throw new Error('No fue posible cargar los movimientos del mes.', { cause: error });
   return data.map(toDetalle);
 }
 
@@ -168,14 +168,14 @@ export async function actualizarMovimiento(client: Cliente, id: string, draft: M
   if (error) {
     const mensaje = error.message.includes(ERROR_EVENTO_CERRADO)
       ? 'Ese evento ya se cerró: no se le pueden mover gastos.'
-      : 'No pudimos guardar los cambios. Intentá de nuevo.';
+      : 'No fue posible guardar los cambios. Intentá de nuevo.';
     throw new Error(mensaje, { cause: error });
   }
 }
 
 export async function eliminarMovimiento(client: Cliente, id: string): Promise<void> {
   const { error } = await client.from('movements').delete().eq('id', id);
-  if (error) throw new Error('No pudimos eliminar el movimiento. Intentá de nuevo.', { cause: error });
+  if (error) throw new Error('No fue posible eliminar el movimiento. Intentá de nuevo.', { cause: error });
 }
 
 // Gastos (e ingresos) asignados a un evento, para la pestaña "Gastos".
@@ -186,6 +186,6 @@ export async function listarDelEvento(client: Cliente, eventoId: string): Promis
     .eq('event_id', eventoId)
     .order('occurred_on', { ascending: false })
     .order('created_at', { ascending: false });
-  if (error) throw new Error('No pudimos cargar los gastos del evento.', { cause: error });
+  if (error) throw new Error('No fue posible cargar los gastos del evento.', { cause: error });
   return data.map(toDetalle);
 }

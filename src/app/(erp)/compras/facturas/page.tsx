@@ -23,6 +23,7 @@ import { anulaCompras, facturaCompras } from '@/lib/proveedores';
 
 const AVISOS: Record<string, string> = {
   pagada: 'Compra registrada y pagada.',
+  parcial: 'Compra registrada: se pagó una parte y el resto queda por pagar.',
   credito: 'Compra registrada: queda por pagar.',
 };
 

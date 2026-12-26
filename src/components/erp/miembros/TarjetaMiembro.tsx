@@ -34,7 +34,7 @@ const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text
 
 // Permisos extra y PIN: no a uno mismo ni a un Dueño (ya puede todo).
 function Acciones({ miembro, onPermisos, onCambiarPin }: Pick<TarjetaMiembroProps, 'miembro' | 'onPermisos' | 'onCambiarPin'>) {
-  if (miembro.soyYo || miembro.roles.some((r) => r.codigo === 'dueno')) return null;
+  if (!miembro.editable || miembro.soyYo || miembro.roles.some((r) => r.codigo === 'dueno')) return null;
   const extra = miembro.permisosExtra.length;
   return (
     <div className="-mx-1 flex flex-wrap gap-1 border-t border-line pt-2">
@@ -50,11 +50,11 @@ function Acciones({ miembro, onPermisos, onCambiarPin }: Pick<TarjetaMiembroProp
 
 const CHIP = 'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium ring-1 lg:min-h-9';
 
-function RolChip({ rol, nombre, propio, onCambiar }: { rol: RolDeMiembro; nombre: string; propio: boolean; onCambiar: (activo: boolean) => void }) {
+function RolChip({ rol, nombre, propio, editable, onCambiar }: { rol: RolDeMiembro; nombre: string; propio: boolean; editable: boolean; onCambiar: (activo: boolean) => void }) {
   const [seguro, setSeguro] = useState(false);
   const activo = estaActivo([rol]);
   // Nadie se quita a sí mismo el rol de Dueño (también lo frena la base).
-  const fijo = propio && rol.codigo === 'dueno';
+  const fijo = !editable || (propio && rol.codigo === 'dueno');
   if (seguro) {
     return (
       <span className={cn(CHIP, 'flex-wrap py-1 bg-gold-soft text-gold-ink ring-gold-dark/25')}>
@@ -81,20 +81,20 @@ export function TarjetaMiembro({ miembro, nombreRol, onCambiar, onPermisos, onCa
   const contacto = miembro.personal && miembro.telefono ? `Tel. ${telefonoLegible(miembro.telefono)} · con PIN` : miembro.correo;
   const activo = estaActivo(miembro.roles);
   return (
-    <li className={cn('flex flex-col gap-3 rounded-card p-4 ring-1 ring-line', activo ? 'bg-surface' : 'bg-light text-muted')}>
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={20} /></span>
+    <li className={cn('flex flex-col gap-2.5 rounded-card p-3.5 ring-1 ring-line', activo ? 'bg-surface' : 'bg-light text-muted')}>
+      <div className="flex items-start gap-2.5">
+        <span className="grid size-9 flex-none place-items-center rounded-tile bg-fuerte text-fuerte-ink" aria-hidden><UserRound size={17} /></span>
         <div className="min-w-0 flex-1">
           <p className="break-words text-base font-semibold leading-tight">
             {miembro.nombre || contacto}
-            {miembro.soyYo && <span className="ml-2 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted">Vos</span>}
+            {miembro.soyYo && <span className="ml-2 rounded-full bg-light px-2 py-0.5 text-xs font-medium text-muted">Usted</span>}
           </p>
           {miembro.nombre && <p className="break-all text-sm text-muted">{contacto}</p>}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {miembro.roles.map((r) => (
-          <RolChip key={r.codigo} rol={r} nombre={nombreRol(r.codigo)} propio={miembro.soyYo} onCambiar={(a) => onCambiar(r.codigo, a)} />
+          <RolChip key={r.codigo} rol={r} nombre={nombreRol(r.codigo)} propio={miembro.soyYo} editable={miembro.editable} onCambiar={(a) => onCambiar(r.codigo, a)} />
         ))}
       </div>
       <Acciones miembro={miembro} onPermisos={onPermisos} onCambiarPin={onCambiarPin} />

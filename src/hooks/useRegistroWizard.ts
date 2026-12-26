@@ -66,7 +66,7 @@ function validarBorrador(d: DatosDelBorrador): BorradorResultado {
     accountId: d.cuentaId,
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Revisá los datos' };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Revise los datos' };
   }
   const segundos = Math.round((Date.now() - d.inicio) / MS_POR_SEGUNDO);
   return { ok: true, draft: parsed.data, segundos };

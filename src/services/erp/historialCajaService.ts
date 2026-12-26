@@ -44,9 +44,9 @@ async function cargarFormasPorVenta(companyId: string, saleIds: string[]): Promi
     const lote = saleIds.slice(i, i + LOTE_FORMAS_PAGO);
     const { data, error } = await supabaseErp.rpc('sale_payment_methods', { p_company: companyId, p_sales: lote });
     // Sin esto el registro mostraría ventas sin forma de pago, como si no se hubieran cobrado.
-    if (error) falla(error, 'No pudimos cargar las formas de pago de las ventas.');
+    if (error) falla(error, 'No fue posible cargar las formas de pago de las ventas.');
     const r = formasDeVenta.safeParse(data ?? []);
-    if (!r.success) throw new Error('Las formas de pago llegaron incompletas. Volvé a cargar.', { cause: r.error });
+    if (!r.success) throw new Error('Las formas de pago llegaron incompletas. Vuelva a cargar.', { cause: r.error });
     for (const f of r.data) porVenta.set(f.sale_id, f.methods);
   }
   return porVenta;
@@ -78,7 +78,7 @@ export async function listarVentasHistorial(companyId: string): Promise<VentaHis
     .order('confirmed_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false })
     .limit(LIMITE_HISTORIAL_VENTAS);
-  if (error) falla(error, 'No pudimos cargar el registro de ventas.');
+  if (error) falla(error, 'No fue posible cargar el registro de ventas.');
   const filas = (data ?? []) as SaleRow[];
   const formasPorVenta = await cargarFormasPorVenta(companyId, filas.map((f) => f.id));
   return mapearVentas(filas, formasPorVenta);
@@ -93,7 +93,7 @@ export async function listarTurnosAprobados(companyId: string): Promise<TurnoApr
     .order('reviewed_at', { ascending: false, nullsFirst: false })
     .order('closed_at', { ascending: false })
     .limit(LIMITE_HISTORIAL_TURNOS);
-  if (error) falla(error, 'No pudimos cargar el historial de arqueos.');
+  if (error) falla(error, 'No fue posible cargar el historial de arqueos.');
   return ((data ?? []) as CashSessionRow[]).map((t) => ({
     id: t.id,
     abiertoEn: t.opened_at,
@@ -116,9 +116,9 @@ export async function cargarDetalleTurno(companyId: string, turno: TurnoAprobado
       .eq('company_id', companyId).eq('cash_session_id', turno.id).in('status', ['confirmada', 'anulada'])
       .order('confirmed_at', { ascending: false, nullsFirst: false }),
   ]);
-  if (resConteos.error) falla(resConteos.error, 'No pudimos cargar los conteos del arqueo.');
-  if (resMovs.error) falla(resMovs.error, 'No pudimos cargar los movimientos de efectivo del turno.');
-  if (resVentas.error) falla(resVentas.error, 'No pudimos cargar las ventas del turno.');
+  if (resConteos.error) falla(resConteos.error, 'No fue posible cargar los conteos del arqueo.');
+  if (resMovs.error) falla(resMovs.error, 'No fue posible cargar los movimientos de efectivo del turno.');
+  if (resVentas.error) falla(resVentas.error, 'No fue posible cargar las ventas del turno.');
   const filasVentas = (resVentas.data ?? []) as SaleRow[];
   const formasPorVenta = await cargarFormasPorVenta(companyId, filasVentas.map((v) => v.id));
   return {

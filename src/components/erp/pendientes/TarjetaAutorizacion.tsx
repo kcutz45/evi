@@ -92,7 +92,7 @@ export function TarjetaAutorizacion({ autorizacion: a, puedeDecidir, decidiendo,
         <Badge tone={tono}>{estado}</Badge>
       </div>
       <Detalle a={a} />
-      <p className="text-xs text-muted">Pidió {a.mia ? 'vos' : a.pidio} · {fechaCuenta(a.pedidaEn)}{a.motivo && ` · «${a.motivo}»`}</p>
+      <p className="text-xs text-muted">Pidió {a.mia ? 'usted' : a.pidio} · {fechaCuenta(a.pedidaEn)}{a.motivo && ` · «${a.motivo}»`}</p>
       {a.nota && <p className="text-xs text-muted">Nota: {a.nota}</p>}
       {decide && <Decision decidiendo={decidiendo} onDecidir={onDecidir} />}
     </li>

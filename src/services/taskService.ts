@@ -27,7 +27,7 @@ export async function listarTareas(client: Cliente, eventoId: string): Promise<E
     .eq('event_id', eventoId)
     .order('position')
     .order('created_at');
-  if (error) throw new Error('No pudimos cargar las tareas.', { cause: error });
+  if (error) throw new Error('No fue posible cargar las tareas.', { cause: error });
   return data.map((t) => ({ id: t.id, title: t.title, isDone: t.is_done }));
 }
 
@@ -38,16 +38,16 @@ export async function crearTarea(client: Cliente, eventoId: string, titulo: stri
     .insert({ event_id: eventoId, title: titulo.trim(), position: posicion })
     .select('id, title, is_done')
     .single();
-  if (error) throw new Error('No pudimos agregar la tarea.', { cause: error });
+  if (error) throw new Error('No fue posible agregar la tarea.', { cause: error });
   return { id: data.id, title: data.title, isDone: data.is_done };
 }
 
 export async function marcarTarea(client: Cliente, id: string, hecha: boolean): Promise<void> {
   const { error } = await client.from('event_tasks').update({ is_done: hecha }).eq('id', id);
-  if (error) throw new Error('No pudimos actualizar la tarea.', { cause: error });
+  if (error) throw new Error('No fue posible actualizar la tarea.', { cause: error });
 }
 
 export async function eliminarTarea(client: Cliente, id: string): Promise<void> {
   const { error } = await client.from('event_tasks').delete().eq('id', id);
-  if (error) throw new Error('No pudimos borrar la tarea.', { cause: error });
+  if (error) throw new Error('No fue posible borrar la tarea.', { cause: error });
 }

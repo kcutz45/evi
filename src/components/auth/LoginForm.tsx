@@ -1,67 +1,71 @@
 /**
  * LoginForm.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Formulario de inicio de sesión: correo y contraseña.
+ * PROPÓSITO: Inicio de sesión con correo y contraseña (dueños). Si algo
+ *            falla, lo dice en el campo que falló.
  *
- * POR QUÉ EXISTE: Misma mecánica que RegistroForm (useZodForm +
- *            useAuth); al entrar redirige a /inicio.
+ * POR QUÉ EXISTE: Pedido del dueño (24-dic-2026): saber si el error fue
+ *            el correo o la contraseña. Validación con useZodForm; el
+ *            motivo del rechazo lo da hooks/useEntrar.ts.
  *
- * DEPENDE DE: hooks/useAuth.ts, hooks/useZodForm.ts
+ * DEPENDE DE: hooks/useEntrar.ts, hooks/useZodForm.ts
  * USADO EN:   components/auth/LoginPantalla.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Mail } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { useAuth } from '@/hooks/useAuth';
+import { useEntrar, type CampoLogin } from '@/hooks/useEntrar';
 import { useZodForm } from '@/hooks/useZodForm';
-import { RUTA_INICIO, RUTA_RECUPERAR, RUTA_REGISTRO, navegarConRecarga } from '@/lib/routes';
+import { RUTA_RECUPERAR } from '@/lib/routes';
 import { loginSchema } from '@/types/auth';
-import { AuthHeading, FormAlert } from './AuthHeading';
+import { FormAlert } from './AuthHeading';
+import { BotonAcceso } from './BotonAcceso';
+import type { AlEntrar } from './MarcoCuenta';
 import { PasswordInput } from './PasswordInput';
 
-export function LoginForm() {
-  const { iniciarSesion } = useAuth();
-  const form = useZodForm(loginSchema, { correo: '', contrasena: '' });
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [isSending, setIsSending] = useState(false);
+const NO_CUENTA = 'Este correo no está registrado. Verifique e intente nuevamente.';
+const NO_CLAVE = 'Contraseña incorrecta. Intente nuevamente.';
 
-  const handleSubmit = async (event: FormEvent) => {
+export function LoginForm({ onEntro }: { onEntro: AlEntrar }) {
+  const { entrar, entrando } = useEntrar();
+  const form = useZodForm(loginSchema, { correo: '', contrasena: '' });
+  const [falla, setFalla] = useState<CampoLogin | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const campoCorreo = useRef<HTMLInputElement>(null);
+  const campoClave = useRef<HTMLInputElement>(null);
+
+  const enviar = async (event: FormEvent) => {
     event.preventDefault();
     const datos = form.enviar();
-    if (!datos) return;
-    setIsSending(true);
-    const resultado = await iniciarSesion(datos);
-    setIsSending(false);
-    if (!resultado.ok) return setAviso(resultado.error);
-    navegarConRecarga(RUTA_INICIO);
+    if (!datos || entrando) return;
+    setFalla(null);
+    setAviso(null);
+    const r = await entrar(datos.correo, datos.contrasena);
+    if (r.ok) return onEntro({ correo: datos.correo.trim().toLowerCase(), nombre: r.nombre }, r.destino);
+    setFalla(r.campo);
+    if (!r.campo) return setAviso(r.mensaje);
+    (r.campo === 'cuenta' ? campoCorreo : campoClave).current?.focus();
   };
+  const cambiar = (campo: 'correo' | 'contrasena', valor: string) => { form.cambiar(campo, valor); setFalla(null); };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <AuthHeading title="Qué bueno verte" subtitle="Iniciá sesión para seguir con tus eventos y tu dinero." />
-      <Input label="Correo electrónico" type="email" inputMode="email" autoComplete="email"
-        icon={<Mail size={17} />} placeholder="tu@correo.com" value={form.valores.correo}
-        error={form.errores.correo} onChange={(e) => form.cambiar('correo', e.target.value)}
-        onBlur={() => form.salir('correo')} />
-      <PasswordInput label="Contraseña" autoComplete="current-password" value={form.valores.contrasena}
-        error={form.errores.contrasena} onChange={(e) => form.cambiar('contrasena', e.target.value)}
-        onBlur={() => form.salir('contrasena')} />
-      <Link href={RUTA_RECUPERAR} className="-mt-2 self-end text-[13px] font-extrabold text-primary">
-        ¿Olvidaste tu contraseña?
+    <form onSubmit={(e) => void enviar(e)} noValidate className="flex flex-col gap-4">
+      <Input ref={campoCorreo} label="Correo electrónico" type="email" inputMode="email" autoComplete="email"
+        icon={<Mail size={17} />} placeholder="nombre@correo.com" value={form.valores.correo}
+        error={form.errores.correo ?? (falla === 'cuenta' ? NO_CUENTA : undefined)}
+        onChange={(e) => cambiar('correo', e.target.value)} onBlur={() => form.valores.correo && form.salir('correo')} />
+      <PasswordInput ref={campoClave} label="Contraseña" autoComplete="current-password" value={form.valores.contrasena}
+        error={form.errores.contrasena ?? (falla === 'clave' ? NO_CLAVE : undefined)}
+        onChange={(e) => cambiar('contrasena', e.target.value)} />
+      <Link href={RUTA_RECUPERAR} className="-my-2 inline-flex min-h-11 items-center self-end text-sm font-semibold text-primary dark:text-dark">
+        ¿Olvidó su contraseña?
       </Link>
       <FormAlert message={aviso} />
-      <Button type="submit" size="lg" fullWidth disabled={isSending}>
-        {isSending ? 'Entrando…' : 'Iniciar sesión'}
-      </Button>
-      <p className="text-center text-sm font-semibold text-muted">
-        ¿Todavía no tenés cuenta?{' '}
-        <Link href={RUTA_REGISTRO} className="font-black text-primary">Crear cuenta</Link>
-      </p>
+      <BotonAcceso enviando={entrando}>{entrando ? 'Iniciando sesión…' : 'Iniciar sesión'}</BotonAcceso>
     </form>
   );
 }

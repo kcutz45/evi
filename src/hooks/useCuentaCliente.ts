@@ -65,20 +65,20 @@ export function useCuentaCliente(companyId: string, clienteId: string) {
     const v = validarAbono(clienteId, debe, f);
     if (!v.ok) return v.error;
     const clave = claveDe(v.datos);
-    const error = await guardarCon(() => registrarAbono(companyId, clave, v.datos), 'No pudimos guardar el abono.');
+    const error = await guardarCon(() => registrarAbono(companyId, clave, v.datos), 'No fue posible guardar el abono.');
     if (!error) olvidar();
     return error;
   };
 
   const guardarDatos = (f: FormaCliente) => {
     const v = validarCliente(f);
-    return v.ok ? guardarCon(() => guardarCliente(companyId, clienteId, v.datos), 'No pudimos guardar el cliente.')
+    return v.ok ? guardarCon(() => guardarCliente(companyId, clienteId, v.datos), 'No fue posible guardar el cliente.')
       : Promise.resolve(v.error);
   };
 
   const cambiarCredito = (f: FormaCredito) => {
     const v = validarCredito(f);
-    return v.ok ? guardarCon(() => ponerCredito(companyId, clienteId, v.datos), 'No pudimos cambiar el crédito.')
+    return v.ok ? guardarCon(() => ponerCredito(companyId, clienteId, v.datos), 'No fue posible cambiar el crédito.')
       : Promise.resolve(v.error);
   };
 

@@ -67,9 +67,9 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
   const visibles = encontrados.slice(0, MAX_RESULTADOS_ETIQUETAS);
   return (
     <section className="flex flex-col gap-3" aria-label="Elegir productos">
-      <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá o escaneá un código" value={texto}
+      <Input icon={<Search size={18} aria-hidden />} placeholder="Busque o escanee un código" value={texto}
         onChange={(e) => setTexto(e.target.value)} aria-label="Buscar producto" />
-      {visibles.length === 0 && <VacioErp mensaje="Nada coincide con tu búsqueda." />}
+      {visibles.length === 0 && <VacioErp Icon={Search} mensaje="Nada coincide con su búsqueda." />}
       <ul className="flex flex-col gap-2">
         {visibles.map((producto) => (
           <li key={producto.id} className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-line">
@@ -79,7 +79,7 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
         ))}
       </ul>
       {encontrados.length > visibles.length && (
-        <p className="text-center text-xs font-medium text-muted-soft">Hay {encontrados.length - visibles.length} más: escribí más letras para encontrarlos.</p>
+        <p className="text-center text-xs font-medium text-muted-soft">Hay {encontrados.length - visibles.length} más: ingrese más letras para encontrarlos.</p>
       )}
     </section>
   );

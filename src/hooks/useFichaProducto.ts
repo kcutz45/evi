@@ -9,20 +9,44 @@
  *            guardar se recarga para mostrar lo que quedó en el servidor.
  *
  * DEPENDE DE: services/erp/precioService.ts, services/erp/categoriaService.ts,
- *             services/erp/codigoService.ts, services/erp/saborService.ts,
- *             lib/sabores.ts, hooks/useAsyncData.ts
+ *             services/erp/codigoService.ts, services/erp/varianteService.ts,
+ *             hooks/useAsyncData.ts
  * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
+import { listarCombos } from '@/services/erp/comboService';
+import { cambiarVendible } from '@/services/erp/historialProductoService';
 import { asignarCategoria } from '@/services/erp/categoriaService';
 import { agregarCodigo, quitarCodigo } from '@/services/erp/codigoService';
-import { guardarSabores } from '@/services/erp/saborService';
-import { cambioSabores } from '@/lib/sabores';
+import { ponerCostoEstimado } from '@/services/erp/varianteService';
 import { guardarEscalas, obtenerFicha } from '@/services/erp/precioService';
 import type { Escala, FichaProducto } from '@/types/precios';
 import { useAsyncData } from './useAsyncData';
+
+// Un combo activo con algo no disponible fallaría al cobrar: se avisa antes.
+// Quien no puede ver los combos sigue adelante sin este aviso.
+async function comboQueLoUsa(companyId: string, presentaciones: string[]): Promise<string | null> {
+  const combos = await listarCombos(companyId).catch(() => []);
+  const usa = combos.find((c) => c.estado === 'activa' && c.items.some((i) => presentaciones.includes(i.presentacionId)));
+  return usa?.nombre ?? null;
+}
+
+type CargaFicha = ReturnType<typeof useAsyncData<FichaProducto | null>>;
+
+function useDisponibilidad(companyId: string | null, carga: CargaFicha) {
+  return async (presentaciones: string[], vendible: boolean) => {
+    if (!companyId || presentaciones.length === 0) return;
+    const combo = vendible ? null : await comboQueLoUsa(companyId, presentaciones);
+    if (combo) throw new Error(`Forma parte del combo activo «${combo}». Pause primero el combo.`);
+    await cambiarVendible(companyId, presentaciones, vendible);
+    carga.establecer((f) => f && {
+      ...f,
+      producto: { ...f.producto, presentaciones: f.producto.presentaciones.map((p) => (presentaciones.includes(p.id) ? { ...p, vendible } : p)) },
+    });
+  };
+}
 
 export function useFichaProducto(companyId: string | null, productoId: string) {
   const carga = useAsyncData<FichaProducto | null>(
@@ -67,12 +91,12 @@ export function useFichaProducto(companyId: string | null, productoId: string) {
     carga.recargar();
   };
 
-  // Sabores escritos como «Nachbx, QSF Chil»: el error de forma se lanza aquí para que la hoja lo muestre.
-  const nuevosSabores = async (texto: string) => {
-    const cambio = carga.data ? cambioSabores(carga.data.producto, texto) : { error: 'El producto todavía no cargó.' };
-    if ('error' in cambio) throw new Error(cambio.error);
-    if (companyId) await guardarSabores(companyId, productoId, cambio).then(carga.recargar);
+  // Solo sin existencia (la base lo revisa): la primera compra lo reemplaza.
+  const estimarCosto = async (costo: number) => {
+    if (!companyId) return;
+    await ponerCostoEstimado(companyId, productoId, costo);
+    carga.recargar();
   };
 
-  return { ...carga, guardarPrecios, cambiarCategoria, nuevoCodigo, sinCodigo, nuevosSabores };
+  return { ...carga, guardarPrecios, cambiarCategoria, nuevoCodigo, sinCodigo, estimarCosto, ponerVendible: useDisponibilidad(companyId, carga) };
 }

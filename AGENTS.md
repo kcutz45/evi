@@ -47,7 +47,8 @@ Un componente visual **no** consulta la base de datos.
   agresivo). Tipografía Outfit. Bordes redondeados 16–20 px. Soporta modo oscuro.
 - Móvil primero: celular (una columna, navegación abajo), tablet ≥ 768 px, PC ≥ 1024 px (barra lateral).
 - Todo se puede usar con teclado en PC (`useTecladoFisico`, `useFocoConFlechas`, `useVentana`).
-- Textos en **español de Guatemala** (voseo: "querés", "registrá"). Moneda siempre `Q1,250.00`.
+- Textos en **español formal, de usted** ("Ingrese", "PIN incorrecto. Intente nuevamente."): sin voseo, sin
+  modismos y con el mínimo de texto explicativo (decisión del dueño, 24-dic-2026). Moneda siempre `Q1,250.00`.
 - Toda pantalla tiene estado de carga, vacío y error.
 
 ## Antes de terminar

@@ -54,7 +54,7 @@ function Espera() {
   return (
     <div role="status" className="rounded-tile bg-gold-soft px-3.5 py-3 text-sm text-gold-ink ring-1 ring-gold-dark/20">
       <p className="font-semibold">Pasa el límite de crédito: le pedimos permiso al Dueño.</p>
-      <p>Cuando lo apruebe en Pendientes, tocá «Ya aprobó». No cambies el ticket mientras tanto.</p>
+      <p>Cuando lo apruebe en Pendientes, presione «Ya aprobó». No modifique el ticket mientras tanto.</p>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function HojaFiado(p: HojaFiadoProps) {
       </div>
       <CampoMonto etiqueta={`Da ahora en efectivo (opcional, de ${formatCurrency(p.total)})`} valor={texto} autoFocus
         onCambiar={(t) => { setTexto(escribirMonto(t, texto)); setEspera(false); }} />
-      {!valido && <p role="alert" className="text-sm font-medium text-gold-ink">Si paga todo, cobralo normal (no es a crédito).</p>}
+      {!valido && <p role="alert" className="text-sm font-medium text-gold-ink">Si paga todo, cóbrelo normal (no es a crédito).</p>}
       {espera && <Espera />}
       {p.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{p.error}</p>}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

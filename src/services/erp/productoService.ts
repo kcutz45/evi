@@ -30,13 +30,13 @@ export async function listarProductos(companyId: string): Promise<Producto[]> {
     supabaseErp.from('product_variants').select('id, product_id, sku, name, min_stock, archived').eq('company_id', companyId).order('created_at'),
     supabaseErp.from('presentations').select('id, product_id, name, factor, sellable, valid_to')
       .eq('company_id', companyId).is('valid_to', null).order('factor'),
-    supabaseErp.from('barcodes').select('id, code, presentation_id, is_internal, valid_to').eq('company_id', companyId).is('valid_to', null),
+    supabaseErp.from('barcodes').select('id, code, presentation_id, variant_id, is_internal, valid_to').eq('company_id', companyId).is('valid_to', null),
     supabaseErp.from('prices').select('id, price_list_id, presentation_id, variant_id, min_qty, price, valid_to')
       .eq('company_id', companyId).is('valid_to', null).eq('min_qty', 1),
     supabaseErp.from('price_lists').select('id').eq('company_id', companyId).eq('is_default', true).maybeSingle(),
   ]);
   const error = productos.error ?? variantes.error ?? presentaciones.error ?? codigos.error ?? precios.error ?? lista.error;
-  if (error) falla(error, 'No pudimos cargar los productos.');
+  if (error) falla(error, 'No fue posible cargar los productos.');
   return armarProductos({
     productos: productos.data ?? [],
     variantes: variantes.data ?? [],
@@ -49,7 +49,7 @@ export async function listarProductos(companyId: string): Promise<Producto[]> {
 
 export async function listarUnidades(): Promise<UnitRow[]> {
   const { data, error } = await supabaseErp.from('units').select('*').order('name');
-  if (error) falla(error, 'No pudimos cargar las unidades.');
+  if (error) falla(error, 'No fue posible cargar las unidades.');
   return data;
 }
 
@@ -86,11 +86,11 @@ export async function crearProducto(companyId: string, clave: string, nuevo: Nue
   const { data, error } = await supabaseErp.rpc('create_product', {
     p_company: companyId, p_key: clave, p_payload: aPayload(nuevo),
   });
-  if (error) falla(error, 'No pudimos crear el producto.');
+  if (error) falla(error, 'No fue posible crear el producto.');
   return data;
 }
 
 export async function archivarProducto(productoId: string, archivar: boolean): Promise<void> {
   const { error } = await supabaseErp.from('products').update({ archived: archivar }).eq('id', productoId);
-  if (error) falla(error, archivar ? 'No pudimos archivar el producto.' : 'No pudimos recuperar el producto.');
+  if (error) falla(error, archivar ? 'No fue posible archivar el producto.' : 'No fue posible recuperar el producto.');
 }

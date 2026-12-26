@@ -29,10 +29,10 @@ export default function LotesPendientesPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   if (!activa) return null;
   if (!recibeCompras(esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no anota lotes" mensaje="Pedile al Dueño, al Gerente o al Bodeguero que lo haga." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no anota lotes" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que lo haga." />;
   }
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el inventario" mensaje={inventario.error} onReintentar={inventario.recargar} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No fue posible cargar el inventario" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const completar = async (id: string, codigo: string, vence: string) => {
     try {

@@ -27,11 +27,11 @@ const TONO: Record<TonoCifra, string> = {
 
 export function FranjaNumeros({ cifras, etiqueta }: { cifras: CifraFranja[]; etiqueta: string }) {
   return (
-    <dl aria-label={etiqueta} className={cn('grid grid-cols-2 gap-2.5', cifras.length > 2 && 'md:grid-cols-4')}>
-      {cifras.map(({ texto, valor, tono = 'normal', nota }) => (
-        <div key={texto} className={cn('flex min-w-0 flex-col rounded-tile px-3.5 py-2.5 text-left ring-1', TONO[tono])}>
+    <dl aria-label={etiqueta} className={cn('grid grid-cols-2 gap-2.5', cifras.length === 3 ? 'md:grid-cols-3' : cifras.length > 2 && 'md:grid-cols-4')}>
+      {cifras.map(({ texto, valor, tono = 'normal', nota }, i) => (
+        <div key={texto} className={cn('flex min-w-0 flex-col rounded-tile px-3.5 py-2.5 text-left ring-1', TONO[tono], cifras.length === 3 && i === 2 && 'col-span-2 md:col-span-1')}>
           <dt className="text-xs font-medium opacity-80">{texto}</dt>
-          <dd className="tabular truncate text-lg font-semibold leading-tight tracking-tight md:text-xl">{valor}</dd>
+          <dd className="tabular line-clamp-3 break-words md:line-clamp-2 text-lg font-semibold leading-tight tracking-tight md:text-xl">{valor}</dd>
           {nota && <dd className="mt-0.5 text-xs font-normal opacity-80">{nota}</dd>}
         </div>
       ))}

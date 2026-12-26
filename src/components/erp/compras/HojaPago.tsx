@@ -44,8 +44,8 @@ export function HojaPago({ factura, cuentas, enviando, onPagar, onCerrar }: Hoja
   };
   return (
     <Hoja titulo={`Pagar a ${factura.proveedor}`} subtitulo={`${factura.numero} · se debe ${formatCurrency(saldo)}`} onCerrar={onCerrar} onEnviar={() => void pagar()}>
-      <Input label="Cuánto pagás" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)}
-        hint="Si es solo un abono, escribí cuánto. Lo demás queda por pagar." autoFocus />
+      <Input label="Cuánto paga" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)}
+        hint="Si es solo un abono, ingrese cuánto. Lo demás queda por pagar." autoFocus />
       <CamposPago cuentas={cuentas} pago={pago} onCambiar={cambiar} />
       {falta && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{falta}</p>}
       <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : `Pagar ${formatCurrency(leerMonto(monto) ?? 0)}`}</Button>

@@ -74,19 +74,19 @@ function Ventana({ companyId, onCerrar }: { companyId: string; onCerrar: () => v
     onCerrar();
   };
   const { elegido, setElegido, actual, alTeclear } = useEleccionConFlechas({ lista: resultados, clave: `${texto}|${filtro}`, idDe: idResultado, onAbrir: ir });
-  const vacio = datos.isLoading && texto ? 'Buscando en tus datos…' : `No encontramos «${texto}». Probá con otra palabra.`;
+  const vacio = datos.isLoading && texto ? 'Buscando en sus datos…' : `No encontramos «${texto}». Intente con otra palabra.`;
 
   return (
     <MarcoHoja onCerrar={onCerrar} etiqueta="Buscador" clasePanel="max-h-[85dvh] md:max-w-xl">
       <div className="flex items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">
         <Search size={17} className="flex-none text-muted" aria-hidden />
         <input autoFocus type="search" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={alTeclear}
-          placeholder="Buscá un producto, cliente o pantalla" autoComplete="off" aria-label="Buscar en el ERP"
+          placeholder="Busque un producto, cliente o pantalla" autoComplete="off" aria-label="Buscar en el ERP"
           role="combobox" aria-expanded aria-controls={ID_LISTA} aria-activedescendant={actual ? idResultado(actual) : undefined}
           className="h-12 min-w-0 flex-1 bg-transparent text-base text-dark outline-none placeholder:text-muted" />
       </div>
       <div className="mt-3"><Filtros filtro={filtro} onCambiar={setFiltro} /></div>
-      {datos.error && <p role="alert" className="mt-2 px-3 text-xs text-muted">No pudimos traer tus productos y contactos; las pantallas sí se buscan.</p>}
+      {datos.error && <p role="alert" className="mt-2 px-3 text-xs text-muted">No fue posible traer sus productos y contactos; las pantallas sí se buscan.</p>}
       <div className="mt-1 min-h-40">
         {resultados.length > 0
           ? <ResultadosBuscadorErp idLista={ID_LISTA} resultados={resultados} elegido={elegido} onElegir={setElegido} onIr={ir} />

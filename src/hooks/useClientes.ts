@@ -45,7 +45,7 @@ export function useClientes(companyId: string) {
       carga.recargar();
       return { ok: true, id };
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : 'No pudimos guardar el cliente.' };
+      return { ok: false, error: err instanceof Error ? err.message : 'No fue posible guardar el cliente.' };
     } finally {
       setGuardando(false);
     }

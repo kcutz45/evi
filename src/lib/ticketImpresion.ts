@@ -18,9 +18,8 @@
 import { esConsumidorFinal } from '@/lib/clientesVenta';
 import { ANULAN_VENTAS, APP_TIME_ZONE, CENTAVOS, MOTIVO_MAXIMO, MOTIVO_MINIMO } from '@/lib/constants';
 import { nombreFormaPago } from '@/lib/formasPago';
-import { formatCurrency } from '@/lib/formatCurrency';
-import { enPresentacion } from '@/lib/lineasMadre';
 import type { ResumenPedido } from '@/lib/resumenVenta';
+import { lineaVendida, partirDescripcion, precioConUnidad, saborVendido } from '@/lib/textoVenta';
 import type {
   ClienteVenta, PagoVentaPayload, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
 } from '@/types/ventas';
@@ -67,7 +66,7 @@ export const puedeAnularVenta = (esDueno: boolean, roles: string[]): boolean =>
 export function validarMotivoAnulacionVenta(motivo: string): { ok: true; motivo: string } | { ok: false; error: string } {
   const limpio = motivo.trim();
   if (limpio.length < MOTIVO_MINIMO) {
-    return { ok: false, error: `Indicá el motivo de anulación (mínimo ${MOTIVO_MINIMO} caracteres).` };
+    return { ok: false, error: `Indique el motivo de anulación (mínimo ${MOTIVO_MINIMO} caracteres).` };
   }
   if (limpio.length > MOTIVO_MAXIMO) {
     return { ok: false, error: `El motivo no puede superar los ${MOTIVO_MAXIMO} caracteres.` };
@@ -80,11 +79,6 @@ const fechaHoraFormatoGT = new Intl.DateTimeFormat('es-GT', {
 });
 
 export const fechaHoraTicketGT = (fechaIso: string): string => fechaHoraFormatoGT.format(new Date(fechaIso));
-
-const detallePrecioTicket = (subtitulo: string): string | undefined => {
-  const limpio = subtitulo.replace(/^\d[\d,]*\s+u(?:\s*·\s*)?/i, '').trim();
-  return limpio || undefined;
-};
 
 export function armarTicketDesdeCobro(params: {
   empresa: EmpresaTicket;
@@ -111,7 +105,7 @@ export function armarTicketDesdeCobro(params: {
     esReimpresion: false,
     lineas: resumen.items.map((it) => ({
       titulo: it.titulo,
-      detallePrecio: detallePrecioTicket(it.subtitulo),
+      detallePrecio: it.precio,
       sabores: it.detalles,
       subtotal: it.monto ?? 0,
     })),
@@ -129,17 +123,17 @@ function saboresDeLineaDetalle(
   comps: SaleLineComponentRow[],
   nombres: Map<string, string>,
 ): string[] {
+  const pres = { nombre: partirDescripcion(linea.description).presentacion, factor: Number(linea.factor) || 1 };
   if (comps.length > 0) {
     const porSabor = new Map<string, number>();
     for (const c of comps) porSabor.set(c.variant_id, (porSabor.get(c.variant_id) ?? 0) + Number(c.base_qty));
-    const factor = Number(linea.factor) || 1;
     return Array.from(porSabor.entries())
       .sort(([, a], [, b]) => b - a)
-      .map(([vid, base]) => `${enPresentacion(base, factor)} ${nombres.get(vid) ?? 'Sabor'}`);
+      .map(([vid, base]) => saborVendido(base, pres, nombres.get(vid) ?? 'Sabor'));
   }
   const sabor = linea.variant_id ? nombres.get(linea.variant_id) : undefined;
   if (!sabor || sabor === 'Único' || sabor === 'Estándar' || linea.description.includes(sabor)) return [];
-  return [`${Number(linea.quantity)} ${sabor}`];
+  return [lineaVendida(Number(linea.quantity), pres, sabor)];
 }
 
 function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAllocationRow[], pagos: PaymentRow[]): PagoTicket80mm[] {
@@ -152,6 +146,18 @@ function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAll
     lista.push({ metodo: nombreFormaPago(p.method), monto: Number(a.amount), referencia: p.reference });
   }
   return lista;
+}
+
+function filaDeDetalle(l: SaleLineRow, sabores: string[]): LineaTicket80mm {
+  const { producto, presentacion } = partirDescripcion(l.description);
+  const pres = { nombre: presentacion, factor: Number(l.factor) || 1 };
+  const esRegalo = Number(l.unit_price) === 0 && Number(l.line_total) === 0;
+  return {
+    titulo: lineaVendida(Number(l.quantity), pres, producto),
+    detallePrecio: esRegalo ? 'Regalo de promoción' : precioConUnidad(Number(l.unit_price), pres),
+    sabores,
+    subtotal: Number(l.line_total),
+  };
 }
 
 export type VentaParaTicket = Pick<SaleRow,
@@ -179,12 +185,7 @@ export function armarTicketDesdeDetalle(params: {
     estado: venta.status === 'anulada' ? 'anulada' : 'confirmada',
     motivoAnulacion: venta.void_reason,
     esReimpresion: true,
-    lineas: ordenadas.map((l) => ({
-      titulo: `${Number(l.quantity)} × ${l.description}`,
-      detallePrecio: Number(l.unit_price) === 0 && Number(l.line_total) === 0 ? 'Regalo de promoción' : `${formatCurrency(Number(l.unit_price))} c/u`,
-      sabores: saboresDeLineaDetalle(l, compsPorLinea.get(l.id) ?? [], nombresVariantes),
-      subtotal: Number(l.line_total),
-    })),
+    lineas: ordenadas.map((l) => filaDeDetalle(l, saboresDeLineaDetalle(l, compsPorLinea.get(l.id) ?? [], nombresVariantes))),
     descuento: Number(venta.discount),
     total: Number(venta.total),
     pagos: pagosDeDetalle(venta, asignaciones, pagos),

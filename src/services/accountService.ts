@@ -27,7 +27,7 @@ export async function listarCuentas(client: Cliente): Promise<Cuenta[]> {
     .select('account_id, name, kind, icon, opening_balance, balance')
     .eq('archived', false)
     .order('created_at');
-  if (error) throw new Error('No pudimos cargar tus cuentas.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus cuentas.', { cause: error });
   return data.map((f) => ({
     id: f.account_id,
     nombre: f.name,
@@ -46,8 +46,8 @@ export async function crearCuenta(client: Cliente, nueva: NuevaCuenta): Promise<
     .insert({ name: nueva.nombre.trim(), kind: nueva.tipo, icon: icono, opening_balance: nueva.saldoActual })
     .select('id')
     .single();
-  if (error?.code === DUPLICADA) throw new Error('Ya tenés una cuenta con ese nombre.', { cause: error });
-  if (error) throw new Error('No pudimos crear la cuenta.', { cause: error });
+  if (error?.code === DUPLICADA) throw new Error('Ya tiene una cuenta con ese nombre.', { cause: error });
+  if (error) throw new Error('No fue posible crear la cuenta.', { cause: error });
   return data.id;
 }
 
@@ -56,18 +56,18 @@ export async function crearCuenta(client: Cliente, nueva: NuevaCuenta): Promise<
 export async function ajustarSaldo(client: Cliente, cuenta: Cuenta, saldoReal: number): Promise<void> {
   const nuevoInicial = cuenta.saldoInicial + (saldoReal - cuenta.saldo);
   const { error } = await client.from('accounts').update({ opening_balance: nuevoInicial }).eq('id', cuenta.id);
-  if (error) throw new Error('No pudimos ajustar el saldo.', { cause: error });
+  if (error) throw new Error('No fue posible ajustar el saldo.', { cause: error });
 }
 
 // Archivar en vez de borrar: sus movimientos viejos conservan la cuenta.
 export async function archivarCuenta(client: Cliente, id: string): Promise<void> {
   const { error } = await client.from('accounts').update({ archived: true }).eq('id', id);
-  if (error) throw new Error('No pudimos quitar la cuenta.', { cause: error });
+  if (error) throw new Error('No fue posible quitar la cuenta.', { cause: error });
 }
 
 export async function transferir(client: Cliente, t: Transferencia): Promise<void> {
   const { error } = await client
     .from('account_transfers')
     .insert({ from_account_id: t.desde, to_account_id: t.hacia, amount: t.monto });
-  if (error) throw new Error('No pudimos hacer la transferencia.', { cause: error });
+  if (error) throw new Error('No fue posible hacer la transferencia.', { cause: error });
 }

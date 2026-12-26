@@ -25,15 +25,15 @@ function falla(error: unknown, texto: string): never {
 
 export async function listarAutorizaciones(companyId: string): Promise<ListaAutorizaciones> {
   const { data, error } = await supabaseErp.rpc('list_approvals', { p_company: companyId });
-  if (error) falla(error, 'No pudimos cargar las autorizaciones.');
+  if (error) falla(error, 'No fue posible cargar las autorizaciones.');
   const r = autorizacionesSchema.safeParse(data);
-  if (!r.success) throw new Error('Las autorizaciones llegaron incompletas. Volvé a cargar.', { cause: r.error });
+  if (!r.success) throw new Error('Las autorizaciones llegaron incompletas. Vuelva a cargar.', { cause: r.error });
   return r.data;
 }
 
 export async function decidirAutorizacion(id: string, aprobar: boolean, nota: string): Promise<void> {
   const { error } = await supabaseErp.rpc('decide_approval', { p_id: id, p_approve: aprobar, ...(nota ? { p_note: nota } : {}) });
-  if (error) falla(error, 'No pudimos guardar la decisión.');
+  if (error) falla(error, 'No fue posible guardar la decisión.');
 }
 
 export interface PedidoAutorizacion {
@@ -53,6 +53,6 @@ export async function pedirAutorizacion(p: PedidoAutorizacion): Promise<string> 
     p_company: p.companyId, p_kind: p.tipo, p_document_type: p.documento, p_document_id: p.documentoId,
     p_payload: p.contenido, p_amount: p.monto, ...(p.motivo ? { p_reason: p.motivo } : {}),
   });
-  if (error) falla(error, 'No pudimos pedir la autorización.');
+  if (error) falla(error, 'No fue posible pedir la autorización.');
   return data;
 }

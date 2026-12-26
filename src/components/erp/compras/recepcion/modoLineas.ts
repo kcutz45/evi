@@ -7,7 +7,7 @@
  * POR QUÉ EXISTE: El pedido (docs/ERP_PEDIDOS.md) usa las mismas filas
  *            que la recepción, con bonificaciones en el mismo ticket.
  *            Al pedir no hay lote ni vencimiento y los textos cambian
- *            («¿Qué te da de bonificación?»). Un contexto evita pasar la
+ *            («¿Qué entrega de bonificación?»). Un contexto evita pasar la
  *            marca por cada componente.
  *
  * USADO EN:   components/erp/compras/recepcion/*,

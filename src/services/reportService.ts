@@ -31,7 +31,7 @@ export async function listarGastosConfirmados(
     .eq('status', 'confirmado')
     .gte('accounting_date', inicioDeMes)
     .lt('accounting_date', inicioSiguiente);
-  if (error) throw new Error('No pudimos cargar tu reporte.', { cause: error });
+  if (error) throw new Error('No fue posible cargar su reporte.', { cause: error });
   return data.map((fila) => ({
     amount: Number(fila.amount),
     categoryId: fila.category_id,

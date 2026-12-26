@@ -20,12 +20,14 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
 import { useClientes } from '@/hooks/useClientes';
 import { rutaCliente } from '@/lib/routes';
+import type { FiltroClientes } from '@/lib/listaClientes';
 import type { FormaCliente } from '@/types/clientes';
 
 function Clientes({ companyId }: { companyId: string }) {
   const c = useClientes(companyId);
   const router = useRouter();
   const [creando, setCreando] = useState(false);
+  const [filtro, setFiltro] = useState<FiltroClientes>('todos');
   // ?nuevo=1 (desde el «+» o el buscador): abre la hoja de cliente nuevo.
   useAbrirNuevoDesdeUrl(() => setCreando(true));
   // Al crear, se abre su cuenta para seguir (ponerle fiado, abonar).
@@ -38,7 +40,7 @@ function Clientes({ companyId }: { companyId: string }) {
   return (
     <PantallaClientes clientes={c.data} isLoading={c.isLoading} error={c.error} texto={c.texto} buscando={c.buscando}
       guardando={c.guardando} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
-      creando={creando} onCreando={setCreando} />
+      creando={creando} onCreando={setCreando} filtro={filtro} onFiltro={setFiltro} />
   );
 }
 

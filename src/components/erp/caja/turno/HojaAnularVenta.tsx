@@ -106,7 +106,7 @@ export function HojaAnularVenta({ venta, anulando, errorServidor, onAnular, onCe
   }
 
   return (
-    <Hoja titulo="Anular venta" subtitulo="Solo aplica para ventas del turno abierto; en turnos cerrados corresponde una devolución."
+    <Hoja titulo="Anular venta" subtitulo="Solo para ventas del turno abierto."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <ResumenVentaAnular venta={venta} />
       <Input label="Motivo de anulación (obligatorio)" placeholder="Ej. Error en cantidad facturada o cambio de producto"

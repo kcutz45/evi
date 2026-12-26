@@ -105,6 +105,7 @@ export type CustomerInsert = {
 export type SaleRow = {
   id: string;
   company_id: string;
+  customer_id: string;
   number: string | null;
   status: 'borrador' | 'por_autorizar' | 'confirmada' | 'anulada';
   customer_nit: string;

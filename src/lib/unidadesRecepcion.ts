@@ -15,6 +15,7 @@
  *             components/erp/compras/recepcion/TicketRecepcion.tsx
  * ---------------------------------------------------------------
  */
+import { enPlural } from '@/lib/catalogo';
 import { leerNumero } from '@/lib/formatCurrency';
 import { nombreBase } from '@/lib/inventario';
 import type { Producto } from '@/types/catalogo';
@@ -69,12 +70,6 @@ export function totalesPorProducto(partes: ParteUnidades[]): TotalUnidades[] {
     else porProducto.set(x.productoId, { producto: x.producto, unidades: x.unidades, base: x.base });
   }
   return [...porProducto.values()];
-}
-
-// «unidad» → «unidades», «bolsa» → «bolsas»; con 1 queda en singular.
-export function enPlural(n: number, nombre: string): string {
-  if (n === 1 || nombre.endsWith('s')) return nombre;
-  return /[aeiouáéó]$/.test(nombre) ? `${nombre}s` : `${nombre}es`;
 }
 
 export const textoUnidades = (n: number, base: string) => `${n.toLocaleString('es-GT')} ${enPlural(n, base)}`;

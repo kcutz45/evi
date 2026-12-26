@@ -48,6 +48,10 @@ export function telefonoLegible(telefono: string): string {
   return `${local.slice(0, mitad)}-${local.slice(mitad)}`;
 }
 
+export function esCorreoDePersonal(correo: string): boolean {
+  return correo.endsWith(`@${DOMINIO_CORREO_PERSONAL}`);
+}
+
 export function correoDePersonal(telefono: string): string {
   return `${telefono}@${DOMINIO_CORREO_PERSONAL}`;
 }
@@ -86,11 +90,11 @@ export type ResultadoNuevoPersonal = { ok: true } | { ok: false; error: string }
 
 // Mismo orden que ve la persona en el formulario.
 export function validarNuevoPersonal(p: Omit<NuevoPersonal, 'companyId'>): ResultadoNuevoPersonal {
-  if (p.nombre.trim().length < 2) return { ok: false, error: 'Escribí el nombre de la persona.' };
+  if (p.nombre.trim().length < 2) return { ok: false, error: 'Ingrese el nombre de la persona.' };
   if (!normalizarTelefono(p.telefono)) return { ok: false, error: 'El teléfono lleva 8 dígitos, por ejemplo 5555 1234.' };
   if (!pinValido(p.pin)) return { ok: false, error: `El PIN lleva ${DIGITOS_PIN} números.` };
-  if (pinFacil(p.pin)) return { ok: false, error: 'Ese PIN es muy fácil de adivinar. Tocá «Otro» para generar uno.' };
-  if (!p.rol) return { ok: false, error: 'Elegí qué va a hacer en la empresa.' };
+  if (pinFacil(p.pin)) return { ok: false, error: 'Ese PIN es muy fácil de adivinar. Presione «Otro» para generar uno.' };
+  if (!p.rol) return { ok: false, error: 'Seleccione qué va a hacer en la empresa.' };
   return { ok: true };
 }
 

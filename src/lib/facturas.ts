@@ -74,9 +74,9 @@ export function montosCompra(d: DatosCompra, separa: boolean): MontosCompra {
 // Qué le falta a la compra; null = lista. El número puede quedar vacío.
 export function faltaEnCompra(d: DatosCompra): string | null {
   if (comaMalPuesta(d.total) || comaMalPuesta(d.descuento)) return AVISO_COMA;
-  if (!leerMonto(d.total)) return 'Escribí el total que dice el papel (solo números, ej. 8800.00).';
-  if (d.descuento.trim() && leerMonto(d.descuento) === null) return 'El descuento va solo con números, o dejalo vacío.';
-  if (!d.fecha || d.fecha > hoyGT()) return 'Revisá la fecha: no puede ser de un día que no ha llegado.';
+  if (!leerMonto(d.total)) return 'Ingrese el total del comprobante (solo números, ej. 8800.00).';
+  if (d.descuento.trim() && leerMonto(d.descuento) === null) return 'El descuento va solo con números, o déjelo vacío.';
+  if (!d.fecha || d.fecha > hoyGT()) return 'Revise la fecha: no puede ser de un día que no ha llegado.';
   if (d.credito && (!d.vence || d.vence < d.fecha)) return 'La fecha de pago no puede ser antes de la fecha de la compra.';
   return null;
 }
@@ -93,13 +93,16 @@ export function numeroDocumento(tipo: TipoDocumento, serie: string, numero: stri
 export const numeroPendiente = () => `${PREFIJO_SIN_NUMERO}${nuevoUuid().slice(0, LARGO_CLAVE).toUpperCase()}`;
 
 // Sin número: PEND-… para anotarlo después. Sin documento: el de la recepción.
-function numeroParaGuardar(d: DatosCompra, recepciones: Recepcion[], pendiente: string): string {
+// Solo hace falta el id y el número (la compra directa no tiene la lista completa).
+type RecepcionDoc = Pick<Recepcion, 'id' | 'numero'>;
+
+function numeroParaGuardar(d: DatosCompra, recepciones: RecepcionDoc[], pendiente: string): string {
   if (d.tipo === 'sin_documento') return recepciones.map((r) => r.numero).join(', ');
   return d.numero.trim() || pendiente;
 }
 
 // p_payload como lo espera 21_compra_simple.sql.
-export function aPayloadCompra(proveedorId: string, recepciones: Recepcion[], d: DatosCompra, separa: boolean, pendiente: string): Json {
+export function aPayloadCompra(proveedorId: string, recepciones: RecepcionDoc[], d: DatosCompra, separa: boolean, pendiente: string): Json {
   const m = montosCompra(d, separa);
   return {
     supplier_id: proveedorId, receipt_ids: recepciones.map((r) => r.id), doc_kind: d.tipo,

@@ -33,8 +33,8 @@ interface PapelesPendientesProps {
   onAnularEntrega: (r: Recepcion) => void;
 }
 
-const SECUNDARIA = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-sm font-medium text-muted ring-1 ring-line hover:bg-light hover:text-dark lg:h-10 lg:min-h-0';
-const ACCION = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0';
+const SECUNDARIA = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none px-3 text-xs font-medium text-muted ring-1 ring-line hover:bg-light hover:text-dark lg:h-8 lg:min-h-0';
+const ACCION = 'inline-flex min-h-11 flex-1 shrink-0 items-center justify-center rounded-tile sm:flex-none bg-fuerte px-3 text-xs font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-8 lg:min-h-0';
 
 interface PapelProps {
   Icon: LucideIcon;
@@ -46,7 +46,7 @@ interface PapelProps {
 
 function Papel({ Icon, que, detalle, nota, children }: PapelProps) {
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-tile bg-surface p-3 ring-1 ring-line">
+    <li className="flex flex-wrap items-center gap-2.5 rounded-tile bg-surface p-2.5 ring-1 ring-line">
       <Icon size={20} className="shrink-0 text-gold-dark" aria-hidden />
       {/* Ancho mínimo: si no caben los botones, bajan de línea en vez de cortar el texto. */}
       <div className="min-w-[14rem] flex-1">
@@ -60,18 +60,18 @@ function Papel({ Icon, que, detalle, nota, children }: PapelProps) {
 }
 
 // Por qué volvió a pedir papel una entrega que ya tenía compra.
-const notaEntrega = (r: Recepcion) => (r.compraAnulada ? `Su compra se anuló el ${fechaCorta(r.compraAnulada)}: registrala de nuevo.` : undefined);
+const notaEntrega = (r: Recepcion) => (r.compraAnulada ? `Su compra se anuló el ${fechaCorta(r.compraAnulada)}: regístrela de nuevo.` : undefined);
 
 export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeAnular, onAnotar, onAnularEntrega }: PapelesPendientesProps) {
   const total = sinRegistrar.length + sinNumero.length;
   if (total === 0) return null;
   return (
-    <section aria-labelledby="papeles" className="flex flex-col gap-3 rounded-card bg-gold-soft p-4 ring-1 ring-gold md:p-5">
+    <section aria-labelledby="papeles" className="flex flex-col gap-2 rounded-card bg-gold-soft p-3 ring-1 ring-gold md:p-3.5">
       <div className="flex items-start gap-2 text-gold-ink">
         <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h2 id="papeles" className="scroll-mt-5 font-semibold">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
-          <p className="text-sm font-normal">Anotalos cuando tengas el papel en la mano; si se deja para después, se olvida.</p>
+          <h2 id="papeles" className="scroll-mt-5 font-semibold">{total === 1 ? 'Falta 1 documento' : `Faltan ${total} documentos`} por anotar</h2>
+          <p className="text-sm font-normal">Anótelos al tener el comprobante.</p>
         </div>
       </div>
       <ul className="grid gap-2 xl:grid-cols-2">

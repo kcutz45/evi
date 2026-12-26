@@ -17,5 +17,5 @@ import { supabaseErp } from '@/lib/supabaseErp';
 
 export async function completarLote(companyId: string, loteId: string, codigo: string, vence: string): Promise<void> {
   const { error } = await supabaseErp.rpc('complete_lot', { p_company: companyId, p_lot: loteId, p_code: codigo, p_expiry: vence });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos guardar el lote.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar el lote.'), { cause: error });
 }

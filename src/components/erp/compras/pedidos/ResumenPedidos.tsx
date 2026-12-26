@@ -33,8 +33,8 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 // «Hoy le pedís a 2 proveedores y te llega 1.»
 function frase(n: NumerosPedidos): string {
   const partes = [
-    n.pedir > 0 && `le pedís a ${plural(n.pedir, 'proveedor', 'proveedores')}`,
-    n.llegan > 0 && `te ${n.llegan === 1 ? 'llega' : 'llegan'} ${n.llegan}`,
+    n.pedir > 0 && `le pide a ${plural(n.pedir, 'proveedor', 'proveedores')}`,
+    n.llegan > 0 && `${n.llegan === 1 ? 'llega' : 'llegan'} ${n.llegan}`,
   ].filter(Boolean);
   if (partes.length === 0) return 'Hoy no toca pedir ni recibir.';
   return `Hoy ${partes.join(' y ')}.`;
@@ -49,9 +49,9 @@ export function ResumenPedidos({ n, puedePedir }: { n: NumerosPedidos; puedePedi
       detalle={dia.charAt(0).toUpperCase() + dia.slice(1)} frase={frase(n)}
       accion={puedePedir && <Link href={rutaPedidoNuevo()} className={ACCION_CABECERA}><Plus size={18} aria-hidden /> Nuevo pedido</Link>}
       numeros={[
-        { Icon: ClipboardList, valor: String(n.pedir), texto: 'Toca pedir hoy', onClick: ir('hoy') },
-        { Icon: Truck, valor: String(n.llegan), texto: 'Llegan hoy', onClick: ir('hoy') },
-        { Icon: PackageOpen, valor: String(n.porLlegar), texto: 'Pedidos por llegar', onClick: ir('por-llegar') },
+        { Icon: ClipboardList, valor: String(n.pedir), texto: 'Por pedir hoy', onClick: ir('hoy') },
+        { Icon: Truck, valor: String(n.llegan), texto: 'Entregas hoy', onClick: ir('hoy') },
+        { Icon: PackageOpen, valor: String(n.porLlegar), texto: 'Pedidos abiertos', onClick: ir('por-llegar') },
         { Icon: AlarmClock, valor: String(n.atrasados), texto: n.atrasados === 1 ? 'Atrasado' : 'Atrasados', alerta: n.atrasados > 0, onClick: ir('por-llegar') },
       ]} />
   );

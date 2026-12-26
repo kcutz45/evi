@@ -42,7 +42,7 @@ export function HojaCredito({ nombre, inicial, enviando, onGuardar, onCerrar }: 
     if (e) setError(e); else onCerrar();
   };
   return (
-    <Hoja titulo={`Crédito de ${nombre}`} subtitulo="Límite en 0 = sin crédito. Si una venta pasa el límite, te llega a Pendientes para autorizarla."
+    <Hoja titulo={`Crédito de ${nombre}`} subtitulo="Con límite 0 no se otorga crédito."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <CampoMonto etiqueta="¿Cuál es su límite de crédito?" valor={f.limite} autoFocus
         onCambiar={(t) => setF((x) => ({ ...x, limite: escribirMonto(t, x.limite) }))} />

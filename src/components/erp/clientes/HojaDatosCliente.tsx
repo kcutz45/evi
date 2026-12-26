@@ -41,7 +41,7 @@ export function HojaDatosCliente({ titulo, inicial, enviando, onGuardar, onCerra
     if (e) setError(e); else onCerrar();
   };
   return (
-    <Hoja titulo={titulo} subtitulo="Solo el nombre es obligatorio. Lo demás lo completás cuando te lo den."
+    <Hoja titulo={titulo} subtitulo="Solo el nombre es obligatorio. Lo demás se puede completar después."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <Input label="Nombre" autoFocus value={f.nombre} onChange={cambiar('nombre')} placeholder="Doña Marta, la de la esquina" autoComplete="off" />
       <Input label="NIT (opcional)" value={f.nit} onChange={cambiar('nit')} placeholder="Vacío = CF" autoComplete="off"

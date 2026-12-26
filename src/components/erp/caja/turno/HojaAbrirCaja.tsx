@@ -52,7 +52,7 @@ function ResumenConteo({ nombreCaja, conteo, total }: { nombreCaja: string; cont
   const contadas = DENOMINACIONES_Q.filter((d) => (conteo[d] ?? 0) > 0);
   return (
     <div className="flex flex-col gap-4 rounded-card bg-mint-soft p-5 text-mint-ink dark:text-mint-dark">
-      <p className="text-lg font-semibold">{total > 0 ? `¿Confirmás abrir ${nombreCaja} con este fondo inicial?` : `¿Confirmás abrir ${nombreCaja} sin fondo inicial?`}</p>
+      <p className="text-lg font-semibold">{total > 0 ? `¿Confirma abrir ${nombreCaja} con este fondo inicial?` : `¿Confirma abrir ${nombreCaja} sin fondo inicial?`}</p>
       {contadas.length > 0 && (
         <ul className="flex w-full flex-col gap-1">
           {contadas.map((d) => <FilaResumen key={d} texto={`${conteo[d]} × ${nombreDenominacion(d)}`} monto={subtotalConteo(conteo, d)} />)}
@@ -76,7 +76,7 @@ export function HojaAbrirCaja({ nombreCaja, abriendo, error, onAbrir, onCerrar }
   };
   return (
     <Hoja tamano={confirmando ? 'normal' : 'medio'} titulo="Abrir caja" onCerrar={onCerrar} onEnviar={enviar}
-      subtitulo={confirmando ? 'Revisá el detalle del fondo inicial antes de confirmar.' : 'Ingresá la cantidad de billetes y monedas del fondo inicial (Tab avanza al siguiente campo y Enter continúa).'}>
+      subtitulo={confirmando ? 'Revise el detalle del fondo inicial antes de confirmar.' : 'Ingrese la cantidad de billetes y monedas del fondo inicial (Tab avanza al siguiente campo y Enter continúa).'}>
       {confirmando
         ? <ResumenConteo nombreCaja={nombreCaja} conteo={conteo} total={total} />
         : <ContadorBilletes conteo={conteo} onPoner={poner} onSumar={sumar} />}

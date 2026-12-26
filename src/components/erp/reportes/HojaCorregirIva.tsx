@@ -61,7 +61,7 @@ export function HojaCorregirIva({ compra, corrigiendo, error, onCorregir, onCerr
         <Columna titulo="Después" base={despues.base} iva={despues.iva} />
       </div>
       <p className="text-sm font-normal text-muted">El total no cambia: {formatCurrency(compra.total)}.</p>
-      <p className="text-sm font-semibold">Se suma {formatCurrency(despues.iva)} a tu crédito fiscal de este mes.</p>
+      <p className="text-sm font-semibold">Se suma {formatCurrency(despues.iva)} a su crédito fiscal de este mes.</p>
       <Input label="¿Por qué se corrige?" placeholder="La factura traía IVA y se registró sin él" maxLength={MOTIVO_MAX}
         value={motivo} onChange={(e) => setMotivo(e.target.value)}
         error={intento && corto ? `Contanos el motivo (mínimo ${MOTIVO_MIN} letras).` : undefined} />

@@ -1,0 +1,28 @@
+/**
+ * page.tsx (/guia)
+ * ---------------------------------------------------------------
+ * PROPÓSITO: Guía de inicio rápido de la empresa activa.
+ *
+ * POR QUÉ EXISTE: Une el avance (hooks/useGuiaInicio.ts) y el menú según
+ *            el rol con PantallaGuia. Aquí llega quien acaba de
+ *            registrar su empresa.
+ *
+ * USADO EN:   ruta /guia (RUTA_GUIA)
+ * ---------------------------------------------------------------
+ */
+'use client';
+
+import { gruposVisibles } from '@/components/erp/gruposNavErp';
+import { PantallaGuia } from '@/components/erp/guia/PantallaGuia';
+import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useGuiaInicio } from '@/hooks/useGuiaInicio';
+
+export default function GuiaPage() {
+  const { activa, esDueno } = useEmpresaActual();
+  // Los pasos de arranque son de quien configura la empresa; el recorrido y el mapa, de todos.
+  const configura = esDueno || Boolean(activa?.roles.includes('gerente'));
+  const guia = useGuiaInicio(configura ? (activa?.id ?? null) : null);
+  const modulos = gruposVisibles(useAccesoErp());
+  return <PantallaGuia pasos={guia.pasos} isLoading={guia.isLoading} error={guia.error} modulos={modulos} onReintentar={guia.recargar} />;
+}

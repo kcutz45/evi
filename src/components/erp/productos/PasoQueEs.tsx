@@ -68,10 +68,10 @@ export function PasoQueEs(props: PasoQueEsProps) {
   });
   return (
     <div className="flex flex-col gap-7">
-      <SeccionErp Icon={Package} titulo="¿Cómo se vende?" ayuda="Define la unidad y qué te vamos a pedir después.">
+      <SeccionErp Icon={Package} titulo="¿Cómo se vende?" ayuda="Define la unidad y los datos que se solicitarán después.">
         <Tipos forma={forma} errores={errores} onTipo={props.onTipo} />
       </SeccionErp>
-      <SeccionErp Icon={Tag} titulo="Datos del producto" ayuda="Así lo vas a buscar al vender y al recibir mercadería.">
+      <SeccionErp Icon={Tag} titulo="Datos del producto" ayuda="Con estos datos se busca al vender y al recibir.">
         <Input label="Nombre" placeholder="Galleta Chiky chocolate" maxLength={120} {...campo('nombre')} />
         <SelectorCategoria modo="campo" vacio="Sin categoría" categorias={props.categorias} value={forma.categoria}
           onChange={(v) => onCambiar('categoria', v)} hint="Opcional. Para buscar y filtrar más rápido." />
@@ -79,8 +79,8 @@ export function PasoQueEs(props: PasoQueEsProps) {
           <Input label="Marca (opcional)" placeholder="Pozuelo" {...campo('marca')} />
           <CampoSelect label="Unidad base" value={forma.unidad} opciones={opcionesUnidad(props.unidades, forma.tipo)}
             onChange={props.onUnidad} hint="La más pequeña que se cuenta o se pesa." />
-          <Input label="SKU (opcional)" placeholder="Se genera solo" hint="Si lo dejás vacío: P-000001…" {...campo('sku')} />
-          <Input label="Existencia mínima" inputMode="decimal" placeholder="0" hint="Te avisamos cuando baje de aquí." {...campo('minimo')} />
+          <Input label="SKU (opcional)" placeholder="Se genera solo" hint="Si lo deja vacío: P-000001…" {...campo('sku')} />
+          <Input label="Existencia mínima" inputMode="decimal" placeholder="0" hint="Se avisará cuando baje de esta cantidad." {...campo('minimo')} />
         </div>
         {forma.tipo !== 'medicamento' && forma.tipo !== 'servicio' && (
           <label className="flex items-center gap-3 text-sm font-medium">

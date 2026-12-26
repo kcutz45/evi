@@ -60,10 +60,10 @@ export const formaDesdeCliente = (c: DatosCliente | null): FormaCliente => ({
 export function validarCliente(f: FormaCliente): Resultado<FormaCliente> {
   const nombre = f.nombre.trim();
   const nit = limpiarNitCliente(f.nit);
-  if (!nombre) return { ok: false, error: 'Escribí el nombre del cliente (como le dicen en la tienda está bien).' };
-  if (nombre.length > MAX_LARGO_NOMBRE_CLIENTE) return { ok: false, error: 'Usá un nombre más corto.' };
-  if (nombre.toLowerCase() === NOMBRE_GENERICO) return { ok: false, error: 'Ese nombre es el de las ventas sin cliente. Usá el nombre de la persona.' };
-  if (!PATRON_NIT.test(nit)) return { ok: false, error: 'Revisá el NIT: solo números y la K final, o dejalo vacío.' };
+  if (!nombre) return { ok: false, error: 'Ingrese el nombre del cliente (como le dicen en la tienda está bien).' };
+  if (nombre.length > MAX_LARGO_NOMBRE_CLIENTE) return { ok: false, error: 'Utilice un nombre más corto.' };
+  if (nombre.toLowerCase() === NOMBRE_GENERICO) return { ok: false, error: 'Ese nombre es el de las ventas sin cliente. Utilice el nombre de la persona.' };
+  if (!PATRON_NIT.test(nit)) return { ok: false, error: 'Revise el NIT: solo números y la K final, o déjelo vacío.' };
   if (f.telefono.trim().length > MAX_LARGO_TELEFONO_CLIENTE) return { ok: false, error: 'El teléfono es demasiado largo.' };
   if (f.direccion.trim().length > MAX_LARGO_DIRECCION_CLIENTE) return { ok: false, error: 'La dirección es demasiado larga.' };
   return { ok: true, datos: { nombre, nit: nit === 'CF' ? '' : nit, telefono: f.telefono.trim(), direccion: f.direccion.trim() } };
@@ -78,12 +78,12 @@ export interface FormaAbono {
 
 export function validarAbono(clienteId: string, debe: number, f: FormaAbono): Resultado<NuevoAbono> {
   const monto = leerMonto(f.monto);
-  if (monto === null || monto <= 0) return { ok: false, error: 'Escribí cuánto abona.' };
+  if (monto === null || monto <= 0) return { ok: false, error: 'Ingrese cuánto abona.' };
   if (monto > debe) return { ok: false, error: `Lo más que puede abonar es ${formatCurrency(debe)}.` };
   const referencia = f.referencia.trim() || null;
-  if (f.forma !== 'efectivo' && !f.cuentaId) return { ok: false, error: 'Elegí a qué cuenta entró el dinero.' };
+  if (f.forma !== 'efectivo' && !f.cuentaId) return { ok: false, error: 'Seleccione a qué cuenta entró el dinero.' };
   if ((f.forma === 'transferencia' || f.forma === 'deposito') && !referencia) {
-    return { ok: false, error: 'Escribí el número de la boleta o de la transferencia.' };
+    return { ok: false, error: 'Ingrese el número de la boleta o de la transferencia.' };
   }
   return { ok: true, datos: { clienteId, monto, forma: f.forma, cuentaId: f.forma === 'efectivo' ? null : f.cuentaId, referencia } };
 }
@@ -101,7 +101,7 @@ export const formaDesdeCredito = (c: CreditoCliente): FormaCredito => ({
 export function validarCredito(f: FormaCredito): Resultado<CreditoCliente> {
   const limite = f.limite.trim() ? leerMonto(f.limite) : 0;
   const dias = f.dias.trim() === '' ? NaN : Number(f.dias);
-  if (limite === null || limite > MAX_LIMITE_CREDITO) return { ok: false, error: 'Revisá el límite: un monto en quetzales.' };
+  if (limite === null || limite > MAX_LIMITE_CREDITO) return { ok: false, error: 'Revise el límite: un monto en quetzales.' };
   if (!Number.isInteger(dias) || dias < 0 || dias > MAX_DIAS_CREDITO) {
     return { ok: false, error: `Los días de plazo van de 0 a ${MAX_DIAS_CREDITO}.` };
   }

@@ -33,7 +33,7 @@ export function HojaNumero({ factura, enviando, onGuardar, onCerrar }: HojaNumer
   const [falta, setFalta] = useState<string | null>(null);
   const esFactura = factura.tipo === 'factura';
   const guardar = async () => {
-    if (!numero.trim()) { setFalta('Escribí el número.'); return; }
+    if (!numero.trim()) { setFalta('Ingrese el número.'); return; }
     if (await onGuardar(serie, numero)) onCerrar();
   };
   return (

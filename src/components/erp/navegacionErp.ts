@@ -60,7 +60,7 @@ export const MODULOS: ModuloErp[] = [
   { href: RUTA_CLIENTES, label: 'Clientes', descripcion: 'Clientes, crédito y cobros', Icon: Users, fase: 5 },
   { href: RUTA_PENDIENTES, label: 'Pendientes', descripcion: 'Autorizaciones, límites y cierre de mes', Icon: ClipboardCheck, fase: 6 },
   { href: RUTA_MIEMBROS, label: 'Miembros', descripcion: 'Quién entra a la empresa y con qué rol', Icon: UserCog, fase: 6 },
-  { href: RUTA_REPORTES_ERP, label: 'Reportes', descripcion: 'Ventas, existencias, por vencer y saldos', Icon: BarChart3, fase: 7 },
+  { href: RUTA_REPORTES_ERP, label: 'Reportes', descripcion: 'Ventas del día y del mes, y el reporte para el contador', Icon: BarChart3, fase: 7 },
 ];
 
 export function moduloPorRuta(href: string): ModuloErp | undefined {

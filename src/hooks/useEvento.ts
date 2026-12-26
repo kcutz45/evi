@@ -62,7 +62,7 @@ export function useEvento(id: string) {
       recargarGastos();
       return true;
     } catch (err) {
-      setErrorCierre(err instanceof Error ? err.message : 'No pudimos cerrar el evento.');
+      setErrorCierre(err instanceof Error ? err.message : 'No fue posible cerrar el evento.');
       return false;
     } finally {
       setCerrando(false);

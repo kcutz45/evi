@@ -28,7 +28,7 @@ export function ResumenPago({ datos, docs, cuenta }: { datos: NuevoPagoProveedor
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-card bg-light px-4 py-4 text-center ring-1 ring-line">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">Le pagás</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Le paga</p>
         <p className="tabular text-3xl font-semibold text-dark">{formatCurrency(datos.monto)}</p>
         <p className="mt-1 text-sm text-muted">
           {TEXTO_METODO[datos.metodo]} · {cuenta}{datos.referencia ? ` · Ref. ${datos.referencia}` : ''}
@@ -55,7 +55,7 @@ export function PedirPermisoPago({ enviando, onPedir }: { enviando: boolean; onP
   const [motivo, setMotivo] = useState('');
   return (
     <div className="flex flex-col gap-3 rounded-tile bg-gold-soft px-4 py-3.5 text-gold-ink ring-1 ring-gold-dark/20">
-      <p className="text-sm font-semibold">Este pago pasa de tu límite: hace falta el permiso del Dueño.</p>
+      <p className="text-sm font-semibold">Este pago pasa de su límite: hace falta el permiso del Dueño.</p>
       <Input label="¿Por qué? (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} autoComplete="off" />
       <Button onClick={() => onPedir(motivo)} disabled={enviando}>{enviando ? 'Pidiendo…' : 'Pedir permiso al Dueño'}</Button>
     </div>
@@ -68,7 +68,7 @@ export function EsperandoPermiso() {
       <Clock size={16} className="mt-0.5 flex-none" aria-hidden />
       <div>
         <p className="font-semibold">Le pedimos permiso al Dueño.</p>
-        <p>Cuando lo apruebe en Pendientes, tocá «Ya aprobó: pagar». No cambies el pago mientras tanto.</p>
+        <p>Cuando lo apruebe en Pendientes, presione «Ya aprobó: pagar». No modifique el pago mientras tanto.</p>
       </div>
     </div>
   );
@@ -80,8 +80,8 @@ export function AvisoCerrarEsperando({ onSeguir, onCerrar }: { onSeguir: () => v
   return (
     <div role="alertdialog" aria-label="¿Cerrar sin pagar?"
       className="flex flex-col gap-3 rounded-tile bg-gold-soft px-4 py-3.5 text-sm text-gold-ink ring-1 ring-gold-dark/20">
-      <p><span className="font-semibold">¿Cerrar sin pagar?</span> Si cerrás, este permiso ya no sirve:
-        cuando volvás a pagar vas a tener que pedírselo otra vez al Dueño.</p>
+      <p><span className="font-semibold">¿Cerrar sin pagar?</span> Si cierra, este permiso ya no sirve:
+        cuando vuelva a pagar deberá solicitar de nuevo la autorización del Dueño.</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={onCerrar}>Cerrar igual</Button>
         <Button autoFocus onClick={onSeguir}>Seguir esperando</Button>
@@ -95,7 +95,7 @@ export function PagoListo({ monto, nombre, onCerrar }: { monto: number; nombre: 
     <div className="flex flex-col items-center gap-3 py-4 text-center">
       <CheckCircle2 size={36} className="text-mint-dark" aria-hidden />
       <p className="text-lg font-semibold text-dark">Pago guardado</p>
-      <p className="text-sm text-muted">Le pagaste {formatCurrency(monto)} a {nombre}.</p>
+      <p className="text-sm text-muted">Pagó {formatCurrency(monto)} a {nombre}.</p>
       <Button onClick={onCerrar} autoFocus>Listo</Button>
     </div>
   );

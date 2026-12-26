@@ -44,9 +44,9 @@ const esquemaCliente = z.object({
   // Vacío = CF: el cliente frecuente da su NIT después (se completa en Clientes).
   nit: z.string()
     .transform(limpiarNitCliente)
-    .refine((n) => PATRON_NIT.test(n), 'Revisá el NIT: solo números y la K final (sin guiones), o dejalo vacío.'),
-  nombre: z.string().trim().min(1, 'Escribí el nombre del cliente.').max(120, 'Usá un nombre más corto.')
-    .refine((n) => n.toLowerCase() !== NOMBRE_GENERICO, 'Ese nombre es el de las ventas sin cliente. Usá el nombre de la persona.'),
+    .refine((n) => PATRON_NIT.test(n), 'Revise el NIT: solo números y la K final (sin guiones), o déjelo vacío.'),
+  nombre: z.string().trim().min(1, 'Ingrese el nombre del cliente.').max(120, 'Utilice un nombre más corto.')
+    .refine((n) => n.toLowerCase() !== NOMBRE_GENERICO, 'Ese nombre es el de las ventas sin cliente. Utilice el nombre de la persona.'),
   telefono: z.string().trim().max(30, 'Teléfono demasiado largo.'),
 });
 
@@ -56,7 +56,7 @@ export function validarClienteRapido(datos: FormaClienteRapido):
   { ok: true; datos: ClienteRapidoValido } | { ok: false; error: string } {
   const r = esquemaCliente.safeParse(datos);
   if (r.success) return { ok: true, datos: r.data };
-  return { ok: false, error: r.error.issues[0]?.message ?? 'Revisá los datos del cliente.' };
+  return { ok: false, error: r.error.issues[0]?.message ?? 'Revise los datos del cliente.' };
 }
 
 // Si lo que escribió el cajero parece NIT (solo dígitos/guiones/K), prellena NIT; si no, Nombre.

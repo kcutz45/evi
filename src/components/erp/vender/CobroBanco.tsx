@@ -36,7 +36,7 @@ export function CobroBanco({ modo, bancos, cuentaId, referencia, onCuenta, onRef
   if (bancos.length === 0) {
     return (
       <div role="alert" className="flex flex-col gap-2 rounded-card bg-gold-soft p-4 text-sm text-gold-ink ring-1 ring-gold-dark/20">
-        <p className="font-semibold">Agregá una cuenta de banco</p>
+        <p className="font-semibold">Agregue una cuenta de banco</p>
         <p className="text-xs font-normal opacity-90">
           Los pagos con tarjeta y transferencia nunca entran al cajón: necesitan una cuenta bancaria registrada.
         </p>

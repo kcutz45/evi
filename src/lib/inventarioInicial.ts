@@ -38,12 +38,12 @@ const presentacionDe = (l: LineaInicial, p: Producto): PresentacionProducto | un
 // Qué le falta a la línea (no deja confirmar); null = lista.
 export function faltaEnLinea(l: LineaInicial, producto: Producto | undefined): string | null {
   if (!producto) return 'Ese producto ya no existe.';
-  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
+  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Seleccione qué sabor es.';
   const cantidad = leerCantidad(l.cantidad);
-  if (cantidad === null) return 'Escribí cuántas hay.';
+  if (cantidad === null) return 'Ingrese cuántas hay.';
   // Solo lo que se vende por peso admite decimales (2.5 lb).
-  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se cuentan enteras: si hay sueltas, agregá otra línea con la presentación más chica.';
-  if (leerMonto(l.costo) === null) return 'Escribí cuánto te costó (solo números, ej. 48.50).';
+  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se cuentan enteras: si hay sueltas, agregue otra línea con la presentación más chica.';
+  if (leerMonto(l.costo) === null) return 'Ingrese el costo (solo números, ej. 48.50).';
   if (producto.vence && (!l.lote.trim() || !l.vence)) return 'Este producto pide lote y vencimiento.';
   if (l.vence && l.vence < hoyGT()) return 'Esa fecha ya pasó: lo vencido no entra al inventario.';
   return null;
@@ -53,11 +53,11 @@ export function faltaEnLinea(l: LineaInicial, producto: Producto | undefined): s
 export function avisosLinea(l: LineaInicial, producto: Producto, yaHay: number, repetido: boolean): string[] {
   const avisos: string[] = [];
   if (yaHay > 0) avisos.push(`Ya hay ${enPresentaciones(yaHay, producto)} en el sistema: esto se suma, no reemplaza.`);
-  if (repetido) avisos.push('Este producto ya está en otra línea: revisá que no lo cuentes dos veces.');
+  if (repetido) avisos.push('Este producto ya está en otra línea: revise que no lo cuentes dos veces.');
   const pres = presentacionDe(l, producto);
   const costo = leerMonto(l.costo);
   if (pres?.precio && costo !== null && costo >= pres.precio) {
-    avisos.push(`Te cuesta ${formatCurrency(costo)} y lo vendés en ${formatCurrency(pres.precio)}: no le ganás. ¿Es el costo de la ${pres.nombre.toLowerCase()}?`);
+    avisos.push(`Le cuesta ${formatCurrency(costo)} y lo vende en ${formatCurrency(pres.precio)}: no genera ganancia. ¿Es el costo de la ${pres.nombre.toLowerCase()}?`);
   }
   return avisos;
 }

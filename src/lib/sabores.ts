@@ -1,33 +1,22 @@
 /**
  * sabores.ts (lib)
  * ---------------------------------------------------------------
- * PROPÓSITO: Reglas de los sabores (variantes) de un producto: leer la
- *            lista que se escribe («Nachbx, QSF Chil, Chich BBQ»), qué
- *            se renombra y qué se crea, y cómo se nombra cada sabor.
+ * PROPÓSITO: Reglas de los sabores (variantes) de un producto al vender,
+ *            comprar y contar: cómo se nombra cada uno, de qué variante se
+ *            habla y cuánto cuesta y hay de cada uno.
  *
  * POR QUÉ EXISTE: Un producto madre como «Golosina Señorial Q1» tiene un
- *            precio y muchos sabores, cada uno con su existencia. Al
- *            crearlo nace con un solo sabor que se llama igual que el
- *            producto: el primer sabor que se escribe le pone nombre a
- *            ese, en vez de dejar un sabor «Golosina Señorial Q1».
+ *            precio y muchos sabores, cada uno con su existencia. Agregar
+ *            y corregir variantes vive en lib/variantes.ts (45).
  *
- * DEPENDE DE: types/catalogo.ts, lib/constants.ts
- * USADO EN:   hooks/useFichaProducto.ts, services/erp/saborService.ts, lib/recepcion*.ts,
+ * DEPENDE DE: types/catalogo.ts, types/inventario.ts
+ * USADO EN:   services/erp/precioService.ts, lib/recepcion*.ts,
  *             lib/pedidos.ts, lib/lotes.ts, hooks/usePedidos.ts,
- *             components/erp/productos/SaboresProducto.tsx,
  *             components/erp/compras/recepcion/*
  * ---------------------------------------------------------------
  */
-import { MAX_LARGO_SABOR } from '@/lib/constants';
 import type { Producto } from '@/types/catalogo';
 import type { Existencia } from '@/types/inventario';
-
-export interface CambioSabores {
-  renombrar: { id: string; nombre: string } | null;
-  nuevos: string[];
-  // Base del SKU de cada sabor nuevo (el del producto).
-  baseSku: string;
-}
 
 export const conSabores = (p: Producto) => p.sabores.length > 1;
 
@@ -64,42 +53,4 @@ export function costoDeSabores(costos: CostoFila[], niveles: NivelFila[]): { pro
 export function hayDeSabor(e: Existencia | undefined, varianteId: string | undefined, ubicacion: string): number {
   if (!e) return 0;
   return (conSabores(e.producto) ? e.porSabor[varianteDe(e.producto, varianteId)]?.[ubicacion] : e.porUbicacion[ubicacion]) ?? 0;
-}
-
-// Todavía tiene el único sabor con que nació (nombre igual al producto).
-const sinNombrar = (p: Producto) => p.sabores.length === 1 && p.sabores[0]?.nombre.trim().toLowerCase() === p.nombre.trim().toLowerCase();
-
-// Separados por coma o renglón; sin repetidos (ni con los que ya hay).
-function leerNombres(texto: string, existentes: string[]): string[] {
-  const vistos = new Set(existentes.map((n) => n.trim().toLowerCase()));
-  return texto.split(/[,\n]/).map((n) => n.trim().replace(/\s+/g, ' ')).filter((n) => {
-    const clave = n.toLowerCase();
-    if (!n || vistos.has(clave)) return false;
-    vistos.add(clave);
-    return true;
-  });
-}
-
-// El SKU del sabor: el del producto con un número (P-0042-03), después del más alto
-// que ya exista, contando los archivados (el SKU es único en la base).
-export function skusNuevos(base: string, existentes: string[], cuantos: number): string[] {
-  const prefijo = `${base}-`;
-  const usados = existentes.filter((s) => s.startsWith(prefijo)).map((s) => Number(s.slice(prefijo.length))).filter(Number.isInteger);
-  const desde = Math.max(1, ...usados) + 1;
-  return Array.from({ length: cuantos }, (_, i) => `${prefijo}${String(desde + i).padStart(2, '0')}`);
-}
-
-export function cambioSabores(p: Producto, texto: string): CambioSabores | { error: string } {
-  const primero = p.sabores[0];
-  if (!primero) return { error: 'Este producto no tiene variante principal. Avisá a soporte.' };
-  const nombrar = sinNombrar(p);
-  const nombres = leerNombres(texto, nombrar ? [] : p.sabores.map((s) => s.nombre));
-  if (nombres.length === 0) return { error: 'Escribí el sabor nuevo (o varios separados por coma). Si ya está en la lista, no se repite.' };
-  if (nombres.some((n) => n.length > MAX_LARGO_SABOR)) return { error: `Cada sabor puede tener hasta ${MAX_LARGO_SABOR} letras.` };
-  const [nombrePrimero, ...resto] = nombres;
-  const aCrear = nombrar ? resto : nombres;
-  return {
-    renombrar: nombrar && nombrePrimero ? { id: primero.id, nombre: nombrePrimero } : null,
-    nuevos: aCrear, baseSku: p.sku || primero.sku,
-  };
 }

@@ -80,7 +80,7 @@ export function HojaMovimientoCaja({ guardando, errorServidor, onGuardar, onCerr
 
   const alerta = errorLocal ?? errorServidor;
   return (
-    <Hoja tamano="medio" titulo="Gestión de efectivo" subtitulo="Registrá ingresos, egresos o retiros de efectivo del turno actual."
+    <Hoja tamano="medio" titulo="Gestión de efectivo" subtitulo="Registre ingresos, egresos o retiros de efectivo del turno actual."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <SelectorTipo tipo={tipo} onElegir={(t) => { setTipo(t); setErrorLocal(null); }} />
       <CampoMonto etiqueta="Monto en efectivo" valor={montoTexto} autoFocus

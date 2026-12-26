@@ -26,7 +26,7 @@ export async function listarMetas(client: Cliente): Promise<Meta[]> {
     .neq('status', 'archivada')
     .order('status')
     .order('created_at', { ascending: false });
-  if (error) throw new Error('No pudimos cargar tus metas.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus metas.', { cause: error });
   return data.map((f) => ({
     id: f.id,
     nombre: f.name,
@@ -45,7 +45,7 @@ export async function crearMeta(client: Cliente, nueva: NuevaMeta): Promise<void
     target_amount: nueva.objetivo,
     deadline: nueva.fechaLimite,
   });
-  if (error) throw new Error('No pudimos crear la meta.', { cause: error });
+  if (error) throw new Error('No fue posible crear la meta.', { cause: error });
 }
 
 // El CHECK saved_amount >= 0 rechaza retirar más de lo ahorrado.
@@ -54,13 +54,13 @@ export async function abonar(client: Cliente, abono: Abono): Promise<void> {
     .from('savings_contributions')
     .insert({ goal_id: abono.metaId, account_id: abono.cuentaId, amount: abono.monto });
   if (error?.message.includes('saved_amount')) {
-    throw new Error('No podés retirar más de lo que llevás ahorrado.', { cause: error });
+    throw new Error('No puede retirar más de lo que tiene ahorrado.', { cause: error });
   }
-  if (error) throw new Error('No pudimos guardar el abono.', { cause: error });
+  if (error) throw new Error('No fue posible guardar el abono.', { cause: error });
 }
 
 // Archivar en vez de borrar: el dinero abonado ya salió de tus cuentas.
 export async function archivarMeta(client: Cliente, id: string): Promise<void> {
   const { error } = await client.from('savings_goals').update({ status: 'archivada' }).eq('id', id);
-  if (error) throw new Error('No pudimos quitar la meta.', { cause: error });
+  if (error) throw new Error('No fue posible quitar la meta.', { cause: error });
 }

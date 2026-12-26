@@ -20,11 +20,11 @@ export const empresaSchema = z.object({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9]{1,6}$/, 'De 1 a 6 letras o números, sin espacios (ej. ABA).'),
-  nombre: z.string().trim().min(1, 'Escribí el nombre.').max(80, 'Máximo 80 letras.'),
+  nombre: z.string().trim().min(1, 'Ingrese el nombre.').max(80, 'Máximo 80 letras.'),
   nit: z
     .string()
     .trim()
     .toUpperCase()
     .regex(/^[0-9]{1,12}[0-9K]$/, 'NIT sin guion (ej. 1234567K).'),
-  rubro: z.enum(RUBROS, { errorMap: () => ({ message: 'Elegí el rubro.' }) }),
+  rubro: z.enum(RUBROS, { errorMap: () => ({ message: 'Seleccione el rubro.' }) }),
 });

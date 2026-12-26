@@ -39,9 +39,9 @@ export function diferenciaConteo(l: LineaMovimiento, p: Producto, hay: number): 
 export function faltaConteo(l: LineaMovimiento, p: Producto, hay: number): string | null {
   if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   const n = leer(l.cantidad);
-  if (n === null) return 'Escribí cuántas contaste (0 si no hay ninguna).';
+  if (n === null) return 'Ingrese la cantidad contada (0 si no hay ninguna).';
   if (p.tipo !== 'peso' && !Number.isInteger(n)) return 'Se cuentan enteras.';
-  if (diferenciaConteo(l, p, hay) === 0) return `Cuadra: EVI también dice ${hay > 0 ? conBase(hay, p) : 'que no hay'}. Quitá esta línea.`;
+  if (diferenciaConteo(l, p, hay) === 0) return `Cuadra: EVI también dice ${hay > 0 ? conBase(hay, p) : 'que no hay'}. Quite esta línea.`;
   return null;
 }
 

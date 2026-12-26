@@ -27,7 +27,7 @@ function falla(error: unknown, texto: string): never {
 export async function listarListas(companyId: string): Promise<ListaPrecios[]> {
   const { data, error } = await supabaseErp.from('price_lists').select('*')
     .eq('company_id', companyId).order('is_default', { ascending: false }).order('name');
-  if (error) falla(error, 'No pudimos cargar las listas de precios.');
+  if (error) falla(error, 'No fue posible cargar las listas de precios.');
   return data.map((l) => ({ id: l.id, nombre: l.name, principal: l.is_default, archivada: l.archived }));
 }
 
@@ -36,7 +36,7 @@ export async function guardarLista(companyId: string, lista: { id?: string; nomb
     p_company: companyId,
     p_payload: { id: lista.id ?? null, name: lista.nombre, archived: lista.archivada ?? false },
   });
-  if (error) falla(error, 'No pudimos guardar la lista.');
+  if (error) falla(error, 'No fue posible guardar la lista.');
   return data;
 }
 
@@ -57,13 +57,13 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
       .eq('product_id', productoId).is('valid_to', null).order('factor'),
   ]);
   const error = producto.error ?? variantes.error ?? presentaciones.error;
-  if (error) falla(error, 'No pudimos cargar el producto.');
+  if (error) falla(error, 'No fue posible cargar el producto.');
   if (!producto.data) return null;
 
   const ids = (presentaciones.data ?? []).map((p) => p.id);
   const variantIds = (variantes.data ?? []).map((v) => v.id);
   const [codigos, precios, principal, costos, niveles, ubicaciones] = await Promise.all([
-    supabaseErp.from('barcodes').select('id, code, presentation_id, is_internal, valid_to').in('presentation_id', ids).is('valid_to', null),
+    supabaseErp.from('barcodes').select('id, code, presentation_id, variant_id, is_internal, valid_to').in('presentation_id', ids).is('valid_to', null),
     supabaseErp.from('prices').select('id, price_list_id, presentation_id, variant_id, min_qty, price, valid_to')
       .in('presentation_id', ids).is('valid_to', null),
     supabaseErp.from('price_lists').select('id').eq('company_id', companyId).eq('is_default', true).maybeSingle(),
@@ -72,9 +72,10 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
     supabaseErp.from('locations').select('id, company_id, code, name, kind, is_sellable, archived').eq('company_id', companyId).eq('kind', 'interna'),
   ]);
   const error2 = codigos.error ?? precios.error ?? principal.error ?? costos.error ?? niveles.error ?? ubicaciones.error;
-  if (error2) falla(error2, 'No pudimos cargar los precios.');
+  if (error2) falla(error2, 'No fue posible cargar los precios.');
 
   const vigentes = precios.data ?? [];
+  const reales = (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id));
   const unoPorUno = vigentes.filter((p) => Number(p.min_qty) === 1);
   const [armado] = armarProductos({
     productos: [producto.data], variantes: variantes.data ?? [], presentaciones: presentaciones.data ?? [],
@@ -85,8 +86,10 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
     producto: armado,
     precios: vigentes.map((p) => ({ ...p, min_qty: Number(p.min_qty), price: Number(p.price) })),
     // Solo lo que hay en tienda y bodega pesa en el costo (no las ubicaciones virtuales).
-    costo: costoDeSabores(costos.data ?? [], (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id))),
+    costo: costoDeSabores(costos.data ?? [], reales),
     existencia: existenciaPorUbicacion(niveles.data ?? [], ubicaciones.data ?? []),
+    porSabor: reales.reduce<Record<string, number>>((t, n) => ({ ...t, [n.variant_id]: (t[n.variant_id] ?? 0) + Number(n.quantity) }), {}),
+    listaPrincipal: principal.data?.id ?? null,
   };
 }
 
@@ -104,5 +107,5 @@ export async function guardarEscalas(
       scales: escalas.map((e) => ({ min_qty: e.minimo, price: e.precio })),
     },
   });
-  if (error) falla(error, 'No pudimos guardar los precios.');
+  if (error) falla(error, 'No fue posible guardar los precios.');
 }

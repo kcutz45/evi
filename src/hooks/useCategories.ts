@@ -38,11 +38,11 @@ export function useCategories() {
     async (datos: NuevaCategoria): Promise<Category | null> => {
       const parsed = nuevaCategoriaSchema.safeParse(datos);
       if (!parsed.success) {
-        setErrorCrear(parsed.error.issues[0]?.message ?? 'Revisá los datos');
+        setErrorCrear(parsed.error.issues[0]?.message ?? 'Revise los datos');
         return null;
       }
       if (data.some((c) => c.kind === parsed.data.kind && mismoNombre(c.name, parsed.data.name))) {
-        setErrorCrear(`Ya tenés una categoría llamada «${parsed.data.name}».`);
+        setErrorCrear(`Ya tiene una categoría llamada «${parsed.data.name}».`);
         return null;
       }
       setCreando(true);
@@ -53,7 +53,7 @@ export function useCategories() {
         void track('category_created', { kind: nueva.kind });
         return nueva;
       } catch (err) {
-        setErrorCrear(err instanceof Error ? err.message : 'No pudimos crear la categoría.');
+        setErrorCrear(err instanceof Error ? err.message : 'No fue posible crear la categoría.');
         return null;
       } finally {
         setCreando(false);

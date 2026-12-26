@@ -47,7 +47,7 @@ export type CampoFila = Exclude<keyof FilaPresentacion, 'clave'>;
 export function useFormaProducto(base?: BaseProducto) {
   const siguiente = useRef(1);
   const nuevaFila = (nombre = '', factor = ''): FilaPresentacion => ({
-    clave: `f${siguiente.current++}`, nombre, factor, codigo: '', precio: '',
+    clave: `f${siguiente.current++}`, nombre, factor, codigo: '', precio: '', costo: '',
   });
 
   const [forma, setForma] = useState<FormaProducto>(() => (base

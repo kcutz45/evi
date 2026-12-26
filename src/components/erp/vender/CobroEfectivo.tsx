@@ -48,7 +48,7 @@ export function CobroEfectivo({ total, texto, exactoListo, vuelto, onTexto, onEx
         </div>
       )}
       {esExacto && exactoListo && (
-        <p className="text-xs font-medium text-muted">Pago exacto seleccionado. Presioná Enter otra vez o tocá el botón para confirmar.</p>
+        <p className="text-xs font-medium text-muted">Pago exacto seleccionado. Presione Enter otra vez o presione el botón para confirmar.</p>
       )}
     </>
   );

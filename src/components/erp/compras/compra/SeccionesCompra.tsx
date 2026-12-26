@@ -48,12 +48,15 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
           </button>
         ))}
         {forma.otras.filter((r) => !forma.ids.includes(r.id)).map((r) => (
-          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Si vienen en el mismo papel" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
+          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Si vienen en el mismo comprobante" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
             <Plus size={15} aria-hidden /> {r.numero} · {formatCurrency(r.valor)}
           </button>
         ))}
       </div>
-      {forma.otras.length > 0 && <p className="text-xs font-medium text-muted-soft">Si una factura o recibo cubre varias entregas, tocá las otras para juntarlas.</p>}
+      <p className="text-xs font-normal text-muted">
+        Esta mercadería ya ingresó al inventario con la recepción seleccionada.
+      </p>
+      {forma.otras.length > 0 && <p className="text-xs font-medium text-muted-soft">Si un comprobante cubre varias entregas, presione las otras para juntarlas.</p>}
     </Bloque>
   );
 }
@@ -61,7 +64,7 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
 export function Documento({ forma }: { forma: FormaCompra }) {
   const { datos, cambiar } = forma;
   return (
-    <Bloque titulo="¿Qué te dieron?">
+    <Bloque titulo="Comprobante de compra">
       <Segmentado etiqueta="Documento" opciones={TIPOS} valor={datos.tipo} onCambiar={(tipo) => cambiar({ tipo })} />
       {datos.tipo === 'sin_documento' ? (
         <p className="text-sm font-normal text-muted">Queda registrada con el número de la recepción. No lleva IVA que descontar.</p>
@@ -69,7 +72,7 @@ export function Documento({ forma }: { forma: FormaCompra }) {
         <div className={cn('grid gap-3', datos.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {datos.tipo === 'factura' && <Input label="Serie (opcional)" value={datos.serie} onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} autoComplete="off" />}
           <Input label={datos.tipo === 'factura' ? 'Número de factura' : 'Número de recibo (si son varios: 101, 102, 103)'} value={datos.numero}
-            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Si no lo tenés a mano, dejalo vacío: lo anotás después en Compras registradas." />
+            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Opcional: puede anotarlo después." />
         </div>
       )}
     </Bloque>
@@ -80,11 +83,11 @@ export function Monto({ forma }: { forma: FormaCompra }) {
   const { datos, cambiar, montos } = forma;
   const [descuento, setDescuento] = useState(Boolean(datos.descuento));
   return (
-    <Bloque titulo="¿Cuánto dice el papel?">
+    <Bloque titulo="Total y fecha del comprobante">
       <div className="grid gap-3 sm:grid-cols-2">
         <Input label="Total a pagar" inputMode="decimal" value={datos.total} onChange={(e) => cambiar({ total: e.target.value })}
           hint={forma.separa && montos.iva > 0 ? `Trae ${formatCurrency(montos.iva)} de IVA incluido.` : undefined} />
-        <Input label="Fecha del papel" type="date" value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
+        <Input label="Fecha del comprobante" type="date" value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(datos.total)} />
       {datos.tipo === 'factura' && (descuento
@@ -97,12 +100,12 @@ export function Monto({ forma }: { forma: FormaCompra }) {
 export function ComoPaga({ forma, cuentas }: { forma: FormaCompra; cuentas: CuentaDinero[] }) {
   const { datos, cambiar } = forma;
   return (
-    <Bloque titulo="¿Cómo la pagás?">
+    <Bloque titulo="Pago de la compra">
       <Segmentado etiqueta="Forma de pago" valor={datos.credito ? 'credito' : 'contado'} onCambiar={(v) => cambiar({ credito: v === 'credito' })}
         opciones={[{ valor: 'contado', texto: 'De contado (ahora)' }, { valor: 'credito', texto: 'Al crédito (después)' }]} />
       {datos.credito ? (
         <div className="sm:max-w-xs">
-          <Input label="Hay que pagarla el" type="date" value={datos.vence} onChange={(e) => cambiar({ vence: e.target.value })} />
+          <Input label="Fecha de vencimiento" type="date" value={datos.vence} onChange={(e) => cambiar({ vence: e.target.value })} />
         </div>
       ) : (
         <CamposPago cuentas={cuentas} pago={forma.pago} onCambiar={forma.cambiarPago} />

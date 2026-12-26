@@ -60,16 +60,16 @@ export function saldoDespues(c: CuentaConSaldo, d: DatosMovimiento): number | nu
 
 // Lo que falta o está mal en el monto (paso «¿Cuánto?»). null = se puede seguir.
 export function faltaEnMovimiento(c: CuentaConSaldo, d: DatosMovimiento): string | null {
-  if (!d.motivo) return 'Elegí qué pasó.';
+  if (!d.motivo) return 'Seleccione qué pasó.';
   const monto = leerMonto(d.monto);
-  if (monto === null) return 'Ingresá el monto, por ejemplo 1,500.00.';
-  if (monto > MONTO_MAXIMO_MOVIMIENTO) return `${formatCurrency(monto)} parece demasiado. Revisá que no sobre un cero.`;
+  if (monto === null) return 'Ingrese el monto, por ejemplo 1,500.00.';
+  if (monto > MONTO_MAXIMO_MOVIMIENTO) return `${formatCurrency(monto)} parece demasiado. Revise que no sobre un cero.`;
   if (d.motivo === 'cuadre_inicial') return monto === c.saldo ? `Ya cuadra: ${c.nombre} tiene ${formatCurrency(monto)}.` : null;
   if (monto <= 0) return 'El monto tiene que ser mayor a cero.';
   const despues = saldoDespues(c, d);
   if (despues !== null && despues < 0) return `En ${c.nombre} hay ${formatCurrency(c.saldo)}: no pueden salir ${formatCurrency(monto)}.`;
-  if (d.motivo === 'traslado' && !d.destinoId) return 'Elegí a qué cuenta pasa el dinero.';
-  if (MOTIVOS[d.motivo].pideNota && !d.nota.trim()) return 'Escribí en qué fue el gasto (por ejemplo: recibo de luz).';
+  if (d.motivo === 'traslado' && !d.destinoId) return 'Seleccione a qué cuenta pasa el dinero.';
+  if (MOTIVOS[d.motivo].pideNota && !d.nota.trim()) return 'Ingrese en qué fue el gasto (por ejemplo: recibo de luz).';
   return null;
 }
 
@@ -106,7 +106,7 @@ export function fraseListo(c: CuentaConSaldo, d: DatosMovimiento, destino?: Cuen
   const monto = formatCurrency(leerMonto(d.monto) ?? 0);
   if (!d.motivo) return 'Movimiento registrado.';
   if (d.motivo === 'cuadre_inicial') return `${c.nombre} quedó en ${monto}.`;
-  if (d.motivo === 'traslado') return `Pasaste ${monto} de ${c.nombre} a ${destino?.nombre ?? 'la otra cuenta'}.`;
+  if (d.motivo === 'traslado') return `Se trasladó ${monto} de ${c.nombre} a ${destino?.nombre ?? 'la otra cuenta'}.`;
   const que = d.nota.trim() ? `${MOTIVOS[d.motivo].nombre} (${d.nota.trim()})` : MOTIVOS[d.motivo].nombre;
-  return `Registraste ${que.charAt(0).toLowerCase()}${que.slice(1)} por ${monto} ${MOTIVOS[d.motivo].grupo === 'entra' ? 'a' : 'en'} ${c.nombre}.`;
+  return `Se registró ${que.charAt(0).toLowerCase()}${que.slice(1)} por ${monto} ${MOTIVOS[d.motivo].grupo === 'entra' ? 'a' : 'en'} ${c.nombre}.`;
 }

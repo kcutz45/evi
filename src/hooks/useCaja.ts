@@ -63,7 +63,7 @@ export function useCaja(companyId: string) {
   const { caja, turno } = resumen.data;
 
   const abrir = async (conteo: Conteo) =>
-    Boolean(caja && (await ejecutar(() => abrirCaja(companyId, caja.id, conteoParaEnviar(conteo)), 'No pudimos abrir la caja.')) !== null);
+    Boolean(caja && (await ejecutar(() => abrirCaja(companyId, caja.id, conteoParaEnviar(conteo)), 'No fue posible abrir la caja.')) !== null);
 
   const moverEfectivo = async (mov: Omit<MovimientoCajaPayload, 'session_id'>) => {
     if (!turno) return false;
@@ -73,19 +73,19 @@ export function useCaja(companyId: string) {
     const id = await ejecutar(() => {
       if (intentoMov.current.firma !== firma) intentoMov.current = { firma, clave: nuevoUuid() };
       return registrarMovimientoCaja(companyId, intentoMov.current.clave, payload);
-    }, 'No pudimos guardar el movimiento.');
+    }, 'No fue posible guardar el movimiento.');
     if (id !== null) intentoMov.current = { firma: '', clave: '' };
     return id !== null;
   };
 
   const cerrar = async (conteo: Conteo): Promise<CierreCaja | null> =>
-    (turno ? ejecutar(() => cerrarCaja(companyId, turno.id, conteoParaEnviar(conteo)), 'No pudimos cerrar la caja.') : null);
+    (turno ? ejecutar(() => cerrarCaja(companyId, turno.id, conteoParaEnviar(conteo)), 'No fue posible cerrar la caja.') : null);
 
   const cuadrar = async (turnoId: string) =>
-    (await ejecutar(() => cuadrarCaja(companyId, turnoId), 'No pudimos cuadrar la caja.')) !== null;
+    (await ejecutar(() => cuadrarCaja(companyId, turnoId), 'No fue posible cuadrar la caja.')) !== null;
 
   const anular = async (ventaId: string, motivo: string) =>
-    (await ejecutar(() => anularVentaSrv(companyId, ventaId, motivo), 'No pudimos anular la venta.')) !== null;
+    (await ejecutar(() => anularVentaSrv(companyId, ventaId, motivo), 'No fue posible anular la venta.')) !== null;
 
   return {
     ...resumen, abrir, abriendo: ocupado, errorAbrir: errorAccion,

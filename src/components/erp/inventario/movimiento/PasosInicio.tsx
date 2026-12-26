@@ -37,7 +37,7 @@ function Titulo({ titulo, ayuda }: { titulo: string; ayuda: string }) {
 export function PasoQuePaso({ forma, tipos }: { forma: FormaMovimiento; tipos: TipoMovimiento[] }) {
   return (
     <section>
-      <Titulo titulo="¿Qué pasó?" ayuda="Elegí lo que más se parece. Todo queda anotado en el Kardex del producto." />
+      <Titulo titulo="¿Qué pasó?" ayuda="Seleccione el motivo del movimiento." />
       <div role="radiogroup" aria-label="Qué pasó" className="grid grid-cols-1 gap-2">
         {tipos.map((t) => (
           <TarjetaOpcion key={t} Icon={ICONO[t]} titulo={QUE_PASO[t].nombre} ayuda={QUE_PASO[t].ayuda} ejemplo={QUE_PASO[t].ejemplo}
@@ -54,7 +54,7 @@ export function PasoPorQue({ forma }: { forma: FormaMovimiento }) {
   const otro = motivo.opcion === 'Otro';
   return (
     <section className="flex flex-col gap-4">
-      <Titulo titulo="¿Por qué?" ayuda="Así sabés después qué se pierde más y por qué." />
+      <Titulo titulo="¿Por qué?" ayuda="Así sabe después qué se pierde más y por qué." />
       <div role="radiogroup" aria-label="Por qué" className={GRUPO}>
         {MOTIVOS[forma.tipo].map((m) => (
           <TarjetaOpcion key={m.nombre} titulo={m.nombre} ayuda={m.ayuda} elegida={motivo.opcion === m.nombre}
@@ -62,7 +62,7 @@ export function PasoPorQue({ forma }: { forma: FormaMovimiento }) {
         ))}
       </div>
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{otro ? 'Contá qué pasó' : 'Detalle (opcional)'}</span>
+        <span className="text-sm font-medium">{otro ? 'Cuente qué pasó' : 'Detalle (opcional)'}</span>
         <input value={motivo.detalle} onChange={(e) => setMotivo({ ...motivo, detalle: e.target.value })} className={CAMPO}
           placeholder={otro ? 'Ej. se lo llevó el proveedor para cambio' : 'Ej. se mojaron con una gaseosa que se reventó'} />
       </label>
@@ -92,7 +92,7 @@ export function PasoDonde({ forma, datos }: { forma: FormaMovimiento; datos: Dat
   const traslado = forma.tipo === 'traslado';
   return (
     <section className="flex flex-col gap-5">
-      <Titulo titulo="¿Dónde?" ayuda={traslado ? 'De dónde sale y a dónde va la mercadería.' : 'Dónde está la mercadería que vas a corregir.'} />
+      <Titulo titulo="¿Dónde?" ayuda={traslado ? 'De dónde sale y a dónde va la mercadería.' : 'Ubicación de la mercadería por corregir.'} />
       <Lugares etiqueta={traslado ? 'Sale de' : 'Está en'} forma={forma} datos={datos} elegida={forma.origen} onElegir={forma.elegirOrigen} />
       {traslado && (
         <Lugares etiqueta="Va a" forma={forma} datos={datos} elegida={forma.destino} excepto={forma.origen} onElegir={forma.setDestino} />

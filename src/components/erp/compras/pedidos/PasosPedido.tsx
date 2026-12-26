@@ -18,6 +18,7 @@
 import { CalendarCheck, Copy, NotebookPen, Truck } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import type { FormaPedidoNuevo } from '@/hooks/usePedidoNuevo';
+import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { cn } from '@/lib/cn';
 import { resumenPedido, sumarDias, textoDia, TEXTO_FORMA } from '@/lib/calendarioPedidos';
 import { hoyGT } from '@/lib/dates';
@@ -25,6 +26,7 @@ import { llegadaSugerida } from '@/lib/pedidos';
 import { pedidosAbiertosDe } from '@/lib/repetidos';
 import type { Pedido } from '@/types/pedidos';
 import type { DatosInventario } from '@/types/inventario';
+import { AvisoAgotadosRevisar } from '../sugerencias/AvisoAgotadosRevisar';
 import { FilaResumen, Total } from '../recepcion/PasosFinRecepcion';
 import { Titulo } from '../recepcion/PasosInicioRecepcion';
 
@@ -51,7 +53,7 @@ function YaPedido({ abiertos }: { abiertos: Pedido[] }) {
     <p role="alert" className="flex gap-2 rounded-tile bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink ring-1 ring-gold">
       <Copy size={18} className="mt-0.5 flex-none" aria-hidden />
       <span>
-        Ya tenés {abiertos.length === 1 ? 'un pedido abierto' : `${abiertos.length} pedidos abiertos`} con este proveedor:{' '}
+        Ya tiene {abiertos.length === 1 ? 'un pedido abierto' : `${abiertos.length} pedidos abiertos`} con este proveedor:{' '}
         {abiertos.map((x) => `${x.numero} (llega el ${textoDia(x.llega)})`).join(', ')}. Si es para lo mismo, no lo pidas dos veces.
       </span>
     </p>
@@ -88,24 +90,25 @@ export function PasoCuandoPedido({ forma, abiertos }: PasoProps & { abiertos: Pe
   );
 }
 
-export function PasoRevisarPedido({ forma, datos }: PasoProps & { datos: DatosInventario }) {
+export function PasoRevisarPedido({ forma, datos, sugerencias }: PasoProps & { datos: DatosInventario; sugerencias?: SugerenciasProveedor }) {
   const porId = new Map(datos.productos.map((p) => [p.id, p]));
   const avisos = [...forma.avisos.values()].flat();
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">Revisá y guardá</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Revise y guarde</h2>
         <p className="text-sm font-normal text-muted">
-          Le pedís a <b className="text-dark">{forma.proveedor?.nombre}</b>; llega el <b className="text-dark">{textoDia(forma.llega)}</b>.
-          Al guardarlo te dejamos el mensaje listo para mandárselo por WhatsApp.
+          Le pide a <b className="text-dark">{forma.proveedor?.nombre}</b>; llega el <b className="text-dark">{textoDia(forma.llega)}</b>.
+          Al guardarlo se prepara el mensaje para enviarlo por WhatsApp.
         </p>
       </div>
       <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
         {forma.lineas.map((l) => <FilaResumen key={l.clave} l={l} porId={porId} />)}
       </ul>
       <Total forma={forma} />
+      <AvisoAgotadosRevisar sugerencias={sugerencias} />
       {forma.notas.trim() && <p className="rounded-tile bg-light px-4 py-2.5 text-sm font-normal">Nota: «{forma.notas.trim()}»</p>}
-      {avisos.length > 0 && <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">Revisá: {avisos.join(' ')}</p>}
+      {avisos.length > 0 && <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">Revise: {avisos.join(' ')}</p>}
     </div>
   );
 }

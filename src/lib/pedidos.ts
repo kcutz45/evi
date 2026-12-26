@@ -53,7 +53,7 @@ export function presentacionRepetida(lineas: LineaRecepcion[]): string | null {
   const vistas = new Set<string>();
   for (const l of lineas) {
     const llave = `${l.presentacionId}:${l.varianteId ?? ''}`;
-    if (vistas.has(llave)) return 'Un producto está dos veces con la misma presentación y sabor: sumalo en una sola línea.';
+    if (vistas.has(llave)) return 'Un producto está dos veces con la misma presentación y sabor: súmelo en una sola línea.';
     vistas.add(llave);
   }
   return null;

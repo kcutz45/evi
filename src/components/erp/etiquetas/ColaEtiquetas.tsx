@@ -86,7 +86,7 @@ function Vacia() {
     <VacioErp
       Icon={Tags}
       titulo="Todavía no hay etiquetas"
-      mensaje="Agregá productos desde la lista o escaneá su código."
+      mensaje="Agregue productos desde la lista o escanee su código."
     />
   );
 }
@@ -108,7 +108,7 @@ export function ColaEtiquetas(props: ColaEtiquetasProps) {
         icon={<Printer size={18} aria-hidden />}>
         {props.enviando ? 'Preparando…' : `Imprimir ${props.total} etiqueta${props.total === 1 ? '' : 's'}`}
       </Button>
-      {props.total > MAX_ETIQUETAS && <p className="text-center text-xs font-medium text-gold-dark">Máximo {MAX_ETIQUETAS} por vez: partí la impresión.</p>}
+      {props.total > MAX_ETIQUETAS && <p className="text-center text-xs font-medium text-gold-dark">Máximo {MAX_ETIQUETAS} por vez: divida la impresión.</p>}
     </section>
   );
 }

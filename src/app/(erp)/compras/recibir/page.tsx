@@ -1,15 +1,16 @@
 /**
  * page.tsx (/compras/recibir)
  * ---------------------------------------------------------------
- * PROPÓSITO: Recibir mercadería en la empresa activa; con ?pedido=ID,
- *            recibir ese pedido (ya trae el proveedor y lo que falta).
+ * PROPÓSITO: Recibir mercadería en la empresa activa. Desde un pedido:
+ *            «Llegó todo» abre directo Confirmar (1 toque); con
+ *            &distinto=1 abre Armar → Confirmar. Si la persona puede
+ *            pagar, pregunta «¿Ya le pagaste?» y guarda todo junto.
  *
- * POR QUÉ EXISTE: Une la empresa, el permiso compra.recibir (Dueño,
- *            Gerente y Bodeguero), los productos, los proveedores, el
- *            pedido y el asistente (useRecepcion) con la pantalla, que
- *            solo pinta. Al guardar vuelve a Compras con el aviso. Fase 3
- *            y docs/ERP_PEDIDOS.md, paso D.
+ * POR QUÉ EXISTE: Ronda 19 (Punto 100): usa PASOS_LLEGO_TODO,
+ *            PASOS_ARMAR_CONFIRMAR y useRecibirYPagar del punto 98.
  *
+ * DEPENDE DE: hooks/useRecepcion.ts, hooks/useRecibirYPagar.ts,
+ *             components/erp/compras/comprar/*
  * USADO EN:   ruta /compras/recibir (RUTA_RECIBIR)
  * ---------------------------------------------------------------
  */
@@ -18,70 +19,120 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
-import { AsistenteRecepcion } from '@/components/erp/compras/recepcion/AsistenteRecepcion';
+import { MarcoComprar } from '@/components/erp/compras/comprar/MarcoComprar';
+import { PasoArmarCompra } from '@/components/erp/compras/comprar/PasoArmarCompra';
+import { PasoConfirmarCompra } from '@/components/erp/compras/comprar/PasoConfirmarCompra';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useInventario } from '@/hooks/useInventario';
 import { usePedido } from '@/hooks/usePedidos';
 import { useProveedores } from '@/hooks/useProveedores';
-import { useRecepcion } from '@/hooks/useRecepcion';
+import { PASOS_ARMAR_CONFIRMAR, PASOS_LLEGO_TODO, useRecepcion } from '@/hooks/useRecepcion';
 import { useRecepcionesRecientes } from '@/hooks/useRecepcionesRecientes';
+import { useRecibirYPagar } from '@/hooks/useRecibirYPagar';
+import { pagoDeHoy } from '@/lib/compraDirecta';
+import { formatCurrency } from '@/lib/formatCurrency';
 import { estaAbierto, TEXTO_ESTADO_PEDIDO } from '@/lib/pedidos';
-import { editaProveedores, recibeCompras } from '@/lib/proveedores';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { editaProveedores, facturaCompras, recibeCompras } from '@/lib/proveedores';
+import { RUTA_COMPRAS, RUTA_EN_CAMINO, RUTA_FACTURAS, rutaPedidoDistinto } from '@/lib/routes';
 import type { Pedido } from '@/types/pedidos';
 
 interface FormularioProps {
   companyId: string;
   puedeCrear: boolean;
+  puedePagar: boolean;
   pedido: Pedido | null;
+  distinto: boolean;
 }
 
-function Formulario({ companyId, puedeCrear, pedido }: FormularioProps) {
+function textoGuardarRecibir(puedePagar: boolean, modalidad: string | undefined, hoy: number, yaGuardada: boolean): string {
+  if (yaGuardada) return 'Terminar de guardar';
+  if (!puedePagar) return 'Guardar recepción';
+  if (modalidad === 'credito') return 'Guardar a crédito';
+  return hoy > 0 ? `Guardar y pagar ${formatCurrency(hoy)}` : 'Guardar recepción';
+}
+
+function MarcoRecibir({ forma, pedido, soloConfirmar, children }: {
+  forma: ReturnType<typeof useRecepcion>; pedido: Pedido | null; soloConfirmar: boolean; children: React.ReactNode;
+}) {
+  return (
+    <MarcoComprar
+      titulo={pedido ? `Recibir ${pedido.numero}` : 'Recibir mercadería'}
+      subtitulo={soloConfirmar ? 'Llegó todo' : undefined}
+      paso={soloConfirmar ? null : forma.final ? 1 : 0}
+      cancelarHref={pedido ? RUTA_EN_CAMINO : RUTA_COMPRAS}
+      sucio={forma.lineas.length > 0}
+    >
+      {children}
+    </MarcoComprar>
+  );
+}
+
+function Formulario({ companyId, puedeCrear, puedePagar, pedido, distinto }: FormularioProps) {
   const router = useRouter();
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
-  const forma = useRecepcion(companyId, inventario.data, proveedores.data, pedido);
+  const forma = useRecepcion(companyId, inventario.data, proveedores.data, pedido, '', pedido && !distinto ? PASOS_LLEGO_TODO : PASOS_ARMAR_CONFIRMAR);
+  const proveedor = proveedores.data.find((p) => p.id === forma.proveedorId);
+  const recibir = useRecibirYPagar(companyId, forma, proveedor, puedePagar);
   const recientes = useRecepcionesRecientes(companyId, proveedores.data);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const seguir = () => {
-    void forma.seguir().then((ok) => { if (ok) router.push(`${RUTA_COMPRAS}?listo=recepcion`); });
+    if (!forma.final) { void forma.seguir(); return; }
+    void recibir.guardar().then((r) => { if (r) router.push(r === 'recibido' ? `${RUTA_COMPRAS}?listo=recepcion` : `${RUTA_FACTURAS}?listo=${r}`); });
   };
+  const hoy = recibir.compra ? pagoDeHoy(recibir.compra.doc, recibir.compra.montos.total) : 0;
+  const soloConfirmar = Boolean(pedido && !distinto);
+  const yaGuardada = recibir.compra?.yaGuardada ?? false;
   return (
     <>
-      <AsistenteRecepcion datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={puedeCrear} recientes={recientes} onSeguir={seguir} />
-      <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
+      <MarcoRecibir forma={forma} pedido={pedido} soloConfirmar={soloConfirmar}>
+        {!forma.final ? (
+          <PasoArmarCompra datos={inventario.data} forma={forma} proveedores={proveedores}
+            puedeCrearProveedor={puedeCrear} recientes={recientes} ocultarProveedor={Boolean(pedido)} onSeguir={seguir} />
+        ) : (
+          <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={proveedor}
+            ubicacionId={forma.ubicacionId} onUbicacion={forma.elegirUbicacion} compra={recibir.compra}
+            textoGuardar={textoGuardarRecibir(puedePagar, recibir.compra?.doc.modalidad, hoy, yaGuardada)}
+            recientes={recientes} yaGuardada={yaGuardada}
+            onRevisar={pedido && soloConfirmar ? () => router.replace(rutaPedidoDistinto(pedido.id)) : undefined}
+            enviando={recibir.enviando} onGuardar={seguir} onAtras={soloConfirmar ? undefined : forma.atras} />
+        )}
+      </MarcoRecibir>
+      <AvisoErp texto={recibir.error} onCerrar={recibir.cerrarError} />
     </>
   );
 }
 
-// Con ?pedido=ID espera el pedido y revisa que siga abierto.
-function ConPedido({ companyId, puedeCrear }: Omit<FormularioProps, 'pedido'>) {
-  const pedidoId = useSearchParams().get('pedido');
+function ConPedido({ companyId, puedeCrear, puedePagar }: Omit<FormularioProps, 'pedido' | 'distinto'>) {
+  const params = useSearchParams();
+  const pedidoId = params.get('pedido');
+  const distinto = params.get('distinto') === '1';
   const pedido = usePedido(companyId, pedidoId);
-  if (!pedidoId) return <Formulario companyId={companyId} puedeCrear={puedeCrear} pedido={null} />;
+  if (!pedidoId) return <Formulario companyId={companyId} puedeCrear={puedeCrear} puedePagar={puedePagar} pedido={null} distinto={false} />;
   if (pedido.isLoading && !pedido.data) return <EstadoErp tipo="cargando" />;
-  if (pedido.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el pedido" mensaje={pedido.error} onReintentar={pedido.recargar} />;
-  if (!pedido.data) return <EstadoErp tipo="error" titulo="Ese pedido no existe" mensaje="Volvé a Pedidos y elegilo de la lista." />;
+  if (pedido.error) return <EstadoErp tipo="error" titulo="No fue posible cargar el pedido" mensaje={pedido.error} onReintentar={pedido.recargar} />;
+  if (!pedido.data) return <EstadoErp tipo="error" titulo="Ese pedido no existe" mensaje="Vuelva a En ruta y selecciónelo de la lista." />;
   if (!estaAbierto(pedido.data)) {
     return <EstadoErp tipo="error" titulo={`El pedido ${pedido.data.numero} ya no está por llegar`}
-      mensaje={`Está «${TEXTO_ESTADO_PEDIDO[pedido.data.estado].toLowerCase()}». Si llegó algo más, recibilo sin pedido.`} />;
+      mensaje={`Está «${TEXTO_ESTADO_PEDIDO[pedido.data.estado].toLowerCase()}».`} />;
   }
-  return <Formulario key={pedido.data.id} companyId={companyId} puedeCrear={puedeCrear} pedido={pedido.data} />;
+  return <Formulario key={`${pedido.data.id}-${distinto ? 'd' : 't'}`} companyId={companyId}
+    puedeCrear={puedeCrear} puedePagar={puedePagar} pedido={pedido.data} distinto={distinto} />;
 }
 
 function Recibir() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   if (!recibeCompras(esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no recibe mercadería" mensaje="Pedile al Dueño, al Gerente o al Bodeguero que la reciba." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no recibe mercadería" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que la reciba." />;
   }
-  return <ConPedido key={activa.id} companyId={activa.id} puedeCrear={editaProveedores(esDueno, activa.roles)} />;
+  return <ConPedido key={activa.id} companyId={activa.id}
+    puedeCrear={editaProveedores(esDueno, activa.roles)} puedePagar={facturaCompras(esDueno, activa.roles)} />;
 }
 
-// useSearchParams pide un límite de Suspense en Next 14.
 export default function RecibirPage() {
   return <Suspense><Recibir /></Suspense>;
 }

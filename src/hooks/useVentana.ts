@@ -53,7 +53,8 @@ export function useVentana<T extends HTMLElement>(onEscape?: () => void) {
   useEffect(() => {
     const panel = ref.current;
     const previo = abridor.current instanceof HTMLElement ? abridor.current : null;
-    if (panel && !panel.contains(previo)) panel.focus({ preventScroll: true });
+    // Si un autoFocus de adentro ya tomó el foco (buscador de cliente, Ctrl+K), no se lo quita.
+    if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
 
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === 'Escape') escapar.current?.();
@@ -62,7 +63,9 @@ export function useVentana<T extends HTMLElement>(onEscape?: () => void) {
     document.addEventListener('keydown', alTeclear);
     return () => {
       document.removeEventListener('keydown', alTeclear);
-      previo?.focus?.({ preventScroll: true });
+      // Solo al cerrar de verdad (el panel ya salió del DOM). En desarrollo, StrictMode desmonta y
+      // vuelve a montar: devolver el foco ahí le quitaba el autoFocus al buscador de adentro.
+      if (!panel?.isConnected) previo?.focus?.({ preventScroll: true });
     };
   }, []);
 

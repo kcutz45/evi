@@ -47,7 +47,7 @@ function Renglon({ que, valor }: { que: string; valor: string }) {
 function papel({ datos }: FormaCompra): string {
   if (datos.tipo === 'sin_documento') return 'Sin documento';
   const numero = datos.numero.trim();
-  if (!numero) return `${datos.tipo === 'factura' ? 'Factura' : 'Recibo'} · el número lo anotás después`;
+  if (!numero) return `${datos.tipo === 'factura' ? 'Factura' : 'Recibo'} · el número lo anota después`;
   return datos.tipo === 'factura' ? `Factura ${numeroDocumento('factura', datos.serie.trim(), numero)}` : numeroDocumento('recibo', '', numero);
 }
 
@@ -68,16 +68,21 @@ function Pago({ forma, cuentas }: Pick<HojaConfirmarCompraProps, 'forma' | 'cuen
 export function HojaConfirmarCompra({ forma, cuentas, textoBoton, onConfirmar, onCerrar }: HojaConfirmarCompraProps) {
   const entregas = forma.elegidas.map((r) => r.numero).join(', ');
   return (
-    <Hoja titulo="¿Todo bien?" subtitulo="Revisá antes de guardar: una compra de contado no se puede deshacer desde aquí." onCerrar={onCerrar} onEnviar={onConfirmar}>
+    <Hoja titulo="Confirmar compra" subtitulo="Una compra de contado no se puede deshacer desde aquí." onCerrar={onCerrar} onEnviar={onConfirmar}>
       <dl className="divide-y divide-line rounded-tile bg-light px-3">
         <Renglon que="Proveedor" valor={forma.proveedor?.nombre ?? '—'} />
         <Renglon que={forma.elegidas.length === 1 ? 'Entrega' : 'Entregas'} valor={entregas} />
-        <Renglon que="Papel" valor={papel(forma)} />
-        <Renglon que="Fecha del papel" valor={forma.datos.fecha ? fechaCorta(forma.datos.fecha) : '—'} />
+        <Renglon que="Comprobante" valor={papel(forma)} />
+        <Renglon que="Fecha del comprobante" valor={forma.datos.fecha ? fechaCorta(forma.datos.fecha) : '—'} />
         <Renglon que="Total" valor={formatCurrency(forma.montos.total)} />
       </dl>
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(forma.datos.total)} />
       <Pago forma={forma} cuentas={cuentas} />
+      {forma.error && (
+        <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold">
+          {forma.error}
+        </p>
+      )}
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
         <Button type="button" variant="ghost" onClick={onCerrar}>Corregir algo</Button>
         <Button type="submit" disabled={forma.enviando}>{forma.enviando ? 'Guardando…' : textoBoton}</Button>

@@ -1,0 +1,78 @@
+# Montar EVI en Vercel
+
+Guía para publicar la muestra. Las llaves las escribe el dueño, directo en Vercel: nunca en el código ni en un chat.
+
+## 1. Preparar la base (Supabase → SQL Editor)
+
+Correr en este orden, un archivo a la vez:
+
+1. `supabase/erp/47_gerentes.sql` — permisos del Gerente, pantalla Gerentes y aviso de qué dato falló al entrar.
+   Después, `supabase/erp/48_registro.sql` — registro de clientes, permisos del Dueño de cada empresa y guía de inicio.
+2. `supabase/erp/muestras/farmacia.sql` — «Farmacia San Rafael (muestra)».
+3. `supabase/erp/muestras/abarroteria.sql` — «Abarrotería El Buen Precio (muestra)».
+
+## 2. Crear el proyecto
+
+1. En vercel.com: **Add New → Project** e importar el repositorio `kcutz45/evi`. Vercel reconoce Next.js solo; no hay
+   que cambiar el comando de compilación.
+2. Antes de **Deploy**, en **Environment Variables**, agregar (los nombres exactos; los valores son los de `.env.local`):
+
+| Nombre | Qué es |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Dirección del proyecto de Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Llave pública |
+| `SUPABASE_SERVICE_ROLE_KEY` | Llave de servicio. Marcarla **Sensitive**. Sin ella no se pueden crear gerentes ni cambiar PIN |
+| `GEMINI_API_KEY` | Solo para categorizar gastos. Marcarla **Sensitive** |
+
+La llave de servicio **nunca** lleva `NEXT_PUBLIC_` en el nombre: con ese prefijo llegaría al navegador de cualquiera.
+
+## 3. Qué rama se publica
+
+La rama de producción es `main`, y lo nuevo está en `erp/punto-venta` (PR #11). Dos caminos:
+
+- **Unir el PR #11 a `main`** (merge commit, no squash). Es el recomendado: cada unión publica sola.
+- O, en los ajustes del proyecto, poner `erp/punto-venta` como rama de producción.
+
+Las direcciones de prueba (*preview*) que Vercel crea por rama suelen pedir cuenta de Vercel para abrirse. A los
+clientes se les pasa la dirección de **producción**.
+
+## 4. Decirle a Supabase la dirección nueva
+
+En Supabase → **Authentication → URL Configuration**:
+
+- **Site URL:** `https://<tu-proyecto>.vercel.app`
+- **Redirect URLs:** agregar `https://<tu-proyecto>.vercel.app/**` (y dejar `http://localhost:3000/**`).
+
+Sin esto, el correo de «recuperar contraseña» lleva a la dirección equivocada.
+
+### Registro de clientes
+
+Cada cliente crea su cuenta en `/registro`, confirma su correo y registra su empresa. Para que funcione bien:
+
+1. Supabase → Authentication → Sign In / Providers → Email: dejar activado **Confirm email**.
+2. Supabase → Authentication → SMTP Settings: configurar un correo propio. El de prueba de Supabase envía muy
+   pocos correos por hora y no sirve para clientes reales.
+
+El dueño general ve todas las empresas registradas; cada cliente, únicamente la suya.
+
+## 5. Dar acceso a cada gerente
+
+1. Entrar con la cuenta del dueño → **Gerentes** → **+ Gerente** en la empresa.
+2. Nombre, teléfono y PIN. El PIN se muestra una sola vez: pasárselo al gerente.
+3. El gerente entra con teléfono y PIN; en ese dispositivo, después solo le pide el PIN.
+4. El gerente agrega a su equipo en **Miembros** y le da permisos.
+
+## 6. Revisar antes de mostrarla
+
+- [ ] Entrar como dueño y ver las dos empresas de muestra en **Gerentes**.
+- [ ] Crear un gerente de prueba y entrar con él desde un celular.
+- [ ] Ese gerente ve **solo** su empresa.
+- [ ] Abrir caja y hacer una venta.
+- [ ] Equivocarse a propósito: en el teléfono y en el PIN; cada error sale en su campo.
+
+## Para tener en cuenta
+
+- Todas las empresas viven en **una** base, separadas por reglas de la propia base (RLS). La muestra usa la misma base
+  que el trabajo real: lo que hagan los clientes de prueba queda en las empresas «(muestra)».
+- Ocultar las muestras cuando ya no sirvan: `update public.companies set active = false where code in ('FARMA', 'ABARR');`
+- El plan gratis de Vercel (Hobby) es para uso no comercial; al cobrar por el sistema hay que pasar a Pro.

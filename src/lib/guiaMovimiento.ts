@@ -22,14 +22,14 @@ export interface Opcion {
 
 export const QUE_PASO: Record<TipoMovimiento, Opcion & { ejemplo: string }> = {
   merma: { nombre: 'Se dañó, venció o perdió', ayuda: 'Sale del inventario y cuenta como pérdida.', ejemplo: 'Bolsas mojadas, algo vencido o quebrado.' },
-  ajuste: { nombre: 'El conteo no cuadra', ayuda: 'Contaste y hay más o menos de lo que dice EVI.', ejemplo: 'EVI dice 15 y en el estante hay 13.' },
+  ajuste: { nombre: 'El conteo no cuadra', ayuda: 'La cantidad contada difiere del sistema.', ejemplo: 'EVI dice 15 y en el estante hay 13.' },
   traslado: { nombre: 'Mover entre bodega y tienda', ayuda: 'Cambia de lugar; el total no cambia.', ejemplo: 'Sacar 2 cajas de la bodega para surtir.' },
 };
 
 // El traslado no pregunta "por qué": sale de hacia dónde va.
 export const MOTIVOS: Record<'ajuste' | 'merma', Opcion[]> = {
   merma: [
-    { nombre: 'Vencido', ayuda: 'Pasó su fecha. Te mostramos el lote vencido.' },
+    { nombre: 'Vencido', ayuda: 'Pasó su fecha. Se muestra el lote vencido.' },
     { nombre: 'Dañado o roto', ayuda: 'Se mojó, se quebró, se aplastó o se abrió.' },
     { nombre: 'Robo', ayuda: 'Alguien se lo llevó sin pagar.' },
     { nombre: 'No aparece', ayuda: 'Se perdió y no se sabe cómo.' },
@@ -42,13 +42,13 @@ export const MOTIVOS: Record<'ajuste' | 'merma', Opcion[]> = {
     { nombre: 'Retirado por el proveedor', ayuda: 'El fabricante o el proveedor pidió sacarlo de la venta.' },
     { nombre: 'Consumo propio', ayuda: 'Lo usó o se lo comió alguien de la tienda.' },
     { nombre: 'Regalo o muestra', ayuda: 'Se regaló a un cliente o se dio a probar.' },
-    { nombre: 'Otro', ayuda: 'Escribí qué pasó.' },
+    { nombre: 'Otro', ayuda: 'Ingrese qué pasó.' },
   ],
   ajuste: [
-    { nombre: 'Conteo físico', ayuda: 'Contaste el estante o la bodega.' },
+    { nombre: 'Conteo físico', ayuda: 'Conteo del estante o la bodega.' },
     { nombre: 'Error al cargar', ayuda: 'El inventario inicial o una compra se anotó mal.' },
     { nombre: 'Error en una venta', ayuda: 'Se cobró un producto por otro.' },
-    { nombre: 'Otro', ayuda: 'Escribí qué pasó.' },
+    { nombre: 'Otro', ayuda: 'Ingrese qué pasó.' },
   ],
 };
 
@@ -77,13 +77,13 @@ export interface EstadoPaso {
 
 // null = se puede seguir.
 export function faltaDelPaso(paso: PasoMovimiento, e: EstadoPaso): string | null {
-  if (paso === 'motivo' && !e.motivo.opcion) return 'Elegí por qué.';
-  if (paso === 'motivo' && e.motivo.opcion === 'Otro' && !e.motivo.detalle.trim()) return 'Escribí qué pasó.';
-  if (paso === 'donde' && !e.origen) return 'Elegí dónde.';
+  if (paso === 'motivo' && !e.motivo.opcion) return 'Seleccione por qué.';
+  if (paso === 'motivo' && e.motivo.opcion === 'Otro' && !e.motivo.detalle.trim()) return 'Ingrese qué pasó.';
+  if (paso === 'donde' && !e.origen) return 'Seleccione dónde.';
   if (paso === 'donde' && e.tipo === 'traslado' && (!e.destino || e.destino === e.origen)) {
     return 'Para trasladar se necesitan dos ubicaciones distintas.';
   }
-  if (paso === 'productos' && e.lineas === 0) return 'Agregá al menos un producto.';
-  if (paso === 'productos' && !e.lineasListas) return 'Revisá lo marcado en amarillo.';
+  if (paso === 'productos' && e.lineas === 0) return 'Agregue al menos un producto.';
+  if (paso === 'productos' && !e.lineasListas) return 'Revise lo marcado en amarillo.';
   return null;
 }

@@ -22,8 +22,8 @@ export const PEDIDO_VACIO: DiasPedido = { forma: 'mensaje', dias: [], entregaEn:
 
 export const TEXTO_FORMA: Record<FormaPedido, { nombre: string; ayuda: string; pedir: string }> = {
   preventista: { nombre: 'Pasa el vendedor', ayuda: 'El preventista llega a tomar el pedido.', pedir: 'Pasa a tomar el pedido' },
-  mensaje: { nombre: 'Le escribo o llamo', ayuda: 'Le pedís por teléfono o WhatsApp.', pedir: 'Toca pedirle' },
-  mercado: { nombre: 'Voy al mercado', ayuda: 'Vas a comprar; no hay pedido.', pedir: 'Toca ir a comprar' },
+  mensaje: { nombre: 'Le escribo o llamo', ayuda: 'Le pide por teléfono o WhatsApp.', pedir: 'Toca pedirle' },
+  mercado: { nombre: 'Voy al mercado', ayuda: 'Se compra en el lugar; no hay pedido.', pedir: 'Toca ir a comprar' },
 };
 
 // Índice 0 = lunes (ISO 1).
@@ -80,15 +80,16 @@ export interface DiaCalendario {
 export const semanaDePedidos = (proveedores: Proveedor[], iso: string): DiaCalendario[] =>
   semanaDe(iso).map((fecha) => ({ fecha, eventos: eventosDelDia(proveedores, fecha) }));
 
-const lista = (dias: number[]) => dias.map((d) => DIAS_LARGOS[d - 1]).join(', ');
+// «lunes, martes y viernes».
+const lista = (dias: number[]) => dias.map((d) => DIAS_LARGOS[d - 1]).join(', ').replace(/, ([^,]*)$/, ' y $1');
 
 // «Pasa martes y viernes · llega 2 días después · cada 2 semanas».
 export function resumenPedido(p: DiasPedido): string {
   if (p.dias.length === 0) return 'Sin día fijo';
   const cada = p.cadaSemanas > 1 ? ` · cada ${p.cadaSemanas} semanas` : '';
-  if (p.forma === 'mercado') return `Vas ${lista(p.dias)}${cada}`;
+  if (p.forma === 'mercado') return `Se compra ${lista(p.dias)}${cada}`;
   const llega = p.entregaEn === 0 ? 'llega el mismo día' : `llega ${p.entregaEn} día${p.entregaEn === 1 ? '' : 's'} después`;
-  return `${p.forma === 'preventista' ? 'Pasa' : 'Pedís'} ${lista(p.dias)} · ${llega}${cada}`;
+  return `${p.forma === 'preventista' ? 'Pasa' : 'Se pide'} ${lista(p.dias)} · ${llega}${cada}`;
 }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

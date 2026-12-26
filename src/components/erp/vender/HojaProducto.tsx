@@ -60,7 +60,7 @@ function PasoSabores({ p, pres, visibles, bandeja, filtro, disponible, primerInp
   filtro: string; disponible: (id: string) => number; primerInput: (el: HTMLInputElement | null) => void;
   onFiltro: (t: string) => void; onEnterFiltro: () => void; onCambiar: (varianteId: string, n: number) => void;
 }) {
-  const titulo = p.presentaciones.length > 1 ? '2. Elegí sabores (Tab recorre números · toque suma +1)' : 'Elegí sabores (Tab recorre números · toque suma +1)';
+  const titulo = p.presentaciones.length > 1 ? '2. Seleccione sabores (Tab recorre números · toque suma +1)' : 'Seleccione sabores (Tab recorre números · toque suma +1)';
   const factor = pres?.factor ?? 1;
   return (
     <section className="flex flex-col gap-2.5">
@@ -118,21 +118,23 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
     setCantidad((actual) => (actual <= 0 ? Math.min(1, nuevoMax) : Math.min(actual, nuevoMax)));
   };
 
+  // El campo vive en PasoCantidadUnica; al enfocarlo se selecciona el número para escribir encima.
+  const irACantidad = () => window.setTimeout(() => document.getElementById('cantidad-unica-pos')?.focus());
   const precio = pres && cantidad > 0 ? precioDe(p, pres, v?.id ?? null, cantidad) : null;
   const subtotal = precio !== null ? formatCurrency(precio * cantidad) : null;
   const etiqueta = `${cantidad} ${pres?.nombre.toLowerCase() ?? ''}${subtotal ? ` · ${subtotal}` : ''}`;
   const agregar = () => {
-    if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Escribí cuántas querés agregar.');
+    if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese cuántas desea agregar.');
     setError(onAgregar([{ varianteId: v.id, presentacionId: marcada, cantidad }]));
   };
 
   return (
-    <Hoja titulo={p.nombre} subtitulo="Elegí presentación, presioná Tab para la cantidad y Enter para agregar." onCerrar={onCerrar} onEnviar={agregar}>
-      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={cambiarPres} />}
+    <Hoja tamano="medio" titulo={p.nombre} subtitulo="Seleccione la presentación y la cantidad." onCerrar={onCerrar} onEnviar={agregar}>
+      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={cambiarPres} onSiguiente={irACantidad} />}
       <PasoCantidadUnica producto={p} pres={pres} cantidad={cantidad} maximo={maxActual}
         autoEnfocar={p.presentaciones.length <= 1} onCambiar={(n) => { setError(null); setCantidad(n); }} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
-      <PieAccion textoBoton={`Agregar ${etiqueta}`} nota={cantidad > 0 ? `Llevás ${etiqueta}` : 'Indicá una cantidad mayor a 0'}
+      <PieAccion textoBoton={`Agregar ${etiqueta}`} nota={cantidad > 0 ? `Lleva ${etiqueta}` : 'Indique una cantidad mayor a 0'}
         deshabilitado={cantidad <= 0 || maxActual <= 0} onCerrar={onCerrar} />
     </Hoja>
   );
@@ -163,12 +165,13 @@ function HojaMultiSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProduc
     setBandeja(res.bandeja);
     setError(res.ajustados.length > 0 ? `Se ajustaron o quitaron por existencia insuficiente: ${res.ajustados.join(', ')}.` : null);
   };
-  const agregar = () => setError(items.length === 0 ? 'Elegí al menos un sabor antes de agregar.' : onAgregar(pedidosDeBandeja(items)));
+  const agregar = () => setError(items.length === 0 ? 'Seleccione al menos un sabor antes de agregar.' : onAgregar(pedidosDeBandeja(items)));
   const precioTexto = subtotal !== null ? ` · ${formatCurrency(subtotal)}` : '';
 
   return (
-    <Hoja amplia titulo={p.nombre} subtitulo="Podés mezclar presentaciones y sabores antes de bajar al ticket." onCerrar={onCerrar} onEnviar={agregar}>
-      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={(id) => { setMarcada(id); setError(null); }} />}
+    <Hoja amplia titulo={p.nombre} subtitulo="Puede mezclar presentaciones y sabores antes de bajar al ticket." onCerrar={onCerrar} onEnviar={agregar}>
+      {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={(id) => { setMarcada(id); setError(null); }}
+        onSiguiente={() => window.setTimeout(() => primerSabor.current?.focus())} />}
       <PasoSabores p={p} pres={pres} visibles={visibles} bandeja={bandeja} filtro={filtro} disponible={disponible}
         primerInput={(el) => { primerSabor.current = el; }} onFiltro={setFiltro}
         onEnterFiltro={() => primerSabor.current?.focus()} onCambiar={cambiarSabor} />
@@ -176,7 +179,7 @@ function HojaMultiSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProduc
         onQuitar={(clave) => setBandeja((prev) => ({ ...prev, [clave]: 0 }))} onLimpiar={() => setBandeja({})} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
       <PieAccion textoBoton={items.length > 0 ? `Agregar al ticket${precioTexto}` : 'Agregar al ticket'}
-        nota={items.length > 0 ? `${totalCant} seleccionado${totalCant === 1 ? '' : 's'}${precioTexto} · Enter agrega` : 'Elegí uno o más sabores'}
+        nota={items.length > 0 ? `${totalCant} seleccionado${totalCant === 1 ? '' : 's'}${precioTexto} · Enter agrega` : 'Seleccione uno o más sabores'}
         deshabilitado={items.length === 0} onCerrar={onCerrar} />
     </Hoja>
   );

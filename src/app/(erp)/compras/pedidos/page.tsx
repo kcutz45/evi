@@ -29,7 +29,7 @@ import { RUTA_PEDIDOS } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 import type { Pedido } from '@/types/pedidos';
 
-const AVISO_LISTO: Record<string, string> = { pedido: 'Guardamos el pedido. Cuando llegue, tocá «Recibir».' };
+const AVISO_LISTO: Record<string, string> = { pedido: 'Guardamos el pedido. Cuando llegue, presione «Recibir».' };
 
 // Recién guardado (?mandar=ID) la hoja para mandarlo se abre sola; al
 // cerrarla se quita de la dirección para que recargar no la vuelva a abrir.

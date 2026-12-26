@@ -58,7 +58,7 @@ async function conLlave(paso: (admin: AdminSupabaseClient) => Promise<RespuestaP
     return await paso(admin);
   } catch (err) {
     console.error('[api/erp/personal] fallo inesperado:', err instanceof Error ? err.name : 'desconocido');
-    return { ok: false, status: HTTP.servidor, mensaje: 'Algo falló en el servidor. Intentá de nuevo.' };
+    return { ok: false, status: HTTP.servidor, mensaje: 'Algo falló en el servidor. Intente de nuevo.' };
   }
 }
 
@@ -69,20 +69,20 @@ async function deshacer(admin: AdminSupabaseClient, userId: string, error: unkno
     console.error('[api/erp/personal] no se pudo borrar la cuenta a medias:', userId);
     return fallo(HTTP.servidor, 'PERSONAL_A_MEDIAS');
   }
-  return falloBase(error, 'No pudimos darle el rol. Intentá de nuevo.');
+  return falloBase(error, 'No fue posible darle el rol. Intente de nuevo.');
 }
 
 export async function crearPersonal(p: z.output<typeof crearPersonalSchema>): Promise<RespuestaPersonal> {
   const db = createSupabaseServerErpClient();
   const chequeo = await db.rpc('staff_check_create', { p_company: p.companyId, p_role: p.rol });
-  if (chequeo.error) return falloBase(chequeo.error, 'No pudimos crear a esa persona.');
+  if (chequeo.error) return falloBase(chequeo.error, 'No fue posible crear a esa persona.');
   return conLlave(async (admin) => {
     const { data, error } = await admin.auth.admin.createUser({
       email: correoDePersonal(p.telefono), password: p.pin, email_confirm: true,
       user_metadata: { full_name: p.nombre },
       app_metadata: { evi_personal: true, telefono: p.telefono, evi_company: p.companyId },
     });
-    if (error || !data.user) return falloAuth(error, 'No pudimos crear la cuenta. Intentá de nuevo.');
+    if (error || !data.user) return falloAuth(error, 'No fue posible crear la cuenta. Intente de nuevo.');
     const userId = data.user.id;
     const rol = await db.rpc('add_staff_member', { p_company: p.companyId, p_user: userId, p_role: p.rol })
       .then((r) => r, (e: unknown) => ({ error: e }));
@@ -93,9 +93,9 @@ export async function crearPersonal(p: z.output<typeof crearPersonalSchema>): Pr
 export async function cambiarPin(p: z.output<typeof cambiarPinSchema>): Promise<RespuestaPersonal> {
   const db = createSupabaseServerErpClient();
   const chequeo = await db.rpc('staff_check_manage', { p_company: p.companyId, p_user: p.userId });
-  if (chequeo.error) return falloBase(chequeo.error, 'No pudimos cambiar el PIN.');
+  if (chequeo.error) return falloBase(chequeo.error, 'No fue posible cambiar el PIN.');
   return conLlave(async (admin) => {
     const { error } = await admin.auth.admin.updateUserById(p.userId, { password: p.pin });
-    return error ? falloAuth(error, 'No pudimos cambiar el PIN. Intentá de nuevo.') : { ok: true };
+    return error ? falloAuth(error, 'No fue posible cambiar el PIN. Intente de nuevo.') : { ok: true };
   });
 }

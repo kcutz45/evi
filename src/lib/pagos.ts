@@ -39,10 +39,10 @@ export function cambiarCuenta(p: DatosPago, cuentas: CuentaDinero[], cuentaId: s
 }
 
 export function faltaEnPago(p: DatosPago, monto: number | null, saldo: number): string | null {
-  if (!p.cuentaId) return 'Elegí de dónde sale el dinero.';
-  if (!monto) return 'Escribí cuánto pagás (solo números).';
-  if (monto > saldo) return `No podés pagar más de lo que se debe (${formatCurrency(saldo)}).`;
-  if (p.metodo !== 'efectivo' && !p.referencia.trim()) return 'Escribí el número de la boleta o del cheque.';
+  if (!p.cuentaId) return 'Seleccione de dónde sale el dinero.';
+  if (!monto) return 'Ingrese cuánto paga (solo números).';
+  if (monto > saldo) return `No puede pagar más de lo que se debe (${formatCurrency(saldo)}).`;
+  if (p.metodo !== 'efectivo' && !p.referencia.trim()) return 'Ingrese el número de la boleta o del cheque.';
   return null;
 }
 

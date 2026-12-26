@@ -16,6 +16,7 @@
  * ---------------------------------------------------------------
  */
 import { PEDIDOS_RECIENTES } from '@/lib/constants';
+import { hoyGT } from '@/lib/dates';
 import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Pedido, PurchaseOrderLineRow, PurchaseOrderRow } from '@/types/pedidos';
@@ -28,7 +29,7 @@ function falla(error: unknown, texto: string): never {
 // El nombre del proveedor lo pone el hook (ya tiene la lista).
 const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[]): Pedido => ({
   id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
-  estado: o.status, llega: o.expected_date ?? o.created_at.slice(0, 10), creado: o.created_at, notas: o.notes,
+  estado: o.status, llega: o.expected_date ?? hoyGT(new Date(o.created_at)), creado: o.created_at, notas: o.notes,
   motivoCierre: o.close_reason,
   lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
     id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
@@ -45,7 +46,7 @@ async function conLineas(pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
   const lineas = await supabaseErp.from('purchase_order_lines')
     .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, qty_received, is_bonus, bonus_of')
     .in('order_id', pedidos.map((o) => o.id));
-  if (lineas.error) falla(lineas.error, 'No pudimos cargar los pedidos.');
+  if (lineas.error) falla(lineas.error, 'No fue posible cargar los pedidos.');
   return pedidos.map((o) => aPedido(o, lineas.data ?? []));
 }
 
@@ -54,7 +55,7 @@ export async function listarPedidos(companyId: string): Promise<Pedido[]> {
   const { data, error } = await supabaseErp.from('purchase_orders').select(COLUMNAS_PEDIDO)
     .eq('company_id', companyId).neq('status', 'borrador')
     .order('created_at', { ascending: false }).limit(PEDIDOS_RECIENTES);
-  if (error) falla(error, 'No pudimos cargar los pedidos.');
+  if (error) falla(error, 'No fue posible cargar los pedidos.');
   return conLineas(data ?? []);
 }
 
@@ -62,20 +63,20 @@ export async function listarPedidos(companyId: string): Promise<Pedido[]> {
 export async function obtenerPedido(companyId: string, pedidoId: string): Promise<Pedido | null> {
   const { data, error } = await supabaseErp.from('purchase_orders').select(COLUMNAS_PEDIDO)
     .eq('company_id', companyId).eq('id', pedidoId).maybeSingle();
-  if (error) falla(error, 'No pudimos cargar el pedido.');
+  if (error) falla(error, 'No fue posible cargar el pedido.');
   return data ? (await conLineas([data]))[0] ?? null : null;
 }
 
 // p_payload como lo espera 30_pedidos.sql. Devuelve el id.
 export async function confirmarPedido(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('confirm_purchase_order', { p_company: companyId, p_key: clave, p_payload: payload });
-  if (error) falla(error, 'No pudimos guardar el pedido.');
+  if (error) falla(error, 'No fue posible guardar el pedido.');
   return data;
 }
 
 // Devuelve el estado con que quedó: 'cerrada' (llegó algo) o 'anulada' (nada).
 export async function cerrarPedido(companyId: string, pedidoId: string, motivo: string): Promise<string> {
   const { data, error } = await supabaseErp.rpc('close_purchase_order', { p_company: companyId, p_order: pedidoId, p_reason: motivo });
-  if (error) falla(error, 'No pudimos cerrar el pedido.');
+  if (error) falla(error, 'No fue posible cerrar el pedido.');
   return data;
 }

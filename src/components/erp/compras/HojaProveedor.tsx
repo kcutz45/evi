@@ -55,7 +55,7 @@ const DOCUMENTOS = Object.keys(TEXTO_DOCUMENTO) as DocumentoProveedor[];
 function QueDa({ valor, onCambiar }: { valor: DocumentoProveedor; onCambiar: (d: DocumentoProveedor) => void }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-medium text-muted">¿Qué te da cuando le comprás?</legend>
+      <legend className="mb-1.5 text-sm font-medium text-muted">¿Qué ofrece el proveedor en sus compras?</legend>
       <div className="grid grid-cols-3 gap-2">
         {DOCUMENTOS.map((d) => (
           <button key={d} type="button" role="radio" aria-checked={valor === d} onClick={() => onCambiar(d)}
@@ -75,7 +75,7 @@ function NitRepetido({ p, texto, onUsar }: { p: Proveedor; texto: string; onUsar
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold">
       <Copy size={16} className="flex-none" aria-hidden />
-      <span className="min-w-0 flex-1">{textoRepetido(p)} No lo crees dos veces.</span>
+      <span className="min-w-0 flex-1">{textoRepetido(p)} No lo registre dos veces.</span>
       {onUsar && (
         <button type="button" onClick={onUsar} className="min-h-11 rounded-tile bg-surface px-3 text-sm font-semibold text-dark ring-1 ring-gold hover:ring-dark lg:h-9 lg:min-h-0">{texto}</button>
       )}
@@ -101,17 +101,17 @@ export function HojaProveedor({ proveedor, enviando, onGuardar, onListo, onCerra
     setGeneral(r.general ?? null);
   };
   return (
-    <Hoja titulo={proveedor ? 'Editar proveedor' : 'Nuevo proveedor'} subtitulo="Lo que necesitás para pedirle, recibirle y pagarle."
+    <Hoja titulo={proveedor ? 'Editar proveedor' : 'Nuevo proveedor'} subtitulo="Lo que necesita para pedirle, recibirle y pagarle."
       onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <Input label="Nombre" placeholder="Ej. Distribuidora La Fe" autoFocus {...campo('nombre')} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Input label="NIT" placeholder="CF o 1234567K" hint="Sin guion. Si no tiene, dejá CF." {...campo('nit')} />
+        <Input label="NIT" placeholder="CF o 1234567K" hint="Sin guion. Si no tiene, deje CF." {...campo('nit')} />
         <Input label="Días de crédito" inputMode="numeric" hint="0 = de contado" {...campo('diasCredito')} />
       </div>
       {repetido && <NitRepetido p={repetido} texto={textoUsar} onUsar={usar} />}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input label="Teléfono" inputMode="tel" placeholder="5555 5555" {...campo('telefono')} />
-        <Input label="Contacto" placeholder="Quién te atiende" {...campo('contacto')} />
+        <Input label="Contacto" placeholder="Persona que atiende" {...campo('contacto')} />
       </div>
       <QueDa valor={datos.documento} onCambiar={(documento) => setDatos((d) => ({ ...d, documento }))} />
       <CamposPedido valor={datos.pedido} error={errores.pedido} onCambiar={(pedido) => setDatos((d) => ({ ...d, pedido }))} />

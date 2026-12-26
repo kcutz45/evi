@@ -76,7 +76,7 @@ export function PasoMonto({ cuenta, destinos, d, cambiar }: PasoMontoProps) {
       {d.motivo === 'traslado' && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted">¿A qué cuenta pasa?</p>
-          {destinos.length === 0 && <p className="text-sm font-medium text-gold-ink">No hay otra cuenta. Agregá una primero.</p>}
+          {destinos.length === 0 && <p className="text-sm font-medium text-gold-ink">No hay otra cuenta. Agregue una primero.</p>}
           {destinos.map((c) => (
             <button key={c.id} type="button" aria-pressed={d.destinoId === c.id} onClick={() => cambiar({ destinoId: c.id })}
               className={cn('flex min-h-11 items-center justify-between rounded-tile p-3 text-left ring-1', d.destinoId === c.id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>

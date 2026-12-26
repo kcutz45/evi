@@ -36,7 +36,7 @@ export async function listarEventosActivos(client: Cliente): Promise<EventoOpcio
     .select('id, name')
     .eq('status', 'activo')
     .order('event_date', { ascending: true });
-  if (error) throw new Error('No pudimos cargar tus eventos.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus eventos.', { cause: error });
   return data;
 }
 
@@ -64,7 +64,7 @@ function toDetalle(fila: EventBudgetRow): EventoDetalle {
 // Activos primero (el más próximo arriba); cerrados después (el último cerrado arriba).
 export async function listarEventos(client: Cliente): Promise<EventoDetalle[]> {
   const { data, error } = await client.from('vw_event_budget').select('*').order('event_date', { ascending: true });
-  if (error) throw new Error('No pudimos cargar tus eventos.', { cause: error });
+  if (error) throw new Error('No fue posible cargar sus eventos.', { cause: error });
   const eventos = data.map(toDetalle);
   const activos = eventos.filter((e) => e.status === 'activo');
   const cerrados = eventos.filter((e) => e.status === 'cerrado').sort((a, b) => (b.closedAt ?? '').localeCompare(a.closedAt ?? ''));
@@ -73,7 +73,7 @@ export async function listarEventos(client: Cliente): Promise<EventoDetalle[]> {
 
 export async function obtenerEvento(client: Cliente, id: string): Promise<EventoDetalle | null> {
   const { data, error } = await client.from('vw_event_budget').select('*').eq('event_id', id).maybeSingle();
-  if (error) throw new Error('No pudimos cargar el evento.', { cause: error });
+  if (error) throw new Error('No fue posible cargar el evento.', { cause: error });
   return data ? toDetalle(data) : null;
 }
 
@@ -90,7 +90,7 @@ export async function crearEvento(client: Cliente, nuevo: NuevoEvento): Promise<
     })
     .select('id')
     .single();
-  if (error) throw new Error('No pudimos crear el evento. Intentá de nuevo.', { cause: error });
+  if (error) throw new Error('No fue posible crear el evento. Intentá de nuevo.', { cause: error });
   return data.id;
 }
 
@@ -99,7 +99,7 @@ export async function cerrarEvento(client: Cliente, id: string): Promise<CloseEv
   const { data, error } = await client.rpc('close_event_and_transfer', { p_event_id: id });
   if (error) {
     const yaCerrado = error.message.includes('ya está cerrado');
-    throw new Error(yaCerrado ? 'Este evento ya estaba cerrado.' : 'No pudimos cerrar el evento. Intentá de nuevo.', { cause: error });
+    throw new Error(yaCerrado ? 'Este evento ya estaba cerrado.' : 'No fue posible cerrar el evento. Intentá de nuevo.', { cause: error });
   }
   return {
     planned: Number(data.planned),

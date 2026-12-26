@@ -41,7 +41,7 @@ export function useEventTasks(eventoId: string) {
       if (hecha) void track('event_task_completed', { event_id: eventoId, tasks_done: hechas, tasks_total: nuevas.length });
     } catch (err) {
       establecer(tareas);
-      setErrorTarea(mensaje(err, 'No pudimos actualizar la tarea.'));
+      setErrorTarea(mensaje(err, 'No fue posible actualizar la tarea.'));
     }
   }, [tareas, establecer, eventoId]);
 
@@ -53,7 +53,7 @@ export function useEventTasks(eventoId: string) {
       establecer((actuales) => [...actuales, nueva]);
       return true;
     } catch (err) {
-      setErrorTarea(mensaje(err, 'No pudimos agregar la tarea.'));
+      setErrorTarea(mensaje(err, 'No fue posible agregar la tarea.'));
       return false;
     }
   }, [eventoId, tareas.length, establecer]);
@@ -63,7 +63,7 @@ export function useEventTasks(eventoId: string) {
       await eliminarTarea(supabase, id);
       establecer((actuales) => actuales.filter((t) => t.id !== id));
     } catch (err) {
-      setErrorTarea(mensaje(err, 'No pudimos borrar la tarea.'));
+      setErrorTarea(mensaje(err, 'No fue posible borrar la tarea.'));
     }
   }, [establecer]);
 

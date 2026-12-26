@@ -32,7 +32,7 @@ const ETIQUETA = 'mb-1.5 text-sm font-medium text-muted';
 const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition lg:min-h-0',
   activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark');
 const PREGUNTA_DIAS: Record<FormaPedido, string> = {
-  preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pedís?', mercado: '¿Qué días vas?',
+  preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pide?', mercado: '¿Qué días compra?',
 };
 
 function Dias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string; onCambiar: (d: number[]) => void }) {
@@ -91,9 +91,9 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
 
 export function CamposPedido({ valor, error, onCambiar }: CamposPedidoProps) {
   return (
-    <section aria-label="Cómo le pedís" className="flex flex-col gap-3 rounded-card bg-light p-3">
+    <section aria-label="Cómo le pide" className="flex flex-col gap-3 rounded-card bg-light p-3">
       <fieldset>
-        <legend className={ETIQUETA}>¿Cómo le pedís?</legend>
+        <legend className={ETIQUETA}>¿Cómo le pide?</legend>
         <div className="grid grid-cols-3 gap-2">
           {FORMAS.map((f) => (
             <button key={f} type="button" role="radio" aria-checked={valor.forma === f} onClick={() => onCambiar({ ...valor, forma: f })}

@@ -63,7 +63,7 @@ async function resolverEnter(
 // confirm_sale cobra con la lista del cliente: si cambia con productos en el ticket, los
 // precios de la pantalla serían los de otra lista y el total no cuadraría al cobrar.
 const otraLista = (lista: string | null, c: ClienteVenta | null) => (c?.listaPrecioId ?? null) !== lista;
-const AVISO_OTRA_LISTA = 'Este cliente tiene otros precios. Vaciá el ticket, elegí primero al cliente y volvé a agregar los productos.';
+const AVISO_OTRA_LISTA = 'Este cliente tiene otros precios. Vacíe el ticket, seleccione primero al cliente y vuelva a agregar los productos.';
 
 // Al fiado (38): hace falta turno abierto y un cliente elegido.
 const fiarCon = (fiar: (d: DatosFiado) => Promise<ResultadoFiado | null>, turnoId: string | undefined, t: Ticket,

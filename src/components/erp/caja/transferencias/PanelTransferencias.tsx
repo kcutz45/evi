@@ -17,6 +17,7 @@
  */
 'use client';
 
+import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -47,10 +48,10 @@ function Resumen({ cola }: { cola: ColaSeparada }) {
         </p>
         {n > 0 && <Badge tone="gold">{n} {n === 1 ? 'pendiente' : 'pendientes'}</Badge>}
       </div>
-      <p className="text-xs text-muted">Tocá una transferencia para revisar en el banco si ya entró (no mueve dinero).</p>
+      <p className="text-xs text-muted">Presione una transferencia para revisar en el banco si ya entró (no mueve dinero).</p>
       {cola.noLlegaron > 0 && (
         <p className="text-xs font-medium text-gold-ink">
-          {cola.noLlegaron === 1 ? '1 quedó como «no llegó»' : `${cola.noLlegaron} quedaron como «no llegó»`}: decidí si anulás la venta o le cobrás al cliente.
+          {cola.noLlegaron === 1 ? '1 quedó como «no llegó»' : `${cola.noLlegaron} quedaron como «no llegó»`}: decida si anula la venta o le cobra al cliente.
         </p>
       )}
     </div>
@@ -88,7 +89,7 @@ export function PanelTransferencias({ cola, isLoading, error, guardando, onReint
           <ul className="flex flex-col gap-1.5">{cola.revisadas.map(fila)}</ul>
         </>
       )}
-      {vacia && <VacioErp mensaje="Cuando alguien cobre con transferencia o depósito, aparece aquí." />}
+      {vacia && <VacioErp Icon={ArrowLeftRight} mensaje="Cuando alguien cobre con transferencia o depósito, aparece aquí." />}
       {revisando && (
         <HojaRevisionTransferencia key={revisando.id} t={revisando} guardando={guardando === revisando.id}
           onGuardar={guardar} onCerrar={() => setRevisando(null)} />

@@ -47,13 +47,22 @@ export function nombreUnidad(unidades: UnitRow[], code: string): string {
 
 // "unidad" → "unidades", "galón" → "galones", "onza líquida" → "onzas líquidas".
 function pluralPalabra(p: string): string {
+  // «24», «x12» o una palabra que ya viene en plural se quedan igual.
+  if (!/[a-záéíóúñ]$/i.test(p) || /s$/i.test(p)) return p;
   if (/[aeiouáéó]$/i.test(p)) return `${p}s`;
   if (/ón$/i.test(p)) return `${p.slice(0, -2)}ones`;
   return `${p}es`;
 }
 
-export function enPlural(n: number, nombre: string): string {
-  return n === 1 ? nombre : nombre.split(' ').map(pluralPalabra).join(' ');
+// «Caja x12» → «Caja de 12»: así se guardó, pero no se muestra como código.
+export const nombrePresentable = (nombre: string) => nombre.trim().replace(/\s+[x×]\s*(\d+)$/i, ' de $1');
+
+export function enPlural(n: number, crudo: string): string {
+  const nombre = nombrePresentable(crudo);
+  if (n === 1) return nombre;
+  // «caja de 24» → «cajas de 24»: lo que va después del «de» no cambia.
+  const [cabeza = '', ...resto] = nombre.split(/(?= de )/i);
+  return cabeza.split(' ').map(pluralPalabra).join(' ') + resto.join('');
 }
 
 export function precioPorUnidad(precio: number | null, factor: number): number | null {

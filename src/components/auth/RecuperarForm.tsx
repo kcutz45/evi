@@ -17,13 +17,13 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { MailCheck, Mail } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useRecuperacion } from '@/hooks/useRecuperacion';
 import { useZodForm } from '@/hooks/useZodForm';
 import { RUTA_LOGIN } from '@/lib/routes';
 import { recuperarSchema } from '@/types/auth';
 import { AuthHeading, FormAlert } from './AuthHeading';
+import { BotonAcceso } from './BotonAcceso';
 
 export function RecuperarForm({ enlaceVencido }: { enlaceVencido: boolean }) {
   const form = useZodForm(recuperarSchema, { correo: '' });
@@ -40,16 +40,16 @@ export function RecuperarForm({ enlaceVencido }: { enlaceVencido: boolean }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <AuthHeading title="¿Olvidaste tu contraseña?" subtitle="Escribí tu correo y te mandamos un enlace para poner una nueva." />
-      <FormAlert message={enlaceVencido ? 'Ese enlace ya venció o ya se usó. Pedí uno nuevo aquí.' : null} />
+      <AuthHeading title="Recuperar contraseña" subtitle="Ingrese su correo y le enviaremos un enlace para definir una nueva contraseña." />
+      <FormAlert message={enlaceVencido ? 'El enlace venció o ya fue utilizado. Solicite uno nuevo.' : null} />
       <Input label="Correo electrónico" type="email" inputMode="email" autoComplete="email" autoFocus
-        icon={<Mail size={17} />} placeholder="tu@correo.com" value={form.valores.correo}
+        icon={<Mail size={17} />} placeholder="nombre@correo.com" value={form.valores.correo}
         error={form.errores.correo} onChange={(e) => form.cambiar('correo', e.target.value)}
         onBlur={() => form.salir('correo')} />
       <FormAlert message={recuperacion.error} />
-      <Button type="submit" size="lg" fullWidth disabled={recuperacion.enviando}>
-        {recuperacion.enviando ? 'Enviando…' : 'Enviarme el enlace'}
-      </Button>
+      <BotonAcceso enviando={recuperacion.enviando}>
+        {recuperacion.enviando ? 'Enviando…' : 'Enviar enlace'}
+      </BotonAcceso>
       <VolverAlLogin />
     </form>
   );
@@ -61,7 +61,7 @@ function EnlaceEnviado({ correo }: { correo: string }) {
       <span className="grid h-20 w-20 place-items-center rounded-full bg-mint-soft text-mint-dark">
         <MailCheck size={38} aria-hidden />
       </span>
-      <AuthHeading title="Revisá tu correo" subtitle={`Si ${correo} tiene una cuenta en EVI, te llegó un enlace para poner una contraseña nueva. Puede tardar un par de minutos; revisá también "Spam".`} />
+      <AuthHeading title="Revise su correo" subtitle={`Si ${correo} tiene una cuenta en EVI, recibirá un enlace para definir una nueva contraseña. Puede tardar unos minutos; revise también la carpeta de correo no deseado.`} />
       <VolverAlLogin />
     </div>
   );
@@ -69,9 +69,8 @@ function EnlaceEnviado({ correo }: { correo: string }) {
 
 function VolverAlLogin() {
   return (
-    <p className="text-center text-sm font-semibold text-muted">
-      ¿Te acordaste?{' '}
-      <Link href={RUTA_LOGIN} className="font-black text-primary">Iniciar sesión</Link>
+    <p className="text-center text-sm text-muted">
+      <Link href={RUTA_LOGIN} className="font-semibold text-primary">Volver a iniciar sesión</Link>
     </p>
   );
 }

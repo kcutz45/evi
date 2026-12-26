@@ -21,7 +21,7 @@ import { useCombos } from '@/hooks/useCombos';
 
 function Combos({ companyId }: { companyId: string }) {
   const c = useCombos(companyId);
-  if (c.combos.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los combos" mensaje={c.combos.error} onReintentar={c.combos.recargar} />;
+  if (c.combos.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los combos" mensaje={c.combos.error} onReintentar={c.combos.recargar} />;
   return (
     <>
       <PantallaCombos c={c} />
@@ -34,7 +34,7 @@ export default function CombosPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   if (!esDueno && !activa.roles.includes('gerente')) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no arma combos" mensaje="Los combos los maneja el Gerente o el Dueño." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no arma combos" mensaje="Los combos los maneja el Gerente o el Dueño." />;
   }
   return <Combos key={activa.id} companyId={activa.id} />;
 }

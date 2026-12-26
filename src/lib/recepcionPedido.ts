@@ -43,7 +43,8 @@ export function lineasDesdePedido(pedido: Pedido, productos: Producto[], existen
     const producto = porVariante.get(l.variantId);
     const falta = pendienteDe(l);
     if (!producto || falta <= 0) return [];
-    const base = lineaRecepcion(producto, existencia.get(producto.id), conIva, l.presentacionId);
+    // El costo sale del pedido (abajo), no del sugerido.
+    const base = lineaRecepcion(producto, existencia.get(producto.id), undefined, l.presentacionId);
     return [{
       ...base, varianteId: l.variantId, cantidad: String(falta), costo: (l.costo * factorIva(conIva)).toFixed(2), costoAuto: false,
       bonificaciones: bonosDe(pedido, l.id, porVariante),

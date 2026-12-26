@@ -33,7 +33,7 @@ async function leerComponentes(lineIds: string[]): Promise<SaleLineComponentRow[
     .from('sale_line_components')
     .select('id, sale_line_id, variant_id, base_qty')
     .in('sale_line_id', lineIds);
-  if (error) falla(error, 'No pudimos cargar los sabores del ticket.');
+  if (error) falla(error, 'No fue posible cargar los sabores del ticket.');
   return (data ?? []) as SaleLineComponentRow[];
 }
 
@@ -42,7 +42,7 @@ async function leerNombresVariantes(variantIds: string[]): Promise<Map<string, s
   if (unicos.length === 0) return new Map();
   const { data, error } = await supabaseErp.from('product_variants').select('id, name').in('id', unicos);
   // Un ticket con «Sabor» en vez del nombre no sirve para reimprimir: mejor el error y reintentar.
-  if (error) falla(error, 'No pudimos cargar los sabores del ticket.');
+  if (error) falla(error, 'No fue posible cargar los sabores del ticket.');
   return new Map((data ?? []).map((v) => [v.id, v.name]));
 }
 
@@ -59,9 +59,9 @@ const pagosTicket = z.object({
 
 async function leerPagosTicket(companyId: string, ventaId: string): Promise<{ asignaciones: PaymentAllocationRow[]; pagos: PaymentRow[] }> {
   const { data, error } = await supabaseErp.rpc('sale_ticket_payments', { p_company: companyId, p_sale: ventaId });
-  if (error) falla(error, 'No pudimos cargar las formas de pago del ticket.');
+  if (error) falla(error, 'No fue posible cargar las formas de pago del ticket.');
   const r = pagosTicket.safeParse(data);
-  if (!r.success) throw new Error('Los pagos del ticket llegaron incompletos. Volvé a cargar.', { cause: r.error });
+  if (!r.success) throw new Error('Los pagos del ticket llegaron incompletos. Vuelva a cargar.', { cause: r.error });
   return r.data;
 }
 
@@ -76,14 +76,14 @@ export async function cargarTicketVenta(
     .eq('company_id', companyId)
     .eq('id', ventaId)
     .maybeSingle();
-  if (errVenta) falla(errVenta, 'No pudimos cargar la venta.');
+  if (errVenta) falla(errVenta, 'No fue posible cargar la venta.');
   if (!venta) throw new Error('La venta solicitada no existe o no pertenece a esta empresa.');
 
   const [resLineas, { asignaciones, pagos }] = await Promise.all([
     supabaseErp.from('sale_lines').select(COLS_LINEA).eq('sale_id', ventaId).order('line_no'),
     leerPagosTicket(companyId, ventaId),
   ]);
-  if (resLineas.error) falla(resLineas.error, 'No pudimos cargar las líneas del ticket.');
+  if (resLineas.error) falla(resLineas.error, 'No fue posible cargar las líneas del ticket.');
 
   const lineas = (resLineas.data ?? []) as SaleLineRow[];
   const componentes = await leerComponentes(lineas.map((l) => l.id));

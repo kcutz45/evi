@@ -35,7 +35,7 @@ function leerReparto(reparto: Record<string, string>, docs: DocumentoPorPagar[])
     const texto = (reparto[d.id] ?? '').trim();
     if (!texto) continue;
     const monto = leerMonto(texto);
-    if (monto === null) return { error: `Revisá el monto de la factura ${d.numero ?? 'sin número'}.` };
+    if (monto === null) return { error: `Revise el monto de la factura ${d.numero ?? 'sin número'}.` };
     if (monto > d.pendiente) return { error: `A la factura ${d.numero ?? 'sin número'} le faltan ${formatCurrency(d.pendiente)}.` };
     if (monto > 0) lineas.push({ documentoId: d.id, monto });
   }
@@ -44,15 +44,15 @@ function leerReparto(reparto: Record<string, string>, docs: DocumentoPorPagar[])
 
 export function validarPagoProveedor(proveedorId: string, f: FormaPagoProveedor, docs: DocumentoPorPagar[], debe: number): Resultado {
   const monto = leerMonto(f.monto);
-  if (!monto || monto <= 0) return { ok: false, error: 'Escribí cuánto le pagás (solo números).' };
-  if (monto > debe) return { ok: false, error: `No podés pagar más de lo que se le debe (${formatCurrency(debe)}).` };
-  if (!f.pago.cuentaId) return { ok: false, error: 'Elegí de dónde sale el dinero.' };
+  if (!monto || monto <= 0) return { ok: false, error: 'Ingrese cuánto le paga (solo números).' };
+  if (monto > debe) return { ok: false, error: `No puede pagar más de lo que se le debe (${formatCurrency(debe)}).` };
+  if (!f.pago.cuentaId) return { ok: false, error: 'Seleccione de dónde sale el dinero.' };
   const referencia = f.pago.referencia.trim();
-  if (f.pago.metodo !== 'efectivo' && !referencia) return { ok: false, error: 'Escribí el número de la boleta o del cheque.' };
+  if (f.pago.metodo !== 'efectivo' && !referencia) return { ok: false, error: 'Ingrese el número de la boleta o del cheque.' };
   let reparto: NuevoPagoProveedor['reparto'] = [];
   if (f.reparto) {
     const r = leerReparto(f.reparto, docs);
-    if ('error' in r) return { ok: false, error: r.error ?? 'Revisá el reparto.' };
+    if ('error' in r) return { ok: false, error: r.error ?? 'Revise el reparto.' };
     if (sumaReparto(r.lineas) !== monto) {
       return { ok: false, error: `Lo repartido (${formatCurrency(sumaReparto(r.lineas))}) tiene que dar ${formatCurrency(monto)}.` };
     }

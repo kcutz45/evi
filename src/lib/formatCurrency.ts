@@ -45,7 +45,7 @@ export function formatCurrencyShort(amount: number): string {
 const CON_MILES = /^\d{1,3}(,\d{3})+(\.\d*)?$/;
 const sinQ = (texto: string) => texto.replace(/[Q\s]/gi, '');
 export const comaMalPuesta = (texto: string) => sinQ(texto).includes(',') && !CON_MILES.test(sinQ(texto));
-export const AVISO_COMA = 'Para los centavos o decimales usá punto: 88.50, no 88,50.';
+export const AVISO_COMA = 'Para los centavos o decimales utilice punto: 88.50, no 88,50.';
 
 // Cantidad escrita ("1,200", "2.5") → número positivo; null si no se entiende.
 export function leerNumero(texto: string): number | null {

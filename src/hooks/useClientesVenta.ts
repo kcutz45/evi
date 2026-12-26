@@ -34,7 +34,7 @@ async function guardarClienteRapido(
   try {
     return await crearClienteRapido(companyId, valid.datos);
   } catch (e) {
-    setError(e instanceof Error ? e.message : 'No pudimos guardar el cliente.');
+    setError(e instanceof Error ? e.message : 'No fue posible guardar el cliente.');
     return null;
   } finally {
     setGuardando(false);
@@ -63,7 +63,7 @@ export function useClientesVenta(companyId: string) {
       setLista(res);
       return res;
     } catch (e) {
-      if (n === pedido.current) setError(e instanceof Error ? e.message : 'No pudimos buscar clientes.');
+      if (n === pedido.current) setError(e instanceof Error ? e.message : 'No fue posible buscar clientes.');
       return null;
     } finally {
       if (n === pedido.current) setBuscando(false);

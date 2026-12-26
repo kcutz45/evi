@@ -32,10 +32,13 @@ import { nuevoUuid } from '@/lib/uuid';
 
 // Lo que dice el riel de pasos.
 export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayuda: string }> = {
-  proveedor: { nombre: '¿Quién la trajo?', ayuda: 'El proveedor' },
-  donde: { nombre: '¿Dónde la guardás?', ayuda: 'Tienda o bodega' },
+  proveedor: { nombre: 'Proveedor', ayuda: 'Quién vendió la mercadería' },
+  donde: { nombre: '¿Dónde la guarda?', ayuda: 'Tienda o bodega' },
   productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
+  pago: { nombre: 'Documento y pago', ayuda: 'Comprobante y forma de pago' },
   revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },
+  armar: { nombre: 'Armar', ayuda: 'Proveedor y productos' },
+  confirmar: { nombre: 'Confirmar', ayuda: 'Dónde, pago y guardar' },
 };
 
 // Lote y fecha: lo que comparten la línea pagada y la bonificación.
@@ -54,16 +57,24 @@ export const factorIva = (conIva: boolean) => (conIva ? 1 + TASA_IVA : 1);
 // La base guarda el costo por presentación con 4 decimales.
 const DECIMALES_COSTO = 10_000;
 
-// Costo actual de la presentación (promedio × factor, con IVA si toca), con 2 decimales; '' si no hay.
-export function costoSugerido(producto: Producto, presentacionId: string, existencia: Existencia | undefined, conIva: boolean): string {
+// Costo por unidad base para comparar con lo que se anota: el del último
+// comprobante (papel) o, sin compras, el promedio tal cual. No se le suma
+// IVA al promedio: el de inventario inicial o pequeño contribuyente ya lo
+// trae y el resultado salía con IVA doble.
+const costoBase = (existencia: Existencia | undefined, papel: number | undefined) =>
+  papel ?? (existencia && existencia.costo > 0 ? existencia.costo : 0);
+
+// Costo sugerido de la presentación, con 2 decimales; '' si no hay.
+export function costoSugerido(producto: Producto, presentacionId: string, existencia: Existencia | undefined, papel: number | undefined): string {
   const factor = producto.presentaciones.find((p) => p.id === presentacionId)?.factor ?? 1;
-  return existencia && existencia.costo > 0 ? (existencia.costo * factor * factorIva(conIva)).toFixed(2) : '';
+  const base = costoBase(existencia, papel);
+  return base > 0 ? (base * factor).toFixed(2) : '';
 }
 
 // La línea nueva ya trae el costo de la última vez: casi siempre es el mismo.
-export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, conIva: boolean, presentacionId?: string): LineaRecepcion {
+export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, papel: number | undefined, presentacionId?: string): LineaRecepcion {
   const base = lineaNueva(p, presentacionId ?? masGrande(p));
-  return { ...base, bonificaciones: [], costo: costoSugerido(p, base.presentacionId, existencia, conIva), costoAuto: true };
+  return { ...base, bonificaciones: [], costo: costoSugerido(p, base.presentacionId, existencia, papel), costoAuto: true };
 }
 
 // «Lo mismo» trae el sabor de la línea pagada (la bonificación suele ser del mismo).
@@ -76,11 +87,11 @@ export const lotePendiente = (l: ConLote, p: Producto) => p.vence && !l.lote.tri
 // Cantidad entera (salvo peso), lote y fecha juntos o los dos vacíos, fecha que no pasó.
 function faltaComun(l: ConLote, producto: Producto, sinCantidad: string): string | null {
   const cantidad = leer(l.cantidad);
-  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
+  if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Seleccione qué sabor es.';
   if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   if (cantidad === null) return sinCantidad;
-  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se reciben enteras: si vienen sueltas, usá la presentación más chica.';
-  if (producto.vence && !l.lote.trim() !== !l.vence) return 'Anotá lote y vencimiento juntos, o dejá los dos vacíos para completarlos después.';
+  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se reciben enteras: si vienen sueltas, utilice la presentación más chica.';
+  if (producto.vence && !l.lote.trim() !== !l.vence) return 'Anote lote y vencimiento juntos, o deje los dos vacíos para completarlos después.';
   if (l.vence && l.vence < hoyGT()) return 'Esa fecha ya pasó: lo vencido no entra al inventario.';
   return null;
 }
@@ -91,29 +102,29 @@ export function faltaEnRecepcion(l: LineaRecepcion, porId: Map<string, Producto>
   const producto = porId.get(l.productoId);
   if (!producto) return 'Ese producto ya no existe.';
   const costo = leerMonto(l.costo);
-  const propia = faltaComun(l, producto, pedir ? 'Escribí cuántas le pedís.' : 'Escribí cuántas llegaron.')
+  const propia = faltaComun(l, producto, pedir ? 'Ingrese cuántas le pide.' : 'Ingrese cuántas llegaron.')
     ?? (comaMalPuesta(l.costo) ? AVISO_COMA : null)
-    ?? (costo === null || costo <= 0 ? 'Escribí un costo mayor a Q0.00 (lo gratis va en Bonificación).' : null);
+    ?? (costo === null || costo <= 0 ? 'Ingrese un costo mayor a Q0.00 (lo gratis va en Bonificación).' : null);
   if (propia) return propia;
   for (const b of l.bonificaciones) {
     const p = porId.get(b.productoId);
-    const falta = p ? faltaComun(b, p, pedir ? 'Escribí cuántas te da de bonificación.' : 'Escribí cuántas vinieron de bonificación.') : 'Ese producto ya no existe.';
+    const falta = p ? faltaComun(b, p, pedir ? 'Ingrese cuántas entrega de bonificación.' : 'Ingrese cuántas vinieron de bonificación.') : 'Ese producto ya no existe.';
     if (falta) return `Bonificación${p ? ` (${p.nombre})` : ''}: ${falta}`;
   }
   return null;
 }
 
 // El costo comparado con el promedio que ya hay, y contra el precio de venta.
-export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existencia: Existencia | undefined, conIva: boolean): string[] {
+export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existencia: Existencia | undefined, papel: number | undefined): string[] {
   const pres = presentacionDe(l, producto);
   const costo = leerMonto(l.costo);
   if (!pres || costo === null) return [];
   const avisos: string[] = [];
-  const antes = (existencia?.costo ?? 0) * pres.factor * factorIva(conIva);
+  const antes = costoBase(existencia, papel) * pres.factor;
   if (antes > 0 && Math.abs(costo - antes) / antes > CAMBIO_COSTO_AVISO) {
     avisos.push(`Antes el ${pres.nombre.toLowerCase()} costaba ${formatCurrency(antes)} y ahora ${formatCurrency(costo)}. ¿Está bien?`);
   }
-  if (pres.precio && costo >= pres.precio) avisos.push(`Te cuesta ${formatCurrency(costo)} y lo vendés en ${formatCurrency(pres.precio)}: no le ganás.`);
+  if (pres.precio && costo >= pres.precio) avisos.push(`Le cuesta ${formatCurrency(costo)} y lo vende en ${formatCurrency(pres.precio)}: no genera ganancia.`);
   return avisos;
 }
 

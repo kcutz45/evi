@@ -86,10 +86,10 @@ export type PresentationRow = {
   valid_to: string | null;
 };
 
-export type BarcodeRow = { id: string; company_id: string; code: string; presentation_id: string; is_internal: boolean; valid_to: string | null };
+export type BarcodeRow = { id: string; company_id: string; code: string; presentation_id: string; variant_id: string | null; is_internal: boolean; valid_to: string | null };
 
-// Un código vigente de una presentación (interno = generado por EVI).
-export interface CodigoBarras { id: string; codigo: string; interno: boolean }
+// Un código vigente de una presentación (interno = generado por EVI). varianteId: de qué sabor es (null = de todos).
+export interface CodigoBarras { id: string; codigo: string; interno: boolean; varianteId: string | null }
 
 export type PriceRow = {
   id: string;
@@ -99,6 +99,7 @@ export type PriceRow = {
   variant_id: string | null;
   min_qty: number;
   price: number;
+  valid_from: string;
   valid_to: string | null;
 };
 
@@ -111,6 +112,8 @@ export interface PresentacionProducto {
   codigosDetalle: CodigoBarras[];
   // Precio vigente en la lista principal (1 unidad); null = sin precio.
   precio: number | null;
+  // false = no aparece en Vender (se puede seguir comprando y contando).
+  vendible: boolean;
 }
 
 // Un sabor (variante): cada uno lleva su existencia y su costo.

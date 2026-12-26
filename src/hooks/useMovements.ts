@@ -66,7 +66,7 @@ export function useMovements(limite: number = LIMITE_MOVIMIENTOS_RECIENTES) {
         });
         return true;
       } catch (err) {
-        setSaveError(err instanceof Error ? err.message : 'No pudimos guardar el movimiento.');
+        setSaveError(err instanceof Error ? err.message : 'No fue posible guardar el movimiento.');
         return false;
       } finally {
         setIsSaving(false);

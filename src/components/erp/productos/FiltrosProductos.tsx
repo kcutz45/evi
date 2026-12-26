@@ -36,7 +36,8 @@ const CHIPS: { valor: FiltroProductos['tipo']; texto: string }[] = [
   ...TIPOS_PRODUCTO.map((t) => ({ valor: t, texto: NOMBRE_TIPO[t] })),
 ];
 
-function Chip({ activo, texto, onClick }: { activo: boolean; texto: string; onClick: () => void }) {
+// También la usan los filtros de Movimientos.
+export function Chip({ activo, texto, onClick }: { activo: boolean; texto: string; onClick: () => void }) {
   return (
     <button
       type="button"

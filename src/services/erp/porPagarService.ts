@@ -37,11 +37,11 @@ function fallaPago(error: unknown, texto: string): never {
   falla(error, texto);
 }
 
-const INCOMPLETO = 'Los datos llegaron incompletos. Volvé a cargar.';
+const INCOMPLETO = 'Los datos llegaron incompletos. Vuelva a cargar.';
 
 export async function listarDeudas(companyId: string): Promise<DeudaProveedor[]> {
   const { data, error } = await supabaseErp.rpc('supplier_payables', { p_company: companyId });
-  if (error) fallaLectura(error, 'No pudimos cargar lo que se debe a proveedores.');
+  if (error) fallaLectura(error, 'No fue posible cargar lo que se debe a proveedores.');
   const r = deudasSchema.safeParse(data);
   if (!r.success) throw new Error(INCOMPLETO, { cause: r.error });
   return r.data;
@@ -49,7 +49,7 @@ export async function listarDeudas(companyId: string): Promise<DeudaProveedor[]>
 
 export async function estadoCuentaProveedor(companyId: string, proveedorId: string): Promise<EstadoCuentaProveedor> {
   const { data, error } = await supabaseErp.rpc('supplier_statement', { p_company: companyId, p_supplier: proveedorId });
-  if (error) fallaLectura(error, 'No pudimos cargar la cuenta del proveedor.');
+  if (error) fallaLectura(error, 'No fue posible cargar la cuenta del proveedor.');
   const r = estadoCuentaProveedorSchema.safeParse(data);
   if (!r.success) throw new Error(INCOMPLETO, { cause: r.error });
   return r.data;
@@ -73,7 +73,7 @@ export async function pagarProveedor(companyId: string, clave: string, p: NuevoP
   const { data, error } = await supabaseErp.rpc('pay_supplier', {
     p_company: companyId, p_key: clave, p_payload: payloadPago(p, autorizacionId),
   });
-  if (error) fallaPago(error, 'No pudimos guardar el pago.');
+  if (error) fallaPago(error, 'No fue posible guardar el pago.');
   return data;
 }
 
@@ -83,7 +83,7 @@ export async function pedirPermisoPago(companyId: string, clave: string, p: Nuev
   const { data, error } = await supabaseErp.rpc('request_supplier_payment_approval', {
     p_company: companyId, p_key: clave, p_payload: payloadPago(p), ...(motivo ? { p_reason: motivo } : {}),
   });
-  if (error) falla(error, 'No pudimos pedir el permiso.');
+  if (error) falla(error, 'No fue posible pedir el permiso.');
   return data ?? null;
 }
 
@@ -92,6 +92,6 @@ export async function anularPagoProveedor(companyId: string, pagoId: string, mot
   const { data, error } = await supabaseErp.rpc('void_supplier_payment', {
     p_company: companyId, p_payment: pagoId, p_reason: motivo,
   });
-  if (error) falla(error, 'No pudimos anular el pago.');
+  if (error) falla(error, 'No fue posible anular el pago.');
   return Number(data);
 }

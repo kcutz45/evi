@@ -17,6 +17,7 @@
 
 import { ChevronUp, X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { nombrePresentable } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { costoPorBase } from '@/lib/inventarioInicial';
@@ -33,7 +34,7 @@ import { useAlPedir } from './modoLineas';
 import { TicketRecepcion } from './TicketRecepcion';
 
 // Producto | Presentación | Cantidad | Costo de cada una | Subtotal | quitar
-const COLUMNAS = 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_6.5rem_9rem_7rem_2.25rem]';
+const COLUMNAS = 'xl:grid-cols-[minmax(0,1.45fr)_minmax(7.25rem,1fr)_5.5rem_minmax(7.5rem,0.9fr)_6.25rem_2.25rem]';
 
 interface FilaRecepcionProps {
   linea: LineaRecepcion;
@@ -56,7 +57,7 @@ interface FilaRecepcionProps {
 function Celda({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
+      <span className="truncate text-xs font-medium uppercase tracking-wide text-muted">{etiqueta}</span>
       {children}
     </label>
   );
@@ -68,7 +69,7 @@ function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea'
     <>
       <Celda etiqueta="Presentación">
         <select value={linea.presentacionId} onChange={(e) => onCambiar({ presentacionId: e.target.value })} className={CAMPO}>
-          {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
+          {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{nombrePresentable(p.nombre)}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
         </select>
       </Celda>
       <Celda etiqueta="Cantidad"><input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} /></Celda>
@@ -83,9 +84,9 @@ function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea'
 function NotaPedido({ linea }: { linea: LineaRecepcion }) {
   if (!linea.pedido) return null;
   if (linea.pedido.presentacionId !== linea.presentacionId) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">Cambiaste la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">Cambió la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
   }
-  return <p className="text-xs font-medium text-primary">Del pedido: pediste {linea.pedido.pedidas}.</p>;
+  return <p className="text-xs font-medium text-primary">Del pedido: solicitó {linea.pedido.pedidas}.</p>;
 }
 
 // Lote (si vence) y bonificación, uno al lado del otro mientras están cerrados.
@@ -122,9 +123,11 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
         <span className="hidden h-11 items-center xl:flex">{quitar}</span>
       </div>
       <div className="xl:max-w-xs"><SelectorSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>
-      {porBase && <p className="text-xs font-medium text-muted xl:text-right">{porBase}</p>}
       <NotaPedido linea={linea} />
-      <Extras {...props} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Extras {...props} />
+        {porBase && <p className="text-xs font-medium text-muted">{porBase}</p>}
+      </div>
       <DesgloseUnidades partes={partes} productoId={producto.id} />
       {avisos.map((a) => <p key={a} className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">{a}</p>)}
       {falta && <p className="text-xs font-medium text-gold-dark">{falta}</p>}

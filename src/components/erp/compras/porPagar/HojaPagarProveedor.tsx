@@ -43,7 +43,7 @@ export interface HojaPagarProveedorProps {
   onPagado: () => void;
 }
 
-const TITULOS = ['¿Cuánto le pagás?', '¿De dónde sale?', '¿Qué facturas cubre?', 'Revisar y pagar'];
+const TITULOS = ['¿Cuánto le paga?', '¿De dónde sale?', '¿Qué facturas cubre?', 'Revisar y pagar'];
 const ULTIMO = TITULOS.length - 1;
 
 function Aviso({ texto }: { texto: string | null }) {
@@ -106,7 +106,7 @@ function Cuerpo({ p, paso, forma, docs, hoy, validado, onCambiar, onCambiarPago 
     return <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted"><Loader2 size={18} className="animate-spin" aria-hidden /> Cargando lo que se le debe…</p>;
   }
   if (p.error) return <div className="flex flex-col gap-2"><Aviso texto={p.error} /><Button variant="soft" onClick={p.recargar}>Reintentar</Button></div>;
-  if (docs.length === 0) return <VacioErp compacto mensaje="No le debés nada a este proveedor." />;
+  if (docs.length === 0) return <VacioErp compacto mensaje="No le debe nada a este proveedor." />;
   if (paso === 0) return <PasoMonto monto={forma.monto} debe={p.debe} vencido={totalVencido(docs, hoy)} onMonto={(monto) => onCambiar({ monto, reparto: null })} />;
   if (paso === 1) return <PasoCuenta cuentas={p.data.cuentas} pago={forma.pago} onCambiar={onCambiarPago} />;
   if (paso === 2) {

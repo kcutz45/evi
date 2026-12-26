@@ -18,7 +18,7 @@
  *            la telemetría.
  *
  * DEPENDE DE: lib/supabase.ts, lib/supabaseErp.ts, services/authErrors.ts, types/user.ts
- * USADO EN:   hooks/useAuth.ts
+ * USADO EN:   hooks/useAuth.ts, hooks/useEntrar.ts
  * ---------------------------------------------------------------
  */
 import type { User } from '@supabase/supabase-js';
@@ -69,8 +69,26 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
   return toAuthUser(data.user);
 }
 
+// Después de un intento rechazado: ¿la cuenta existe? null = no se puede
+// saber (muchas consultas seguidas): se muestra el mensaje general.
+export async function existeCuenta(correo: string): Promise<boolean | null> {
+  const { data, error } = await supabaseErp.rpc('login_account_status', { p_email: correo });
+  if (error || data === 'limite') return null;
+  return data === 'existe';
+}
+
+// El cajero y el vendedor van directo a vender; los demás, al Panel.
+export async function soloVende(userId: string): Promise<boolean> {
+  const { data, error } = await supabaseErp
+    .from('company_members').select('role_code').eq('user_id', userId).eq('active', true);
+  if (error || data.length === 0) return false;
+  return data.every((m) => m.role_code === 'cajero' || m.role_code === 'vendedor');
+}
+
+// 'local': solo este navegador. Por defecto Supabase cierra la sesión de la
+// persona en todos sus dispositivos (salir en la caja la sacaba del teléfono).
 export async function cerrarSesion(): Promise<void> {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) fallar(error);
 }
 
@@ -92,7 +110,7 @@ export async function obtenerPerfil(userId: string): Promise<Profile | null> {
     .select('id, full_name, is_owner')
     .eq('id', userId)
     .maybeSingle();
-  if (error) throw new Error('No pudimos cargar tu perfil.', { cause: error });
+  if (error) throw new Error('No fue posible cargar su perfil.', { cause: error });
   if (!data) return null;
   return { id: data.id, fullName: data.full_name, esDueno: data.is_owner };
 }

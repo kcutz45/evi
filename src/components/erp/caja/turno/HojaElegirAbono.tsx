@@ -51,7 +51,7 @@ function BuscadorDeudores({ inputRef, texto, buscando, hayResultados, onTexto, o
     <label className="flex min-h-11 w-full items-center gap-2.5 rounded-tile bg-light px-3.5 ring-1 ring-fuerte/25 focus-within:ring-2 focus-within:ring-fuerte">
       <Search size={17} className="flex-none text-dark/70" aria-hidden />
       <input ref={inputRef} value={texto} onChange={(e) => onTexto(e.target.value)} onKeyDown={alTeclear}
-        autoFocus={tieneMouse()} placeholder="Buscá por nombre o NIT…" aria-label="Buscar cliente que debe"
+        autoFocus={tieneMouse()} placeholder="Busque por nombre o NIT…" aria-label="Buscar cliente que debe"
         className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
       {buscando ? <Loader2 size={15} className="animate-spin text-muted" aria-hidden /> : texto && (
         <button type="button" tabIndex={-1} aria-label="Limpiar búsqueda" onClick={() => onTexto('')}
@@ -130,7 +130,7 @@ export function HojaElegirAbono({ companyId, onElegir, onCerrar }: HojaElegirAbo
   const enfocarPrimero = () => listaRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
 
   return (
-    <Hoja titulo="¿Quién abona?" subtitulo="Elegí al cliente con saldo pendiente para registrar su abono." onCerrar={onCerrar}>
+    <Hoja titulo="¿Quién abona?" subtitulo="Seleccione al cliente con saldo pendiente para registrar su abono." onCerrar={onCerrar}>
       <BuscadorDeudores inputRef={inputRef} texto={texto} buscando={buscando} hayResultados={deudores.length > 0}
         onTexto={buscar} onEnter={() => { if (deudores[0]) onElegir(deudores[0].id); }} onBajar={enfocarPrimero} />
       <CuerpoDeudores deudores={deudores} totalCargado={data.length} isLoading={isLoading} error={error} texto={texto}

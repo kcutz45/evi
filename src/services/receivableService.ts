@@ -37,7 +37,7 @@ export async function crearGastoDividido(client: Cliente, draft: MovementDraft, 
   if (error) {
     const mensaje = error.message.includes('El evento está cerrado')
       ? 'Ese evento ya se cerró: no acepta gastos nuevos.'
-      : 'No pudimos guardar la cuenta dividida. Intentá de nuevo.';
+      : 'No fue posible guardar la cuenta dividida. Intentá de nuevo.';
     throw new Error(mensaje, { cause: error });
   }
 }
@@ -47,7 +47,7 @@ export async function obtenerResumenPorCobrar(client: Cliente): Promise<ResumenP
     .from('vw_receivables_summary')
     .select('pending_total, debtors_count')
     .maybeSingle();
-  if (error) throw new Error('No pudimos cargar lo que te deben.', { cause: error });
+  if (error) throw new Error('No fue posible cargar lo que te deben.', { cause: error });
   if (!data) return SIN_DEUDAS;
   return { total: Number(data.pending_total), personas: Number(data.debtors_count) };
 }
@@ -57,7 +57,7 @@ export async function listarPorCobrar(client: Cliente): Promise<PorCobrar[]> {
     .from('receivables')
     .select('id, debtor_name, amount, status, movements(note, occurred_on, categories(name))')
     .order('created_at', { ascending: false });
-  if (error) throw new Error('No pudimos cargar lo que te deben.', { cause: error });
+  if (error) throw new Error('No fue posible cargar lo que te deben.', { cause: error });
   return data.map((fila) => ({
     id: fila.id,
     nombre: fila.debtor_name,
@@ -77,5 +77,5 @@ export async function marcarCobrado(client: Cliente, id: string, cobrado: boolea
     .from('receivables')
     .update(cobrado ? { status: 'cobrado', collected_account_id: cuentaId } : { status: 'pendiente' })
     .eq('id', id);
-  if (error) throw new Error('No pudimos actualizar la deuda. Intentá de nuevo.', { cause: error });
+  if (error) throw new Error('No fue posible actualizar la deuda. Intentá de nuevo.', { cause: error });
 }

@@ -30,9 +30,11 @@ export function ChipEvento({ e }: { e: EventoPedido }) {
   return (
     // Lo que toca arriba y el nombre abajo, a todo el ancho: en la columna angosta de PC no se corta a media palabra.
     <li className={cn('flex flex-col rounded-tile border-l-4 px-2 py-1.5 text-xs font-medium',
-      llega ? 'border-mint bg-mint-soft text-mint-ink dark:text-mint-dark' : 'border-primary bg-primary-soft text-primary')}>
-      <span className="flex items-center gap-1 font-semibold"><Icon size={14} className="shrink-0" aria-hidden />{que}</span>
-      <span className="leading-tight">{e.proveedor}</span>
+      llega ? 'border-mint bg-mint-soft text-mint-ink dark:text-mint-dark' : 'border-primary bg-primary-soft text-dark')}>
+      <span className={cn('flex items-center gap-1 font-semibold', !llega && 'text-primary')}>
+        <Icon size={14} className="shrink-0" aria-hidden />{que}
+      </span>
+      <span className="break-words leading-tight">{e.proveedor}</span>
     </li>
   );
 }
@@ -43,17 +45,17 @@ function Dia({ d, hoy }: { d: DiaCalendario; hoy: string }) {
   const nombre = DIAS_CORTOS[diaISO(d.fecha) - 1];
   return (
     <section aria-label={`${nombre} ${Number(d.fecha.slice(8, 10))}${esHoy ? ', hoy' : ''}`} data-hoy={esHoy || undefined}
-      className={cn('flex min-h-24 w-40 flex-none snap-start flex-col overflow-hidden rounded-card shadow-card ring-1 lg:w-auto',
-        esHoy ? 'ring-fuerte' : 'ring-line', pasado ? 'bg-light text-muted' : 'bg-surface')}>
-      <p className={cn('flex items-baseline gap-1.5 px-3 py-2', esHoy ? 'bg-fuerte text-fuerte-ink' : 'bg-light')}>
-        <span className={cn('text-xs font-medium uppercase tracking-wide', esHoy ? 'opacity-80' : 'text-muted')}>{nombre}</span>
-        <span className="tabular text-lg font-semibold tracking-tight">{Number(d.fecha.slice(8, 10))}</span>
-        {esHoy && <span className="ml-auto text-xs font-medium uppercase">Hoy</span>}
-        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-fuerte px-1.5 text-xs font-medium text-fuerte-ink">{d.eventos.length}</span>}
+      className={cn('flex min-h-[6.5rem] w-44 flex-none snap-start flex-col overflow-hidden rounded-tile ring-1 xl:w-auto',
+        esHoy ? 'bg-primary-soft/40 ring-primary' : 'ring-line', pasado && !esHoy ? 'bg-light text-muted' : !esHoy && 'bg-light/50')}>
+      <p className={cn('flex items-center gap-1.5 border-b px-2.5 py-2', esHoy ? 'border-primary/20 bg-primary-soft/70 text-dark' : 'border-line bg-light')}>
+        <span className={cn('text-xs font-medium uppercase tracking-wide', esHoy ? 'text-primary' : 'text-muted')}>{nombre}</span>
+        <span className="tabular text-base font-semibold tracking-tight">{Number(d.fecha.slice(8, 10))}</span>
+        {esHoy && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">Hoy</span>}
+        {!esHoy && d.eventos.length > 0 && <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-surface px-1.5 text-xs font-semibold text-dark ring-1 ring-line">{d.eventos.length}</span>}
       </p>
       <div className="flex flex-1 flex-col p-2">
         {d.eventos.length === 0
-          ? <p className="m-auto text-xs font-normal text-muted-soft">Libre</p>
+          ? <p className="m-auto text-xs font-normal text-muted-soft"><span aria-hidden>—</span><span className="sr-only">Sin pendientes</span></p>
           : <ul className="flex flex-col gap-1.5">{d.eventos.map((e) => <ChipEvento key={`${e.tipo}-${e.proveedorId}`} e={e} />)}</ul>}
       </div>
     </section>
@@ -71,8 +73,8 @@ export function SemanaPedidos({ dias, hoy }: { dias: DiaCalendario[]; hoy: strin
     revisar();
   }, [revisar]);
   return (
-    <div className={cn('relative', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light lg:after:hidden')}>
-      <div ref={fila} onScroll={revisar} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 motion-safe:animate-step-in lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+    <div className={cn('relative', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light xl:after:hidden')}>
+      <div ref={fila} onScroll={revisar} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 motion-safe:animate-step-in xl:mx-0 xl:grid xl:grid-cols-7 xl:overflow-visible xl:px-0">
         {dias.map((d) => <Dia key={d.fecha} d={d} hoy={hoy} />)}
       </div>
     </div>

@@ -10,7 +10,7 @@
  *
  * DEPENDE DE: services/erp/inventarioService.ts, lib/catalogo.ts,
  *             hooks/useAsyncData.ts
- * USADO EN:   app/(erp)/inventario/page.tsx, app/(erp)/inventario/inicial
+ * USADO EN:   app/(erp)/inventario/page.tsx, app/(erp)/inventario/inicial, app/(erp)/productos/page.tsx (existencias)
  * ---------------------------------------------------------------
  */
 'use client';
@@ -47,13 +47,14 @@ function filtrar(datos: DatosInventario, filtro: FiltroInventario, categorias: C
 }
 
 // categorias: para filtrar por categoría (vacío = no se filtra).
-export function useInventario(companyId: string | null, categorias: Categoria[] = SIN_CATEGORIAS) {
+// soloBajos: el Panel «Hoy» abre Inventario ya filtrado en los bajos del mínimo (?bajos=1).
+export function useInventario(companyId: string | null, categorias: Categoria[] = SIN_CATEGORIAS, soloBajos = false) {
   const carga = useAsyncData<DatosInventario>(
     () => (companyId ? cargarInventario(companyId) : Promise.resolve(VACIO)),
     VACIO,
     companyId ?? '',
   );
-  const [filtro, setFiltro] = useState<FiltroInventario>(FILTRO_INICIAL);
+  const [filtro, setFiltro] = useState<FiltroInventario>({ ...FILTRO_INICIAL, soloBajos });
   const filtradas = useMemo(() => filtrar(carga.data, filtro, categorias), [carga.data, filtro, categorias]);
   const resumen = useMemo(() => {
     const ex = carga.data.existencias;
@@ -67,4 +68,11 @@ export function useInventario(companyId: string | null, categorias: Categoria[] 
 
   const cambiarFiltro = (cambio: Partial<FiltroInventario>) => setFiltro((f) => ({ ...f, ...cambio }));
   return { ...carga, filtradas, filtro, cambiarFiltro, resumen };
+}
+
+// Productos: cuánto hay de cada uno (pedido del cliente, 17-dic-2026: «qué es lo que tengo»). null mientras carga.
+export function useExistenciasPorProducto(companyId: string | null): Map<string, number> | null {
+  const { data, isLoading } = useInventario(companyId);
+  return useMemo(() => (isLoading && data.existencias.length === 0 ? null
+    : new Map(data.existencias.map((e) => [e.producto.id, e.total]))), [data, isLoading]);
 }

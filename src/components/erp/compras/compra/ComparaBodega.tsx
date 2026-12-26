@@ -38,15 +38,15 @@ export function ComparaBodega({ bodega, papel }: { bodega: number; papel: number
   return (
     <div className={cn('flex flex-col gap-2 rounded-tile px-3 py-2.5 ring-1', distinto ? 'bg-gold-soft text-gold-ink ring-gold' : 'bg-light text-dark ring-line')}>
       <div className="grid grid-cols-3 gap-2">
-        <Celda titulo="Bodega anotó" valor={formatCurrency(bodega)} />
-        <Celda titulo="El papel dice" valor={papel === null ? '—' : formatCurrency(papel)} />
+        <Celda titulo="En recepción" valor={formatCurrency(bodega)} />
+        <Celda titulo="Comprobante" valor={papel === null ? '—' : formatCurrency(papel)} />
         {distinto
           ? <Celda titulo="Diferencia" valor={`${diferencia > 0 ? '+' : '−'}${formatCurrency(Math.abs(diferencia))}`} />
           : <span className="inline-flex items-center gap-1.5 self-center text-sm font-semibold text-mint-dark"><CheckCircle2 size={16} aria-hidden /> Cuadra</span>}
       </div>
       {distinto && (
         <p className="text-xs font-medium">
-          {diferencia > 0 ? 'El papel cobra más de lo que entró.' : 'El papel cobra menos de lo que entró.'} Se guarda con lo del papel y la diferencia queda anotada aparte para revisarla.
+          {diferencia > 0 ? 'El comprobante indica más de lo ingresado.' : 'El comprobante indica menos de lo ingresado.'} Se guarda con el total del comprobante y la diferencia queda anotada aparte para revisarla.
         </p>
       )}
     </div>

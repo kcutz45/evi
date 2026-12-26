@@ -58,7 +58,7 @@ export function PreciosProducto({ producto, listas, precios, puedeEditar, onGuar
   const base = producto.presentaciones.find((p) => p.factor === 1);
   return (
     <SeccionErp Icon={BadgeDollarSign} tono="mint" titulo="Precios"
-      ayuda="Cada lista tiene su precio. Las escalas bajan el precio cuando el cliente lleva más.">
+      ayuda="Precio por lista y escalas por cantidad.">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Pestanas listas={activas} actual={lista.id} onElegir={setElegida} />
         {puedeEditar && (

@@ -18,6 +18,7 @@
 import { Barcode, Printer, Wand2, X } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
+import { nombrePresentable } from '@/lib/catalogo';
 import { rutaEtiquetasDe } from '@/lib/routes';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 
@@ -57,7 +58,7 @@ function Agregar({ p, onAgregar }: { p: PresentacionProducto; onAgregar: Accione
   };
   return (
     <form onSubmit={enviar} className="flex flex-wrap gap-2">
-      <input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Escaneá o escribí el código" aria-label={`Código para ${p.nombre}`}
+      <input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Escanee o ingrese el código" aria-label={`Código para ${p.nombre}`}
         className="h-10 min-w-0 flex-1 rounded-tile bg-surface px-3 font-mono text-sm font-medium ring-1 ring-line placeholder:font-sans focus:outline-none focus:ring-primary" />
       <button type="submit" className="min-h-11 rounded-tile bg-fuerte px-3 text-xs font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">Agregar</button>
       <button type="button" onClick={() => void onAgregar(p.id, null).catch(() => undefined)}
@@ -94,7 +95,7 @@ export function CodigosProducto({ producto, puedeEditar, onAgregar, onQuitar }: 
       <ul className="flex flex-col gap-3">
         {producto.presentaciones.map((p) => (
           <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-3 first:border-0 first:pt-0">
-            <p className="text-sm font-semibold">{p.nombre}</p>
+            <p className="text-sm font-semibold">{nombrePresentable(p.nombre)}</p>
             <Chips p={p} puedeEditar={puedeEditar} onQuitar={(id) => quitar(id).catch(() => undefined)} />
             {puedeEditar && <Agregar p={p} onAgregar={agregar} />}
           </li>

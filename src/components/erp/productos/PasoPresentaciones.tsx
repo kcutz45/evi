@@ -48,7 +48,7 @@ function Fila({ fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<
       <Input label="Trae" inputMode="decimal" placeholder="24" value={fila.factor} error={e('factor')}
         hint={ayudaFactor(fila, unidad)} onChange={(ev) => acciones.onCambiar(fila.clave, 'factor', ev.target.value)} />
       <div className="col-span-2 md:col-span-1">
-        <Input label="Código de barras" placeholder="Escaneá o escribí" icon={<Barcode size={16} aria-hidden />}
+        <Input label="Código de barras" placeholder="Escanee o ingrese" icon={<Barcode size={16} aria-hidden />}
           value={fila.codigo} error={e('codigo')} onChange={(ev) => acciones.onCambiar(fila.clave, 'codigo', ev.target.value)} />
       </div>
       <button type="button" onClick={() => acciones.onQuitar(fila.clave)} disabled={!puedeQuitar}

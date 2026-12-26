@@ -43,7 +43,7 @@ export function FiltrosInventario({ filtro, ubicaciones, categorias, vista, agru
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-[14rem] flex-[2]">
-          <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá o escaneá un producto" value={filtro.texto}
+          <Input icon={<Search size={18} aria-hidden />} placeholder="Busque o escanee un producto" value={filtro.texto}
             onChange={(e) => onFiltro({ texto: e.target.value })} aria-label="Buscar en inventario" />
         </div>
         {categorias.length > 0 && (

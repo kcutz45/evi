@@ -17,7 +17,7 @@ import type { FilaKardex, MovimientoKardex } from '@/types/kardex';
 
 const NOMBRE_DOCUMENTO: Record<string, string> = {
   inicial: 'Inventario inicial', ajuste: 'Ajuste', merma: 'Merma', traslado: 'Traslado',
-  sale: 'Venta', sale_void: 'Venta anulada', receipt: 'Compra',
+  sale: 'Venta', sale_void: 'Venta anulada', receipt: 'Compra', receipt_void: 'Compra anulada',
 };
 
 // tipo: el kind del documento de inventario o el document_type del movimiento.

@@ -95,7 +95,7 @@ function CampoNotaRevision({ llego, monto, cuenta, nota, invalido, onNota }: {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-semibold text-dark">
-        {llego ? `¿Ya ves ${formatCurrency(monto)} en ${cuenta}? Esto no se puede deshacer.` : `¿No aparece ${formatCurrency(monto)} en ${cuenta}?`}
+        {llego ? `¿Ya aparece ${formatCurrency(monto)} en ${cuenta}? Esto no se puede deshacer.` : `¿No aparece ${formatCurrency(monto)} en ${cuenta}?`}
       </p>
       <label htmlFor={idNota} className="text-xs font-medium text-muted">
         {llego ? 'Nota (opcional): número de autorización, fecha…' : 'Qué viste en el banco (obligatorio)'}
@@ -111,7 +111,7 @@ function PieRevision({ decision, guardando, falta, onCancelar }: {
   decision: ResultadoRevision | null; guardando: boolean; falta: boolean; onCancelar: () => void;
 }) {
   const llego = decision === 'confirmada';
-  const texto = llego ? 'Confirmar que llegó' : decision === 'no_llego' ? 'Marcar que no llegó' : 'Elegí una opción';
+  const texto = llego ? 'Confirmar que llegó' : decision === 'no_llego' ? 'Marcar que no llegó' : 'Seleccione una opción';
   return (
     <div className="flex justify-end gap-2">
       <Button type="button" variant="ghost" onClick={onCancelar} disabled={guardando}>Cancelar</Button>

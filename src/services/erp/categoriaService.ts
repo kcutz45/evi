@@ -22,7 +22,7 @@ function falla(error: unknown, texto: string): never {
 export async function listarCategorias(companyId: string): Promise<Categoria[]> {
   const { data, error } = await supabaseErp.from('categories').select('id, company_id, parent_id, name, archived')
     .eq('company_id', companyId).order('name');
-  if (error) falla(error, 'No pudimos cargar las categorías.');
+  if (error) falla(error, 'No fue posible cargar las categorías.');
   return (data ?? []).map((c) => ({ id: c.id, nombre: c.name, padreId: c.parent_id, archivada: c.archived }));
 }
 
@@ -33,7 +33,7 @@ export async function guardarCategoria(companyId: string, cambio: CambioCategori
       id: cambio.id ?? null, name: cambio.nombre, parent_id: cambio.padreId ?? null, archived: cambio.archivada ?? false,
     },
   });
-  if (error) falla(error, 'No pudimos guardar la categoría.');
+  if (error) falla(error, 'No fue posible guardar la categoría.');
   return data;
 }
 
@@ -41,5 +41,5 @@ export async function asignarCategoria(companyId: string, productoId: string, ca
   const { error } = await supabaseErp.rpc('set_product_category', {
     p_company: companyId, p_product: productoId, p_category: categoriaId,
   });
-  if (error) falla(error, 'No pudimos cambiar la categoría.');
+  if (error) falla(error, 'No fue posible cambiar la categoría.');
 }

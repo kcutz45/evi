@@ -35,7 +35,7 @@ function Formulario({ companyId, tipos, inicial, yaElegido, productoId }: Formul
   const inventario = useInventario(companyId);
   const forma = useMovimientoInventario(companyId, inventario.data, inicial, yaElegido, productoId);
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar el inventario" mensaje={inventario.error} onReintentar={inventario.recargar} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No fue posible cargar el inventario" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const seguir = () => {
     void forma.seguir().then((ok) => { if (ok) router.push(`${RUTA_INVENTARIO}?listo=${forma.tipo}`); });
@@ -57,7 +57,7 @@ function Movimiento() {
   const tipos = tiposPermitidos(esDueno, activa.roles);
   const inicial = tipos.find((t) => t === pedido) ?? tipos[0];
   if (!inicial) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no mueve inventario" mensaje="Pedile al Dueño, al Gerente o al Bodeguero que lo haga." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no mueve inventario" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que lo haga." />;
   }
   return <Formulario key={activa.id} companyId={activa.id} tipos={tipos} inicial={inicial} yaElegido={tipos.some((t) => t === pedido)} productoId={productoId} />;
 }

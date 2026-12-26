@@ -54,7 +54,7 @@ function PasoConfirmar({ nombreCaja, conteo, total }: { nombreCaja: string; cont
   return (
     <div className="flex flex-col gap-4 rounded-card bg-light p-5 ring-1 ring-line">
       <p className="text-lg font-semibold text-dark">
-        {total > 0 ? `¿Confirmás el conteo de ${formatCurrency(total)} en ${nombreCaja}?` : `¿Confirmás cerrar ${nombreCaja} con Q0.00 en efectivo?`}
+        {total > 0 ? `¿Confirma el conteo de ${formatCurrency(total)} en ${nombreCaja}?` : `¿Confirma cerrar ${nombreCaja} con Q0.00 en efectivo?`}
       </p>
       {contadas.length > 0 && (
         <ul className="flex w-full flex-col gap-1 text-dark">
@@ -73,7 +73,7 @@ function ResultadoCiego({ contado, onListo }: { contado: number; onListo: () => 
     <div className="flex flex-col gap-4 text-left">
       <div className="flex flex-col gap-1 rounded-card bg-mint-soft p-4 text-mint-dark ring-1 ring-mint-dark/20">
         <span className="inline-flex items-center gap-2 text-lg font-semibold"><CheckCircle2 size={20} aria-hidden /> Caja cerrada</span>
-        <p className="text-xs opacity-90">Tu conteo quedó guardado. El gerente o el dueño revisa el cierre al cuadrar.</p>
+        <p className="text-xs opacity-90">Su conteo quedó guardado. El gerente o el dueño revisa el cierre al cuadrar.</p>
       </div>
       <dl className="rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
@@ -168,7 +168,7 @@ export function HojaCerrarCaja({ nombreCaja, cerrando, error, onCerrarCaja, onCe
   const enviar = () => { if (paso === 'confirmar') void confirmar(); else setPaso('confirmar'); };
   return (
     <Hoja tamano={paso === 'confirmar' ? 'normal' : 'medio'} titulo="Cerrar caja" onCerrar={onCerrar} onEnviar={enviar}
-      subtitulo={paso === 'confirmar' ? 'Revisá el conteo antes de finalizar el turno.' : 'Arqueo a ciegas: ingresá la cantidad de billetes y monedas en caja (Tab avanza al siguiente campo).'}>
+      subtitulo={paso === 'confirmar' ? 'Revise el conteo antes de finalizar el turno.' : 'Arqueo a ciegas: ingrese la cantidad de billetes y monedas en caja (Tab avanza al siguiente campo).'}>
       {paso === 'confirmar' ? <PasoConfirmar nombreCaja={nombreCaja} conteo={conteo} total={total} /> : <ContadorBilletes conteo={conteo} onPoner={poner} onSumar={sumar} />}
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <PieCierre paso={paso === 'confirmar' ? 'confirmar' : 'contar'} total={total} cerrando={cerrando} onVolver={() => setPaso('contar')} />

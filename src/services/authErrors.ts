@@ -16,21 +16,21 @@ import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 const MENSAJES: Record<string, string> = {
   invalid_credentials: 'Correo o contraseña incorrectos.',
-  user_already_exists: 'Ya hay una cuenta con ese correo. Iniciá sesión.',
-  email_exists: 'Ya hay una cuenta con ese correo. Iniciá sesión.',
-  weak_password: 'La contraseña es muy débil. Probá con una más larga.',
-  email_address_invalid: 'Ese correo no es válido.',
-  email_not_confirmed: 'Todavía no confirmaste tu correo. Revisá tu bandeja de entrada.',
-  over_email_send_rate_limit: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
-  over_request_rate_limit: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
-  signup_disabled: 'El registro de cuentas está desactivado por ahora.',
-  same_password: 'La contraseña nueva tiene que ser distinta de la anterior.',
-  session_not_found: 'El enlace ya venció. Pedí uno nuevo.',
-  otp_expired: 'El enlace ya venció. Pedí uno nuevo.',
+  user_already_exists: 'Ya existe una cuenta con este correo. Inicie sesión.',
+  email_exists: 'Ya existe una cuenta con este correo. Inicie sesión.',
+  weak_password: 'La contraseña es débil. Utilice una más larga.',
+  email_address_invalid: 'El correo no es válido.',
+  email_not_confirmed: 'El correo aún no ha sido confirmado. Revise su bandeja de entrada.',
+  over_email_send_rate_limit: 'Demasiados intentos. Espere unos minutos e intente nuevamente.',
+  over_request_rate_limit: 'Demasiados intentos. Espere unos minutos e intente nuevamente.',
+  signup_disabled: 'El registro de cuentas no está disponible en este momento.',
+  same_password: 'La contraseña nueva debe ser distinta de la anterior.',
+  session_not_found: 'El enlace venció. Solicite uno nuevo.',
+  otp_expired: 'El enlace venció. Solicite uno nuevo.',
 };
 
-const MENSAJE_GENERICO = 'No pudimos completar la acción. Intentá de nuevo.';
-export const MENSAJE_SIN_CONEXION = 'Sin conexión con el servidor. Revisá tu internet.';
+const MENSAJE_GENERICO = 'No fue posible completar la acción. Intente nuevamente.';
+export const MENSAJE_SIN_CONEXION = 'Sin conexión con el servidor. Verifique su conexión a internet.';
 
 export function traducirErrorAuth(error: unknown): string {
   if (isAuthRetryableFetchError(error)) return MENSAJE_SIN_CONEXION;

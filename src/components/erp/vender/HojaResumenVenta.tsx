@@ -103,7 +103,7 @@ export function HojaResumenVenta({ resumen, total, puedeCobrar, onCobrar, onVaci
 
   return (
     <Hoja amplia titulo="Carrito del pedido"
-      subtitulo="Revisá cada producto con el cliente antes de cobrar (no modifica el ticket)." onCerrar={onCerrar}>
+      subtitulo="Revise cada producto antes de cobrar." onCerrar={onCerrar}>
       <ul className="flex flex-col gap-2 p-0.5">
         {resumen.items.map((it) => (
           <FilaChequeo key={it.id} item={it} marcado={Boolean(marcados[it.id])} onAlternar={() => alternar(it.id)} />

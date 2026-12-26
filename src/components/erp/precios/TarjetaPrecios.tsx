@@ -17,6 +17,7 @@
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
+import { nombrePresentable } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { ahorroPorcentaje } from '@/lib/precios';
 import type { PresentacionProducto } from '@/types/catalogo';
@@ -49,7 +50,7 @@ function Escalas({ escalas, principal }: { escalas: Escala[]; principal: boolean
         const ahorro = ahorroPorcentaje(base, x.precio);
         return (
           <li key={x.minimo} className="rounded-tile bg-light px-3 py-2">
-            <span className="block text-[11px] font-medium uppercase tracking-wide text-muted">Desde {x.minimo}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-muted">Desde {x.minimo}</span>
             <span className="text-sm font-semibold">{formatCurrency(x.precio)}</span>
             {ahorro && <span className="ml-1.5 text-xs font-medium text-mint-dark">−{ahorro}%</span>}
           </li>
@@ -65,7 +66,7 @@ export function TarjetaPrecios({ presentacion, escalas, principal, porUnidad, av
     <li className={`flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line ${className ?? ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold">{presentacion.nombre}</p>
+          <p className="truncate font-semibold">{nombrePresentable(presentacion.nombre)}</p>
           <p className="text-xs font-normal text-muted">Trae {presentacion.factor} · {presentacion.codigos[0] ?? 'Sin código'}</p>
           {porUnidad && <p className="text-xs font-medium text-muted">Sale a {porUnidad}</p>}
         </div>

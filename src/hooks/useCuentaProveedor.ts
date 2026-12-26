@@ -11,7 +11,7 @@
  *
  * DEPENDE DE: hooks/useAsyncData.ts, lib/porPagar.ts,
  *             services/erp/porPagarService.ts
- * USADO EN:   app/(erp)/compras/por-pagar/[id]/page.tsx
+ * USADO EN:   app/(erp)/compras/proveedores/[id]/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -23,22 +23,23 @@ import { anularPagoProveedor, estadoCuentaProveedor } from '@/services/erp/porPa
 import type { EstadoCuentaProveedor } from '@/types/porPagar';
 import { useAsyncData } from './useAsyncData';
 
-export function useCuentaProveedor(companyId: string, proveedorId: string) {
+// puede: sin el permiso de pagar no se consulta (la base lo negaría).
+export function useCuentaProveedor(companyId: string, proveedorId: string, puede: boolean) {
   const carga = useAsyncData<EstadoCuentaProveedor | null>(
-    () => estadoCuentaProveedor(companyId, proveedorId), null, `${companyId}|${proveedorId}`);
+    () => (puede ? estadoCuentaProveedor(companyId, proveedorId) : Promise.resolve(null)), null, `${companyId}|${proveedorId}|${puede}`);
   const [anulando, setAnulando] = useState(false);
 
   // Devuelve el error para mostrarlo en la hoja, o null si salió bien.
   const anular = async (pagoId: string, motivo: string): Promise<string | null> => {
     const m = motivo.trim();
-    if (m.length < MOTIVO_MINIMO_ANULAR_PAGO) return `Explicá por qué se anula (al menos ${MOTIVO_MINIMO_ANULAR_PAGO} letras).`;
+    if (m.length < MOTIVO_MINIMO_ANULAR_PAGO) return `Explique por qué se anula (al menos ${MOTIVO_MINIMO_ANULAR_PAGO} letras).`;
     setAnulando(true);
     try {
       await anularPagoProveedor(companyId, pagoId, m);
       carga.recargar();
       return null;
     } catch (err) {
-      return err instanceof Error ? err.message : 'No pudimos anular el pago.';
+      return err instanceof Error ? err.message : 'No fue posible anular el pago.';
     } finally {
       setAnulando(false);
     }

@@ -34,7 +34,7 @@ export function useAutorizaciones(companyId: string) {
       carga.recargar();
       return null;
     } catch (err) {
-      return err instanceof Error ? err.message : 'No pudimos guardar la decisión.';
+      return err instanceof Error ? err.message : 'No fue posible guardar la decisión.';
     } finally {
       setDecidiendo(null);
     }

@@ -40,7 +40,7 @@ function CampoRubro({ value, error, onChange, onBlur }: CampoRubroProps) {
       Rubro
       <select value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
         className="rounded-tile bg-surface px-3.5 py-3 text-base font-normal text-dark ring-1 ring-line">
-        <option value="">Elegí…</option>
+        <option value="">Seleccione…</option>
         {RUBROS.map((r) => <option key={r} value={r}>{NOMBRE_RUBRO[r]}</option>)}
       </select>
       {error && <span className="text-xs font-medium text-gold-dark">{error}</span>}
@@ -63,7 +63,7 @@ function useEnvioEmpresa(onCrear: NuevaEmpresaFormProps['onCrear']) {
     try {
       await onCrear(datos);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No pudimos crear la empresa.');
+      setError(err instanceof Error ? err.message : 'No fue posible crear la empresa.');
     } finally {
       setEnviando(false);
     }
@@ -83,7 +83,7 @@ export function NuevaEmpresaForm({ onCrear, primera = false }: NuevaEmpresaFormP
 
   return (
     <Card className="mx-auto mt-6 max-w-lg p-6">
-      <h1 className="text-xl font-semibold tracking-tight">{primera ? 'Creá tu primera empresa' : 'Nueva empresa'}</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{primera ? 'Cree su primera empresa' : 'Nueva empresa'}</h1>
       <p className="mb-5 mt-1 text-sm font-normal text-muted">
         Queda lista para vender: tienda, bodega, cajón, lista de precios y los límites del Gerente.
       </p>

@@ -57,8 +57,8 @@ export function MenuCrearErp() {
     <div ref={zona}>
       <button type="button" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto} aria-controls={idMenu}
         aria-label="Crear" title="Crear (venta, producto, compra…)"
-        className={cn('grid h-9 w-9 place-items-center rounded-tile transition-colors',
-          abierto ? 'bg-white text-carbon' : 'bg-white/[0.08] text-white/80 hover:bg-white/[0.14] hover:text-white')}>
+        className={cn('grid size-9 place-items-center rounded-tile transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+          abierto ? 'bg-fuerte text-fuerte-ink' : 'bg-surface text-dark ring-1 ring-line hover:bg-track')}>
         <Plus size={18} strokeWidth={2} aria-hidden />
       </button>
       {abierto && (

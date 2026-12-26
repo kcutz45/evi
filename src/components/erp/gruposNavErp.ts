@@ -2,7 +2,7 @@
  * gruposNavErp.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: El menú del ERP agrupado en secciones con submenús
- *            (Compras ▾, Contactos ▾, Inventario ▾, Caja y bancos ▾),
+ *            (Ventas ▾, Compras ▾, Proveedores ▾, Inventario ▾, Caja y bancos ▾),
  *            y cuál entrada está activa según la ruta.
  *
  * POR QUÉ EXISTE: Con 10 módulos planos, pantallas como «Por pagar» o
@@ -16,10 +16,14 @@
  */
 import {
   BarChart3,
+  BookOpen,
   Boxes,
   ClipboardCheck,
   LayoutGrid,
   ScanBarcode,
+  ShieldCheck,
+  ShoppingCart,
+  Tag,
   Truck,
   UserCog,
   Users,
@@ -31,23 +35,25 @@ import {
   RUTA_CATEGORIAS,
   RUTA_CLIENTES,
   RUTA_COMBOS,
+  RUTA_COMPRA_DIRECTA,
   RUTA_COMPRAS,
   RUTA_CUENTAS_DINERO,
+  RUTA_EN_CAMINO,
   RUTA_ETIQUETAS,
   RUTA_FACTURAS,
+  RUTA_GERENTES,
+  RUTA_GUIA,
   RUTA_INICIO,
   RUTA_INVENTARIO,
   RUTA_INVENTARIO_INICIAL,
   RUTA_LISTAS_PRECIOS,
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
-  RUTA_MOVIMIENTO,
-  RUTA_PEDIDOS,
+  RUTA_MOVIMIENTOS,
   RUTA_PENDIENTES,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTOS,
   RUTA_PROVEEDORES,
-  RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
 } from '@/lib/routes';
@@ -73,30 +79,37 @@ export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'pendientes', label: 'Pendientes', Icon: ClipboardCheck, href: RUTA_PENDIENTES },
   { id: 'vender', label: 'Vender', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
   {
-    id: 'compras', label: 'Compras', Icon: Truck, hijos: [
-      { href: RUTA_COMPRAS, label: 'Resumen de compras' },
-      { href: RUTA_FACTURAS, label: 'Facturas de compra' },
-      { href: RUTA_PEDIDOS, label: 'Pedidos a proveedores' },
-      { href: RUTA_RECIBIR, label: 'Recibir mercadería' },
-      { href: RUTA_POR_PAGAR, label: 'Por pagar' },
+    // Ventas: cómo se cobra (precios y combos). El cliente y su fiado van en su propio módulo.
+    id: 'ventas', label: 'Ventas', Icon: Tag, hijos: [
+      { href: RUTA_COMBOS, label: 'Combos' },
+      { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
+    ],
+  },
+  { id: 'clientes', label: 'Clientes', Icon: Users, href: RUTA_CLIENTES },
+  {
+    // Ronda 19 (Punto 101): Compras simplificado a 3 entradas.
+    id: 'compras', label: 'Compras', Icon: ShoppingCart, hijos: [
+      { href: RUTA_COMPRA_DIRECTA, label: 'Comprar' },
+      { href: RUTA_EN_CAMINO, label: 'En ruta' },
+      { href: RUTA_COMPRAS, label: 'Resumen' },
     ],
   },
   {
-    id: 'contactos', label: 'Contactos', Icon: Users, hijos: [
-      { href: RUTA_CLIENTES, label: 'Clientes' },
-      { href: RUTA_PROVEEDORES, label: 'Proveedores' },
+    // Lo del proveedor (pedido del dueño, 23-dic-2026): su registro, sus compras y lo que se le debe.
+    id: 'proveedores', label: 'Proveedores', Icon: Truck, hijos: [
+      { href: RUTA_PROVEEDORES, label: 'Lista de proveedores' },
+      { href: RUTA_FACTURAS, label: 'Compras registradas' },
+      { href: RUTA_POR_PAGAR, label: 'Por pagar' },
     ],
   },
   {
     id: 'inventario', label: 'Inventario', Icon: Boxes, hijos: [
       { href: RUTA_PRODUCTOS, label: 'Productos' },
       { href: RUTA_INVENTARIO, label: 'Existencias' },
-      { href: RUTA_MOVIMIENTO, label: 'Movimientos y ajustes' },
+      { href: RUTA_MOVIMIENTOS, label: 'Movimientos y ajustes' },
       { href: RUTA_INVENTARIO_INICIAL, label: 'Inventario inicial' },
       { href: RUTA_LOTES_PENDIENTES, label: 'Lotes pendientes' },
       { href: RUTA_CATEGORIAS, label: 'Categorías' },
-      { href: RUTA_COMBOS, label: 'Combos' },
-      { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
       { href: RUTA_ETIQUETAS, label: 'Etiquetas' },
     ],
   },
@@ -108,6 +121,8 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   { id: 'reportes', label: 'Reportes', Icon: BarChart3, href: RUTA_REPORTES_ERP },
   { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
+  { id: 'gerentes', label: 'Gerentes', Icon: ShieldCheck, href: RUTA_GERENTES },
+  { id: 'guia', label: 'Guía de inicio', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
 // Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.

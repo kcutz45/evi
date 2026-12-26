@@ -20,7 +20,6 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Mail, User } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/hooks/useAuth';
 import { useSignupTracking } from '@/hooks/useSignupTracking';
@@ -28,9 +27,10 @@ import { useZodForm } from '@/hooks/useZodForm';
 import { RUTA_INICIO, RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { PASSWORD_MIN_LENGTH, registroSchema } from '@/types/auth';
 import { AuthHeading, FormAlert } from './AuthHeading';
+import { BotonAcceso } from './BotonAcceso';
 import { PasswordInput } from './PasswordInput';
 
-const CONFIRMACION = 'Te enviamos un correo para confirmar tu cuenta. Abrilo y después iniciá sesión.';
+const CONFIRMACION = 'Le enviamos un correo para confirmar su cuenta. Confírmela y luego inicie sesión.';
 
 export function RegistroForm() {
   const { registrarse } = useAuth();
@@ -53,21 +53,21 @@ export function RegistroForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <AuthHeading title="Creá tu cuenta" subtitle="Tus eventos y tu dinero, en un solo lugar." />
+      <AuthHeading title="Crear cuenta" subtitle="Paso 1 de 2. Luego registrará su empresa." />
       <Input label="Nombre" autoComplete="name" icon={<User size={17} />} value={form.valores.nombre}
         error={form.errores.nombre} onChange={(e) => form.cambiar('nombre', e.target.value)}
         onBlur={() => form.salir('nombre')} />
       <Input label="Correo electrónico" type="email" inputMode="email" autoComplete="email"
-        icon={<Mail size={17} />} placeholder="tu@correo.com" value={form.valores.correo}
+        icon={<Mail size={17} />} placeholder="nombre@correo.com" value={form.valores.correo}
         error={form.errores.correo} onChange={(e) => form.cambiar('correo', e.target.value)}
         onBlur={() => form.salir('correo')} />
       <PasswordInput label="Contraseña" autoComplete="new-password" value={form.valores.contrasena}
         hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres`} error={form.errores.contrasena}
         onChange={(e) => form.cambiar('contrasena', e.target.value)} onBlur={() => form.salir('contrasena')} />
       <FormAlert message={aviso} />
-      <Button type="submit" size="lg" fullWidth disabled={isSending}>
-        {isSending ? 'Creando tu cuenta…' : 'Crear mi cuenta'}
-      </Button>
+      <BotonAcceso enviando={isSending}>
+        {isSending ? 'Creando cuenta…' : 'Crear cuenta'}
+      </BotonAcceso>
       <RegistroFooter />
     </form>
   );
@@ -76,11 +76,11 @@ export function RegistroForm() {
 function RegistroFooter() {
   return (
     <>
-      <p className="text-center text-sm font-semibold text-muted">
-        ¿Ya tenés cuenta?{' '}
-        <Link href={RUTA_LOGIN} className="font-black text-primary">Iniciar sesión</Link>
+      <p className="text-center text-sm text-muted">
+        ¿Ya tiene una cuenta?{' '}
+        <Link href={RUTA_LOGIN} className="font-semibold text-primary">Iniciar sesión</Link>
       </p>
-      <p className="text-center text-xs font-bold text-muted-soft">Gratis para siempre. Sin tarjeta de crédito.</p>
+      <p className="text-center text-xs text-muted-soft">No se solicita tarjeta de crédito.</p>
     </>
   );
 }

@@ -131,7 +131,7 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
           </select>
         </Campo>
         <CampoSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} />
-        <Campo etiqueta={conteo ? 'Cuántas contaste' : sale ? 'Cuántas salen' : 'Cuántas entran'}>
+        <Campo etiqueta={conteo ? 'Cantidad contada' : sale ? 'Cuántas salen' : 'Cuántas entran'}>
           <input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} />
         </Campo>
         {sale && producto.vence && (!conteo || contado) && <ElegirLote linea={linea} onCambiar={onCambiar} lotes={props.lotes} />}

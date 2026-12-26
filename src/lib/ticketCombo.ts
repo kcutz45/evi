@@ -44,7 +44,7 @@ export function agregarCombo(t0: Ticket, c: Combo, productos: ProductoMadre[], p
   if (r.error || r.falta) return r;
   const g = lineasDeCombos(r.ticket).find((x) => x.instancia.no === t0.siguiente);
   if (g?.lineas.some((l) => l.precio === null)) {
-    return { ticket: t0, falta: null, error: 'Este combo cuesta más que sus productos a precio de lista (o alguno no tiene precio). Revisalo en Combos.' };
+    return { ticket: t0, falta: null, error: 'Este combo cuesta más que sus productos a precio de lista (o alguno no tiene precio). Revíselo en Combos.' };
   }
   return r;
 }
@@ -55,7 +55,7 @@ function ponerPiezas(t0: Ticket, c: Combo, productos: ProductoMadre[], pedidos: 
   for (const x of pedidos) {
     // La copia del ticket puede ser más nueva (vino de una búsqueda); la del combo, solo si no hay otra.
     const p = t.productos[x.productoId] ?? productos.find((y) => y.productoId === x.productoId);
-    if (!p) return { ticket: t0, falta: null, error: 'Un producto del combo ya no está. Volvé a abrir el combo.' };
+    if (!p) return { ticket: t0, falta: null, error: 'Un producto del combo ya no está. Vuelva a abrir el combo.' };
     t = conProducto(t, p);
     for (let i = 0; i < x.cantidad; i++) {
       const r = agregarPieza(t, p, x.varianteId, x.presentacionId, 'busqueda', null, { no, rol: x.rol });

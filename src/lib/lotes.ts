@@ -10,13 +10,13 @@
  *            (19_rpc_lotes_pendientes.sql).
  *
  * DEPENDE DE: lib/inventario.ts
- * USADO EN:   lib/recepcion.ts, app/(erp)/inventario/lotes-pendientes, Kardex
+ * USADO EN:   lib/recepcion.ts, app/(erp)/inventario/lotes-pendientes, ficha del producto (pestaña Lotes)
  * ---------------------------------------------------------------
  */
 import { nombreBase } from '@/lib/inventario';
 import { porSabor } from '@/lib/sabores';
 import type { LotePendiente } from '@/types/compras';
-import type { DatosInventario } from '@/types/inventario';
+import type { DatosInventario, LoteExistencia } from '@/types/inventario';
 import { nuevoUuid } from '@/lib/uuid';
 
 export const PREFIJO_PENDIENTE = 'PEND-';
@@ -40,4 +40,21 @@ export function lotesPendientes(datos: DatosInventario): LotePendiente[] {
       cantidad: l.cantidad, base: p ? nombreBase(p).toLowerCase() : '',
     };
   });
+}
+
+// Un renglón por lote y ubicación: varios «Pendiente» en la misma bodega
+// con la misma fecha se suman en vez de repetirse.
+export interface GrupoLote { clave: string; nombre: string; ubicacionId: string; vence: string | null; cantidad: number; vencido: boolean }
+
+export function agruparLotes(lotes: LoteExistencia[], hoy: string): GrupoLote[] {
+  const grupos = new Map<string, GrupoLote>();
+  for (const l of lotes) {
+    const nombre = nombreLote(l.codigo);
+    const clave = `${nombre}|${l.ubicacionId}|${l.vence ?? ''}`;
+    const g = grupos.get(clave);
+    if (g) g.cantidad += l.cantidad;
+    else grupos.set(clave, { clave, nombre, ubicacionId: l.ubicacionId, vence: l.vence, cantidad: l.cantidad, vencido: !!l.vence && l.vence < hoy });
+  }
+  // El que vence primero, arriba; los que no vencen, al final.
+  return [...grupos.values()].sort((a, b) => (a.vence ?? '9999').localeCompare(b.vence ?? '9999'));
 }

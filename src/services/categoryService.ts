@@ -58,7 +58,7 @@ export async function listSystemCategories(
 // devuelve justamente esas dos y nunca las de otros usuarios.
 export async function listCategories(client: SupabaseClient<Database>): Promise<Category[]> {
   const { data, error } = await client.from('categories').select('id, name, icon, kind').order('name');
-  if (error) throw new Error('No pudimos cargar las categorías.', { cause: error });
+  if (error) throw new Error('No fue posible cargar las categorías.', { cause: error });
   return data.map(toCategory);
 }
 
@@ -66,12 +66,12 @@ export async function listCategories(client: SupabaseClient<Database>): Promise<
 // que se envía el de la sesión; la política RLS exige que coincida.
 export async function crearCategoria(client: SupabaseClient<Database>, nueva: NuevaCategoria): Promise<Category> {
   const { data: sesion } = await client.auth.getUser();
-  if (!sesion.user) throw new Error('Tu sesión venció. Volvé a iniciar sesión.');
+  if (!sesion.user) throw new Error('Su sesión venció. Inicie sesión nuevamente.');
   const { data, error } = await client
     .from('categories')
     .insert({ user_id: sesion.user.id, name: nueva.name, icon: nueva.icon, kind: nueva.kind })
     .select('id, name, icon, kind')
     .single();
-  if (error) throw new Error('No pudimos crear la categoría. Intentá de nuevo.', { cause: error });
+  if (error) throw new Error('No fue posible crear la categoría. Intentá de nuevo.', { cause: error });
   return toCategory(data);
 }

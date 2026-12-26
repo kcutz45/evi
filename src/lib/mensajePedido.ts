@@ -19,7 +19,7 @@ import { textoDiaLargo } from '@/lib/calendarioPedidos';
 import { CODIGO_PAIS_GT, DIGITOS_TELEFONO_GT, MIN_DIGITOS_INTERNACIONAL } from '@/lib/constants';
 import { pendienteDe } from '@/lib/pedidos';
 import { nombreConSabor } from '@/lib/sabores';
-import { enPlural } from '@/lib/unidadesRecepcion';
+import { enPlural } from '@/lib/catalogo';
 import type { Producto } from '@/types/catalogo';
 import type { LineaPedido, Pedido } from '@/types/pedidos';
 
@@ -61,7 +61,7 @@ export function textoPedido({ pedido, porVariante, empresa, contacto }: DatosMen
   const saludo = contacto?.trim() ? `Buen día, ${contacto.trim()}.` : 'Buen día.';
   const intro = parcial
     ? `Del pedido ${pedido.numero} de ${empresa} todavía nos falta:`
-    : `Le mando el pedido ${pedido.numero} de ${empresa}:`;
+    : `Le envío el pedido ${pedido.numero} de ${empresa}:`;
   const nota = pedido.notas?.trim() ? [`Nota: ${pedido.notas.trim()}`] : [];
   return [saludo, intro, '', ...renglones(pedido, porVariante), '', `Lo esperamos el ${textoDiaLargo(pedido.llega)}.`, ...nota, 'Gracias.'].join('\n');
 }
@@ -79,8 +79,8 @@ export function numeroWhatsApp(telefono: string | null): string | null {
 // Ayuda bajo el campo del WhatsApp.
 export function ayudaNumero(telefono: string): { texto: string; mal: boolean } {
   if (numeroWhatsApp(telefono)) return { texto: 'Se abre el chat con este número.', mal: false };
-  if (digitosDe(telefono) === '') return { texto: 'Sin número: WhatsApp te deja elegir el chat.', mal: false };
-  return { texto: `Revisá el número: en Guatemala son ${DIGITOS_TELEFONO_GT} dígitos. Si lo dejás así, WhatsApp te deja elegir el chat.`, mal: true };
+  if (digitosDe(telefono) === '') return { texto: 'Sin número: WhatsApp permitirá elegir el chat.', mal: false };
+  return { texto: `Revise el número: en Guatemala son ${DIGITOS_TELEFONO_GT} dígitos. Si lo deja así, WhatsApp permitirá elegir el chat.`, mal: true };
 }
 
 // Sin número, WhatsApp deja elegir el chat.
