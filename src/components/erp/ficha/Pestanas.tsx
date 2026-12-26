@@ -39,7 +39,7 @@ export function Pestanas<T extends string>({ etiqueta, pestanas, activa, onElegi
             tabIndex={activa === p ? 0 : -1}
             onClick={(e) => { onElegir(p); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}
             className={cn('min-h-11 shrink-0 snap-start whitespace-nowrap rounded-tile px-3 text-sm font-medium transition-colors lg:min-h-10 lg:px-3.5',
-              activa === p ? 'bg-fuerte text-fuerte-ink shadow-card' : 'text-muted hover:bg-track hover:text-dark')}>
+              activa === p ? 'bg-primary-soft font-semibold text-primary dark:text-dark' : 'text-muted hover:bg-track hover:text-dark')}>
             {texto}
           </button>
         ))}

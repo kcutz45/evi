@@ -29,5 +29,5 @@ export async function cargarPanelHoy(companyId: string): Promise<PanelHoy> {
 // Orden y bloques ocultos de quien está trabajando; la base rechaza claves desconocidas.
 export async function guardarPreferenciaPanel(companyId: string, p: PreferenciaPanel): Promise<void> {
   const { error } = await supabaseErp.rpc('save_panel_preferences', { p_company: companyId, p_layout: p });
-  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar cómo desea ver el Panel.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar cómo desea ver el Dashboard.'), { cause: error });
 }

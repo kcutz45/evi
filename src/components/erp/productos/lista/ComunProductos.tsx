@@ -33,7 +33,7 @@ export const ICONO_TIPO_PRODUCTO: Partial<Record<TipoProductoFila, LucideIcon>> 
 export function IconoProducto({ tipo, grande = false }: { tipo: TipoProductoFila; grande?: boolean }) {
   const Icon = ICONO_TIPO_PRODUCTO[tipo] ?? Package;
   return (
-    <span className={cn('grid flex-none place-items-center rounded-tile bg-light text-muted', grande ? 'h-12 w-12' : 'h-10 w-10')}>
+    <span className={cn('grid flex-none place-items-center rounded-tile bg-primary-soft text-primary dark:text-dark', grande ? 'h-12 w-12' : 'h-11 w-11')}>
       <Icon size={grande ? 21 : 19} strokeWidth={1.9} aria-hidden />
     </span>
   );
@@ -88,15 +88,15 @@ function FilaTablaPresentacion({ p, unidad }: { p: PresentacionProducto; unidad:
 export function DetallePresentaciones({ producto }: { producto: Producto }) {
   const presentaciones = ordenPresentaciones(producto.presentaciones);
   return (
-    <div className="flex flex-col gap-2.5 border-t border-line bg-light/70 px-3 py-3 md:px-4">
+    <div className="flex min-w-0 flex-col gap-2.5">
       <div className="overflow-x-auto rounded-tile bg-surface ring-1 ring-line">
-        <table className="w-full min-w-[260px] text-left text-xs">
+        <table className="w-full min-w-[260px] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-muted">
-              <th className="px-3 py-2 font-medium uppercase tracking-wide">Presentación</th>
-              <th className="px-3 py-2 font-medium uppercase tracking-wide">Contiene</th>
-              <th className="px-3 py-2 text-right font-medium uppercase tracking-wide">Precio</th>
-              <th className="hidden px-3 py-2 text-right font-medium uppercase tracking-wide sm:table-cell">Código</th>
+              <th className="px-3 py-2 text-xs font-medium">Presentación</th>
+              <th className="px-3 py-2 text-xs font-medium">Contiene</th>
+              <th className="px-3 py-2 text-right text-xs font-medium">Precio</th>
+              <th className="hidden px-3 py-2 text-right text-xs font-medium sm:table-cell">Código</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">

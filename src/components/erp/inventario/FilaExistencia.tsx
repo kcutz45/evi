@@ -60,7 +60,7 @@ export function FilaExistencia({ existencia: e, ubicaciones, className }: FilaEx
   return (
     <li className={className}>
       <Link href={rutaProducto(e.producto.id)} aria-label={`${e.producto.nombre}: ver producto`}
-        className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_9.5rem]">
+        className="grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line transition-colors hover:ring-fuerte/30 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_9.5rem]">
         <div className="col-span-2 flex min-w-0 flex-col gap-1 lg:col-span-1">
           <p className="truncate font-semibold tracking-tight text-dark">{e.producto.nombre}</p>
           <p className={cn('tabular text-sm font-medium', e.total > 0 ? 'text-dark' : 'text-muted-soft')}>

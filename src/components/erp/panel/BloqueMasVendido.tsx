@@ -1,48 +1,27 @@
 /**
  * BloqueMasVendido.tsx
- * ---------------------------------------------------------------
- * PROPÓSITO: Bloque «Lo más vendido · hoy» (hasta 5 productos) con
- *            nombre completo (máx. 2 líneas), unidades y CifraTabla.
  *
- * POR QUÉ EXISTE: Ronda 17 (punto 89): aclara el periodo («hoy») y usa
- *            alineación contable en la columna de montos.
- *
- * DEPENDE DE: CifraTabla.tsx, MarcoBloquePanel.tsx, lib/panelHoy.ts
+ * PROPÓSITO:  Los cinco productos que más dinero dejaron hoy.
+ * POR QUÉ EXISTE: Dice qué se está moviendo; se ve en barras, círculo o lista.
+ * DEPENDE DE: graficas/Reparto.tsx, MarcoBloquePanel.tsx, lib/panelHoy.ts
  * USADO EN:   components/erp/PanelInicio.tsx
- * ---------------------------------------------------------------
  */
-import { CifraTabla } from '@/components/erp/CifraTabla';
+'use client';
+
+import { useFormaWidget } from '@/hooks/useFormaWidget';
 import { cantidadConUnidad, type VentasHoy } from '@/lib/panelHoy';
-import { RUTA_REPORTES_ERP } from '@/lib/routes';
+import { RUTA_VENTAS } from '@/lib/routes';
+import { Reparto } from '../graficas/Reparto';
 import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
 
-interface BloqueMasVendidoProps {
-  top: VentasHoy['top'];
-  ajuste?: ControlesAjusteBloque;
-}
+const MAXIMO = 5;
 
-export function BloqueMasVendido({ top, ajuste }: BloqueMasVendidoProps) {
-  const primeros = top.slice(0, 5);
+export function BloqueMasVendido({ top, ajuste }: { top: VentasHoy['top']; ajuste?: ControlesAjusteBloque }) {
+  const forma = useFormaWidget('mas_vendido', ['barras', 'circulo', 'lista']);
+  const partes = top.slice(0, MAXIMO).map((t) => ({ id: t.producto, nombre: t.producto, detalle: cantidadConUnidad(t.unidades, t.unidad), monto: t.total }));
   return (
-    <MarcoBloquePanel titulo="Lo más vendido · hoy" nombreAccesible="Lo más vendido hoy" enlace={{ href: RUTA_REPORTES_ERP }} ajuste={ajuste}>
-      {primeros.length === 0 ? (
-        <p className="text-sm text-muted">Todavía no hay ventas hoy.</p>
-      ) : (
-        <ol className="flex flex-col divide-y divide-line">
-          {primeros.map((t, i) => (
-            <li key={t.producto} className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
-              <span className="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-light text-xs font-semibold text-muted">{i + 1}</span>
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-sm font-medium leading-snug text-dark">{t.producto}</span>
-                <span className="block text-xs text-muted">{cantidadConUnidad(t.unidades, t.unidad)}</span>
-              </span>
-              <span className="w-28 flex-none text-sm font-semibold text-dark">
-                <CifraTabla monto={t.total} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
+    <MarcoBloquePanel titulo="Lo más vendido" detalle="Productos con más venta hoy" nombreAccesible="Lo más vendido hoy" enlace={{ href: RUTA_VENTAS }} ajuste={ajuste} forma={forma}>
+      {partes.length === 0 ? <p className="text-sm text-muted">Todavía no hay ventas hoy.</p> : <Reparto partes={partes} forma={forma.forma} />}
     </MarcoBloquePanel>
   );
 }

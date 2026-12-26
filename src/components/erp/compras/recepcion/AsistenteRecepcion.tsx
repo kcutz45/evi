@@ -91,7 +91,7 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
         <aside className="lg:sticky lg:top-0 lg:self-start">
           <RielPasos pasos={riel} actual={forma.paso} hecho={forma.hecho} onIr={forma.irA} />
         </aside>
-        <div className="min-w-0 rounded-card bg-surface px-5 pt-5 ring-1 ring-line md:px-6 md:pt-6">
+        <div className="min-w-0 rounded-sheet bg-surface px-5 pt-5 shadow-card ring-1 ring-line md:px-6 md:pt-6">
           <div key={forma.paso} className={ENTRA_PASO}><PasoActual {...props} /></div>
           {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
           <BarraAccionesPaso textoSeguir={ultimo ? (props.textoGuardar ?? 'Guardar recepción') : 'Seguir'} puedeVolver={forma.paso > 0} enviando={forma.enviando || Boolean(props.enviando)}

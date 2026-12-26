@@ -19,7 +19,7 @@ const NOMBRE_PESTANA: Record<PestanaFicha, string> = {
   resumen: 'Resumen',
   precios: 'Precios',
   estadisticas: 'Estadísticas',
-  compras: 'Compras',
+  compras: 'Historial de compras',
   movimientos: 'Movimientos',
   variantes: 'Variantes y códigos',
 };

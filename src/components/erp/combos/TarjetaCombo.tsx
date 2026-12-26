@@ -69,7 +69,7 @@ export function TarjetaCombo({ combo: c, enviando, onEditar, onEstado, onSumarRe
   const activo = c.estado === 'activa';
   const nombres = (rol: 'paga' | 'regalo') => c.items.filter((i) => i.rol === rol).map((i) => `${i.producto} · ${i.presentacion}`).join(', ');
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-surface p-4 ring-1 ring-line">
+    <li className="flex flex-col gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 className="text-lg font-semibold">{c.nombre}</h2>
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', activo ? 'bg-mint-soft text-mint-dark' : 'bg-light text-muted')}>

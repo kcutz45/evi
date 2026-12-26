@@ -22,10 +22,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
+import { useSalida } from '@/hooks/useSalida';
 import { atajosPara } from '@/lib/atajosErp';
 import { PASOS_ARRANQUE } from '@/lib/pasosArranque';
 import { esCorreoDePersonal } from '@/lib/personal';
-import { RUTA_GUIA, RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
+import { RUTA_GUIA } from '@/lib/routes';
+import { Despedida } from '@/components/auth/Despedida';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { BuscadorErp } from './BuscadorErp';
@@ -100,23 +102,22 @@ function Marco({ children }: { children: ReactNode }) {
   useEffect(() => {
     principal.current?.scrollTo({ top: 0 });
   }, [pathname]);
-  const salir = async () => {
-    if ((await cerrarSesion()).ok) navegarConRecarga(RUTA_LOGIN);
-  };
+  const { despide, salir } = useSalida(cerrarSesion);
   const nombre = perfil?.fullName || usuario?.email?.split('@')[0] || 'Usuario';
   const detalle = rolVisible(esDueno, activa?.roles, usuario?.email);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
-      <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir()} />
+      <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir(perfil?.fullName ?? '')} />
       <div className="flex min-w-0 flex-1 flex-col">
         <main ref={principal} className="flex-1 overflow-y-auto px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-screen-2xl">
-            <Contenido onSalir={() => void salir()}>{children}</Contenido>
+            <Contenido onSalir={() => void salir(perfil?.fullName ?? '')}>{children}</Contenido>
           </div>
         </main>
         <NavInferiorErp />
       </div>
+      {despide !== null && <Despedida nombre={despide} />}
     </div>
   );
 }

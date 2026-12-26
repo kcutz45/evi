@@ -47,7 +47,7 @@ export function TarjetaDocumento({ d }: { d: DocumentoMovimiento }) {
   const Icono = ICONO[d.clase];
   const n = d.lineas.length;
   return (
-    <li className="rounded-card bg-surface ring-1 ring-line">
+    <li className="rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-card p-3.5 hover:bg-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex-nowrap md:p-4 [&::-webkit-details-marker]:hidden">
           <span className="grid size-10 flex-none place-items-center rounded-tile bg-light text-muted" aria-hidden><Icono size={18} /></span>

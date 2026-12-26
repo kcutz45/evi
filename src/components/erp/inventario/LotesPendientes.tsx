@@ -40,7 +40,7 @@ function Fila({ lote, onCompletar }: { lote: LotePendiente; onCompletar: LotesPe
     setEnviando(false);
   };
   return (
-    <li className="grid grid-cols-2 items-center gap-2 rounded-card bg-surface p-3 shadow-card ring-1 ring-line lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_9rem_11rem_7.5rem]">
+    <li className="grid grid-cols-2 items-center gap-2 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_9rem_11rem_7.5rem]">
       <div className="col-span-2 min-w-0 lg:col-span-1">
         <p className="truncate font-semibold">{lote.producto}</p>
         <p className="text-xs font-medium text-muted">{lote.ubicacion}</p>

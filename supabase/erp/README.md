@@ -118,6 +118,15 @@ existencias, ventas ni contabilidad, y guarda el mínimo original en el esquema 
 otro Gerente ni a sí mismo, ni dar lo que no tiene; `owner_managers()` para la pantalla Gerentes; y
 `login_account_status()` para decir si falló la cuenta o la clave (con tope de consultas).
 
+**`50_visitadores.sql`** (re-ejecutable): tabla `supplier_visitors`, varios visitadores por proveedor (`proveedores.editar`).
+**`51_quitar_presentacion.sql`** (re-ejecutable): `remove_presentation`, quita una presentación sin tocar existencia ni historial.
+
+**`52_guardar_presentacion.sql`** (re-ejecutable): `save_presentation`, crea una presentación o corrige su nombre y contenido. Si cambia el contenido, cierra la anterior y crea otra: las ventas y compras pasadas no se alteran.
+Prueba de ambos: `tests/catalogo_proveedor.mjs`.
+
+**`49_reporte_negocio.sql`** (re-ejecutable, solo lectura): `business_report`, el análisis de Reportes (horarios, margen,
+categorías, mercadería sin ventas, frecuencias). Pide `reportes.ver`. Prueba: `tests/reportes.mjs`.
+
 **`48_registro.sql`** (re-ejecutable): registro propio (`register_my_company`: correo confirmado, una empresa por persona,
 tope de 40 empresas nuevas al día), el Dueño de una empresa sin topes en la suya (antes su tope era 0) y
 `getting_started` para la guía de inicio. Se prueba con `tests/registro.mjs` (27 pruebas).

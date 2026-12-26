@@ -3,13 +3,13 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Primera fila del Panel: de 1 a 4 tarjetas de cifras según
  *            el permiso del rol (Ventas de hoy, Dinero disponible,
- *            Recibido hoy y Por pagar), sin mini-gráficas ni %.
+ *            Recibido hoy y Por pagar), con su comparación.
  *
  * POR QUÉ EXISTE: En celular (375 px) va en franja horizontal deslizable
  *            para que la primera cifra se vea sin desplazarse. Solo una
  *            tarjeta («Ventas de hoy») resalta sutilmente.
  *
- * DEPENDE DE: lib/formatCurrency.ts, lib/panelGadgets.ts, lib/panelHoy.ts
+ * DEPENDE DE: lib/formatCurrency.ts, lib/panelHoy.ts
  * USADO EN:   components/erp/PanelInicio.tsx
  * ---------------------------------------------------------------
  */
@@ -17,9 +17,8 @@ import { HandCoins, PackageCheck, TrendingUp, Wallet, type LucideIcon } from 'lu
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { comparacionEnPalabras } from '@/lib/panelGadgets';
-import type { PanelHoy } from '@/lib/panelHoy';
-import { RUTA_COMPRAS, RUTA_CUENTAS_DINERO, RUTA_POR_PAGAR, RUTA_REPORTES_ERP } from '@/lib/routes';
+import { variacion, type PanelHoy } from '@/lib/panelHoy';
+import { RUTA_COMPRAS, RUTA_CUENTAS_DINERO, RUTA_POR_PAGAR, RUTA_VENTAS } from '@/lib/routes';
 import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
 
 interface TarjetaDato {
@@ -27,22 +26,22 @@ interface TarjetaDato {
   titulo: string;
   valor: number;
   detalle: string;
-  apoyo?: string;
+  // Pastilla junto al monto: cambio contra ayer o facturas vencidas.
+  marca?: { texto: string; tono: 'sube' | 'aviso' };
   href: string;
   Icon: LucideIcon;
   destacada?: boolean;
-  alerta?: boolean;
 }
 
 function tarjetaVentas(data: PanelHoy): TarjetaDato | null {
   const v = data.ventas;
   if (!v) return null;
-  const cmp = comparacionEnPalabras(v.hoy, v.ayer_a_esta_hora, 'ayer a esta hora');
-  const conteo = v.ventas_hoy === 1 ? '1 venta hoy' : `${v.ventas_hoy} ventas hoy`;
+  const cambio = variacion(v.hoy, v.ayer_a_esta_hora);
   return {
     clave: 'ventas', titulo: 'Ventas de hoy', valor: v.hoy,
-    detalle: cmp.texto, apoyo: cmp.pct ? `${cmp.pct} · ${conteo}` : conteo,
-    href: RUTA_REPORTES_ERP, Icon: TrendingUp, destacada: true,
+    detalle: `${v.ventas_hoy} ${v.ventas_hoy === 1 ? 'venta' : 'ventas'} · Ayer a esta hora: ${formatCurrency(v.ayer_a_esta_hora)}`,
+    marca: cambio ? { texto: `${cambio.sube ? '↑' : '↓'} ${cambio.texto.slice(1)}`, tono: cambio.sube ? 'sube' : 'aviso' } : undefined,
+    href: RUTA_VENTAS, Icon: TrendingUp, destacada: true,
   };
 }
 
@@ -60,7 +59,7 @@ function tarjetaRecibido(data: PanelHoy): TarjetaDato | null {
   const r = data.recibido;
   if (!r) return null;
   const detalle = r.cantidad === 0 ? 'Sin entregas hoy' : r.cantidad === 1 ? '1 entrega hoy' : `${r.cantidad} entregas hoy`;
-  return { clave: 'recibido', titulo: 'Recibido hoy', valor: r.total, detalle, href: RUTA_COMPRAS, Icon: PackageCheck };
+  return { clave: 'recibido', titulo: 'Mercadería recibida hoy', valor: r.total, detalle, href: RUTA_COMPRAS, Icon: PackageCheck };
 }
 
 function tarjetaPorPagar(data: PanelHoy): TarjetaDato | null {
@@ -71,8 +70,8 @@ function tarjetaPorPagar(data: PanelHoy): TarjetaDato | null {
   const detalle = semana > 0 ? `${formatCurrency(semana)} esta semana` : 'Sin pagos esta semana';
   return {
     clave: 'por_pagar', titulo: 'Por pagar', valor: t.deuda_total, detalle,
-    apoyo: vencidas > 0 ? `${vencidas} ${vencidas === 1 ? 'vencida' : 'vencidas'}` : undefined,
-    href: RUTA_POR_PAGAR, Icon: HandCoins, alerta: vencidas > 0,
+    marca: vencidas > 0 ? { texto: `${vencidas} ${vencidas === 1 ? 'vencida' : 'vencidas'}`, tono: 'aviso' } : undefined,
+    href: RUTA_POR_PAGAR, Icon: HandCoins,
   };
 }
 
@@ -85,18 +84,21 @@ function TarjetaCifra({ t }: { t: TarjetaDato }) {
   return (
     <Link href={t.href}
       className={cn(
-        'group flex min-h-11 min-w-[14rem] flex-1 shrink-0 snap-start flex-col gap-1 rounded-card p-3.5 shadow-card ring-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-w-0',
-        osc ? 'bg-fuerte text-fuerte-ink ring-fuerte hover:bg-fuerte-soft'
-          : t.alerta ? 'bg-gold-soft text-gold-ink ring-gold-dark/30 hover:bg-gold-soft/80'
-            : 'bg-surface text-dark ring-line hover:bg-light/60',
+        'group flex min-w-[16rem] flex-1 shrink-0 snap-start flex-col rounded-sheet p-4 shadow-card ring-1 transition-shadow duration-150 hover:shadow-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-w-0 md:p-5',
+        osc ? 'bg-primary-soft text-dark ring-primary/15' : 'bg-surface text-dark ring-line',
       )}>
       <div className="flex items-center justify-between gap-2">
-        <span className={cn('text-xs font-medium', osc ? 'opacity-80' : t.alerta ? 'text-gold-ink' : 'text-muted')}>{t.titulo}</span>
-        <t.Icon size={16} className={cn('flex-none', osc ? 'opacity-75' : t.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
+        <span className={'text-sm font-medium text-muted'}>{t.titulo}</span>
+        <span className={cn('grid size-10 flex-none place-items-center rounded-full', osc ? 'bg-surface text-primary' : 'bg-primary-soft text-primary dark:text-dark')}><t.Icon size={18} aria-hidden /></span>
       </div>
-      <p className="tabular whitespace-nowrap text-xl font-semibold leading-tight tracking-tight lg:text-2xl">{formatCurrency(t.valor)}</p>
-      <p className={cn('line-clamp-2 text-xs leading-snug', osc ? 'opacity-80' : t.alerta ? 'text-gold-ink/90' : 'text-muted')}>{t.detalle}</p>
-      {t.apoyo && <p className={cn('text-xs leading-snug', osc ? 'opacity-65' : 'text-muted-soft')}>{t.apoyo}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="tabular whitespace-nowrap text-2xl font-semibold leading-tight tracking-tight 2xl:text-3xl">{formatCurrency(t.valor)}</p>
+        {t.marca && (
+          <span className={cn('tabular rounded-full px-2 py-0.5 text-xs font-semibold',
+            t.marca.tono === 'sube' ? 'bg-mint-soft text-mint-dark' : 'bg-gold-soft text-gold-ink')}>{t.marca.texto}</span>
+        )}
+      </div>
+      <p className={'mt-auto pt-2 text-xs leading-snug text-muted'}>{t.detalle}</p>
     </Link>
   );
 }

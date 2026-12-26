@@ -84,7 +84,7 @@ export function CodigosProducto({ producto, puedeEditar, onAgregar, onQuitar }: 
   const agregar = conAviso(onAgregar);
   const quitar = conAviso(onQuitar);
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line" aria-label="Códigos de barras">
+    <section className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line" aria-label="Códigos de barras">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold"><Barcode size={18} aria-hidden /> Códigos de barras</h2>
         <Link href={rutaEtiquetasDe(producto.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">

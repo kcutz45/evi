@@ -24,7 +24,7 @@ import { etiquetaDocumento, nombreFormaPagoProveedor, textoVence } from '@/lib/p
 import type { DocumentoPorPagar, PagoProveedorHecho } from '@/types/porPagar';
 import { CifraTabla } from '../../CifraTabla';
 
-const SECCION = 'flex flex-col gap-2.5 rounded-card bg-surface p-3.5 ring-1 ring-line md:p-4 print:bg-white print:text-black print:ring-black/20';
+const SECCION = 'flex flex-col gap-2.5 rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4 print:bg-white print:text-black print:ring-black/20';
 const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-2.5 first:border-t-0 first:pt-0 print:break-inside-avoid print:border-black/15';
 
 function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {

@@ -95,7 +95,7 @@ export function ColaEtiquetas(props: ColaEtiquetasProps) {
   const primera = props.cola[0];
   if (!primera) return <Vacia />;
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line" aria-label="Etiquetas por imprimir">
+    <section className="flex flex-col gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line" aria-label="Etiquetas por imprimir">
       <ul className="flex flex-col gap-1.5">
         {props.cola.map((it) => <Fila key={it.barcodeId} item={it} onCantidad={props.onCantidad} onQuitar={props.onQuitar} />)}
       </ul>

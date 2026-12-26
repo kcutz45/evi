@@ -43,7 +43,8 @@ Un componente visual **no** consulta la base de datos.
 
 ## Diseño y textos (EVI_SPEC §3, "Sistema visual")
 
-- Marca: violeta `primary`, menta `mint` (dinero/positivo), dorado `gold` (alertas suaves, nunca rojo
+- **Antes de cambiar una pantalla, lea `docs/REFERENCIAS_DISENO.md`**: qué referencia le toca y las reglas comunes.
+- Marca: azul `primary` y celeste `primary-soft` / `cielo` (paleta «Cielo» del dueño, 26-dic-2026), menta `mint` (dinero/positivo), dorado `gold` (alertas suaves, nunca rojo
   agresivo). Tipografía Outfit. Bordes redondeados 16–20 px. Soporta modo oscuro.
 - Móvil primero: celular (una columna, navegación abajo), tablet ≥ 768 px, PC ≥ 1024 px (barra lateral).
 - Todo se puede usar con teclado en PC (`useTecladoFisico`, `useFocoConFlechas`, `useVentana`).

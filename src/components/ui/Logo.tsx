@@ -10,9 +10,9 @@
  *            la V baja 8 bajo la línea base (corrección óptica). Es SVG:
  *            nítido en cualquier tamaño y sin pedir imágenes.
  *
- * VARIANTES: 'color'   violeta; en modo oscuro pasa a blanco con la V
+ * VARIANTES: 'color'   azul; en modo oscuro pasa a blanco con la V
  *                      menta (la V es la que "hace la transferencia").
- *            'blanco'  blanco sólido, sobre violeta (cabeceras, botones).
+ *            'blanco'  blanco sólido, sobre azul (cabeceras, botones).
  *            'oscuro'  blanco con V menta, para fondos siempre oscuros.
  * ---------------------------------------------------------------
  */

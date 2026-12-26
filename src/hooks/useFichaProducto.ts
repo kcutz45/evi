@@ -21,8 +21,10 @@ import { cambiarVendible } from '@/services/erp/historialProductoService';
 import { asignarCategoria } from '@/services/erp/categoriaService';
 import { agregarCodigo, quitarCodigo } from '@/services/erp/codigoService';
 import { ponerCostoEstimado } from '@/services/erp/varianteService';
+import { guardarPresentacion, quitarPresentacion } from '@/services/erp/presentacionService';
 import { guardarEscalas, obtenerFicha } from '@/services/erp/precioService';
 import type { Escala, FichaProducto } from '@/types/precios';
+import type { PresentacionAGuardar } from '@/lib/presentaciones';
 import { useAsyncData } from './useAsyncData';
 
 // Un combo activo con algo no disponible fallaría al cobrar: se avisa antes.
@@ -46,6 +48,33 @@ function useDisponibilidad(companyId: string | null, carga: CargaFicha) {
       producto: { ...f.producto, presentaciones: f.producto.presentaciones.map((p) => (presentaciones.includes(p.id) ? { ...p, vendible } : p)) },
     });
   };
+}
+
+function usePresentaciones(companyId: string | null, productoId: string, carga: CargaFicha) {
+  // Códigos: se recarga la ficha para ver el código tal como quedó
+  // (un UPC de 12 dígitos vuelve como EAN de 13).
+  const nuevoCodigo = async (presentacionId: string, codigo: string | null) => {
+    if (!companyId) return;
+    await agregarCodigo(companyId, presentacionId, codigo);
+    carga.recargar();
+  };
+  const sinCodigo = async (barcodeId: string) => {
+    if (!companyId) return;
+    await quitarCodigo(companyId, barcodeId);
+    carga.recargar();
+  };
+  const eliminarPresentacion = async (presentacionId: string) => {
+    if (!companyId) return;
+    await quitarPresentacion(companyId, presentacionId);
+    carga.establecer((f) => f && { ...f, producto: { ...f.producto, presentaciones: f.producto.presentaciones.filter((p) => p.id !== presentacionId) } });
+    carga.recargar();
+  };
+  const ponerPresentacion = async (clave: string, p: PresentacionAGuardar) => {
+    if (!companyId) return;
+    await guardarPresentacion(companyId, clave, productoId, p);
+    carga.recargar();
+  };
+  return { nuevoCodigo, sinCodigo, presentaciones: { guardar: ponerPresentacion, eliminar: eliminarPresentacion } };
 }
 
 export function useFichaProducto(companyId: string | null, productoId: string) {
@@ -78,19 +107,6 @@ export function useFichaProducto(companyId: string | null, productoId: string) {
     carga.establecer((f) => f && { ...f, producto: { ...f.producto, categoriaId } });
   };
 
-  // Códigos: se recarga la ficha para ver el código tal como quedó
-  // (un UPC de 12 dígitos vuelve como EAN de 13).
-  const nuevoCodigo = async (presentacionId: string, codigo: string | null) => {
-    if (!companyId) return;
-    await agregarCodigo(companyId, presentacionId, codigo);
-    carga.recargar();
-  };
-  const sinCodigo = async (barcodeId: string) => {
-    if (!companyId) return;
-    await quitarCodigo(companyId, barcodeId);
-    carga.recargar();
-  };
-
   // Solo sin existencia (la base lo revisa): la primera compra lo reemplaza.
   const estimarCosto = async (costo: number) => {
     if (!companyId) return;
@@ -98,5 +114,5 @@ export function useFichaProducto(companyId: string | null, productoId: string) {
     carga.recargar();
   };
 
-  return { ...carga, guardarPrecios, cambiarCategoria, nuevoCodigo, sinCodigo, estimarCosto, ponerVendible: useDisponibilidad(companyId, carga) };
+  return { ...carga, ...usePresentaciones(companyId, productoId, carga), guardarPrecios, cambiarCategoria, estimarCosto, ponerVendible: useDisponibilidad(companyId, carga) };
 }

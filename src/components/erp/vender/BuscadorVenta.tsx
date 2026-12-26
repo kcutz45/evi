@@ -168,7 +168,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
 
   return (
     <div>
-      <label className="flex h-[52px] items-center gap-1.5 rounded-card bg-surface px-2.5 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte sm:gap-2 sm:px-3 xl:gap-3 xl:px-4">
+      <label className="flex h-[52px] items-center gap-1.5 rounded-sheet bg-surface px-2.5 shadow-card ring-1 ring-fuerte/25 transition-shadow hover:ring-fuerte/45 focus-within:ring-2 focus-within:ring-fuerte sm:gap-2 sm:px-3 xl:gap-3 xl:px-4">
         <ScanBarcode size={20} strokeWidth={1.85} className="flex-none text-dark/75" aria-hidden />
         {props.cantidad > 1 && (
           <span className="tabular flex-none rounded-full bg-fuerte px-2 py-0.5 text-xs font-medium text-fuerte-ink">×{props.cantidad}</span>

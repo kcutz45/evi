@@ -69,7 +69,7 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
         <label htmlFor="cantidad-unica-pos" className="text-xs font-medium text-muted">{titulo}</label>
         <span className="hidden text-xs text-muted-soft lg:inline">Ingrese el número · Enter agrega</span>
       </div>
-      <div className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-3.5 ring-1 ring-line">
+      <div className="flex flex-wrap items-center gap-3 rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line">
         <div className="flex items-center gap-2">
           <button type="button" tabIndex={-1} aria-label="Quitar uno" disabled={cantidad <= 1}
             onClick={() => onCambiar(limitar(cantidad - 1))} className={STEP}><Minus size={16} aria-hidden /></button>

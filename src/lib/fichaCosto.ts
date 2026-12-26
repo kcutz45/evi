@@ -34,6 +34,13 @@ export const totalFicha = (f: FichaProducto) => f.existencia.reduce((t, x) => t 
 /** Sin existencia y sin ninguna compra: el costo que hay es el que se escribió a mano. */
 export const costoEstimado = (f: FichaProducto) => totalFicha(f) === 0 && f.costo.ultimo === 0 && f.costo.promedio > 0;
 
+// La unidad base: la existencia se cuenta en ella, así que ni se elimina ni cambia de contenido (51 y 52).
+export const esUnidadBase = (filas: FilaPresentacion[], f: FilaPresentacion) =>
+  f.factor === 1 && !filas.some((x) => x.id !== f.id && x.factor === 1);
+
+export const sePuedeEliminar = (filas: FilaPresentacion[], f: FilaPresentacion) =>
+  filas.length > 1 && !esUnidadBase(filas, f);
+
 export function filasPresentaciones(f: FichaProducto): FilaPresentacion[] {
   return f.producto.presentaciones.map((p) => {
     const costo = Math.round(f.costo.promedio * p.factor * 100) / 100;

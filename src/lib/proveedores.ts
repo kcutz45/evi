@@ -93,8 +93,8 @@ export const separaIva = (p: Pick<Proveedor, 'documento'> | undefined) => !p || 
 
 export const TEXTO_DOCUMENTO: Record<Proveedor['documento'], { nombre: string; ayuda: string }> = {
   general: { nombre: 'Factura', ayuda: 'Factura normal, con IVA.' },
-  pequeno: { nombre: 'Factura pequeño contrib.', ayuda: 'Dice «no genera derecho a crédito fiscal».' },
-  sin_factura: { nombre: 'Recibos o nada', ayuda: 'No da factura: notas, recibos o nada.' },
+  pequeno: { nombre: 'Pequeño contribuyente', ayuda: 'Dice «no genera derecho a crédito fiscal».' },
+  sin_factura: { nombre: 'Sin factura', ayuda: 'No da factura: notas, recibos o nada.' },
 };
 
 // "De contado" o "Crédito 30 días".

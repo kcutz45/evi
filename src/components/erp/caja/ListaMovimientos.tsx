@@ -27,7 +27,7 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
       {movimientos.length === 0 ? (
         <VacioErp Icon={ArrowLeftRight} mensaje="Todavía no hay movimientos." />
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface ring-1 ring-line">
+        <ul className="flex flex-col divide-y divide-line rounded-sheet bg-surface shadow-card ring-1 ring-line">
           {movimientos.map((m) => (
             <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-3.5 py-2 lg:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,1.2fr)_8rem]">
               <p className="text-xs font-normal text-muted">{fechaCorta(m.fecha)}</p>

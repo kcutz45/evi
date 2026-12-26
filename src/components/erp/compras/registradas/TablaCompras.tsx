@@ -57,7 +57,7 @@ function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; to
           {titulo} · {lista.length}
         </h3>
       )}
-      <div className="overflow-visible rounded-card bg-surface ring-1 ring-line">
+      <div className="overflow-visible rounded-sheet bg-surface shadow-card ring-1 ring-line">
         <div className={cn('hidden items-center gap-x-3 rounded-t-card border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS_FACTURA)} aria-hidden>
           <span>Proveedor</span>
           <span>Documento</span>

@@ -1,5 +1,7 @@
 # Tareas para Antigravity — arreglos visuales del ERP
 
+> **Referencias de diseño del dueño:** `docs/REFERENCIAS_DISENO.md`. Leerlas antes de tocar cualquier pantalla.
+
 Rama `erp/punto-venta`. Fecha: 7-dic-2026. Las escribió Claude después de revisar tus
 pantallas en celular (375 px), tablet (768 px) y PC (1024 px). Las pantallas quedaron bien;
 esto es lo que falta pulir.

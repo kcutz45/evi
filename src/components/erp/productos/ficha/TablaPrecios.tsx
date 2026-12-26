@@ -14,10 +14,10 @@
  * ---------------------------------------------------------------
  */
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
-import { Pencil } from 'lucide-react';
+import { Pencil, Settings2, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { type FilaPresentacion } from '@/lib/fichaCosto';
+import { sePuedeEliminar, type FilaPresentacion } from '@/lib/fichaCosto';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { escalasDe } from '@/lib/precios';
 import type { Escala, ListaPrecios, PrecioVigente } from '@/types/precios';
@@ -31,6 +31,8 @@ interface TablaPreciosProps {
   base: string;
   // null = solo consulta; si no, cada precio tiene su lápiz.
   onGuardar: ((clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>) | null;
+  // null = no se pueden cambiar las presentaciones.
+  acciones: { onEditar: (f: FilaPresentacion) => void; onEliminar: (f: FilaPresentacion) => void } | null;
 }
 
 type Celda = { listaId: string; presId: string } | null;
@@ -65,6 +67,22 @@ function CeldaPrecio({ p, lista, f }: { p: Interno; lista: ListaPrecios; f: Fila
   );
 }
 
+const BOTON = 'inline-flex size-11 flex-none items-center justify-center rounded-tile text-muted ring-1 ring-line hover:text-dark lg:size-8';
+
+// La unidad base no tiene basurero: no se puede eliminar.
+function Acciones({ p, f }: { p: Interno; f: FilaPresentacion }) {
+  if (!p.acciones) return null;
+  const { onEditar, onEliminar } = p.acciones;
+  return (
+    <span className="flex justify-end gap-1.5">
+      <button type="button" onClick={() => onEditar(f)} aria-label={`Editar ${f.nombre}`} className={BOTON}><Settings2 size={14} aria-hidden /></button>
+      {sePuedeEliminar(p.filas, f) && (
+        <button type="button" onClick={() => onEliminar(f)} aria-label={`Eliminar ${f.nombre}`} className={BOTON}><Trash2 size={14} aria-hidden /></button>
+      )}
+    </span>
+  );
+}
+
 // El editor de escalas de la celda abierta, debajo de su presentación.
 function Editor({ p, f }: { p: Interno; f: FilaPresentacion }) {
   const lista = p.listas.find((l) => l.id === p.abierta?.listaId);
@@ -86,21 +104,25 @@ function Tabla(p: Interno) {
       <thead className="bg-light">
         <tr>
           <th scope="col" className={cn(th, 'text-left')}>Presentación</th>
+          <th scope="col" className={cn(th, 'text-left')}>Contenido</th>
           <th scope="col" className={cn(th, 'text-right')}>Costo</th>
           {p.listas.map((l) => <th key={l.id} scope="col" className={cn(th, 'text-right')}>{l.nombre}</th>)}
           <th scope="col" className={cn(th, 'text-right')}>Ganancia</th>
+          {p.acciones && <th scope="col" className={th}><span className="sr-only">Acciones</span></th>}
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
         {p.filas.map((f) => (
           <Fragment key={f.id}>
             <tr>
-              <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{nombrePresentable(f.nombre)} <span className="block text-xs font-normal text-muted">{f.factor} {enPlural(f.factor, p.base)}</span></th>
+              <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{nombrePresentable(f.nombre)}</th>
+              <td className="tabular whitespace-nowrap px-3 py-2.5 text-sm">{f.factor} {enPlural(f.factor, p.base)}</td>
               <td className="tabular px-3 py-2.5 text-right text-sm">{f.costo > 0 ? formatCurrency(f.costo) : '—'}</td>
               {p.listas.map((l) => <td key={l.id} className="px-3 py-2.5 align-top"><CeldaPrecio p={p} lista={l} f={f} /></td>)}
               <td className="px-3 py-2.5 text-right"><GananciaPresentacion f={f} /></td>
+              {p.acciones && <td className="px-3 py-2.5"><Acciones p={p} f={f} /></td>}
             </tr>
-            {p.abierta?.presId === f.id && <tr><td colSpan={p.listas.length + 3} className="px-3 pb-3"><Editor p={p} f={f} /></td></tr>}
+            {p.abierta?.presId === f.id && <tr><td colSpan={p.listas.length + (p.acciones ? 5 : 4)} className="px-3 pb-3"><Editor p={p} f={f} /></td></tr>}
           </Fragment>
         ))}
       </tbody>
@@ -114,7 +136,10 @@ function Tarjetas(p: Interno) {
     <ul className="flex flex-col gap-2 md:hidden">
       {p.filas.map((f) => (
         <li key={f.id} className="flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5">
-          <p className="text-sm font-semibold">{nombrePresentable(f.nombre)} <span className="text-xs font-normal text-muted">· {f.factor} {enPlural(f.factor, p.base)} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold">{nombrePresentable(f.nombre)}<span className="block text-xs font-normal text-muted">Contiene {f.factor} {enPlural(f.factor, p.base)} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
+            <Acciones p={p} f={f} />
+          </div>
           {p.listas.map((l) => (
             <div key={l.id} className="flex items-start justify-between gap-3">
               <span className="text-sm text-muted">{l.nombre}</span>

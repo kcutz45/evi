@@ -48,7 +48,7 @@ export interface ModuloErp {
 }
 
 export const PANEL: ModuloErp = {
-  href: RUTA_INICIO, label: 'Panel', descripcion: 'Resumen de la empresa', Icon: LayoutGrid, fase: 1, enBarraInferior: true,
+  href: RUTA_INICIO, label: 'Dashboard', descripcion: 'Resumen de la empresa', Icon: LayoutGrid, fase: 1, enBarraInferior: true,
 };
 
 export const MODULOS: ModuloErp[] = [
@@ -58,7 +58,6 @@ export const MODULOS: ModuloErp[] = [
   { href: RUTA_INVENTARIO, label: 'Inventario', descripcion: 'Existencias, Kardex, ajustes, mermas y traslados', Icon: Boxes, fase: 3 },
   { href: RUTA_COMPRAS, label: 'Compras', descripcion: 'Proveedores, recepciones y facturas', Icon: Truck, fase: 3 },
   { href: RUTA_CLIENTES, label: 'Clientes', descripcion: 'Clientes, crédito y cobros', Icon: Users, fase: 5 },
-  { href: RUTA_PENDIENTES, label: 'Pendientes', descripcion: 'Autorizaciones, límites y cierre de mes', Icon: ClipboardCheck, fase: 6 },
   { href: RUTA_MIEMBROS, label: 'Miembros', descripcion: 'Quién entra a la empresa y con qué rol', Icon: UserCog, fase: 6 },
   { href: RUTA_REPORTES_ERP, label: 'Reportes', descripcion: 'Ventas del día y del mes, y el reporte para el contador', Icon: BarChart3, fase: 7 },
 ];

@@ -21,14 +21,14 @@ import { Button } from '@/components/ui/Button';
 import { useReporteVentas } from '@/hooks/useReporteVentas';
 import { FRANJAS_DIA, mayorBarra } from '@/lib/barras';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { horaTexto, type ReporteVentas as Reporte } from '@/lib/reporteVentas';
+import { horaTexto, type Periodo, type ReporteVentas as Reporte } from '@/lib/reporteVentas';
 import { GraficaBarras } from '../../GraficaBarras';
 import { BarrasDelMes } from '../../panel/BarrasDelMes';
 import { CifrasVentas } from './CifrasVentas';
 import { EncabezadoVentas } from './EncabezadoVentas';
 import { ProductosVendidos } from './ProductosVendidos';
 
-const TARJETA = 'flex flex-col gap-2 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5 print:shadow-none print:ring-black/20';
+const TARJETA = 'flex flex-col gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5 print:shadow-none print:ring-black/20';
 
 function PorHora({ r }: { r: Reporte }) {
   const mejor = mayorBarra(r.por_hora);
@@ -55,8 +55,8 @@ function PorDia({ r, hoy }: { r: Reporte; hoy: string }) {
   );
 }
 
-export function ReporteVentas({ companyId }: { companyId: string }) {
-  const rep = useReporteVentas(companyId);
+export function ReporteVentas({ companyId, inicial }: { companyId: string; inicial?: Periodo | null }) {
+  const rep = useReporteVentas(companyId, inicial);
   const r = rep.data;
   return (
     <div className="flex flex-col gap-4">

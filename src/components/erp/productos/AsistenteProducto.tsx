@@ -94,7 +94,7 @@ export function AsistenteProducto({ asistente: a, unidades, categorias, conPreci
         <aside className="lg:sticky lg:top-0 lg:self-start">
           <RielPasos pasos={PASOS_PRODUCTO} actual={a.paso} hecho={a.hecho} onIr={a.irA} />
         </aside>
-        <div className="rounded-card bg-surface px-5 pt-5 ring-1 ring-line md:px-6 md:pt-6">
+        <div className="rounded-sheet bg-surface px-5 pt-5 shadow-card ring-1 ring-line md:px-6 md:pt-6">
           <div key={a.paso} className={ENTRA_PASO}>
             <PasoActual asistente={a} unidades={unidades} categorias={categorias} conPrecios={conPrecios} />
           </div>

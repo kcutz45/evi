@@ -21,9 +21,9 @@ import {
 import { cargarReporteVentas } from '@/services/erp/reporteService';
 import { useAsyncData } from './useAsyncData';
 
-export function useReporteVentas(companyId: string | null) {
+export function useReporteVentas(companyId: string | null, inicial?: Periodo | null) {
   const hoy = hoyGT();
-  const [periodo, setPeriodo] = useState<Periodo>(() => periodoDeHoy('dia', hoy));
+  const [periodo, setPeriodo] = useState<Periodo>(() => inicial ?? periodoDeHoy('dia', hoy));
   const { desde, hasta } = rangoDe(periodo);
   const carga = useAsyncData<ReporteVentas | null>(
     () => (companyId ? cargarReporteVentas(companyId, desde, hasta) : Promise.resolve(null)),

@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Barra flotante tipo píldora en celular y tablet con los
  *            accesos diarios (máximo 4 + «Más»); solo iconos, con el
- *            activo dentro de un círculo violeta primary.
+ *            activo dentro de un círculo azul primary.
  *
  * POR QUÉ EXISTE: Punto 87b de docs/ANTIGRAVITY_TAREAS.md (referencia
  *            referencia-menu-movil.webp): la barra con texto se veía

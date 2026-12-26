@@ -34,7 +34,7 @@ export function GraficaBarras({ valores, franjas, descripcion, inicio, fin, alto
         <rect x="0" y={ALTO_BARRAS - 1} width={ancho} height="1" className="fill-line" />
         {barras.map((b) => (
           <rect key={b.clave} x={b.x} y={b.y} width={b.ancho} height={b.alto} rx="1.5"
-            className={b.resaltada ? 'fill-primary' : 'fill-primary/30'}>
+            className={b.resaltada ? 'fill-cielo' : 'fill-cielo/30'}>
             <title>{b.titulo}</title>
           </rect>
         ))}

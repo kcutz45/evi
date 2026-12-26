@@ -78,7 +78,7 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
 
 function Semana({ c }: { c: Calendario }) {
   return (
-    <section aria-labelledby="semana" className="flex flex-col gap-2.5 rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
+    <section aria-labelledby="semana" className="flex flex-col gap-2.5 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="semana" className="min-w-0 flex-1 text-base font-semibold leading-tight md:text-lg">Semana {textoSemana(c.lunes)}</h2>
         {!c.esEstaSemana && <button type="button" onClick={c.estaSemana} className="min-h-11 rounded-tile px-3 text-xs font-medium ring-1 ring-line hover:bg-light lg:h-9 lg:min-h-0">Esta semana</button>}
@@ -115,7 +115,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   );
 }
 
-// Mientras carga, si falla o sin proveedores, la cabecera violeta no tiene números que mostrar.
+// Mientras carga, si falla o sin proveedores, la cabecera no tiene números que mostrar.
 function Titulo() {
   return (
     <header>

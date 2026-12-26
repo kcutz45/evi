@@ -24,10 +24,10 @@ import { Faltantes, ICONO_TIPO, PreciosEnRenglones, type FilaProductoProps } fro
 export function TarjetaProducto({ producto, categoria, hay, nuevo, puedeEditar, className, onArchivar }: FilaProductoProps) {
   const Icon = ICONO_TIPO[producto.tipo] ?? Package;
   return (
-    <li className={cn('relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface p-4 ring-1 md:p-5', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
+    <li className={cn('relative flex min-w-0 flex-col overflow-hidden rounded-sheet bg-surface p-4 shadow-card ring-1 md:p-5', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
       <Link href={rutaProducto(producto.id)} className="flex flex-1 flex-col gap-3.5">
         <div className="flex items-start gap-3 pr-10">
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-tile bg-light text-muted">
+          <span className="grid h-12 w-12 flex-none place-items-center rounded-tile bg-primary-soft text-primary dark:text-dark">
             <Icon size={22} strokeWidth={1.9} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">

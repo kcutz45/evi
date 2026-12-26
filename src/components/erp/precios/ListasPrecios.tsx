@@ -13,13 +13,12 @@
  */
 'use client';
 
-import { ArrowLeft, Info, ListPlus, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { Info, ListPlus, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
-import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { ListaPrecios } from '@/types/precios';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { PestanasProductos } from '../productos/PestanasProductos';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { enCascada } from '../movimiento';
 import { FilaLista } from './FilaLista';
@@ -40,7 +39,7 @@ function NuevaLista({ enviando, onGuardar }: Pick<ListasPreciosProps, 'enviando'
     if (await onGuardar({ nombre: nombre.trim() })) setNombre('');
   };
   return (
-    <form className="flex flex-col gap-2 rounded-card bg-surface p-4 ring-1 ring-line sm:flex-row sm:items-start"
+    <form className="flex flex-col gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line sm:flex-row sm:items-start"
       onSubmit={(e) => { e.preventDefault(); void crear(); }}>
       <div className="flex-1">
         <Input label="Nueva lista" placeholder="Mayorista" maxLength={60} value={nombre} error={error} onChange={(e) => setNombre(e.target.value)} />
@@ -58,9 +57,7 @@ export function ListasPrecios({ listas, isLoading, enviando, onGuardar }: Listas
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Productos
-        </Link>
+        <PestanasProductos />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Listas de precios</h1>
           <BotonEditar editando={editando} onCambiar={setEditando} />

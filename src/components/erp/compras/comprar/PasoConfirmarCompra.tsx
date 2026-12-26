@@ -42,6 +42,8 @@ export interface PasoConfirmarCompraProps {
   /** Solo en compra / recibir. */
   ubicacionId?: string;
   onUbicacion?: (id: string) => void;
+  /** Quien tiene la sesión: la base lo guarda como quien recibió. */
+  recibe?: string;
   /** Solo cuando la persona puede registrar compra y pago (null para Bodeguero). */
   compra?: FormaCompraDirecta | null;
   /** Solo en pedido. */
@@ -87,9 +89,12 @@ function RenglonesResumen({ props, abierto, alternar }: {
         </RenglonConfirmar>
       )}
       {props.onUbicacion && !props.yaGuardada && (
-        <RenglonConfirmar etiqueta="Se guarda en" valor={ubicacion} abierto={abierto === 'ubicacion'} onAlternar={() => alternar('ubicacion')}>
+        <RenglonConfirmar etiqueta="Se recibe en" valor={ubicacion} abierto={abierto === 'ubicacion'} onAlternar={() => alternar('ubicacion')}>
           <EditorUbicacion ubicaciones={props.datos.ubicaciones} valor={props.ubicacionId ?? ''} onElegir={(id) => { props.onUbicacion?.(id); alternar('ubicacion'); }} />
         </RenglonConfirmar>
+      )}
+      {props.recibe && !props.yaGuardada && (
+        <p className="flex min-h-12 items-center rounded-tile bg-light px-3.5 py-2.5 text-sm text-muted ring-1 ring-line">Recibe&nbsp;<strong className="min-w-0 break-words font-semibold text-dark">{props.recibe}</strong></p>
       )}
       {props.compra && (
         <>
@@ -122,7 +127,7 @@ function PieConfirmar({ total, textoGuardar, enviando, onGuardar, onAtras }: {
           </button>
         )}
         <button type="button" onClick={onGuardar} disabled={enviando}
-          className="inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-tile bg-fuerte px-5 text-sm font-semibold text-fuerte-ink transition-colors hover:bg-fuerte-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 sm:flex-none">
+          className="inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-tile bg-primary px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 sm:flex-none">
           {enviando ? 'Guardando…' : textoGuardar}
         </button>
       </div>
@@ -138,7 +143,7 @@ export function PasoConfirmarCompra(props: PasoConfirmarCompraProps) {
   const total = compra ? compra.montos.total : forma.total;
   const errorTexto = (forma.marcar ? forma.falta : null) ?? (compra?.marcar ? compra.falta : null);
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
+    <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
       {props.proveedor && <p className="text-sm font-medium text-muted">Proveedor: <strong className="text-dark">{props.proveedor.nombre}</strong></p>}
       <RenglonesResumen props={props} abierto={abierto} alternar={alternar} />
       <ProductosYAvisos props={props} porId={porId} />

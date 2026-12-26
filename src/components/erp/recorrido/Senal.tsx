@@ -1,7 +1,7 @@
 /**
  * Senal.tsx
  *
- * PROPÓSITO:  Marco violeta sobre el elemento que explica el recorrido.
+ * PROPÓSITO:  Marco azul sobre el elemento que explica el recorrido.
  * POR QUÉ EXISTE: Muestra dónde está sin tapar ni bloquear la pantalla.
  *             Se pinta con SVG porque los estilos inline están prohibidos.
  * DEPENDE DE: hooks/useZonaElemento.ts, lib/constants.ts

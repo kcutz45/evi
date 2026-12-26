@@ -86,7 +86,7 @@ export function TarjetaAutorizacion({ autorizacion: a, puedeDecidir, decidiendo,
   // si no, responde NO_PUEDE_AUTORIZARSE y se muestra en la tarjeta.
   const decide = puedeDecidir && a.estado === 'pendiente';
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-surface p-4 ring-1 ring-line">
+    <li className="flex flex-col gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="font-semibold text-dark">{TIPOS[a.tipo] ?? a.tipo}</p>
         <Badge tone={tono}>{estado}</Badge>

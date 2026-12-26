@@ -42,7 +42,7 @@ function Existencia({ ficha, veCostos }: { ficha: FichaProducto; veCostos: boole
   const c = cuentasFicha(ficha);
   return (
     <section className={TARJETA_FICHA} aria-label="Existencia">
-      <h2 className="font-semibold">Existencia</h2>
+      <h2 className="font-semibold">Existencia por ubicación</h2>
       <dl className="flex flex-col divide-y divide-line">
         {ficha.existencia.length === 0 && <Renglon texto="Total" valor="Sin existencia" />}
         {ficha.existencia.map((x) => <Renglon key={x.ubicacion} texto={x.ubicacion} valor={enPresentaciones(x.cantidad, ficha.producto)} />)}
@@ -54,9 +54,11 @@ function Existencia({ ficha, veCostos }: { ficha: FichaProducto; veCostos: boole
 }
 
 export function ResumenFicha({ ficha, veCostos, puedeEditar, onVendible, categoria, lotes }: ResumenFichaProps) {
+  // La existencia ya está en el encabezado de la ficha.
+  const cifras = (veCostos ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)).filter((c) => c.texto !== 'Existencia');
   return (
     <div className="flex flex-col gap-4">
-      <FranjaNumeros cifras={veCostos ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)} etiqueta="Cifras del producto" />
+      <FranjaNumeros cifras={cifras} etiqueta="Cifras del producto" />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <DisponibleVenta producto={ficha.producto} puedeEditar={puedeEditar} onCambiar={onVendible} />
         <div className="flex min-w-0 flex-col gap-4">

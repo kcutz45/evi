@@ -14,15 +14,14 @@
  */
 'use client';
 
-import { ArrowLeft, FolderPlus, Layers } from 'lucide-react';
-import Link from 'next/link';
+import { FolderPlus, Layers } from 'lucide-react';
 import { useState } from 'react';
 import type { Vista } from '@/hooks/useVista';
 import { cn } from '@/lib/cn';
 import { armarArbol } from '@/lib/categorias';
-import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { CambioCategoria, Categoria } from '@/types/categorias';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { PestanasProductos } from '../productos/PestanasProductos';
 import { VacioErp } from '../VacioErp';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { NombreEnLinea } from '../NombreEnLinea';
@@ -45,7 +44,7 @@ interface CategoriasProps {
 function Sugeridas({ sugeridas, giro, enviando, onSugeridas }: Pick<CategoriasProps, 'sugeridas' | 'giro' | 'enviando' | 'onSugeridas'>) {
   if (sugeridas.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+    <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <p className="flex items-center gap-2 text-sm font-semibold text-dark"><Layers size={15} strokeWidth={1.75} className="text-muted" aria-hidden /> Sugeridas para {giro}</p>
       <p className="text-sm font-normal text-muted">{sugeridas.join(' · ')}</p>
       <button type="button" disabled={enviando} onClick={onSugeridas}
@@ -67,7 +66,7 @@ function Nueva({ enviando, onGuardar }: Pick<CategoriasProps, 'enviando' | 'onGu
     );
   }
   return (
-    <div className="rounded-card bg-surface p-3 ring-1 ring-line">
+    <div className="rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line">
       <NombreEnLinea etiqueta="Nombre de la categoría" placeholder="Bebidas" enviando={enviando}
         onGuardar={(nombre) => onGuardar({ nombre })} onCerrar={() => setAbierta(false)} />
     </div>
@@ -99,9 +98,7 @@ export function Categorias(props: CategoriasProps) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Productos
-        </Link>
+        <PestanasProductos />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Categorías</h1>
           <div className="flex items-center gap-2">

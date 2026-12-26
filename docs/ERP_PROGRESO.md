@@ -31,6 +31,17 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+> **26-dic-2026 — Paleta Cielo, jerarquía y menú (Claude, SIN commit):**
+> - SQL 49, 50, 51 y 52 (`52_guardar_presentacion.sql`): corridos en Supabase por el dueño el 26-dic-2026.
+> - Azul y celeste en vez de violeta (`tokens.ts`, `globals.css`); el celeste vivo `cielo` es solo para gráficas.
+> - Fichas de producto, proveedor y cliente con `ficha/CabeceraFicha.tsx`. En la ficha del producto se agregan y corrigen presentaciones.
+> - Menú: sin Pendientes; «Ventas» abre `/ventas` (el reporte); «Productos» reúne lista, combos, listas de precios, categorías y etiquetas.
+> - Dashboard: los avisos pasaron a `panel/CampanaAvisos.tsx` (por prioridad, `lib/avisosPanel.ts`) y la caja se ve como estado.
+> - Reportes: se escribe qué reporte se necesita (`BuscadorReportes`, `lib/buscadorReportes.ts`); entiende hoy, ayer y meses solo para ventas.
+> - Compra y pedido: varias presentaciones del mismo producto (`GrupoCarrito`, `lib/carritoCompra.ts`).
+> - Nuevo combo: dos bloques, nombre opcional y vista previa. Un combo tiene el mismo precio en todas las listas.
+> - Falta probar con la cuenta real.
+
 > **26-dic-2026 — Unidad en ventas y recorrido guiado (Claude, SIN commit):** las líneas de venta y los tickets dicen «3 u de Jabón», «3 libras de Frijol negro», «3 cajas de Aceite» (`lib/textoVenta.ts`; pieza suelta = «u», medidas por su nombre). La guía ahora es un recorrido sobre las pantallas reales (`components/erp/recorrido/`, paradas en `lib/recorrido.ts`): se abre solo la primera vez en Panel o Guía, respeta el rol y se repite desde `/guia`, que ahora ven todos los roles. `PasoEnPantalla` muestra el paso pendiente en su pantalla.
 >
 > **26-dic-2026 — Texto de existencia (Claude, SIN commit):** al dueño no le gusta «3 cajas x12 + 3 botellas». Ahora: total en la unidad chica («39 botellas») y debajo «3 cajas y 3 botellas» (`textoExistencia` en `lib/inventario.ts`). «Caja x12» se muestra «Caja de 12» (`nombrePresentable` en `lib/catalogo.ts`); el dato guardado no cambia.
@@ -57,6 +68,25 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 > - Vista sin guardar nada: falta una compra real de punta a punta, el reintento tras fallar el pago, el rol Bodeguero y enviar el ticket.
 > - Sin uso desde la ronda 19: `AsistenteRecepcion`, `AsistentePedido` y sus pasos (borrar cuando se confirme el flujo nuevo).
 >
+> **26-dic-2026 — Rediseño con las referencias del dueño (Claude, SIN commit):**
+>
+> - **Ya corridos (26-dic):** también `50_visitadores.sql` y `51_quitar_presentacion.sql`. Con ellos: varios visitadores en la
+>   ficha del proveedor (Resumen) y eliminar presentaciones en la ficha del producto (Editar → Precios), con columna Contenido.
+> - **Ya corrido (26-dic):** `49_reporte_negocio.sql` (solo lectura). Sin él, Reportes → «Análisis del negocio» avisa
+>   que falta la actualización; lo demás funciona. Prueba: `tests/reportes.mjs`.
+> - **Hecho:** Dashboard, lista y ficha de productos, clientes y su ficha, Comprar (compra rápida o pedido, buscador de
+>   proveedor, sugerencias, compra pendiente en este navegador, panel animado al guardar, dónde y quién recibe), Resumen de
+>   compras (`compras/inicio/TableroCompras.tsx`), En ruta con detalle, ficha del proveedor, Reportes, proveedor y producto
+>   nuevos en panel lateral. `/compras/pedidos/nuevo` lleva a Comprar.
+> - **Estilo único:** `--c-fuerte` es violeta; `CabeceraPantalla`, `FranjaNumeros`, `Pestanas` y las tarjetas cambian todas
+>   las pantallas a la vez. Referencias y reglas: `docs/REFERENCIAS_DISENO.md`.
+> - **Visto solo con datos ficticios** (el navegador de Claude no tenía sesión): falta recorrerlo con una cuenta real,
+>   sobre todo guardar una compra, un pedido y una recepción.
+> - **Ya no se usan** (sin borrar): `compras/ListaCompras.tsx`, `compras/inicio/PanelCompras.tsx`,
+>   `compras/proveedor/DatosProveedor.tsx`, `clientes/ficha/DatosClienteFicha.tsx`.
+> - **Falta decidir o hacer:** calendario, guía por pantalla, fotos de productos,
+>   agrupar Ventas en el menú, quitar o no «Pendientes».
+
 > **24-dic-2026 — Gerentes, inicio de sesión nuevo, muestras y Vercel (Claude, SIN commit):**
 >
 > - **SQL ya corridos en Supabase (24-dic):** `47_gerentes.sql`, `muestras/farmacia.sql`, `muestras/abarroteria.sql`. Vistos con datos reales: Gerentes, aviso de teléfono sin cuenta y las dos empresas de muestra. Falta probar entrar con un gerente real.
@@ -964,3 +994,22 @@ Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
 - Quien no ve la caja no tiene la pestaña Compras: la base solo le entrega las ventas de su turno.
 - Compartido con la ficha del producto: `src/components/erp/ficha/` (Pestanas, IntervaloFicha, GraficaPeriodo) y
   `usePeriodoFicha`.
+
+## Comprar compacto y mascota nueva (26-dic-2026, sin commit)
+
+- Tipo de compra y proveedor se cierran en una línea al elegirlos (`comprar/PasosInicio.tsx`, `SeccionPaso` con
+  `cerrado`); «Cambiar» los vuelve a abrir. Producto, presentación y costo en dos renglones, y las otras
+  presentaciones como botones en la misma fila.
+- La mascota del acceso es la gatita del dueño, dibujada en SVG (`components/auth/mascota/`, `lib/pelaje.ts`).
+- Al salir se ve la despedida con la gatita (`auth/Despedida.tsx`, `hooks/useSalida.ts`); antes aparecía por un
+  instante «Todavía no tiene empresa asignada».
+- Inter y JetBrains Mono se guardan en `src/styles/fuentes/` (licencia OFL incluida): el build ya no depende de Google.
+
+## Revisión de seguridad antes de publicar (26-dic-2026)
+
+- `tests/seguridad.mjs` (17 pruebas): sin sesión, sin empresa o desde otra empresa no se lee, escribe ni usa nada ajeno.
+- **SQL 53 por correr:** cierra permisos sobrantes de `money_movements` y los combos. El RLS ya impedía usarlos.
+- `middleware.ts` ahora protege **todo** menos una lista corta de rutas públicas; `next.config.mjs` manda encabezados
+  de seguridad y apaga el optimizador de imágenes.
+- Pendiente: subir Next.js 14 a una versión con soporte (npm audit marca avisos críticos) y CAPTCHA en el acceso.
+- Riesgo aceptado por el dueño: el acceso dice si el teléfono existe (con tope por conexión).

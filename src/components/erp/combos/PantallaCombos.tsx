@@ -14,13 +14,12 @@
  */
 'use client';
 
-import { ArrowLeft, Gift, PackagePlus } from 'lucide-react';
-import Link from 'next/link';
+import { Gift, PackagePlus } from 'lucide-react';
 import { useState } from 'react';
 import type { CombosHook } from '@/hooks/useCombos';
 import type { Combo } from '@/lib/comboSchemas';
-import { RUTA_PRODUCTOS } from '@/lib/routes';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { PestanasProductos } from '../productos/PestanasProductos';
 import { VacioErp } from '../VacioErp';
 import { HojaEditarCombo } from './HojaEditarCombo';
 import { TarjetaCombo } from './TarjetaCombo';
@@ -48,9 +47,7 @@ export function PantallaCombos({ c }: { c: CombosHook }) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Productos
-        </Link>
+        <PestanasProductos />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Combos</h1>
           <button type="button" onClick={() => setEditando(null)}

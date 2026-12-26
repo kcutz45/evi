@@ -99,7 +99,7 @@ export function ListaFacturas(props: ListaFacturasProps) {
   const abrir: Abrir = (a) => { props.onLimpiarAnular(); setAbierta(a); };
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Con datos, el título va en la cabecera violeta (ResumenCompras). */}
+      {/* Con datos, el título va en la cabecera (ResumenCompras). */}
       {((props.isLoading && props.facturas.length === 0) || props.error) && (
         <header>
           <Link href={RUTA_PROVEEDORES} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Proveedores</Link>

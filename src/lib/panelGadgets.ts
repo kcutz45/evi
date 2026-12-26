@@ -18,10 +18,10 @@ import { BLOQUES_PANEL, type ClaveBloquePanel, type PreferenciaPanel } from '@/l
 
 export const NOMBRE_BLOQUE: Record<ClaveBloquePanel, string> = {
   cifras: 'Cifras de hoy',
-  hoy: 'Lo de hoy',
+  hoy: 'Avisos',
   ventas_mes: 'Ventas del mes',
-  mas_vendido: 'Lo más vendido hoy',
-  recibido: 'Recibido hoy',
+  mas_vendido: 'Lo más vendido',
+  recibido: 'Mercadería recibida',
   dinero: 'Dinero disponible',
 };
 

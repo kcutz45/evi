@@ -27,7 +27,7 @@ import { PasosArranque } from '../PasosArranque';
 function TarjetaModulo({ modulo }: { modulo: EntradaNav }) {
   const enlaces = modulo.hijos ?? (modulo.href ? [{ href: modulo.href, label: 'Abrir' }] : []);
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
+    <li className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-start gap-3">
         <span className="grid size-10 flex-none place-items-center rounded-tile bg-primary-soft text-primary dark:text-dark" aria-hidden><modulo.Icon size={19} strokeWidth={1.75} /></span>
         <div className="min-w-0">
@@ -58,7 +58,7 @@ export function PantallaGuia({ pasos, isLoading, error, modulos, onReintentar }:
   const completa = pasos?.every((p) => p.hecho);
   return (
     <div className="flex flex-col gap-4">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={BookOpen} titulo="Guía de inicio" frase="Conozca dónde se encuentra cada función." numeros={[]}
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={BookOpen} titulo="Guía de inicio" frase="Conozca dónde se encuentra cada función." numeros={[]}
         accion={<button type="button" onClick={iniciar} className={ACCION_CABECERA}><Route size={17} aria-hidden /> Iniciar recorrido</button>} />
       {isLoading && !pasos && <EsqueletoLista />}
       {error && (

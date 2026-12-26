@@ -1,96 +1,59 @@
 /**
  * page.tsx (/compras)
  * ---------------------------------------------------------------
- * PROPÓSITO: Resumen de Compras con dos pestañas: «Entregas»
- *            (recepciones y panel rápido) y «Pedidos» (calendario,
- *            lista por llegar y ticket para mandar por WhatsApp).
+ * PROPÓSITO: Resumen de compras: cifras, gráficas y últimas entregas.
  *
- * POR QUÉ EXISTE: Ronda 19 (Punto 101): «Pedidos a proveedores» salió
- *            del menú lateral para simplificar Compras a 3 entradas.
+ * POR QUÉ EXISTE: El dueño pidió un tablero solo de compras (26-dic-2026);
+ *            los pedidos tienen su propia entrada en el menú.
  *
- * DEPENDE DE: hooks/useCompras.ts, hooks/useCalendarioPedidos.ts,
- *             hooks/usePedidos.ts, components/erp/compras/*
+ * DEPENDE DE: hooks/useCompras.ts, hooks/usePorPagar.ts, hooks/usePedidos.ts,
+ *             components/erp/compras/inicio/TableroCompras.tsx
  * USADO EN:   ruta /compras (RUTA_COMPRAS)
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
-import { HojaProveedor } from '@/components/erp/compras/HojaProveedor';
-import { ListaCompras } from '@/components/erp/compras/ListaCompras';
-import { CalendarioPedidos } from '@/components/erp/compras/pedidos/CalendarioPedidos';
-import { HojaCerrarPedido } from '@/components/erp/compras/pedidos/HojaCerrarPedido';
-import { HojaMandarPedido } from '@/components/erp/compras/pedidos/HojaMandarPedido';
+import { AvisoCompraPendiente } from '@/components/erp/compras/comprar/AvisoCompraPendiente';
+import { TableroCompras } from '@/components/erp/compras/inicio/TableroCompras';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
-import { Segmentado } from '@/components/erp/Segmentado';
-import { useCalendarioPedidos } from '@/hooks/useCalendarioPedidos';
+import { useCompraPendiente } from '@/hooks/useCompraPendiente';
 import { useCompras } from '@/hooks/useCompras';
+import { useNombresEquipo } from '@/hooks/useNombresEquipo';
 import { usePedidos } from '@/hooks/usePedidos';
-import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from '@/lib/proveedores';
-import type { Proveedor } from '@/types/compras';
-import type { Pedido } from '@/types/pedidos';
+import { usePorPagar } from '@/hooks/usePorPagar';
+import { resumenEnRuta } from '@/lib/comprasEnRuta';
+import { comprasEnRutaDe } from '@/lib/enRutaDesdePedidos';
+import { facturaCompras, pideCompras } from '@/lib/proveedores';
+import { RUTA_COMPRA_DIRECTA } from '@/lib/routes';
 
-type Pestana = 'entregas' | 'pedidos';
-
-function TabPedidos({ companyId, empresa, esDueno, roles, onAviso }: {
-  companyId: string; empresa: string; esDueno: boolean; roles: string[]; onAviso: (texto: string) => void;
-}) {
-  const calendario = useCalendarioPedidos(companyId);
-  const pedidos = usePedidos(companyId, calendario.proveedores);
-  const [editando, setEditando] = useState<Proveedor | null>(null);
-  const [cerrando, setCerrando] = useState<Pedido | null>(null);
-  const [mandando, setMandando] = useState<Pedido | null>(null);
-  return (
-    <>
-      <CalendarioPedidos c={calendario} p={pedidos} puedeEditar={editaProveedores(esDueno, roles)}
-        puedePedir={pideCompras(esDueno, roles)} puedeRecibir={recibeCompras(esDueno, roles)}
-        onEditar={setEditando} onCerrar={setCerrando} onMandar={setMandando} />
-      {editando && (
-        <HojaProveedor key={editando.id} proveedor={editando} enviando={calendario.enviando}
-          onGuardar={(d) => calendario.guardar(editando.id, d)} onListo={(p) => { onAviso(`Guardamos los días de ${p.nombre}`); setEditando(null); }}
-          onCerrar={() => setEditando(null)} existentes={calendario.proveedores} />
-      )}
-      {cerrando && (
-        <HojaCerrarPedido pedido={cerrando} cerrando={pedidos.cerrando} error={pedidos.errorCerrar}
-          onCerrarPedido={(m) => pedidos.cerrar(cerrando, m)} onCerrar={() => { setCerrando(null); pedidos.limpiarErrorCerrar(); }} />
-      )}
-      {mandando && (
-        <HojaMandarPedido key={mandando.id} pedido={mandando}
-          proveedor={calendario.proveedores.find((x) => x.id === mandando.proveedorId)}
-          porVariante={pedidos.porVariante} empresa={empresa} nuevo={false} onCerrar={() => setMandando(null)} />
-      )}
-    </>
-  );
-}
-
-function Compras() {
-  const { activa, esDueno } = useEmpresaActual();
+function Compras({ companyId, roles, esDueno }: { companyId: string; roles: string[]; esDueno: boolean }) {
+  const router = useRouter();
   const params = useSearchParams();
-  const [tab, setTab] = useState<Pestana>(() => (params.get('tab') === 'pedidos' ? 'pedidos' : 'entregas'));
-  const compras = useCompras(activa?.id ?? null);
-  const listo = params.get('listo');
-  const [aviso, setAviso] = useState<string | null>(listo === 'recepcion' ? 'Recepción guardada: ya está en el inventario' : null);
-  if (!activa) return null;
+  const compras = useCompras(companyId);
+  const pedidos = usePedidos(companyId, compras.data.proveedores);
+  const deudas = usePorPagar(companyId);
+  const nombres = useNombresEquipo(companyId, esDueno);
+  const pendiente = useCompraPendiente(companyId);
+  const [aviso, setAviso] = useState<string | null>(params.get('listo') === 'recepcion' ? 'Recepción guardada: ya está en el inventario' : null);
+  const puedeComprar = pideCompras(esDueno, roles);
   return (
-    <div className="flex flex-col gap-3.5">
-      <Segmentado etiqueta="Vista de compras" valor={tab} onCambiar={setTab} opciones={[
-        { valor: 'entregas', texto: 'Entregas' },
-        { valor: 'pedidos', texto: 'Pedidos' },
-      ]} />
-      {tab === 'entregas' ? (
-        <ListaCompras recepciones={compras.data.recepciones} proveedores={compras.data.proveedores.filter((p) => !p.archivado).length}
-          isLoading={compras.isLoading} error={compras.error}
-          puedeComprar={pideCompras(esDueno, activa.roles)} puedeRecibir={recibeCompras(esDueno, activa.roles)} puedeFacturar={facturaCompras(esDueno, activa.roles)} />
-      ) : (
-        <TabPedidos companyId={activa.id} empresa={activa.nombre} esDueno={esDueno} roles={activa.roles} onAviso={setAviso} />
+    <div className="flex flex-col gap-4">
+      {puedeComprar && pendiente.compra && (
+        <AvisoCompraPendiente compra={pendiente.compra} onDescartar={pendiente.descartar} onContinuar={() => router.push(`${RUTA_COMPRA_DIRECTA}?continuar=1`)} />
       )}
+      <TableroCompras recepciones={compras.data.recepciones} isLoading={compras.isLoading} error={compras.error} onReintentar={compras.recargar}
+        porPagar={deudas.error || deudas.isLoading ? null : deudas.totales} enRuta={resumenEnRuta(comprasEnRutaDe(pedidos.data, pedidos.porVariante), pedidos.hoy)}
+        nombres={nombres} puedeComprar={puedeComprar} puedeFacturar={facturaCompras(esDueno, roles)} />
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
     </div>
   );
 }
 
 export default function ComprasPage() {
-  return <Suspense><Compras /></Suspense>;
+  const { activa, esDueno } = useEmpresaActual();
+  if (!activa) return null;
+  return <Suspense><Compras key={activa.id} companyId={activa.id} roles={activa.roles} esDueno={esDueno} /></Suspense>;
 }

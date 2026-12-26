@@ -57,7 +57,7 @@ function Encabezado() {
 // Columna derecha en PC: el total grande, cómo se paga y el botón, siempre a la vista.
 function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
   return (
-    <aside className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6 xl:sticky xl:top-6">
+    <aside className="flex flex-col gap-5 rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line md:p-6 xl:sticky xl:top-6">
       <div>
         <p className="text-sm font-medium text-muted">Total de la compra</p>
         <p className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight">{formatCurrency(forma.montos.total)}</p>
@@ -83,7 +83,7 @@ export function RegistrarCompra(props: RegistrarCompraProps) {
     <div className="flex w-full flex-col gap-5">
       <Encabezado />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex flex-col gap-5 rounded-card bg-surface p-5 ring-1 ring-line md:p-6">
+        <div className="flex flex-col gap-5 rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line md:p-6">
           <DeQueRecepcion forma={forma} />
           <Documento forma={forma} />
           <Monto forma={forma} />

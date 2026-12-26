@@ -3,10 +3,10 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Marco HTML de toda la app: idioma, tipografía y estilos.
  *
- * POR QUÉ EXISTE: next/font descarga Inter (sans neo-grotesca estilo
- *            Vercel/Apple) y JetBrains Mono (códigos, SKU y atajos) en
- *            el build y las sirve localmente: sin parpadeo ni llamadas
- *            externas en cada visita.
+ * POR QUÉ EXISTE: Inter (sans neo-grotesca estilo Vercel/Apple) y JetBrains
+ *            Mono (códigos, SKU y atajos) viven en styles/fuentes: antes se
+ *            pedían a Google en cada build y un fallo suyo impedía publicar
+ *            (26-dic-2026). Son variables: un archivo cubre todos los pesos.
  *
  * TEMA:      SCRIPT_TEMA pone la clase .dark antes de pintar (si el
  *            usuario eligió oscuro o es su horario) y VigilanteTema la
@@ -15,25 +15,27 @@
  * ---------------------------------------------------------------
  */
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { VigilanteTema } from '@/components/layout/VigilanteTema';
 import { SCRIPT_TEMA } from '@/lib/tema';
 import { marca } from '@/styles/tokens';
 import '@/styles/globals.css';
 
-const sans = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const sans = localFont({
+  src: '../styles/fuentes/Inter-latin.woff2',
+  weight: '400 700',
   display: 'swap',
   variable: '--font-sans',
 });
 
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const mono = localFont({
+  src: '../styles/fuentes/JetBrainsMono-latin.woff2',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-mono',
+  // El ajuste automático imita a Arial, que no es de ancho fijo.
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

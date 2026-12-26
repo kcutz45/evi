@@ -83,7 +83,7 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
 
 function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-0.5 overflow-hidden rounded-tile bg-surface p-2.5 shadow-card ring-1 ring-line sm:p-3 md:rounded-card md:p-4">
+    <div className="flex min-w-0 flex-col justify-between gap-0.5 overflow-hidden rounded-tile bg-surface p-2.5 shadow-card ring-1 ring-line sm:p-3 md:rounded-sheet md:p-4">
       <p className="truncate text-xs font-medium uppercase leading-snug tracking-wide text-muted">{titulo}</p>
       <p className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark min-[360px]:text-lg md:text-xl">{valor}</p>
     </div>

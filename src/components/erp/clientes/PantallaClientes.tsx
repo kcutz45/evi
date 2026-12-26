@@ -16,17 +16,16 @@
 
 import { AlertTriangle, Search, UserPlus, Users, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
 import { sumarMontos } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { filtrarClientes, opcionesFiltro, type FiltroClientes } from '@/lib/listaClientes';
 import { RUTA_INICIO } from '@/lib/routes';
 import type { CuentaCliente, FormaCliente } from '@/types/clientes';
+import { BuscadorConFiltro } from '../BuscadorConFiltro';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { VacioErp } from '../VacioErp';
-import { Segmentado } from '../Segmentado';
 import { HojaDatosCliente } from './HojaDatosCliente';
 import { COLUMNAS_CLIENTES, TarjetaCliente } from './TarjetaCliente';
 
@@ -55,8 +54,8 @@ function numeros(clientes: CuentaCliente[], irALista: () => void): NumeroCabecer
   const debe = sumarMontos(clientes.map((c) => c.debe));
   const vencido = sumarMontos(clientes.map((c) => c.vencido));
   if (debe <= 0) return [];
-  const lista: NumeroCabecera[] = [{ Icon: Wallet, valor: formatCurrency(debe), texto: 'Por cobrar', onClick: irALista }];
-  if (vencido > 0) lista.push({ Icon: AlertTriangle, valor: formatCurrency(vencido), texto: 'Vencido', alerta: true, onClick: irALista });
+  const lista: NumeroCabecera[] = [{ Icon: Wallet, valor: formatCurrency(debe), texto: 'Saldo por cobrar', onClick: irALista }];
+  if (vencido > 0) lista.push({ Icon: AlertTriangle, valor: formatCurrency(vencido), texto: 'Saldo vencido', alerta: true, onClick: irALista });
   return lista;
 }
 
@@ -81,9 +80,9 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
   }
   const visibles = filtrarClientes(p.clientes, p.filtro);
   return (
-    <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line">
-      <div aria-hidden className={cn('hidden border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted', COLUMNAS_CLIENTES)}>
-        <span>Cliente</span><span>NIT</span><span>Teléfono</span><span>Debe</span><span>Vencido</span><span>Límite</span><span />
+    <div className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
+      <div aria-hidden className={cn('hidden border-b border-line bg-track/60 px-4 py-2.5 text-xs font-semibold text-muted', COLUMNAS_CLIENTES)}>
+        <span>Cliente</span><span>Teléfono</span><span>Estado</span><span>Saldo por cobrar</span><span>Crédito disponible</span><span />
       </div>
       {visibles.length === 0 ? <VacioErp Icon={Users} mensaje="Ningún cliente en este filtro." /> : (
         <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="divide-y divide-line outline-none">
@@ -97,15 +96,12 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
 export function PantallaClientes(p: PantallaClientesProps) {
   return (
     <div className="flex flex-col gap-3">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes"
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={Users} titulo="Clientes"
         frase="Saldos por cobrar y abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => p.onCreando(true)}>Nuevo cliente</Button>} />
-      <Input label="Buscar" type="search" value={p.texto} onChange={(e) => p.onBuscar(e.target.value)}
-        placeholder="Nombre o NIT" autoComplete="off" icon={<Search size={16} aria-hidden />}
-        hint={p.buscando || (p.isLoading && p.clientes.length > 0) ? 'Buscando…' : undefined} />
-      {p.clientes.length > 0 && !p.error && (
-        <Segmentado etiqueta="Mostrar" opciones={opcionesFiltro(p.clientes)} valor={p.filtro} onCambiar={p.onFiltro} />
-      )}
+      <BuscadorConFiltro etiqueta="Buscar cliente" placeholder="Nombre o NIT" texto={p.texto} onTexto={p.onBuscar}
+        ayuda={p.buscando || (p.isLoading && p.clientes.length > 0) ? 'Buscando…' : undefined}
+        filtro={p.filtro} opciones={p.error || p.clientes.length === 0 ? [] : opcionesFiltro(p.clientes)} onFiltro={p.onFiltro} />
       <Contenido p={p} />
       {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando}
         onGuardar={p.onCrear} onCerrar={() => p.onCreando(false)} />}

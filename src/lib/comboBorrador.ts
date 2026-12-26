@@ -14,6 +14,10 @@
  */
 import type { Combo, ComboNuevo, RolCombo } from '@/lib/comboSchemas';
 import { MAX_CANTIDAD_COMBO } from '@/lib/constants';
+import { formatCurrency } from '@/lib/formatCurrency';
+import type { Producto } from '@/types/catalogo';
+
+export const MAX_NOMBRE_COMBO = 60;
 
 export interface ItemBorrador { presentacionId: string; varianteId: string | null; rol: RolCombo; etiqueta: string }
 
@@ -43,6 +47,28 @@ export function borradorDe(c: Combo | null): BorradorCombo {
   };
 }
 
+// «Combo Tortrix»: así el nombre es opcional.
+export function nombreSugerido(b: BorradorCombo): string {
+  const primero = b.items.find((i) => i.rol === 'paga')?.etiqueta.split(' · ')[0];
+  return primero ? `Combo ${primero}`.slice(0, MAX_NOMBRE_COMBO) : '';
+}
+
+/** El combo en una frase, como lo entiende el cliente; null mientras falten datos. */
+export function fraseCombo(b: BorradorCombo): string | null {
+  const c = cantidades(b);
+  if ('error' in c || !b.items.some((i) => i.rol === 'paga')) return null;
+  return c.precio !== null ? `${c.paga} por ${formatCurrency(c.precio)}` : `Pague ${c.paga} y lleve ${c.regalo} de regalo`;
+}
+
+/** Lo que cuestan por separado; null si los productos elegidos tienen precios distintos. */
+export function precioNormal(b: BorradorCombo, productos: Producto[]): number | null {
+  const ids = new Set(b.items.filter((i) => i.rol === 'paga').map((i) => i.presentacionId));
+  const precios = new Set(productos.flatMap((p) => p.presentaciones.filter((x) => ids.has(x.id)).map((x) => x.precio)));
+  const [unico] = precios;
+  const paga = entero(b.paga);
+  return precios.size === 1 && unico && paga ? Math.round(unico * paga * 100) / 100 : null;
+}
+
 // '' = sin tope; un entero de 1 en adelante; NaN si se escribió algo que no es.
 function entero(t: string): number | null {
   if (!t.trim()) return null;
@@ -61,7 +87,6 @@ function cantidades(b: BorradorCombo): { error: string } | { paga: number; regal
 }
 
 export function aGuardar(b: BorradorCombo): { combo: ComboNuevo } | { error: string } {
-  if (b.nombre.trim().length < 2) return { error: 'Ponele nombre al combo, como Combo Tortrix.' };
   const c = cantidades(b);
   if ('error' in c) return c;
   const cupo = b.cupo.trim() ? Number(b.cupo) : 0;
@@ -71,9 +96,11 @@ export function aGuardar(b: BorradorCombo): { combo: ComboNuevo } | { error: str
   const items = b.items.filter((i) => b.modo === 'regalo' || i.rol === 'paga');
   if (!items.some((i) => i.rol === 'paga')) return { error: 'Seleccione qué productos se pagan.' };
   if (b.modo === 'regalo' && !items.some((i) => i.rol === 'regalo')) return { error: 'Seleccione qué producto va de regalo.' };
+  const nombre = b.nombre.trim() || nombreSugerido(b);
+  if (nombre.length < 2) return { error: 'Ingrese el nombre del combo.' };
   return {
     combo: {
-      nombre: b.nombre.trim(), modo: b.modo, paga: c.paga, regalo: c.regalo, precio: c.precio, cupoRegalos: cupo,
+      nombre, modo: b.modo, paga: c.paga, regalo: c.regalo, precio: c.precio, cupoRegalos: cupo,
       topeTotal, topeVenta, items: items.map((i) => ({ presentacionId: i.presentacionId, varianteId: i.varianteId, rol: i.rol })),
     },
   };

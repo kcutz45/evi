@@ -90,7 +90,7 @@ export async function anularEntrega(companyId: string, recepcionId: string, moti
 // costo = lo guardado (sin IVA); valor = como en el papel (con IVA si es régimen general).
 export async function listarRecepciones(companyId: string, proveedores: Proveedor[]): Promise<Recepcion[]> {
   const [recepciones, ubicaciones] = await Promise.all([
-    supabaseErp.from('purchase_receipts').select('id, company_id, supplier_id, location_id, number, status, business_date, confirmed_at')
+    supabaseErp.from('purchase_receipts').select('id, company_id, supplier_id, location_id, number, status, business_date, confirmed_at, confirmed_by')
       .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }),
     supabaseErp.from('locations').select('id, name').eq('company_id', companyId),
   ]);
@@ -110,7 +110,7 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
     const costo = valor(suyas);
     return {
       id: r.id, numero: r.number ?? '', fecha: r.confirmed_at ?? r.business_date,
-      proveedorId: r.supplier_id, proveedor: prov?.nombre ?? '', ubicacion: ubis.get(r.location_id) ?? '',
+      proveedorId: r.supplier_id, proveedor: prov?.nombre ?? '', recibioId: r.confirmed_by, ubicacion: ubis.get(r.location_id) ?? '',
       lineas: suyas.length, costo, valor: Math.round(costo * factorIva(separaIva(prov)) * 100) / 100, facturada: compras.conCompra.has(r.id),
       compraAnulada: compras.conCompra.has(r.id) ? null : compras.anuladaEl.get(r.id) ?? null,
     };

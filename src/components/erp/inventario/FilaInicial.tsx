@@ -35,7 +35,7 @@ interface FilaInicialProps {
 export function FilaInicial({ linea, producto, falta, avisos, onCambiar, onQuitar }: FilaInicialProps) {
   const pres = producto.presentaciones.find((p) => p.id === linea.presentacionId);
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line">
+    <li className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold">{producto.nombre}</p>
         <button type="button" onClick={onQuitar} aria-label={`Quitar ${producto.nombre}`}

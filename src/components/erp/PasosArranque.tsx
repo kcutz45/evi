@@ -2,7 +2,7 @@
  * PasosArranque.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Tarjeta de la guía de inicio que muestra qué pasos
- *            lleva hechos una empresa nueva, destaca en violeta el
+ *            lleva hechos una empresa nueva, destaca en azul el
  *            siguiente pendiente y desaparece cuando todos están listos.
  *
  * POR QUÉ EXISTE: Punto 64 de docs/ANTIGRAVITY_TAREAS.md (Idea 5 de
@@ -109,7 +109,7 @@ export function PasosArranque({ pasos }: PasosArranqueProps) {
   const primeroPendiente = pasos.findIndex((p) => !p.hecho);
 
   return (
-    <section aria-labelledby="titulo-pasos-arranque" className="flex flex-col gap-3.5 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
+    <section aria-labelledby="titulo-pasos-arranque" className="flex flex-col gap-3.5 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>

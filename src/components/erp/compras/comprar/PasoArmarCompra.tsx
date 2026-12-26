@@ -17,25 +17,28 @@
  */
 'use client';
 
-import { Copy, PackagePlus } from 'lucide-react';
+import { Lightbulb, PackagePlus, ShoppingCart } from 'lucide-react';
+import { useState } from 'react';
 import type { PreciosProveedores } from '@/hooks/usePreciosProveedores';
 import type { useProveedores } from '@/hooks/useProveedores';
 import type { FormaLineas } from '@/hooks/useRecepcion';
+import type { RegularesProveedor } from '@/hooks/useRegularesProveedor';
 import type { SugerenciasProveedor as SugerenciasData } from '@/hooks/useSugerenciasProveedor';
-import { textoDia } from '@/lib/calendarioPedidos';
+import { agruparLineas } from '@/lib/carritoCompra';
+import { cn } from '@/lib/cn';
 import { llevaExistencia } from '@/lib/inventario';
-import { pedidosAbiertosDe } from '@/lib/repetidos';
 import type { Producto } from '@/types/catalogo';
 import type { Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
 import { BuscadorProducto } from '../../inventario/BuscadorProducto';
-import { FilaRecepcion } from '../recepcion/FilaRecepcion';
-import { SugerenciasProveedor } from '../sugerencias/SugerenciasProveedor';
 import { BarraResumenFija } from './BarraResumenFija';
-import { FilaCarrito } from './FilaCarrito';
-import { ResumenCarrito, type EntregaCompra } from './ResumenCarrito';
-import { SelectorProveedorRapido } from './SelectorProveedorRapido';
+import type { EntregaCompra } from './ElegirEntrega';
+import { GrupoCarrito } from './GrupoCarrito';
+import { HojaSugerencias } from './HojaSugerencias';
+import { PasosInicio } from './PasosInicio';
+import { ResumenCarrito } from './ResumenCarrito';
+import { SeccionPaso } from './SeccionPaso';
 
 interface PasoArmarCompraProps {
   datos: DatosInventario;
@@ -45,6 +48,8 @@ interface PasoArmarCompraProps {
   recientes?: Recepcion[];
   abiertos?: Pedido[];
   sugerencias?: SugerenciasData;
+  /** Lo que se le compra seguido; con sugerencias arma la ventana al elegir proveedor. */
+  regulares?: RegularesProveedor;
   onProductoNuevo?: () => void;
   ocultarProveedor?: boolean;
   /** A cuánto cobró cada proveedor (solo al comprar o pedir). */
@@ -54,98 +59,72 @@ interface PasoArmarCompraProps {
   onAtras?: () => void;
 }
 
-function AvisoPedidoAbierto({ abiertos, proveedorId }: { abiertos: Pedido[] | undefined; proveedorId: string }) {
-  const deEste = abiertos && proveedorId ? pedidosAbiertosDe(abiertos, proveedorId) : [];
-  if (deEste.length === 0) return null;
+function CarritoVacio() {
   return (
-    <p role="alert" className="flex items-center gap-2 rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold/60">
-      <Copy size={14} className="flex-none" aria-hidden />
-      <span>
-        Ya hay {deEste.length === 1 ? 'un pedido abierto' : `${deEste.length} pedidos abiertos`}:{' '}
-        {deEste.map((x) => `${x.numero} (${textoDia(x.llega)})`).join(', ')}.
-      </span>
-    </p>
+    <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line px-4 py-7 text-center">
+      <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary dark:text-dark"><ShoppingCart size={22} aria-hidden /></span>
+      <p className="text-sm font-semibold text-dark">Todavía no hay productos</p>
+      <p className="text-xs text-muted">Búsquelos arriba para agregarlos.</p>
+    </div>
   );
 }
 
-interface ListaArmarProps { forma: PasoArmarCompraProps['forma']; datos: DatosInventario; porId: Map<string, Producto>; precios?: PreciosProveedores }
-
-function ListaArmar({ forma, datos, porId, precios }: ListaArmarProps) {
-  if (forma.lineas.length === 0) {
-    return <p className="rounded-tile bg-light px-4 py-6 text-center text-sm font-medium text-muted">El carrito está vacío.</p>;
-  }
+function ListaArmar({ forma, datos, porId, precios }: { forma: PasoArmarCompraProps['forma']; datos: DatosInventario; porId: Map<string, Producto>; precios?: PreciosProveedores }) {
+  if (forma.lineas.length === 0) return <CarritoVacio />;
   return (
     <ul aria-label="Productos de la compra" className="flex flex-col divide-y divide-line">
-      {forma.lineas.map((l) => {
-        const producto = porId.get(l.productoId);
-        if (!producto) return null;
-        const falta = forma.marcar ? forma.faltas.get(l.clave) ?? null : null;
-        if (forma.abierta !== l.clave) {
-          return (
-            <FilaCarrito key={l.clave} linea={l} producto={producto} proveedorId={forma.proveedorId} precios={precios?.get(producto.id) ?? []}
-              falta={falta} hayAviso={(forma.avisos.get(l.clave) ?? []).length > 0} onAbrir={() => forma.abrir(l.clave)}
-              onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} onQuitar={() => forma.quitar(l.clave)} />
-          );
-        }
-        return (
-          <FilaRecepcion
-            key={l.clave}
-            linea={l}
-            producto={producto}
-            productos={datos.productos}
-            falta={falta}
-            avisos={forma.avisos.get(l.clave) ?? []}
-            abierta
-            onAbrir={() => forma.abrir(l.clave)}
-            onCerrar={() => forma.abrir(null)}
-            onCambiar={(c) => forma.cambiar(l.clave, c)}
-            onQuitar={() => forma.quitar(l.clave)}
-            onAgregarBonificacion={(p, pres, sabor) => forma.agregarBonificacion(l.clave, p, pres, sabor)}
-            onCambiarBonificacion={(b, c) => forma.cambiarBonificacion(l.clave, b, c)}
-            onQuitarBonificacion={(b) => forma.quitarBonificacion(l.clave, b)}
-          />
-        );
+      {agruparLineas(forma.lineas).map((g) => {
+        const producto = porId.get(g.productoId);
+        return producto ? <GrupoCarrito key={g.clave} grupo={g} producto={producto} productos={datos.productos} forma={forma} precios={precios?.get(producto.id) ?? []} /> : null;
       })}
     </ul>
   );
 }
 
-export function PasoArmarCompra(props: PasoArmarCompraProps) {
-  const { forma, datos, proveedores } = props;
-  const porId = new Map(datos.productos.map((p) => [p.id, p]));
-  const proveedor = proveedores.data.find((p) => p.id === forma.proveedorId);
+const BOTON_SUAVE = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-primary-soft px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark lg:h-10 lg:min-h-0';
+
+function SeccionProductos({ p, numero, onSugerencias }: { p: PasoArmarCompraProps; numero: number; onSugerencias?: () => void }) {
+  const { forma, datos } = p;
+  const porId = new Map(datos.productos.map((x) => [x.id, x]));
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
-        {!props.ocultarProveedor && (
-          <SelectorProveedorRapido
-            proveedores={proveedores}
-            proveedorId={forma.proveedorId}
-            onElegir={forma.elegirProveedor}
-            puedeCrear={props.puedeCrearProveedor}
-            recientes={props.recientes}
-          />
-        )}
-        <AvisoPedidoAbierto abiertos={props.abiertos} proveedorId={forma.proveedorId} />
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-          <div className="min-w-0 flex-1">
-            <BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={(p, pres) => forma.alCarrito(p, pres)} />
-          </div>
-          {props.onProductoNuevo && (
-            <button type="button" onClick={props.onProductoNuevo}
-              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-surface px-4 text-sm font-semibold text-dark ring-1 ring-line hover:ring-dark sm:w-auto">
-              <PackagePlus size={18} aria-hidden /> Nuevo
-            </button>
-          )}
+    <SeccionPaso numero={numero} titulo="Agregue los productos" listo={forma.lineas.length > 0}>
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="min-w-0 flex-1 basis-full sm:basis-0">
+          <BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={(x, pres) => forma.alCarrito(x, pres)} placeholder="Buscar o escanear" />
         </div>
-        <SugerenciasProveedor key={forma.proveedorId || 'sin-prov'} sugerencias={props.sugerencias} proveedorNombre={proveedor?.nombre} />
-        <ListaArmar forma={forma} datos={datos} porId={porId} precios={props.precios} />
-        {forma.marcar && forma.falta && (
-          <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>
-        )}
+        {onSugerencias && <button type="button" onClick={onSugerencias} className={cn(BOTON_SUAVE, 'flex-1 sm:flex-none')}><Lightbulb size={17} aria-hidden /> Sugerencias</button>}
+        {p.onProductoNuevo && <button type="button" onClick={p.onProductoNuevo} className={cn(BOTON_SUAVE, 'flex-1 sm:flex-none')}><PackagePlus size={17} aria-hidden /> Producto nuevo</button>}
       </div>
-      <ResumenCarrito proveedor={proveedor?.nombre} cantidad={forma.lineas.length} total={forma.total} entrega={props.entrega} onSeguir={props.onSeguir} />
-      <BarraResumenFija cantidad={forma.lineas.length} total={forma.total} onSeguir={props.onSeguir} onAtras={props.onAtras} />
+      <ListaArmar forma={forma} datos={datos} porId={porId} precios={p.precios} />
+      {forma.marcar && forma.falta && (
+        <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>
+      )}
+    </SeccionPaso>
+  );
+}
+
+export function PasoArmarCompra(props: PasoArmarCompraProps) {
+  const { forma, datos, proveedores, sugerencias, regulares } = props;
+  const [ventana, setVentana] = useState<'cerrada' | 'sola' | 'pedida'>('cerrada');
+  const proveedor = proveedores.data.find((p) => p.id === forma.proveedorId);
+  const conProveedor = !props.ocultarProveedor;
+  const primero = props.entrega ? 2 : 1;
+  const conSugerencias = Boolean(proveedor && sugerencias && regulares);
+  const elegir = (id: string) => { forma.elegirProveedor(id); setVentana('sola'); };
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <PasosInicio entrega={props.entrega} conProveedor={conProveedor} proveedores={proveedores} proveedorId={forma.proveedorId}
+          puedeCrearProveedor={props.puedeCrearProveedor} recientes={props.recientes} abiertos={props.abiertos} onProveedor={elegir} />
+        <SeccionProductos p={props} numero={conProveedor ? primero + 1 : primero} onSugerencias={conSugerencias ? () => setVentana('pedida') : undefined} />
+      </div>
+      <ResumenCarrito proveedor={proveedor?.nombre} cantidad={agruparLineas(forma.lineas).length} total={forma.total} onSeguir={props.onSeguir} />
+      <BarraResumenFija cantidad={agruparLineas(forma.lineas).length} total={forma.total} onSeguir={props.onSeguir} onAtras={props.onAtras} />
+      {ventana !== 'cerrada' && proveedor && sugerencias && regulares && (
+        <HojaSugerencias key={proveedor.id} proveedor={proveedor.nombre} sugerencias={sugerencias} regulares={regulares} pedida={ventana === 'pedida'}
+          puestos={new Set(forma.lineas.map((l) => l.productoId))} tipos={new Map(datos.productos.map((p) => [p.id, p]))}
+          onAgregar={(p, pres) => forma.alCarrito(p, pres)} onCerrar={() => setVentana('cerrada')} />
+      )}
     </div>
   );
 }

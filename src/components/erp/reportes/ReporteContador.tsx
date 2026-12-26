@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { Button } from '@/components/ui/Button';
+import { useIrAlAncla } from '@/hooks/useIrAlAncla';
 import { useReporteContador } from '@/hooks/useReporteContador';
 import { editaCuentas } from '@/lib/cuentasDinero';
 import { descargarTexto } from '@/lib/descargarTexto';
@@ -66,6 +67,7 @@ function DetalleMes({ r, puedeCorregir, onCorregir }: {
   puedeCorregir: boolean;
   onCorregir: (id: string) => void;
 }) {
+  useIrAlAncla(true);
   const pendientes = papelesPendientes(r.compras);
   return (
     <>

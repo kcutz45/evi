@@ -28,7 +28,7 @@ interface FilaSugerenciaProveedorProps {
   onAgregar: (item: ProductoRecomendado) => void;
 }
 
-function textoEstado(item: ProductoRecomendado): string {
+export function textoEstado(item: ProductoRecomendado): string {
   if (item.urgencia === 'agotado') return 'Agotado';
   const quedan = item.existenciaTotal === 1
     ? 'Queda 1'
@@ -44,7 +44,7 @@ function textoEstado(item: ProductoRecomendado): string {
   return `${quedan}, el mínimo es ${item.minimo.toLocaleString('es-GT')}`;
 }
 
-function textoCantidadSugerida(item: ProductoRecomendado): string {
+export function textoCantidadSugerida(item: ProductoRecomendado): string {
   const base = (item.presentacionSugerida ?? item.unidadBase).toLowerCase();
   return `${item.cantidadSugerida.toLocaleString('es-GT')} ${enPlural(item.cantidadSugerida, base)}`;
 }

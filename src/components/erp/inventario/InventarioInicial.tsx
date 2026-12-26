@@ -57,7 +57,7 @@ const PASOS = [
 // Lo que se ve mientras la lista está vacía: cómo se hace, en tres pasos.
 function ComoSeHace() {
   return (
-    <ol className="grid grid-cols-1 gap-2 rounded-card bg-surface p-4 ring-1 ring-line md:grid-cols-3">
+    <ol className="grid grid-cols-1 gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:grid-cols-3">
       {PASOS.map(([titulo, texto], i) => (
         <li key={titulo} className="flex gap-3">
           <span className="grid size-7 flex-none place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary">{i + 1}</span>

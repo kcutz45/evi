@@ -23,7 +23,7 @@ const CLASE_TRAMO: Record<ClaveTramo, string> = {
   alDia: 'fill-mint',
   d1a30: 'fill-gold',
   d31a60: 'fill-gold-dark',
-  mas60: 'fill-primary',
+  mas60: 'fill-cielo',
 };
 
 interface BarraAntiguedadProps {

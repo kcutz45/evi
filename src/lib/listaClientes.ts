@@ -32,8 +32,8 @@ export function opcionesFiltro(clientes: CuentaCliente[]): { valor: FiltroClient
   const n = (f: FiltroClientes) => clientes.filter(PASA[f]).length;
   return [
     { valor: 'todos', texto: `Todos (${n('todos')})` },
-    { valor: 'deben', texto: `Deben (${n('deben')})` },
-    { valor: 'vencido', texto: `Vencido (${n('vencido')})` },
+    { valor: 'deben', texto: `Con saldo pendiente (${n('deben')})` },
+    { valor: 'vencido', texto: `Con saldo vencido (${n('vencido')})` },
   ];
 }
 

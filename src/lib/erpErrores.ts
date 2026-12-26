@@ -12,6 +12,7 @@
  * USADO EN:   services/erp/*
  * ---------------------------------------------------------------
  */
+import { MENSAJES_CATALOGO } from './erpErroresCatalogo';
 import { MENSAJES_EQUIPO } from './erpErroresEquipo';
 import { MENSAJES_FIADO } from './erpErroresFiado';
 import { MENSAJES_POR_PAGAR } from './erpErroresPorPagar';
@@ -20,6 +21,7 @@ const MENSAJES: Record<string, string> = {
   SIN_SESION: 'Su sesión venció. Vuelva a entrar.',
   SIN_PERMISO: 'Su rol no permite hacer esto en esta empresa.',
   SOLO_DUENO: 'Solo el Dueño puede hacer esto.',
+  ...MENSAJES_CATALOGO,
   ...MENSAJES_EQUIPO,
   EXISTENCIA_INSUFICIENTE: 'No hay suficiente existencia para completar esto.',
   LOTE_REQUERIDO: 'Este producto controla vencimiento: anote el lote y la fecha.',

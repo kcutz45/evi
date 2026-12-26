@@ -29,42 +29,33 @@ type Rapido = ReturnType<typeof useProductoRapido>;
 type ModoCompra = 'unidad' | 'caja';
 type Forma = Rapido['forma'];
 
+const QUETZAL = <span className="text-sm font-medium text-muted">Q</span>;
+
 function BloqueEmpaque({ forma, falta, cambiar }: {
   forma: Forma; falta: (c: keyof Forma) => string | undefined; cambiar: Rapido['cambiar'];
 }) {
   return (
-    <div className="grid grid-cols-2 items-start gap-3 rounded-tile bg-light p-3 ring-1 ring-line">
-      <Input label="Presentación" value={forma.presentacion} error={falta('presentacion')}
+    <div className="grid grid-cols-2 items-start gap-3 motion-safe:animate-step-in">
+      <Input label="Empaque" value={forma.presentacion} error={falta('presentacion')}
         onChange={(e) => cambiar({ presentacion: e.target.value })} placeholder="Caja, fardo…" autoComplete="off" />
-      <Input label="Unidades por caja" inputMode="numeric" value={forma.factor} error={falta('factor')}
+      <Input label="Unidades que trae" inputMode="numeric" value={forma.factor} error={falta('factor')}
         onChange={(e) => cambiar({ factor: e.target.value.replace(/\D/g, '') })} placeholder="24" />
     </div>
   );
 }
 
-function hintCosto(forma: Forma, porCaja: boolean): string {
-  if (!porCaja) return 'Con IVA incluido, según el comprobante.';
+// Lo que cuesta y lo que deja cada unidad, para revisar antes de guardar.
+function Cuentas({ forma }: { forma: Forma }) {
   const costo = leerMonto(forma.costo);
-  const factor = leerNumero(forma.factor);
-  if (costo && factor && factor >= 2) {
-    return `= ${formatCurrency(costo / factor)} por unidad · con IVA incluido`;
-  }
-  return 'Costo total de esa presentación (con IVA incluido).';
-}
-
-function BloquePrecios({ forma, porCaja, falta, cambiar }: {
-  forma: Forma; porCaja: boolean; falta: (c: keyof Forma) => string | undefined; cambiar: Rapido['cambiar'];
-}) {
-  const etiqueta = porCaja && forma.presentacion.trim() ? forma.presentacion.trim().toLowerCase() : 'unidad';
+  const factor = forma.presentacion.trim() ? leerNumero(forma.factor) : 1;
+  if (!costo || !factor) return null;
+  const unidad = costo / factor;
+  const precio = leerMonto(forma.precio);
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-3">
-      <Input label={`Costo por ${etiqueta}`} inputMode="decimal" value={forma.costo} error={falta('costo')}
-        onChange={(e) => cambiar({ costo: escribirMonto(e.target.value, forma.costo) })}
-        icon={<span className="text-sm font-medium text-muted">Q</span>} hint={hintCosto(forma, porCaja)} />
-      <Input label="Precio de venta por unidad (opcional)" inputMode="decimal" value={forma.precio} error={falta('precio')}
-        onChange={(e) => cambiar({ precio: escribirMonto(e.target.value, forma.precio) })}
-        icon={<span className="text-sm font-medium text-muted">Q</span>} hint="Lo que cobra por 1 unidad al cliente." />
-    </div>
+    <dl className="grid grid-cols-2 gap-3 rounded-card bg-primary-soft p-3.5 text-sm">
+      <div><dt className="text-xs text-muted">Costo por unidad</dt><dd className="tabular font-semibold text-dark">{formatCurrency(unidad)}</dd></div>
+      {precio && <div><dt className="text-xs text-muted">Ganancia por unidad</dt><dd className="tabular font-semibold text-dark">{formatCurrency(precio - unidad)}</dd></div>}
+    </dl>
   );
 }
 
@@ -74,28 +65,31 @@ export function HojaProductoRapido({ r }: { r: Rapido }) {
   const falta = (c: keyof Forma) => (r.intento ? r.faltas[c] : undefined);
   const elegirModo = (m: ModoCompra) => {
     setModo(m);
-    if (m === 'unidad') cambiar({ presentacion: '', factor: '' });
-    else cambiar({ presentacion: forma.presentacion.trim() || 'Caja' });
+    cambiar(m === 'unidad' ? { presentacion: '', factor: '' } : { presentacion: forma.presentacion.trim() || 'Caja' });
   };
+  const empaque = modo === 'caja' && forma.presentacion.trim() ? forma.presentacion.trim().toLowerCase() : 'unidad';
   return (
-    <Hoja titulo="Producto nuevo" subtitulo="Se agrega al catálogo y a esta compra."
-      onCerrar={r.cerrar} onEnviar={r.guardar}>
-      <Input label="Nombre del producto" value={forma.nombre} onChange={(e) => cambiar({ nombre: e.target.value })}
-        error={falta('nombre')} placeholder="Ej.: Galleta Chiky 8 pack" autoFocus autoComplete="off" />
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-muted">¿Cómo lo compra?</span>
-        <Segmentado etiqueta="Cómo lo compra" valor={modo} onCambiar={elegirModo} opciones={[
-          { valor: 'unidad', texto: 'Por unidad' },
-          { valor: 'caja', texto: 'Por caja o fardo' },
+    <Hoja lateral titulo="Producto nuevo" onCerrar={r.cerrar} onEnviar={r.guardar}>
+      <Input label="Nombre" value={forma.nombre} onChange={(e) => cambiar({ nombre: e.target.value })}
+        error={falta('nombre')} placeholder="Ej. Galleta Chiky 8 pack" autoFocus autoComplete="off" />
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-dark">Se compra por</span>
+        <Segmentado etiqueta="Se compra por" valor={modo} onCambiar={elegirModo} opciones={[
+          { valor: 'unidad', texto: 'Unidad' }, { valor: 'caja', texto: 'Caja o fardo' },
         ]} />
-        {modo === 'caja' && <BloqueEmpaque forma={forma} falta={falta} cambiar={cambiar} />}
       </div>
-      <BloquePrecios forma={forma} porCaja={modo === 'caja'} falta={falta} cambiar={cambiar} />
-      <Input label="Existencia mínima (opcional)" inputMode="numeric" value={forma.minimo} error={falta('minimo')}
-        onChange={(e) => cambiar({ minimo: e.target.value.replace(/\D/g, '') })}
-        hint="En unidades sueltas. Sirve para avisar en «Recomendación de compras»." />
+      {modo === 'caja' && <BloqueEmpaque forma={forma} falta={falta} cambiar={cambiar} />}
+      <div className="grid grid-cols-2 items-start gap-3">
+        <Input label={`Costo por ${empaque}`} inputMode="decimal" value={forma.costo} error={falta('costo')} icon={QUETZAL} hint="Con IVA"
+          onChange={(e) => cambiar({ costo: escribirMonto(e.target.value, forma.costo) })} />
+        <Input label="Precio de venta" inputMode="decimal" value={forma.precio} error={falta('precio')} icon={QUETZAL} hint="Por unidad, opcional"
+          onChange={(e) => cambiar({ precio: escribirMonto(e.target.value, forma.precio) })} />
+      </div>
+      <Cuentas forma={forma} />
+      <Input label="Avisar cuando queden" inputMode="numeric" value={forma.minimo} error={falta('minimo')} hint="Unidades, opcional"
+        onChange={(e) => cambiar({ minimo: e.target.value.replace(/\D/g, '') })} />
       {r.error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{r.error}</p>}
-      <Button type="submit" size="lg" fullWidth disabled={r.enviando}>{r.enviando ? 'Guardando…' : 'Crear y agregar a la compra'}</Button>
+      <Button type="submit" size="lg" fullWidth className="md:mt-auto" disabled={r.enviando}>{r.enviando ? 'Guardando…' : 'Agregar a la compra'}</Button>
     </Hoja>
   );
 }

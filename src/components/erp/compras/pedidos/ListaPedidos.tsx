@@ -79,7 +79,7 @@ function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedido
     );
   }
   if (p.isLoading && p.data.length === 0) {
-    return <div className="grid gap-3 xl:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-card bg-surface ring-1 ring-line" />)}</div>;
+    return <div className="grid gap-3 xl:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-sheet bg-surface ring-1 ring-line" />)}</div>;
   }
   if (p.abiertos.length === 0) return <Vacio puedePedir={puedePedir} />;
   return (
@@ -92,7 +92,7 @@ function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedido
 export function ListaPedidos(props: ListaPedidosProps) {
   const { p } = props;
   return (
-    <section id="por-llegar" aria-labelledby="por-llegar-titulo" className="flex scroll-mt-5 flex-col gap-2.5 rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
+    <section id="por-llegar" aria-labelledby="por-llegar-titulo" className="flex scroll-mt-5 flex-col gap-2.5 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id="por-llegar-titulo" className="flex items-center gap-2 text-lg font-semibold">
           <PackageOpen size={20} className="text-primary" aria-hidden /> Pedidos abiertos

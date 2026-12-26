@@ -54,6 +54,7 @@ export type PurchaseReceiptRow = {
   status: 'borrador' | 'confirmada' | 'anulada';
   business_date: string;
   confirmed_at: string | null;
+  confirmed_by: string | null;
 };
 
 export type PurchaseReceiptLineRow = {
@@ -118,6 +119,8 @@ export interface Recepcion {
   facturada: boolean;
   // Su compra se anuló y la mercadería se quedó: cuándo (para explicar por qué volvió).
   compraAnulada: string | null;
+  // Id de quien confirmó la entrega (hooks/useNombresEquipo.ts le pone nombre).
+  recibioId: string | null;
 }
 
 // Lo que vino gratis colgado de una línea pagada: el mismo producto u otro

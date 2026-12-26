@@ -72,7 +72,7 @@ export function ElegirProductos({ productos, ...acciones }: ElegirProductosProps
       {visibles.length === 0 && <VacioErp Icon={Search} mensaje="Nada coincide con su búsqueda." />}
       <ul className="flex flex-col gap-2">
         {visibles.map((producto) => (
-          <li key={producto.id} className="flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 ring-line">
+          <li key={producto.id} className="flex flex-col gap-2 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line">
             <p className="font-semibold">{producto.nombre}</p>
             <Presentaciones producto={producto} {...acciones} />
           </li>
