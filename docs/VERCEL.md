@@ -11,6 +11,15 @@ Correr en este orden, un archivo a la vez:
 2. `supabase/erp/muestras/farmacia.sql` — «Farmacia San Rafael (muestra)».
 3. `supabase/erp/muestras/abarroteria.sql` — «Abarrotería El Buen Precio (muestra)».
 
+4. `supabase/erp/53_cerrar_permisos.sql` — quita permisos que sobraban a quien no tiene sesión. No toca datos.
+
+### Seguridad en Supabase (antes de publicar)
+
+- [ ] Authentication → Sign In / Providers → Email: **Confirm email** activado y contraseña mínima de 8.
+- [ ] Authentication → Rate Limits: dejar el límite de inicios de sesión en 30 cada 5 minutos o menos.
+- [ ] Advisors → Security Advisor: sin errores en rojo.
+- [ ] Cuenta de Supabase, Vercel y GitHub del dueño con verificación en dos pasos.
+
 ## 2. Crear el proyecto
 
 1. En vercel.com: **Add New → Project** e importar el repositorio `kcutz45/evi`. Vercel reconoce Next.js solo; no hay
@@ -28,10 +37,8 @@ La llave de servicio **nunca** lleva `NEXT_PUBLIC_` en el nombre: con ese prefij
 
 ## 3. Qué rama se publica
 
-La rama de producción es `main`, y lo nuevo está en `erp/punto-venta` (PR #11). Dos caminos:
-
-- **Unir el PR #11 a `main`** (merge commit, no squash). Es el recomendado: cada unión publica sola.
-- O, en los ajustes del proyecto, poner `erp/punto-venta` como rama de producción.
+La rama de producción es `main`; el trabajo se hace en `erp/punto-venta`. Cada pull request que se une a `main`
+(merge commit, no squash) publica solo.
 
 Las direcciones de prueba (*preview*) que Vercel crea por rama suelen pedir cuenta de Vercel para abrirse. A los
 clientes se les pasa la dirección de **producción**.

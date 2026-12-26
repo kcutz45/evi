@@ -19,7 +19,7 @@ const MAX_PRODUCTOS = 10;
 export function ProductosPrincipales({ titulo, productos, maximo = MAX_PRODUCTOS }: { titulo: string; productos: ProductoComprado[]; maximo?: number }) {
   return (
     <section className={TARJETA_FICHA} aria-label={titulo}>
-      <h2 className="font-semibold">{titulo}</h2>
+      <h2 className="text-base font-semibold">{titulo}</h2>
       <ol className="flex flex-col divide-y divide-line">
         {productos.slice(0, maximo).map((p) => (
           <li key={p.clave} className="flex items-baseline justify-between gap-3 py-2 text-sm">

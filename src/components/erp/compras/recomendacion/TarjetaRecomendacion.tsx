@@ -78,7 +78,7 @@ export function TarjetaRecomendacion(props: TarjetaRecomendacionProps) {
   const cobertura = item.diasRestantes === null ? 'Sin ventas recientes' : `Alcanza para ${item.diasRestantes === 0 ? 'menos de 1 día' : `unos ${item.diasRestantes} días`}`;
 
   return (
-    <li className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
+    <li className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-base font-semibold leading-snug text-dark">{item.nombre}</p>

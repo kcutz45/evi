@@ -55,7 +55,7 @@ function AccionesGrupo({ nombre, detalle, onPedido, onComprar }: {
   nombre: string; detalle: string; onPedido: () => void; onComprar: (() => void) | null;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-card bg-surface p-3.5 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between md:p-4">
+    <div className="flex flex-col gap-2 rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between md:p-4">
       <div className="min-w-0">
         <h2 className="truncate text-base font-semibold text-dark">{nombre}</h2>
         <p className="tabular text-xs text-muted">{detalle}</p>

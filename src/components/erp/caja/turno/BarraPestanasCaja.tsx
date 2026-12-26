@@ -46,11 +46,11 @@ export function BarraPestanasCaja({ activa, verTurnos, verCuentas, pendientes, p
       tabIndex={activa === id ? 0 : -1} onClick={() => onElegir(id)} onFocus={() => { if (activa !== id) onElegir(id); }}
       className={cn(
         'inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-tile px-3 text-xs font-medium transition-colors md:px-2.5 md:text-sm lg:min-h-10 lg:px-3.5',
-        activa === id ? 'bg-fuerte text-fuerte-ink shadow-card' : 'text-muted hover:bg-track hover:text-dark',
+        activa === id ? 'bg-primary-soft font-semibold text-primary dark:text-dark' : 'text-muted hover:bg-track hover:text-dark',
       )}>
       <Icon size={15} aria-hidden /><span>{texto}</span>
       {badge !== undefined && badge > 0 && (
-        <span className={cn('tabular rounded-full px-1.5 py-0.5 text-xs font-medium', activa === id ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-gold-soft text-gold-ink')}>{badge}</span>
+        <span className={cn('tabular rounded-full px-1.5 py-0.5 text-xs font-medium', activa === id ? 'bg-primary text-white' : 'bg-gold-soft text-gold-ink')}>{badge}</span>
       )}
     </button>
   );

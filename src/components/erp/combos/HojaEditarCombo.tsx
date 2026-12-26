@@ -16,12 +16,15 @@
  */
 'use client';
 
+import { ChevronDown, Gift } from 'lucide-react';
 import { useState } from 'react';
+import { FormAlert } from '@/components/auth/AuthHeading';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
-import { aGuardar, alternarItem, borradorDe, type BorradorCombo } from '@/lib/comboBorrador';
+import { aGuardar, alternarItem, borradorDe, fraseCombo, MAX_NOMBRE_COMBO, nombreSugerido, precioNormal, type BorradorCombo } from '@/lib/comboBorrador';
 import type { Combo, ComboNuevo } from '@/lib/comboSchemas';
+import { formatCurrency } from '@/lib/formatCurrency';
 import type { Producto } from '@/types/catalogo';
 import { Segmentado } from '../Segmentado';
 import { ElegirPresentaciones } from './ElegirPresentaciones';
@@ -36,25 +39,66 @@ interface HojaEditarComboProps {
 
 const MODOS = [
   { valor: 'regalo' as const, texto: 'Con regalo' },
-  { valor: 'precio' as const, texto: 'Precio fijo' },
+  { valor: 'precio' as const, texto: 'Precio especial' },
 ];
+
+interface ParteProps { b: BorradorCombo; nuevo: boolean; productos: Producto[]; poner: (c: Partial<BorradorCombo>) => void }
 
 function Numero({ label, hint, valor, onCambiar }: { label: string; hint?: string; valor: string; onCambiar: (v: string) => void }) {
   return <Input label={label} hint={hint} inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => onCambiar(e.target.value)} />;
 }
 
-function Cantidades({ b, nuevo, poner }: { b: BorradorCombo; nuevo: boolean; poner: (c: Partial<BorradorCombo>) => void }) {
+function LoQuePaga({ b, productos, poner }: ParteProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
-      <Numero label="Se pagan" hint="docenas, bolsas…" valor={b.paga} onCambiar={(paga) => poner({ paga })} />
-      {b.modo === 'regalo'
-        ? <Numero label="De regalo" valor={b.regalo} onCambiar={(regalo) => poner({ regalo })} />
-        : <Numero label="Precio del combo (Q)" valor={b.precio} onCambiar={(precio) => poner({ precio })} />}
-      {b.modo === 'regalo' && nuevo && (
-        <Numero label="Regalos que hay" hint="lo que bonificó la empresa" valor={b.cupo} onCambiar={(cupo) => poner({ cupo })} />
-      )}
-      <Numero label="Máximo por venta" hint="vacío = sin tope" valor={b.topeVenta} onCambiar={(topeVenta) => poner({ topeVenta })} />
-      <Numero label="Máximo en total" hint="combos; vacío = sin tope" valor={b.topeTotal} onCambiar={(topeTotal) => poner({ topeTotal })} />
+    <ElegirPresentaciones titulo="El cliente paga" rol="paga" productos={productos} elegidos={b.items} onAlternar={(i) => poner({ items: alternarItem(b, i).items })}>
+      <div className="grid grid-cols-2 gap-3">
+        <Numero label="Cantidad que paga" valor={b.paga} onCambiar={(paga) => poner({ paga })} />
+        {b.modo === 'precio' && <Numero label="Precio del combo (Q)" valor={b.precio} onCambiar={(precio) => poner({ precio })} />}
+      </div>
+    </ElegirPresentaciones>
+  );
+}
+
+function LoQueRegala({ b, nuevo, productos, poner }: ParteProps) {
+  return (
+    <ElegirPresentaciones titulo="Se lleva de regalo" rol="regalo" productos={productos} elegidos={b.items} onAlternar={(i) => poner({ items: alternarItem(b, i).items })}>
+      <div className="grid grid-cols-2 gap-3">
+        <Numero label="Cantidad de regalo" valor={b.regalo} onCambiar={(regalo) => poner({ regalo })} />
+        {nuevo && <Numero label="Regalos disponibles" valor={b.cupo} onCambiar={(cupo) => poner({ cupo })} />}
+      </div>
+    </ElegirPresentaciones>
+  );
+}
+
+// Lo que no hace falta para crear el combo va plegado.
+function Opcional({ b, poner }: Pick<ParteProps, 'b' | 'poner'>) {
+  return (
+    <details className="group rounded-card ring-1 ring-line" open={Boolean(b.topeVenta || b.topeTotal) || undefined}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 text-sm font-medium text-dark">
+        Límites (opcional) <ChevronDown size={16} className="text-muted transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="grid grid-cols-2 gap-3 px-3.5 pb-3.5 pt-1">
+        <Numero label="Combos por venta" hint="Vacío: sin límite" valor={b.topeVenta} onCambiar={(topeVenta) => poner({ topeVenta })} />
+        <Numero label="Combos en total" hint="Vacío: sin límite" valor={b.topeTotal} onCambiar={(topeTotal) => poner({ topeTotal })} />
+      </div>
+    </details>
+  );
+}
+
+function VistaPrevia({ b, nuevo, productos }: Omit<ParteProps, 'poner'>) {
+  const frase = fraseCombo(b);
+  if (!frase) return null;
+  const normal = b.modo === 'precio' ? precioNormal(b, productos) : null;
+  const ahorro = normal === null ? 0 : normal - Number(b.precio);
+  const sinRegalos = nuevo && b.modo === 'regalo' && !(Number(b.cupo) > 0);
+  return (
+    <div role="status" className="flex items-center gap-3 rounded-card bg-primary-soft px-3.5 py-3">
+      <Gift size={18} className="flex-none text-primary dark:text-dark" aria-hidden />
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-dark">{frase}</p>
+        {normal !== null && <p className="tabular text-xs text-muted">Precio normal {formatCurrency(normal)}{ahorro > 0 ? ` · Ahorra ${formatCurrency(ahorro)}` : ''}</p>}
+        {sinRegalos && <p className="text-xs font-medium text-gold-ink">Sin regalos disponibles, el combo no aparecerá en la venta.</p>}
+      </div>
     </div>
   );
 }
@@ -68,22 +112,18 @@ export function HojaEditarCombo({ combo, productos, enviando, onGuardar, onCerra
     if ('error' in r) return setError(r.error);
     if (await onGuardar(r.combo)) onCerrar();
   };
-  const ayuda = b.modo === 'regalo'
-    ? 'El cliente arma lo que paga a precio normal y escoge su regalo. Cuando se acaban los regalos, el combo deja de salir.'
-    : 'Un precio fijo por todo el combo, aunque sea a pérdida (para liquidar). Coloque un tope para no vender de más.';
+  const partes = { b, nuevo: !combo, productos, poner };
   return (
-    <Hoja amplia titulo={combo ? `Cambiar ${combo.nombre}` : 'Nuevo combo'} subtitulo={ayuda} onCerrar={onCerrar} onEnviar={() => void guardar()}>
-      <Input label="Nombre" placeholder="Combo Tortrix" maxLength={60} value={b.nombre} onChange={(e) => poner({ nombre: e.target.value })} />
+    <Hoja lateral titulo={combo ? `Editar ${combo.nombre}` : 'Nuevo combo'} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <Segmentado etiqueta="Tipo de combo" opciones={MODOS} valor={b.modo} onCambiar={(modo) => poner({ modo })} />
-      <Cantidades b={b} nuevo={!combo} poner={poner} />
-      <ElegirPresentaciones titulo="Qué se paga" rol="paga" productos={productos} elegidos={b.items} onAlternar={(i) => poner({ items: alternarItem(b, i).items })} />
-      {b.modo === 'regalo' && (
-        <ElegirPresentaciones titulo="Qué va de regalo" rol="regalo" productos={productos} elegidos={b.items} onAlternar={(i) => poner({ items: alternarItem(b, i).items })} />
-      )}
-      {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
-      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-end gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
-        <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>
-        <Button type="submit" variant="primary" disabled={enviando}>{combo ? 'Guardar' : 'Crear combo'}</Button>
+      <LoQuePaga {...partes} />
+      {b.modo === 'regalo' && <LoQueRegala {...partes} />}
+      <Input label="Nombre (opcional)" placeholder={nombreSugerido(b) || 'Ej. Combo Tortrix'} maxLength={MAX_NOMBRE_COMBO} value={b.nombre} onChange={(e) => poner({ nombre: e.target.value })} />
+      <Opcional b={b} poner={poner} />
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-auto flex flex-col gap-3 border-t border-line bg-surface px-5 py-3.5 md:-mx-6 md:px-6">
+        <VistaPrevia {...partes} />
+        <FormAlert message={error} />
+        <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : combo ? 'Guardar cambios' : 'Crear combo'}</Button>
       </div>
     </Hoja>
   );

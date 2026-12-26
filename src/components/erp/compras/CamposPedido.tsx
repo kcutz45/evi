@@ -28,14 +28,14 @@ interface CamposPedidoProps {
 }
 
 const FORMAS = Object.keys(TEXTO_FORMA) as FormaPedido[];
-const ETIQUETA = 'mb-1.5 text-sm font-medium text-muted';
-const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-2 py-2.5 text-center text-sm font-semibold ring-1 transition lg:min-h-0',
-  activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark');
+const ETIQUETA = 'mb-1.5 text-sm font-medium text-dark';
+const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-1.5 py-2 text-center text-xs font-semibold leading-tight ring-1 transition lg:min-h-10',
+  activa ? 'bg-primary text-white ring-primary' : 'bg-surface ring-line hover:ring-dark');
 const PREGUNTA_DIAS: Record<FormaPedido, string> = {
   preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pide?', mercado: '¿Qué días compra?',
 };
 
-function Dias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string; onCambiar: (d: number[]) => void }) {
+export function SelectorDias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string; onCambiar: (d: number[]) => void }) {
   const alternar = (d: number) => onCambiar(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d].sort((a, b) => a - b));
   return (
     <fieldset>
@@ -43,7 +43,7 @@ function Dias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string;
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: DIAS_POR_SEMANA }, (_, i) => i + 1).map((d) => (
           <button key={d} type="button" aria-pressed={dias.includes(d)} aria-label={DIAS_LARGOS[d - 1]} onClick={() => alternar(d)}
-            className={cn(opcion(dias.includes(d)), 'px-0 text-xs sm:text-sm')}>{DIAS_CORTOS[d - 1]}</button>
+            className={cn(opcion(dias.includes(d)), 'px-0')}>{DIAS_CORTOS[d - 1]}</button>
         ))}
       </div>
     </fieldset>
@@ -91,7 +91,7 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
 
 export function CamposPedido({ valor, error, onCambiar }: CamposPedidoProps) {
   return (
-    <section aria-label="Cómo le pide" className="flex flex-col gap-3 rounded-card bg-light p-3">
+    <section aria-label="Cómo le pide" className="flex flex-col gap-4">
       <fieldset>
         <legend className={ETIQUETA}>¿Cómo le pide?</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -101,7 +101,7 @@ export function CamposPedido({ valor, error, onCambiar }: CamposPedidoProps) {
           ))}
         </div>
       </fieldset>
-      <Dias dias={valor.dias} pregunta={PREGUNTA_DIAS[valor.forma]} onCambiar={(dias) => onCambiar({ ...valor, dias })} />
+      <SelectorDias dias={valor.dias} pregunta={PREGUNTA_DIAS[valor.forma]} onCambiar={(dias) => onCambiar({ ...valor, dias })} />
       {valor.dias.length > 0 && valor.forma !== 'mercado' && <Entrega valor={valor.entregaEn} onCambiar={(entregaEn) => onCambiar({ ...valor, entregaEn })} />}
       {valor.dias.length > 0 && <Frecuencia valor={valor} onCambiar={onCambiar} />}
       <p className={cn('text-xs font-medium', error ? 'text-gold-ink' : 'text-muted-soft')}>{error ?? resumenPedido(valor)}</p>

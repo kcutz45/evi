@@ -26,11 +26,11 @@ export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'di
     <section aria-labelledby="movs" className="flex flex-col gap-2">
       <h2 id="movs" className="text-lg font-semibold">Movimientos de dinero</h2>
       {movimientos.length === 0 ? (
-        <p className="rounded-card bg-surface px-6 py-8 text-center text-sm font-medium text-muted ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
+        <p className="rounded-sheet bg-surface px-6 py-8 text-center text-sm font-medium text-muted shadow-card ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
           Este mes no hubo movimientos de dinero.
         </p>
       ) : (
-        <div className="flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
+        <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
           <ul className="flex flex-col divide-y divide-line print:divide-black/15">
             {dinero.map((d) => (
               <li key={`${d.motivo}-${d.entra}`} className="flex items-center justify-between gap-3 py-2 print:break-inside-avoid">

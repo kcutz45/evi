@@ -22,7 +22,7 @@ import type { TextoExistencia } from '@/lib/inventario';
 import { normalizarNombrePresentacion, ordenPresentaciones } from '@/lib/listaProductosVisual';
 import type { Producto } from '@/types/catalogo';
 import { AvisosProducto, ICONO_TIPO_PRODUCTO } from './lista/ComunProductos';
-import { EncabezadoCompacto, FilaCompacta } from './lista/PropuestaCompacta';
+import { FilaCompacta } from './lista/PropuestaCompacta';
 
 export const ICONO_TIPO = ICONO_TIPO_PRODUCTO;
 
@@ -40,10 +40,6 @@ export interface FilaProductoProps {
 
 export function Faltantes({ producto }: { producto: Producto }) {
   return <AvisosProducto producto={producto} />;
-}
-
-export function EncabezadoProductos({ conBoton }: { conBoton: boolean }) {
-  return <EncabezadoCompacto conAccionExtra={conBoton} />;
 }
 
 // Una presentación por renglón para la vista de tarjetas, con nombres normalizados.

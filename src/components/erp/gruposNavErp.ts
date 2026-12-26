@@ -2,7 +2,7 @@
  * gruposNavErp.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: El menú del ERP agrupado en secciones con submenús
- *            (Ventas ▾, Compras ▾, Proveedores ▾, Inventario ▾, Caja y bancos ▾),
+ *            (Compras ▾, Proveedores ▾, Productos ▾, Inventario ▾, Caja y bancos ▾),
  *            y cuál entrada está activa según la ruta.
  *
  * POR QUÉ EXISTE: Con 10 módulos planos, pantallas como «Por pagar» o
@@ -18,12 +18,12 @@ import {
   BarChart3,
   BookOpen,
   Boxes,
-  ClipboardCheck,
   LayoutGrid,
   ScanBarcode,
   ShieldCheck,
   ShoppingCart,
-  Tag,
+  Package,
+  TrendingUp,
   Truck,
   UserCog,
   Users,
@@ -50,12 +50,13 @@ import {
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
   RUTA_MOVIMIENTOS,
-  RUTA_PENDIENTES,
+  RUTA_PEDIDOS,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTOS,
   RUTA_PROVEEDORES,
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
+  RUTA_VENTAS,
 } from '@/lib/routes';
 
 export interface SubEntradaNav {
@@ -74,22 +75,25 @@ export interface EntradaNav {
   destacado?: boolean;
 }
 
+// También son las pestañas de estas pantallas en el celular (productos/PestanasProductos.tsx).
+export const PANTALLAS_PRODUCTOS: SubEntradaNav[] = [
+  { href: RUTA_PRODUCTOS, label: 'Lista de productos' },
+  { href: RUTA_COMBOS, label: 'Combos' },
+  { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
+  { href: RUTA_CATEGORIAS, label: 'Categorías' },
+  { href: RUTA_ETIQUETAS, label: 'Etiquetas' },
+];
+
 export const GRUPOS_NAV: EntradaNav[] = [
-  { id: 'panel', label: 'Panel', Icon: LayoutGrid, href: RUTA_INICIO },
-  { id: 'pendientes', label: 'Pendientes', Icon: ClipboardCheck, href: RUTA_PENDIENTES },
+  { id: 'panel', label: 'Dashboard', Icon: LayoutGrid, href: RUTA_INICIO },
   { id: 'vender', label: 'Vender', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
-  {
-    // Ventas: cómo se cobra (precios y combos). El cliente y su fiado van en su propio módulo.
-    id: 'ventas', label: 'Ventas', Icon: Tag, hijos: [
-      { href: RUTA_COMBOS, label: 'Combos' },
-      { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
-    ],
-  },
+  { id: 'ventas', label: 'Ventas', Icon: TrendingUp, href: RUTA_VENTAS },
   { id: 'clientes', label: 'Clientes', Icon: Users, href: RUTA_CLIENTES },
   {
-    // Ronda 19 (Punto 101): Compras simplificado a 3 entradas.
+    // Ronda 19 (Punto 101): Compras simplificado; el dueño pidió de vuelta «Pedidos» aparte de «En ruta» (26-dic-2026).
     id: 'compras', label: 'Compras', Icon: ShoppingCart, hijos: [
       { href: RUTA_COMPRA_DIRECTA, label: 'Comprar' },
+      { href: RUTA_PEDIDOS, label: 'Pedidos' },
       { href: RUTA_EN_CAMINO, label: 'En ruta' },
       { href: RUTA_COMPRAS, label: 'Resumen' },
     ],
@@ -103,14 +107,15 @@ export const GRUPOS_NAV: EntradaNav[] = [
     ],
   },
   {
+    // Todo lo del producto junto, con sus precios y combos (dueño, 26-dic-2026).
+    id: 'productos', label: 'Productos', Icon: Package, hijos: PANTALLAS_PRODUCTOS,
+  },
+  {
     id: 'inventario', label: 'Inventario', Icon: Boxes, hijos: [
-      { href: RUTA_PRODUCTOS, label: 'Productos' },
       { href: RUTA_INVENTARIO, label: 'Existencias' },
       { href: RUTA_MOVIMIENTOS, label: 'Movimientos y ajustes' },
       { href: RUTA_INVENTARIO_INICIAL, label: 'Inventario inicial' },
       { href: RUTA_LOTES_PENDIENTES, label: 'Lotes pendientes' },
-      { href: RUTA_CATEGORIAS, label: 'Categorías' },
-      { href: RUTA_ETIQUETAS, label: 'Etiquetas' },
     ],
   },
   {

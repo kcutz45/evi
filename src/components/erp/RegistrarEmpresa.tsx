@@ -74,7 +74,7 @@ export function RegistrarEmpresa({ correo, onRegistrar, onSalir }: RegistrarEmpr
   };
 
   return (
-    <form onSubmit={(e) => void enviar(e)} noValidate className="mx-auto flex max-w-lg flex-col gap-5 rounded-card bg-surface p-5 shadow-card ring-1 ring-line sm:mt-8 sm:p-7">
+    <form onSubmit={(e) => void enviar(e)} noValidate className="mx-auto flex max-w-lg flex-col gap-5 rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line sm:mt-8 sm:p-7">
       <header>
         <p className="text-xs font-medium text-muted">Paso 2 de 2</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Registre su empresa</h1>

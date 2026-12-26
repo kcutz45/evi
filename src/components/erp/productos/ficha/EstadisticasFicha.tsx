@@ -70,7 +70,7 @@ function DiasSemana({ d }: { d: VentasProducto }) {
             <span className={x.total === mayor ? 'font-semibold' : 'text-muted'}>{x.dia}</span>
             <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden className="h-2 w-full">
               <rect width="100" height="8" rx="2" className="fill-track" />
-              <rect width={mayor > 0 ? (x.total / mayor) * 100 : 0} height="8" rx="2" className={x.total === mayor ? 'fill-primary' : 'fill-primary/40'} />
+              <rect width={mayor > 0 ? (x.total / mayor) * 100 : 0} height="8" rx="2" className={x.total === mayor ? 'fill-cielo' : 'fill-cielo/40'} />
             </svg>
             <span className="tabular text-right">{formatCurrency(x.total)}</span>
           </li>

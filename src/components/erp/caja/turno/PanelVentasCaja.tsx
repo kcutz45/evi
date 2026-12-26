@@ -53,15 +53,15 @@ const ESTADOS: { id: FiltroEstadoVenta; label: string }[] = [
 function KpisVentas({ confirmadas, anuladas, total }: { confirmadas: number; anuladas: number; total: number }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-card md:px-4 md:py-3">
+      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-sheet md:px-4 md:py-3">
         <p className="text-xs font-medium text-muted">Ventas confirmadas</p>
         <p className="tabular mt-0.5 text-lg font-semibold text-dark md:text-xl">{confirmadas}</p>
       </div>
-      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-card md:px-4 md:py-3">
+      <div className="rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line md:rounded-sheet md:px-4 md:py-3">
         <p className="text-xs font-medium text-muted">Anuladas</p>
         <p className="tabular mt-0.5 text-lg font-semibold text-dark md:text-xl">{anuladas}</p>
       </div>
-      <div className="col-span-2 rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line sm:col-span-1 md:rounded-card md:px-4 md:py-3">
+      <div className="col-span-2 rounded-tile bg-surface px-3 py-2.5 shadow-card ring-1 ring-line sm:col-span-1 md:rounded-sheet md:px-4 md:py-3">
         <p className="text-xs font-medium text-muted">Total vendido</p>
         <p className="tabular mt-0.5 text-lg font-semibold text-mint-dark md:text-xl">{formatCurrency(total)}</p>
       </div>
@@ -86,7 +86,7 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
   const pill = (activo: boolean) => cn('min-h-11 rounded-tile px-3 text-xs font-medium transition-colors lg:min-h-9 lg:px-2.5',
     activo ? 'bg-fuerte text-fuerte-ink' : 'bg-light text-muted ring-1 ring-line hover:bg-track hover:text-dark');
   return (
-    <div className="flex flex-col gap-2 rounded-card bg-surface p-3 shadow-card ring-1 ring-line xl:flex-row xl:items-center">
+    <div className="flex flex-col gap-2 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line xl:flex-row xl:items-center">
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:min-h-10">
         <Search size={15} className="text-muted" aria-hidden />
         <input value={consulta} onChange={(e) => onConsulta(e.target.value)} placeholder="Busque V-…, cliente, NIT o pago"

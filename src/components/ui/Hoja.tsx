@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { X } from 'lucide-react';
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { MarcoHoja } from './MarcoHoja';
@@ -26,10 +27,12 @@ interface HojaProps {
   tamano?: 'normal' | 'medio' | 'amplia';
   amplia?: boolean;
   centrada?: boolean;
+  // Panel a la derecha en PC (MarcoHoja).
+  lateral?: boolean;
   children: ReactNode;
 }
 
-export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = false, centrada = false, children }: HojaProps) {
+export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = false, centrada = false, lateral = false, children }: HojaProps) {
   const idTitulo = useId();
   const ancho = tamano ?? (amplia ? 'amplia' : 'normal');
   const enviar = (e: FormEvent) => {
@@ -37,11 +40,13 @@ export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = f
     onEnviar?.();
   };
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} centrada={centrada}
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} centrada={centrada} lateral={lateral}
       clasePanel={cn(centrada ? 'max-h-[85dvh]' : 'max-h-[90dvh]', ancho === 'medio' && 'md:max-w-2xl', ancho === 'amplia' && 'md:max-w-5xl')}>
-      <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-dark">{titulo}</h2>
+      <h2 id={idTitulo} className="pr-11 text-lg font-semibold tracking-tight text-dark">{titulo}</h2>
       {subtitulo && <p className="mt-1 text-sm font-normal text-muted">{subtitulo}</p>}
-      <form onSubmit={enviar} noValidate className="mt-4 flex flex-col gap-4">{children}</form>
+      <form onSubmit={enviar} noValidate className={cn('mt-4 flex flex-col gap-4', lateral && 'md:flex-1')}>{children}</form>
+      {/* Al final: así el primer campo, y no la X, recibe el foco al abrir. */}
+      <button type="button" onClick={onCerrar} aria-label="Cerrar" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full text-muted hover:bg-light hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:right-4 md:top-4"><X size={18} aria-hidden /></button>
     </MarcoHoja>
   );
 }

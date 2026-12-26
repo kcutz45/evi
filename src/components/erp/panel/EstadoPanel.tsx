@@ -18,12 +18,12 @@ export function EsqueletoPanel() {
     <div role="status" aria-label="Cargando el panel" className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-card bg-surface ring-1 ring-line" />
+          <div key={i} className="h-24 animate-pulse rounded-sheet bg-surface ring-1 ring-line" />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-44 animate-pulse rounded-card bg-surface ring-1 ring-line" />
+          <div key={i} className="h-44 animate-pulse rounded-sheet bg-surface ring-1 ring-line" />
         ))}
       </div>
     </div>

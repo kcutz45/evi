@@ -38,7 +38,7 @@ interface ListaPorPagarProps {
 function TarjetaProveedor({ d, hoy, onPagar }: { d: DeudaProveedor; hoy: string; onPagar: (d: DeudaProveedor) => void }) {
   const vence = textoVence(d.vencePrimero, hoy);
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-surface p-2.5 ring-1 ring-line">
+    <li className="flex flex-col gap-2 rounded-sheet bg-surface p-2.5 shadow-card ring-1 ring-line">
       <Link href={rutaCuentaProveedor(d.id)} className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export function ListaPorPagar({ deudas, hoy, onAbrir, onPagar }: ListaPorPagarPr
       <ul className="flex flex-col gap-3 lg:hidden">
         {deudas.map((d) => <TarjetaProveedor key={d.id} d={d} hoy={hoy} onPagar={onPagar} />)}
       </ul>
-      <div className="hidden overflow-hidden rounded-card bg-surface ring-1 ring-line lg:block">
+      <div className="hidden overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line lg:block">
         <table className="w-full text-left">
           <thead className="bg-light/70 text-xs font-medium uppercase tracking-wide text-muted">
             <tr>

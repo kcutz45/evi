@@ -56,7 +56,7 @@ function Marca({ estado, n }: { estado: 'hecho' | 'actual' | 'pendiente'; n: num
 export function RielPasos({ pasos, actual, hecho, onIr }: RielPasosProps) {
   const estado = (i: number) => (i === actual ? 'actual' : i < hecho || i < actual ? 'hecho' : 'pendiente');
   return (
-    <nav aria-label="Pasos" className="flex flex-col gap-4 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+    <nav aria-label="Pasos" className="flex flex-col gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-center gap-3">
         <Anillo actual={actual} total={pasos.length} />
         <div>

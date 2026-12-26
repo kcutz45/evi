@@ -60,7 +60,7 @@ export function TarjetaExistencia({ existencia: e, ubicaciones, className }: Tar
   return (
     <li className={cn('min-w-0 overflow-hidden', className)}>
       <Link href={rutaProducto(e.producto.id)} aria-label={`${e.producto.nombre}: ver producto`}
-        className="flex h-full flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line transition hover:ring-primary">
+        className="flex h-full flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line transition hover:ring-primary">
         <div className="flex items-start gap-3">
           <span className={cn('grid h-12 w-12 flex-none place-items-center rounded-tile', e.bajo ? 'bg-gold-soft text-gold-ink' : 'bg-light text-muted')}>
             <Icon size={22} strokeWidth={1.9} aria-hidden />

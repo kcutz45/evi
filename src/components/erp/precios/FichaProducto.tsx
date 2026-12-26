@@ -21,20 +21,20 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/Badge';
+import { nombreCategoria } from '@/lib/categorias';
 import { cn } from '@/lib/cn';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
-import { NOMBRE_TIPO } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
 import type { Escala, FichaProducto as Ficha, ListaPrecios } from '@/types/precios';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { CategoriaFicha } from '../productos/CategoriaFicha';
 import { CodigosProducto } from '../productos/CodigosProducto';
-import { CostoProducto } from '../productos/CostoProducto';
+import { CostoProducto, type AccionesPresentacion } from '../productos/CostoProducto';
 import { ComprasFicha } from '../productos/ficha/ComprasFicha';
 import { EstadisticasFicha } from '../productos/ficha/EstadisticasFicha';
 import { HistorialPrecios } from '../productos/ficha/HistorialPrecios';
 import { ID_PANEL_FICHA, idTabFicha } from '../ficha/Pestanas';
+import { PerfilProducto } from '../productos/ficha/PerfilProducto';
 import { PestanasFicha, type PestanaFicha } from '../productos/ficha/PestanasFicha';
 import { ResumenFicha } from '../productos/ficha/ResumenFicha';
 import { VariantesProducto } from '../productos/variantes/VariantesProducto';
@@ -50,6 +50,7 @@ interface FichaProductoProps {
   onCategoria: (categoriaId: string | null) => Promise<void>;
   onGuardar: (clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>;
   onVendible: (presentaciones: string[], vendible: boolean) => Promise<void>;
+  presentaciones: AccionesPresentacion;
   onNuevoCodigo: (presentacionId: string, codigo: string | null) => Promise<void>;
   onQuitarCodigo: (barcodeId: string) => Promise<void>;
   // null = no maneja precios: no escribe el costo estimado.
@@ -60,29 +61,6 @@ interface FichaProductoProps {
   acciones: ReactNode;
   movimientos: ReactNode;
   lotes: ReactNode;
-}
-
-function Encabezado({ ficha, children }: { ficha: Ficha; children: ReactNode }) {
-  const p = ficha.producto;
-  return (
-    <header className="flex flex-col gap-2">
-      <Link href={RUTA_PRODUCTOS} className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-tile px-2 text-sm font-medium text-muted hover:bg-track hover:text-dark lg:min-h-9">
-        <ArrowLeft size={16} aria-hidden /> Productos
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{p.nombre}</h1>
-          {p.archivado && <Badge tone="neutral">Archivado</Badge>}
-          {!p.archivado && p.presentaciones.every((x) => !x.vendible) && <Badge tone="gold">No disponible</Badge>}
-          {p.receta && <Badge tone="primary">Receta</Badge>}
-        </div>
-        {children}
-      </div>
-      <p className="text-sm font-normal text-muted">
-        {NOMBRE_TIPO[p.tipo]} · {p.sku}{p.marca ? ` · ${p.marca}` : ''}
-      </p>
-    </header>
-  );
 }
 
 // Lo que se puede cambiar: al editar se ocultan las pestañas de solo consulta.
@@ -105,12 +83,13 @@ export function FichaProducto(props: FichaProductoProps) {
   const activa = pestanas.includes(elegida) ? elegida : 'resumen';
   return (
     <div className={cn('flex flex-col gap-4 lg:gap-5', editando && 'rounded-card bg-gold-soft/50 p-3 ring-2 ring-gold md:p-5')}>
-      <Encabezado ficha={ficha}>
-        <div className="flex flex-wrap gap-2">
-          {!editando && acciones}
-          {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
-        </div>
-      </Encabezado>
+      <Link href={RUTA_PRODUCTOS} className="-mb-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
+        <ArrowLeft size={15} aria-hidden /> Productos
+      </Link>
+      <PerfilProducto ficha={ficha} categoria={nombreCategoria(props.categorias, ficha.producto.categoriaId)}>
+        {!editando && acciones}
+        {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
+      </PerfilProducto>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
       <PestanasFicha pestanas={pestanas} activa={activa} onElegir={setElegida} />
       <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)}>
@@ -152,13 +131,13 @@ type PreciosProps = Omit<FichaProductoProps, 'acciones' | 'movimientos' | 'lotes
 
 // Quien ve costos: la tabla con todas las listas; en modo edición cada
 // precio se cambia ahí mismo. Los demás: los precios por lista, solo lectura.
-function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado }: PreciosProps) {
+function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado, presentaciones }: PreciosProps) {
   const p = ficha.producto;
   if (!puedeEditarPrecios && !puedeEditarCatalogo) {
     return <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={false} onGuardar={onGuardar} />;
   }
   return (
     <CostoProducto ficha={ficha} listas={listas} onCostoEstimado={puedeEditarPrecios ? onCostoEstimado : null}
-      onGuardar={puedeEditarPrecios && editando ? onGuardar : null} />
+      onGuardar={puedeEditarPrecios && editando ? onGuardar : null} presentaciones={puedeEditarCatalogo && editando ? presentaciones : null} />
   );
 }

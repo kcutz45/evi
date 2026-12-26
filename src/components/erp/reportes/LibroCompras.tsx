@@ -69,7 +69,7 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
     <div className="flex flex-col gap-2 md:hidden print:hidden">
       <ul className="flex flex-col gap-2">
         {compras.map((c, i) => (
-          <li key={`${c.fecha}-${c.numero ?? ''}-${i}`} className="flex flex-col gap-2 rounded-card bg-surface p-3.5 ring-1 ring-line">
+          <li key={`${c.fecha}-${c.numero ?? ''}-${i}`} className="flex flex-col gap-2 rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-semibold text-dark">{c.proveedor}</p>
@@ -110,7 +110,7 @@ function TablaEscritorio({ compras, totales, onCorregir }: {
   return (
     <div className="hidden md:block print:block">
       {hayMas && <p className="mb-1.5 flex justify-end text-xs font-medium text-muted print:hidden">Deslice de lado para ver Base, IVA y Total →</p>}
-      <div className={cn('relative rounded-card bg-surface ring-1 ring-line print:bg-white print:text-black print:ring-black/20',
+      <div className={cn('relative rounded-sheet bg-surface shadow-card ring-1 ring-line print:bg-white print:text-black print:ring-black/20',
         hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-12 after:rounded-r-card after:bg-gradient-to-l after:from-track/90 after:via-surface/75 after:to-transparent print:after:hidden')}>
         <div ref={scrollRef} onScroll={revisar} className="overflow-x-auto print:overflow-visible">
           <table className="w-full min-w-[44rem] text-xs lg:min-w-0 xl:text-sm print:min-w-0">

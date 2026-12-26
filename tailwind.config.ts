@@ -41,7 +41,7 @@ const config: Config = {
         'glow-mint': '0 1px 2px rgba(0,0,0,0.08)',
       },
       backgroundImage: {
-        // Acceso: violeta de marca con un brillo menta arriba y uno cálido abajo.
+        // Acceso: azul de marca con un brillo menta arriba y uno cálido abajo.
         acceso: `radial-gradient(70% 55% at 0% 0%, ${colors.mint.DEFAULT}8C 0%, transparent 100%), radial-gradient(75% 60% at 100% 100%, ${colors.gold.DEFAULT}73 0%, transparent 100%), linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         hero: `linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
       },
@@ -94,6 +94,8 @@ const config: Config = {
         rebote: { '0%, 60%, 100%': { transform: 'translateY(0)' }, '30%': { transform: 'translateY(-9px)' } },
         // Barra de «procesando»: recorre el riel de lado a lado.
         recorre: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(200%)' } },
+        // Panel lateral (guardar compra, detalle de un pedido): entra desde la derecha.
+        desliza: { from: { transform: 'translateX(48px)', opacity: '0' }, to: { transform: 'translateX(0)', opacity: '1' } },
         crece: {
           from: { transform: 'scale(0.96)', opacity: '0' },
           to: { transform: 'scale(1)', opacity: '1' },
@@ -115,6 +117,7 @@ const config: Config = {
         sacudir: 'sacudir 0.36s ease-in-out both',
         asoma: 'asoma 0.5s cubic-bezier(0.22,1,0.36,1) both',
         rebote: 'rebote 0.9s ease-in-out infinite',
+        desliza: 'desliza 0.38s cubic-bezier(0.22,1,0.36,1) both',
         crece: 'crece 0.3s cubic-bezier(0.22,1,0.36,1) both',
       },
     },

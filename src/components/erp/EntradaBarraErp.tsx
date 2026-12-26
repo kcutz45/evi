@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Entrada de la barra lateral de PC fiel a
  *            referencia-barra-lateral.png: píldora elevada única en la
- *            pantalla activa, «Vender» en violeta y árbol con curvas
+ *            pantalla activa, «Vender» en azul y árbol con curvas
  *            redondeadas (`├` / `└`) conectando cada hijo del grupo.
  *
  * POR QUÉ EXISTE: Separa el render de cada fila/grupo dejando a BarraErp

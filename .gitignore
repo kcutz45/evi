@@ -16,3 +16,6 @@ Thumbs.db
 
 # Python (simulaciones en docs/)
 __pycache__/
+
+# Imágenes de referencia de terceros: se usan solo en esta computadora
+docs/referencias/

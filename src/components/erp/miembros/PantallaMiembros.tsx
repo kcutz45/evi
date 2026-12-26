@@ -94,7 +94,7 @@ export function PantallaMiembros(props: PantallaMiembrosProps) {
   const cambiar = async (userId: string, rol: string, activo: boolean) => setAviso(await props.onCambiar(userId, rol, activo));
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={UserCog} titulo="Miembros"
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={UserCog} titulo="Miembros"
         frase="Quién entra y qué puede hacer." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => setAgregando(true)} disabled={isLoading}>Agregar</Button>} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{aviso}</p>}

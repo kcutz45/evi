@@ -41,7 +41,7 @@ type Venta = ReturnType<typeof useVender>;
 
 function SinTurno() {
   return (
-    <div className="flex flex-col items-center gap-3.5 rounded-card bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
+    <div className="flex flex-col items-center gap-3.5 rounded-sheet bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
       <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-dark">Abra la caja para vender</h1>

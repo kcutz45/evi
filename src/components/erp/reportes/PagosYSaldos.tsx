@@ -23,7 +23,7 @@ export function PagosProveedores({ pagos }: Pick<ReporteMes, 'pagos'>) {
       {pagos.length === 0 ? (
         <VacioErp compacto mensaje="Este mes no se pagó a ningún proveedor." />
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
+        <ul className="flex flex-col divide-y divide-line rounded-sheet bg-surface px-4 shadow-card ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {pagos.map((p, i) => (
             <li key={`${p.fecha}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-2.5 print:break-inside-avoid">
               <p className="truncate font-semibold">{p.proveedor}</p>
@@ -46,7 +46,7 @@ export function SaldosCierre({ saldos }: Pick<ReporteMes, 'saldos'>) {
       {saldos.length === 0 ? (
         <VacioErp compacto mensaje="No hay cuentas de dinero." />
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-card bg-surface px-4 ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
+        <ul className="flex flex-col divide-y divide-line rounded-sheet bg-surface px-4 shadow-card ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {saldos.map((s) => (
             <li key={`${s.cuenta}-${s.tipo}`} className="flex items-center justify-between gap-3 py-2.5 print:break-inside-avoid">
               <p className="min-w-0 truncate font-semibold">{s.cuenta}

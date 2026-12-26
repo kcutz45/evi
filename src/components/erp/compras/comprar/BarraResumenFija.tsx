@@ -24,7 +24,7 @@ interface BarraResumenFijaProps {
   onAtras?: () => void;
 }
 
-export function BarraResumenFija({ cantidad, total, textoSeguir = 'Seguir', onSeguir, onAtras }: BarraResumenFijaProps) {
+export function BarraResumenFija({ cantidad, total, textoSeguir = 'Continuar', onSeguir, onAtras }: BarraResumenFijaProps) {
   return (
     <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 rounded-card bg-surface/95 px-4 py-3 shadow-float ring-1 ring-line backdrop-blur lg:hidden">
       <div className="flex min-w-0 items-center gap-2">
@@ -40,7 +40,7 @@ export function BarraResumenFija({ cantidad, total, textoSeguir = 'Seguir', onSe
         </div>
       </div>
       <button type="button" onClick={onSeguir}
-        className="inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-tile bg-fuerte px-5 text-sm font-semibold text-fuerte-ink transition-colors hover:bg-fuerte-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-11">
+        className="inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-tile bg-primary px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-11">
         {textoSeguir} <ArrowRight size={16} aria-hidden />
       </button>
     </div>

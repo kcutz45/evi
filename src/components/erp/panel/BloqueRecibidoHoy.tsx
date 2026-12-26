@@ -23,7 +23,7 @@ interface BloqueRecibidoHoyProps {
 
 export function BloqueRecibidoHoy({ recibido, ajuste }: BloqueRecibidoHoyProps) {
   return (
-    <MarcoBloquePanel titulo="Recibido hoy" enlace={{ href: RUTA_COMPRAS }} ajuste={ajuste}>
+    <MarcoBloquePanel titulo="Mercadería recibida" detalle="Entregas de proveedores hoy" nombreAccesible="Recibido hoy" enlace={{ href: RUTA_COMPRAS }} ajuste={ajuste}>
       {recibido.entregas.length === 0 ? (
         <p className="text-sm text-muted">Hoy no ha llegado mercadería.</p>
       ) : (

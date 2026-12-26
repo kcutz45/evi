@@ -11,48 +11,33 @@
  */
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { CalendarCheck, ChevronRight, Receipt, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { useComprasProveedor, usePedidosAbiertos } from '@/hooks/useComprasProveedor';
-import { resumenPedido } from '@/lib/calendarioPedidos';
 import { enPlural } from '@/lib/catalogo';
-import type { CifraFranja } from '@/lib/cifrasDetalle';
 import { fechaConAnio, hoyGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { productosDeCompras, totalesCompras } from '@/lib/historialCompras';
 import { atrasado, faltanPagadas } from '@/lib/pedidos';
-import { totalPendiente, totalVencido } from '@/lib/porPagar';
-import { textoCredito } from '@/lib/proveedores';
 import { RUTA_EN_CAMINO } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 import type { CompraProveedor } from '@/types/historialCompras';
 import type { Pedido } from '@/types/pedidos';
-import type { DocumentoPorPagar } from '@/types/porPagar';
 import { ProductosPrincipales } from '../../ficha/ProductosPrincipales';
-import { FranjaNumeros } from '../../FranjaNumeros';
 import { TARJETA_FICHA } from '../../productos/ficha/estilosFicha';
+import { TarjetasCifra, type CifraResumen } from '../../TarjetaCifra';
 import { VacioErp } from '../../VacioErp';
+import { Visitadores } from './Visitadores';
 
 const PRINCIPALES = 5;
 
-function cifraDebe(pendientes: DocumentoPorPagar[]): CifraFranja {
-  const vencido = totalVencido(pendientes, hoyGT());
-  const debe = totalPendiente(pendientes);
-  return { texto: 'Por pagar', valor: formatCurrency(debe), tono: vencido > 0 ? 'atender' : 'normal',
-    nota: vencido > 0 ? `Vencido: ${formatCurrency(vencido)}` : debe > 0 ? 'Sin vencer' : 'Al día' };
-}
-
-const cifraCondiciones = (p: Proveedor): CifraFranja => ({ texto: 'Condiciones', valor: textoCredito(p.diasCredito), nota: resumenPedido(p.pedido) });
-
-function cifras(p: Proveedor, pendientes: DocumentoPorPagar[] | null, compras: CompraProveedor[] | null, error: string | null): CifraFranja[] {
-  const t = totalesCompras(compras ?? []);
-  const espera = error ? 'No disponible' : '…';
+function cifras(compras: CompraProveedor[]): CifraResumen[] {
+  const t = totalesCompras(compras);
   return [
-    ...(pendientes ? [cifraDebe(pendientes)] : []),
-    { texto: 'Comprado este año', valor: compras ? formatCurrency(t.total) : espera, nota: compras ? `${t.compras} ${enPlural(t.compras, 'compra')}` : undefined },
-    { texto: 'Última compra', valor: !compras ? espera : t.ultima ? fechaConAnio(t.ultima) : 'Ninguna este año' },
-    cifraCondiciones(p),
+    { titulo: 'Comprado este año', valor: formatCurrency(t.total), detalle: `${t.compras} ${enPlural(t.compras, 'compra')}`, Icon: Wallet },
+    { titulo: 'Compra promedio', valor: formatCurrency(t.compras > 0 ? t.total / t.compras : 0), detalle: 'Por compra', Icon: Receipt },
+    { titulo: 'Última compra', valor: t.ultima ? fechaConAnio(t.ultima) : 'Ninguna', detalle: t.ultima ? 'Fecha de recepción' : 'Este año', Icon: CalendarCheck },
   ];
 }
 
@@ -91,24 +76,26 @@ function PorLlegar({ companyId, proveedorId }: { companyId: string; proveedorId:
 interface ResumenProveedorProps {
   companyId: string;
   proveedor: Proveedor;
-  // null si el rol no ve lo que se debe.
-  pendientes: DocumentoPorPagar[] | null;
   veCostos: boolean;
+  puedeEditar: boolean;
 }
 
-function ConCompras({ companyId, proveedor, pendientes }: ResumenProveedorProps) {
+function ConCompras({ companyId, proveedor, puedeEditar }: ResumenProveedorProps) {
   const c = useComprasProveedor(companyId, proveedor.id);
   const productos = productosDeCompras(c.data ?? []);
   return (
     <div className="flex flex-col gap-4">
-      <FranjaNumeros cifras={cifras(proveedor, pendientes, c.data, c.error)} etiqueta="Cifras del proveedor" />
+      {c.data && <TarjetasCifra cifras={cifras(c.data)} etiqueta="Cifras del proveedor" destacar={false} />}
       {c.error && (
         <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">
           {c.error}<button type="button" onClick={c.recargar} className="min-h-11 font-semibold underline lg:min-h-0">Reintentar</button>
         </p>
       )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <PorLlegar companyId={companyId} proveedorId={proveedor.id} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <Visitadores companyId={companyId} proveedor={proveedor} puedeEditar={puedeEditar} />
+          <PorLlegar companyId={companyId} proveedorId={proveedor.id} />
+        </div>
         {productos.length > 0 && <ProductosPrincipales titulo="Productos que más le compra" productos={productos} maximo={PRINCIPALES} />}
       </div>
     </div>
@@ -119,8 +106,8 @@ function ConCompras({ companyId, proveedor, pendientes }: ResumenProveedorProps)
 export function ResumenProveedor(p: ResumenProveedorProps) {
   if (p.veCostos) return <ConCompras {...p} />;
   return (
-    <div className="flex flex-col gap-4">
-      <FranjaNumeros cifras={[...(p.pendientes ? [cifraDebe(p.pendientes)] : []), cifraCondiciones(p.proveedor)]} etiqueta="Cifras del proveedor" />
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <Visitadores companyId={p.companyId} proveedor={p.proveedor} puedeEditar={p.puedeEditar} />
       <PorLlegar companyId={p.companyId} proveedorId={p.proveedor.id} />
     </div>
   );

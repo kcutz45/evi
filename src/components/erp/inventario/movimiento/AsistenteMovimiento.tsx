@@ -75,7 +75,7 @@ export function AsistenteMovimiento({ datos, forma, tipos, onSeguir }: Asistente
         <aside className="lg:sticky lg:top-0 lg:self-start">
           <RielPasos pasos={riel} actual={forma.paso} hecho={forma.hecho} onIr={forma.irA} />
         </aside>
-        <div className={cn('rounded-card bg-surface px-5 pt-5 ring-1 ring-line md:px-6 md:pt-6', forma.actual === 'tipo' && 'pb-5 md:pb-6')}>
+        <div className={cn('rounded-sheet bg-surface px-5 pt-5 shadow-card ring-1 ring-line md:px-6 md:pt-6', forma.actual === 'tipo' && 'pb-5 md:pb-6')}>
           <div key={`${forma.tipo}-${forma.paso}`} className={ENTRA_PASO}>
             <PasoActual forma={forma} datos={datos} tipos={tipos} />
           </div>

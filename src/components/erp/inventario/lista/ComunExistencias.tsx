@@ -113,7 +113,7 @@ export function TarjetaMovilExistencia({ e, ubicaciones, href }: { e: Existencia
   const textoTotal = textoExistencia(e.total, e.producto);
 
   return (
-    <li className="min-w-0 overflow-hidden rounded-card bg-surface ring-1 ring-line transition-colors hover:ring-primary">
+    <li className="min-w-0 overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line transition-colors hover:ring-primary">
       <Link href={href} className="flex flex-col gap-2.5 p-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">

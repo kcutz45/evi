@@ -33,7 +33,7 @@ function Dato({ texto, monto, tono }: { texto: string; monto: number; tono?: 'mi
 export function ResumenTurno({ detalle }: { detalle: DetalleTurno | null }) {
   if (!detalle) {
     return (
-      <p className="flex items-start gap-3 rounded-card bg-surface p-3.5 text-sm font-normal text-muted ring-1 ring-line">
+      <p className="flex items-start gap-3 rounded-sheet bg-surface p-3.5 text-sm font-normal text-muted shadow-card ring-1 ring-line">
         <EyeOff size={18} className="mt-0.5 flex-none" aria-hidden />
         Arqueo a ciegas: el efectivo esperado en caja se muestra únicamente después de registrar el conteo de cierre.
       </p>

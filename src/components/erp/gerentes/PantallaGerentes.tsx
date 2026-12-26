@@ -45,7 +45,7 @@ function TarjetaEmpresa({ empresa, enviando, onNuevo, onPin, onAcceso }: {
 }) {
   const equipo = empresa.equipo === 1 ? '1 persona en el equipo' : `${empresa.equipo} personas en el equipo`;
   return (
-    <section className="rounded-card bg-surface p-4 ring-1 ring-line">
+    <section className="rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="break-words text-lg font-semibold leading-tight">{empresa.nombre}</h2>
@@ -72,14 +72,14 @@ export function PantallaGerentes(props: PantallaGerentesProps) {
   const g = abierta?.gerente;
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={ShieldCheck} titulo="Gerentes"
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={ShieldCheck} titulo="Gerentes"
         frase="Quién maneja cada empresa. Visible solo para usted." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{aviso}</p>}
       {isLoading && empresas.length === 0 ? <EsqueletoLista /> : error ? (
         <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
           <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
         </div>
-      ) : empresas.length === 0 ? <VacioErp Icon={ShieldCheck} mensaje="Todavía no hay empresas. Cree la primera desde el Panel." /> : (
+      ) : empresas.length === 0 ? <VacioErp Icon={ShieldCheck} mensaje="Todavía no hay empresas. Cree la primera desde el Dashboard." /> : (
         <div className="grid items-start gap-3 xl:grid-cols-2">
           {empresas.map((e) => (
             <TarjetaEmpresa key={e.id} empresa={e} enviando={enviando} onNuevo={() => setAbierta({ empresa: e })}

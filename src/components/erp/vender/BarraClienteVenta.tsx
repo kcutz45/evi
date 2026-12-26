@@ -72,7 +72,7 @@ export function BarraClienteVenta({ cliente, confirmado, integrada = false, onBu
         integrada
           ? 'flex-col gap-2.5 border-b border-line pb-3.5'
           : cn(
-              'flex-wrap items-center justify-between gap-2.5 rounded-card bg-surface px-4 py-2.5 shadow-card ring-1 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:px-3 [@media(max-height:480px)]:py-1.5',
+              'flex-wrap items-center justify-between gap-2.5 rounded-sheet bg-surface px-4 py-2.5 shadow-card ring-1 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:px-3 [@media(max-height:480px)]:py-1.5',
               tieneNombre ? 'ring-fuerte/35' : 'ring-line',
             ),
       )}

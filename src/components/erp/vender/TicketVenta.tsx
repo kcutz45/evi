@@ -106,7 +106,7 @@ export function TicketVenta(props: TicketVentaProps) {
   const totalItems = grupos.length + combos.length;
   const vacio = totalItems === 0;
   return (
-    <section aria-label="Venta actual" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-line">
+    <section aria-label="Venta actual" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-dark">
           <ShoppingCart size={16} className="text-primary" aria-hidden /> Venta actual

@@ -16,7 +16,7 @@ export function EsqueletoLista() {
   return (
     <ul aria-busy="true" aria-label="Cargando" className="flex flex-col gap-2">
       {FILAS.map((k) => (
-        <li key={k} className="flex items-center gap-4 rounded-card bg-surface p-4 ring-1 ring-line">
+        <li key={k} className="flex items-center gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
           <span className="h-11 w-11 flex-none rounded-tile bg-track motion-safe:animate-pulse" />
           <span className="flex flex-1 flex-col gap-2">
             <span className="h-3.5 w-2/5 rounded-full bg-track motion-safe:animate-pulse" />

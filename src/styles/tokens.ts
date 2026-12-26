@@ -4,7 +4,7 @@
  * PROPÓSITO: Única fuente de verdad de los colores de EVI.
  *
  * POR QUÉ EXISTE: La regla anti-spaghetti #2 prohíbe escribir colores
- *            como '#6C3BF4' en los componentes. Tailwind lee estos
+ *            como '#0F5E83' en los componentes. Tailwind lee estos
  *            valores (tailwind.config.ts) y las gráficas de Recharts,
  *            que necesitan el color como texto, también los importan
  *            de aquí. Así un cambio de marca se hace en UN archivo.
@@ -12,7 +12,7 @@
  * MODO OSCURO: los colores que cambian entre claro y oscuro (fondo,
  *            superficies, texto, líneas, tonos suaves) son variables
  *            CSS definidas en styles/globals.css (:root y .dark). Los
- *            de marca (morado, menta, dorado) son fijos en ambos modos.
+ *            de marca (azul, menta, dorado) son fijos en ambos modos.
  *
  * DEPENDE DE: styles/globals.css (variables --c-*).
  * USADO EN:   tailwind.config.ts, lib/report.ts, app/layout.tsx
@@ -23,15 +23,30 @@
 const tema = (variable: string) => `rgb(var(--c-${variable}) / <alpha-value>)`;
 
 // Colores de marca en hex: iguales en claro y oscuro.
+// La gatita del dueño, mascota del acceso (components/auth/mascota/): sus colores reales.
+export const gata = {
+  pelo: '#A1886B',
+  peloClaro: '#C6AF92',
+  peloSombra: '#6F5A45',
+  raya: '#352B25',
+  blanco: '#FFFBF5',
+  crema: '#E6D8C7',
+  rosa: '#EBA79C',
+  ojo: '#B4BC7A',
+  ojoSombra: '#6C7A48',
+} as const;
+
 export const marca = {
-  primary: '#6C3BF4',
-  primaryDark: '#5528DC',
-  primaryDeep: '#4A21C4',
+  // Paleta «Cielo» del dueño (26-dic-2026). El azul principal es el que admite texto blanco (7:1).
+  primary: '#0F5E83',
+  primaryDark: '#0A3C55',
+  primaryDeep: '#0A3C55',
+  cielo: '#1786B4',
   mint: '#2EE6A8',
   mintInk: '#08301F',
   gold: '#FFD166',
-  noche: '#1A1035',
-  mutedFaint: '#A49CC4',
+  noche: '#04202E',
+  mutedFaint: '#8FA9B5',
   // ERP (docs/ERP_APP.md): visual básico en gris, blanco y negro.
   carbon: '#18181B',
   carbonSoft: '#27272A',
@@ -41,6 +56,8 @@ export const colors = {
   primary: { DEFAULT: marca.primary, dark: marca.primaryDark, deep: marca.primaryDeep, soft: tema('primary-soft') },
   mint: { DEFAULT: marca.mint, dark: tema('mint-dark'), ink: marca.mintInk, soft: tema('mint-soft') },
   gold: { DEFAULT: marca.gold, dark: tema('gold-dark'), ink: tema('gold-ink'), soft: tema('gold-soft') },
+  // Celeste vivo de la paleta: solo gráficas (con texto blanco no alcanza contraste).
+  cielo: marca.cielo,
   // Texto principal ("tinta"): casi negro en claro, casi blanco en oscuro.
   dark: tema('ink'),
   // Fondo de la app.
@@ -57,13 +74,17 @@ export const colors = {
   muted: { DEFAULT: tema('muted'), soft: tema('muted-soft'), faint: tema('muted-faint') },
   line: tema('line'),
   track: tema('track'),
+  gata: {
+    pelo: gata.pelo, 'pelo-claro': gata.peloClaro, 'pelo-sombra': gata.peloSombra, raya: gata.raya,
+    blanco: gata.blanco, crema: gata.crema, rosa: gata.rosa,
+  },
   closed: { DEFAULT: tema('closed'), ink: tema('closed-ink'), badge: tema('closed-badge') },
 } as const;
 
 // Paleta categórica para la dona del reporte mensual. El orden importa:
 // la categoría con más gasto siempre toma el primer color (la marca).
 export const chartPalette = [
-  marca.primary,
+  marca.cielo,
   marca.mint,
   marca.gold,
   marca.primaryDeep,

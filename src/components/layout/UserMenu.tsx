@@ -18,10 +18,11 @@ import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { useTeclaEsc } from '@/hooks/useTeclaEsc';
-import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
+import { useSalida } from '@/hooks/useSalida';
 import { planLabel } from '@/lib/text';
 import type { AuthResultado } from '@/types/auth';
 import type { PlanName } from '@/types/database';
+import { Despedida } from '@/components/auth/Despedida';
 import { UserAvatar } from './Header';
 import { MenuTema } from './MenuTema';
 
@@ -33,19 +34,13 @@ interface UserMenuProps {
 
 export function UserMenu({ nombre, plan, onLogout }: UserMenuProps) {
   const [abierto, setAbierto] = useState(false);
-  const [saliendo, setSaliendo] = useState(false);
+  const { despide, salir } = useSalida(onLogout);
 
   useTeclaEsc(() => setAbierto(false), abierto);
 
-  const cerrarSesion = async () => {
-    setSaliendo(true);
-    const resultado = await onLogout();
-    if (!resultado.ok) return setSaliendo(false);
-    navegarConRecarga(RUTA_LOGIN);
-  };
-
   return (
     <div className="relative">
+      {despide !== null && <Despedida nombre={despide} />}
       <button type="button" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto}
         aria-haspopup="menu" aria-label="Abrir menú de tu cuenta" className="rounded-tile">
         <UserAvatar fullName={nombre || 'EVI'} />
@@ -61,10 +56,10 @@ export function UserMenu({ nombre, plan, onLogout }: UserMenuProps) {
               {plan && <Badge tone="mint" className="self-start">Plan {planLabel(plan)}</Badge>}
             </div>
             <MenuTema />
-            <button type="button" role="menuitem" onClick={cerrarSesion} disabled={saliendo}
+            <button type="button" role="menuitem" onClick={() => void salir(nombre)} disabled={despide !== null}
               className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-extrabold text-dark hover:bg-light disabled:opacity-50">
               <LogOut size={17} className="text-muted" aria-hidden />
-              {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+              Cerrar sesión
             </button>
           </div>
         </>

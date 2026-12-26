@@ -102,7 +102,7 @@ export function PropuestaExistenciasMatriz({ existencias, ubicaciones, enlaceDe 
   const conScroll = ubicaciones.length > 3;
   return (
     <div className="min-w-0">
-      <div className="hidden overflow-x-auto rounded-card bg-surface shadow-card ring-1 ring-line lg:block">
+      <div className="hidden overflow-x-auto rounded-sheet bg-surface shadow-card ring-1 ring-line lg:block">
         <table className="w-full min-w-[780px] border-collapse text-left">
           <thead>
             <tr className="border-b border-line bg-light text-xs font-medium uppercase tracking-wide text-muted">

@@ -96,7 +96,7 @@ function FilaTurno({ turno, esDueno, ocupado, onCuadrar }: {
 export function TurnosPorCuadrar({ turnos, esDueno, ocupado, error, onCuadrar }: TurnosPorCuadrarProps) {
   if (turnos.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
+      <div className="flex flex-col items-center gap-2 rounded-sheet bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
         <span className="grid size-11 place-items-center rounded-tile bg-mint-soft text-mint-dark">
           <CheckCircle2 size={20} aria-hidden />
         </span>
@@ -106,7 +106,7 @@ export function TurnosPorCuadrar({ turnos, esDueno, ocupado, error, onCuadrar }:
     );
   }
   return (
-    <section aria-label="Turnos pendientes de cuadre" className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+    <section aria-label="Turnos pendientes de cuadre" className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-dark">Turnos cerrados pendientes de cuadre</h2>

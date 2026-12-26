@@ -72,7 +72,7 @@ export function PantallaPendientes(p: PantallaPendientesProps) {
   const esperando = p.datos.lista.filter((a) => a.estado === 'pendiente').length;
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={ClipboardCheck} titulo="Pendientes"
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={ClipboardCheck} titulo="Pendientes"
         frase={p.datos.puedeDecidir ? 'Autorizaciones por revisar.' : 'Sus solicitudes.'}
         detalle={p.isLoading || p.error ? undefined : `${esperando} esperando`} numeros={[]}
         accion={<Button variant="soft" icon={<RefreshCw size={16} aria-hidden />} onClick={p.onRecargar} disabled={p.isLoading}>Actualizar</Button>} />

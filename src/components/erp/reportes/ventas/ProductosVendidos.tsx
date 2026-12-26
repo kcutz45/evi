@@ -41,7 +41,7 @@ function Fila({ p, puesto }: { p: ProductoVendido; puesto: number }) {
 export function ProductosVendidos({ productos }: { productos: ProductoVendido[] }) {
   const sinCosto = productos.some((p) => p.costo === 0 && p.total > 0);
   return (
-    <section aria-labelledby="titulo-productos" className="flex flex-col gap-2 rounded-card bg-surface p-4 shadow-card ring-1 ring-line md:p-5 print:shadow-none print:ring-black/20">
+    <section aria-labelledby="titulo-productos" className="flex flex-col gap-2 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5 print:shadow-none print:ring-black/20">
       <h3 id="titulo-productos" className="text-sm font-semibold text-dark">Qué se vendió</h3>
       {productos.length === 0 ? (
         <p className="text-sm font-normal text-muted">No hubo ventas en este período.</p>

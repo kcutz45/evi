@@ -76,7 +76,7 @@ function TarjetaEventoHoy({ e, abiertos, puedePedir, puedeRecibir }: { e: Evento
 export function HoyPedidos(props: HoyPedidosProps) {
   const { eventos, abiertos, atrasados } = props;
   return (
-    <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-2.5 rounded-card bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
+    <section id="hoy" aria-labelledby="hoy-titulo" className="flex scroll-mt-5 flex-col gap-2.5 rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line md:p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id="hoy-titulo" className="flex items-center gap-2 text-lg font-semibold"><Sun size={20} className="text-gold" aria-hidden /> Para hoy</h2>
         {eventos.length > 0 && <span className="tabular text-xs font-medium text-muted">{eventos.length === 1 ? '1 pendiente' : `${eventos.length} pendientes`}</span>}

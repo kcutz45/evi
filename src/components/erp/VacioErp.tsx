@@ -41,7 +41,7 @@ export function VacioErp({ Icon, titulo, mensaje, accion, compacto = false, clas
       role="status"
       className={cn(
         'flex flex-col items-center text-center',
-        compacto ? 'gap-2 rounded-tile bg-light px-4 py-6' : 'gap-3 rounded-card bg-surface px-6 py-10 ring-1 ring-line',
+        compacto ? 'gap-2 rounded-tile bg-light px-4 py-6' : 'gap-3 rounded-sheet bg-surface px-6 py-10 shadow-card ring-1 ring-line',
         className,
       )}
     >

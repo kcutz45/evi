@@ -53,6 +53,7 @@ function ConFicha({ companyId, ficha, carga, listas, categorias, puedePrecios, p
       <FichaProducto companyId={companyId} ficha={ficha} listas={listas} categorias={categorias}
         puedeEditarPrecios={puedePrecios} onGuardar={carga.guardarPrecios}
         puedeEditarCatalogo={puedeCatalogo} onCategoria={carga.cambiarCategoria} onVendible={carga.ponerVendible}
+        presentaciones={carga.presentaciones}
         onNuevoCodigo={carga.nuevoCodigo} onQuitarCodigo={carga.sinCodigo}
         onCostoEstimado={puedePrecios ? carga.estimarCosto : null}
         onAgregarVariante={() => variante.abrir('nueva')} onEditarVariante={variante.abrir}

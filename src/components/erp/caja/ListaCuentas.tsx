@@ -55,7 +55,7 @@ function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
   const sinBanco = !cuentas.some((c) => c.tipo === 'banco' && !c.archivada);
   return (
     <>
-      <div className="rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4">
+      <div className="rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4">
         <p className="text-xs font-medium text-muted">Saldo total</p>
         <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight md:text-3xl">{formatCurrency(total)}</p>
         {sinBanco && <p className="mt-1 text-xs font-normal text-gold-ink">Registre una cuenta bancaria para pagos con transferencia o tarjeta.</p>}

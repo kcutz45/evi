@@ -52,6 +52,7 @@ import {
   RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
+  RUTA_VENTAS,
 } from './routes';
 
 export const ROL_DUENO_GENERAL = 'dueno_general';
@@ -86,6 +87,7 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_MIEMBROS]: conRol(['dueno', 'gerente']),
   // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
   [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),
+  [RUTA_VENTAS]: conRol(VEN_REPORTES),
   [RUTA_REPORTES_ERP]: conRol(VEN_REPORTES),
 };
 

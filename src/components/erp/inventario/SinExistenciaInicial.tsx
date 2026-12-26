@@ -30,7 +30,7 @@ export function SinExistenciaInicial({ productos, abierta, onAgregar }: SinExist
   if (productos.length === 0) return null;
   const primeros = productos.slice(0, MAX_AGREGAR_TODOS);
   return (
-    <details open={abierta} className="group rounded-card bg-surface ring-1 ring-line">
+    <details open={abierta} className="group rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-card p-4 hover:bg-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
         <span className="grid size-10 flex-none place-items-center rounded-tile bg-gold-soft text-gold-ink" aria-hidden><PackageOpen size={18} /></span>
         <div className="min-w-0 flex-1">

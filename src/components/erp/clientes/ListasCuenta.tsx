@@ -19,7 +19,7 @@ import { estaVencida, fechaCuenta, FORMAS_PAGO } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { Abono, VentaPendiente } from '@/types/clientes';
 
-const SECCION = 'flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line md:p-5';
+const SECCION = 'flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5';
 const FILA = 'flex items-start justify-between gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0';
 
 function Venta({ v }: { v: VentaPendiente }) {
@@ -48,10 +48,10 @@ export function VentasPendientes({ ventas }: { ventas: VentaPendiente[] }) {
   return (
     <section className={SECCION} aria-labelledby="titulo-debe">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="titulo-debe" className="text-base font-semibold text-dark">Lo que debe</h2>
+        <h2 id="titulo-debe" className="text-base font-semibold text-dark">Ventas por cobrar</h2>
         {ventas.length > 0 && <Badge tone="neutral">{ventas.length}</Badge>}
       </div>
-      {ventas.length === 0 ? <VacioErp compacto mensaje="No debe nada: está al día." />
+      {ventas.length === 0 ? <VacioErp compacto mensaje="No tiene ventas por cobrar." />
         : <ul className="flex flex-col gap-3">{ventas.map((v) => <Venta key={v.id} v={v} />)}</ul>}
     </section>
   );

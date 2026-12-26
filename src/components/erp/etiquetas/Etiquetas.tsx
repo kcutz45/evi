@@ -13,12 +13,10 @@
  */
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { ItemEtiqueta } from '@/types/etiquetas';
 import { EsqueletoLista } from '../EsqueletoLista';
+import { PestanasProductos } from '../productos/PestanasProductos';
 import { ColaEtiquetas, type ColaEtiquetasProps } from './ColaEtiquetas';
 import { ElegirProductos } from './ElegirProductos';
 import { ZonaImpresion } from './ZonaImpresion';
@@ -35,9 +33,7 @@ export function Etiquetas({ productos, isLoading, onAgregar, onGenerar, onVaciar
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-2 print:hidden">
-        <Link href={RUTA_PRODUCTOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Productos
-        </Link>
+        <PestanasProductos />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">Código de barras Code 128</p>

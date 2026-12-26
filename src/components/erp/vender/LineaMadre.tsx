@@ -175,7 +175,7 @@ export function LineaMadre({ producto: p, lineas, onQuitar, onQuitarTodas, onSum
   const filas = porPresentacion(lineas);
   const simple = filas.length === 1 && p.variantes.length === 1;
   return (
-    <li className="rounded-card bg-surface px-3.5 py-2.5 shadow-card ring-1 ring-line">
+    <li className="rounded-sheet bg-surface px-3.5 py-2.5 shadow-card ring-1 ring-line">
       <div className="flex items-center gap-2 border-b border-line/70 pb-2">
         <span className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-dark sm:text-base">{p.nombre}</span>
         <span className="tabular text-sm font-semibold tracking-tight text-dark sm:text-base">{formatCurrency(totalDeLineas(lineas))}</span>

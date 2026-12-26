@@ -7,8 +7,8 @@
  * POR QUÉ EXISTE: El grupo app/(dashboard) NO aparece en la URL (los
  *            paréntesis son solo organización de Next.js), así que el
  *            middleware no puede preguntar "¿empieza con /dashboard?".
- *            Necesita esta lista. Al crear una pantalla protegida nueva,
- *            se agrega aquí.
+ *            Lista las rutas PÚBLICAS: una pantalla nueva nace protegida
+ *            aunque nadie se acuerde de anotarla (26-dic-2026).
  *
  * USADO EN:   middleware.ts, components/auth/*, app/(dashboard)/*
  * ---------------------------------------------------------------
@@ -85,14 +85,16 @@ export const RUTA_CLIENTES = '/clientes';
 export const RUTA_PENDIENTES = '/pendientes';
 export const rutaCliente = (id: string) => `/clientes/${id}`;
 export const rutaAbonarCliente = (id: string) => `${rutaCliente(id)}?abonar=1`;
+export const RUTA_VENTAS = '/ventas';
 export const RUTA_REPORTES_ERP = '/reportes-erp';
-const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP, RUTA_MIEMBROS, RUTA_GERENTES, RUTA_GUIA];
-
-// Carpetas de app/(dashboard) definidas en §2.3.
-export const RUTAS_PROTEGIDAS = [...RUTAS_ERP, RUTA_INICIO_PERSONAL, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR, RUTA_CUENTAS, RUTA_METAS];
 
 // Quien ya tiene sesión no necesita ver estas: se le manda a /inicio.
 export const RUTAS_DE_AUTH = [RUTA_LOGIN, RUTA_REGISTRO, RUTA_RECUPERAR];
+
+// Lo único que se abre sin sesión. /auth/confirm recibe el enlace del correo; /demo
+// usa datos inventados; /api responde por su cuenta y revisa la sesión en cada pedido.
+const RUTAS_PUBLICAS = [...RUTAS_DE_AUTH, RUTA_NUEVA_CONTRASENA, '/auth/confirm', '/demo', '/api'];
+export const esPublica = (pathname: string) => pathname === RUTA_LANDING || coincideCon(pathname, RUTAS_PUBLICAS);
 
 // Navegación COMPLETA (recarga la página) para los cambios de sesión:
 // login, registro y cierre de sesión. Con router.replace() + refresh()

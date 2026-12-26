@@ -16,6 +16,7 @@
  * ---------------------------------------------------------------
  */
 import type { BarcodeRow, PresentationRow, PriceRow, ProductRow, ProductVariantInsert, ProductVariantRow, UnitRow } from './catalogo';
+import type { SupplierVisitorInsert, SupplierVisitorRow, SupplierVisitorUpdate } from './visitadores';
 import type { ApprovalRequestRow, CompanyMemberRow, CompanyRow, UserProfileRow } from './erp';
 import type { CategoryRow } from './categorias';
 import type {
@@ -83,6 +84,8 @@ export type ErpDatabase = {
       payment_allocations: SoloLectura<PaymentAllocationRow>;
       // Compras (fase 3). Proveedores: INSERT/UPDATE con permiso proveedores.editar.
       suppliers: { Row: SupplierRow; Insert: SupplierInsert; Update: SupplierUpdate; Relationships: [] };
+      // Visitadores (50): INSERT/UPDATE con permiso proveedores.editar.
+      supplier_visitors: { Row: SupplierVisitorRow; Insert: SupplierVisitorInsert; Update: SupplierVisitorUpdate; Relationships: [] };
       // Clientes (fase 4): lectura para miembros; INSERT con permiso clientes.editar.
       customers: { Row: CustomerRow; Insert: CustomerInsert; Update: never; Relationships: [] };
       // Recepciones: solo por confirm_purchase_receipt.

@@ -86,7 +86,7 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
     );
   }
   return (
-    <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line">
+    <div className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <div className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS_PROVEEDOR)} aria-hidden>
         <span>Proveedor</span><span>Crédito y doc.</span><span>Contacto</span><span className="text-right">Acciones</span>
       </div>

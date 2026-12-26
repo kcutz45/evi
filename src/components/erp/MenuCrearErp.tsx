@@ -17,33 +17,11 @@
 
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useCerrarAfuera } from '@/hooks/useCerrarAfuera';
 import { ACCIONES_CREAR } from '@/lib/buscadorErp';
 import { cn } from '@/lib/cn';
-
-// Cierra el menú al hacer clic afuera o con Esc (y devuelve el foco al botón).
-function useCerrarAfuera(abierto: boolean, cerrar: () => void) {
-  const zona = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!abierto) return;
-    const alClic = (e: MouseEvent) => {
-      if (!zona.current?.contains(e.target as Node)) cerrar();
-    };
-    const alTeclear = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      cerrar();
-      zona.current?.querySelector('button')?.focus();
-    };
-    document.addEventListener('mousedown', alClic);
-    document.addEventListener('keydown', alTeclear);
-    return () => {
-      document.removeEventListener('mousedown', alClic);
-      document.removeEventListener('keydown', alTeclear);
-    };
-  }, [abierto, cerrar]);
-  return zona;
-}
 
 // El menú se ubica contra la fila que lo contiene (AccionesBarraErp, `relative`):
 // así ocupa todo el ancho de la barra y no se corta con su overflow-hidden.

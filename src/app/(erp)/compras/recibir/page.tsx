@@ -20,12 +20,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { MarcoComprar } from '@/components/erp/compras/comprar/MarcoComprar';
+import { PanelProceso } from '@/components/erp/compras/comprar/PanelProceso';
 import { PasoArmarCompra } from '@/components/erp/compras/comprar/PasoArmarCompra';
 import { PasoConfirmarCompra } from '@/components/erp/compras/comprar/PasoConfirmarCompra';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useInventario } from '@/hooks/useInventario';
+import { useNombreUsuario } from '@/hooks/useNombreUsuario';
 import { usePedido } from '@/hooks/usePedidos';
+import { useProcesoCompra } from '@/hooks/useProcesoCompra';
 import { useProveedores } from '@/hooks/useProveedores';
 import { PASOS_ARMAR_CONFIRMAR, PASOS_LLEGO_TODO, useRecepcion } from '@/hooks/useRecepcion';
 import { useRecepcionesRecientes } from '@/hooks/useRecepcionesRecientes';
@@ -58,7 +61,7 @@ function MarcoRecibir({ forma, pedido, soloConfirmar, children }: {
   return (
     <MarcoComprar
       titulo={pedido ? `Recibir ${pedido.numero}` : 'Recibir mercadería'}
-      subtitulo={soloConfirmar ? 'Llegó todo' : undefined}
+      subtitulo={soloConfirmar ? 'Recepción completa' : undefined}
       paso={soloConfirmar ? null : forma.final ? 1 : 0}
       cancelarHref={pedido ? RUTA_EN_CAMINO : RUTA_COMPRAS}
       sucio={forma.lineas.length > 0}
@@ -68,8 +71,35 @@ function MarcoRecibir({ forma, pedido, soloConfirmar, children }: {
   );
 }
 
+interface DatosGuardar {
+  forma: ReturnType<typeof useRecepcion>;
+  recibir: ReturnType<typeof useRecibirYPagar>;
+  pedido: Pedido | null;
+  usuario: string;
+  proveedor: string;
+  donde: string;
+  correr: ReturnType<typeof useProcesoCompra>['correr'];
+}
+
+function guardarRecepcion({ forma, recibir, pedido, usuario, proveedor, donde, correr }: DatosGuardar) {
+  if (!forma.final || forma.falta) { void forma.seguir(); return; }
+  if (recibir.compra?.falta) { void recibir.guardar(); return; }
+  const dePedido: [string, string][] = pedido ? [['Pedido', pedido.numero]] : [];
+  void correr({
+    tipo: 'recepcion', proveedor, total: recibir.compra?.montos.total ?? forma.total,
+    renglones: [...dePedido, ['Productos', String(forma.lineas.length)], ['Recibido en', donde], ['Recibió', usuario]],
+  }, async () => {
+    const r = await recibir.guardar();
+    if (!r) return null;
+    const ver = r === 'recibido' ? { texto: 'Ver resumen de compras', href: RUTA_COMPRAS } : { texto: 'Ver compras registradas', href: `${RUTA_FACTURAS}?listo=${r}` };
+    return [ver, { texto: 'Ver pedidos en ruta', href: RUTA_EN_CAMINO }];
+  });
+}
+
 function Formulario({ companyId, puedeCrear, puedePagar, pedido, distinto }: FormularioProps) {
   const router = useRouter();
+  const usuario = useNombreUsuario();
+  const { proceso, correr } = useProcesoCompra();
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
   const forma = useRecepcion(companyId, inventario.data, proveedores.data, pedido, '', pedido && !distinto ? PASOS_LLEGO_TODO : PASOS_ARMAR_CONFIRMAR);
@@ -79,10 +109,8 @@ function Formulario({ companyId, puedeCrear, puedePagar, pedido, distinto }: For
   if (inventario.isLoading && inventario.data.productos.length === 0) return <EstadoErp tipo="cargando" />;
   if (inventario.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
-  const seguir = () => {
-    if (!forma.final) { void forma.seguir(); return; }
-    void recibir.guardar().then((r) => { if (r) router.push(r === 'recibido' ? `${RUTA_COMPRAS}?listo=recepcion` : `${RUTA_FACTURAS}?listo=${r}`); });
-  };
+  const seguir = () => guardarRecepcion({ forma, recibir, pedido, usuario, correr, proveedor: proveedor?.nombre ?? '',
+    donde: inventario.data.ubicaciones.find((u) => u.id === forma.ubicacionId)?.nombre ?? '' });
   const hoy = recibir.compra ? pagoDeHoy(recibir.compra.doc, recibir.compra.montos.total) : 0;
   const soloConfirmar = Boolean(pedido && !distinto);
   const yaGuardada = recibir.compra?.yaGuardada ?? false;
@@ -94,13 +122,14 @@ function Formulario({ companyId, puedeCrear, puedePagar, pedido, distinto }: For
             puedeCrearProveedor={puedeCrear} recientes={recientes} ocultarProveedor={Boolean(pedido)} onSeguir={seguir} />
         ) : (
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={proveedor}
-            ubicacionId={forma.ubicacionId} onUbicacion={forma.elegirUbicacion} compra={recibir.compra}
+            ubicacionId={forma.ubicacionId} recibe={usuario} onUbicacion={forma.elegirUbicacion} compra={recibir.compra}
             textoGuardar={textoGuardarRecibir(puedePagar, recibir.compra?.doc.modalidad, hoy, yaGuardada)}
             recientes={recientes} yaGuardada={yaGuardada}
             onRevisar={pedido && soloConfirmar ? () => router.replace(rutaPedidoDistinto(pedido.id)) : undefined}
             enviando={recibir.enviando} onGuardar={seguir} onAtras={soloConfirmar ? undefined : forma.atras} />
         )}
       </MarcoRecibir>
+      <PanelProceso proceso={proceso} />
       <AvisoErp texto={recibir.error} onCerrar={recibir.cerrarError} />
     </>
   );

@@ -13,17 +13,16 @@
  */
 'use client';
 
-import { FolderTree, Gift, PackagePlus, Search, Tags } from 'lucide-react';
+import { PackagePlus, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import type { Vista } from '@/hooks/useVista';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
-import { cn } from '@/lib/cn';
 import { textoHay } from '@/lib/inventario';
-import { RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_ETIQUETAS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
+import { filtrarPorEstado, ordenarProductos, type ColumnaOrden, type EstadoLista, type OrdenLista } from '@/lib/listaProductosFiltro';
+import { RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -32,8 +31,11 @@ import { enCascada } from '../movimiento';
 import { SelectorVista } from '../SelectorVista';
 import { VacioErp } from '../VacioErp';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
-import { EncabezadoProductos, FilaProducto } from './FilaProducto';
+import { FilaProducto } from './FilaProducto';
 import { FiltrosProductos } from './FiltrosProductos';
+import { IndicadoresProductos } from './lista/IndicadoresProductos';
+import { EncabezadoCompacto } from './lista/PropuestaCompacta';
+import { PestanasProductos } from './PestanasProductos';
 import { TarjetaProducto } from './TarjetaProducto';
 
 interface ListaProductosProps {
@@ -81,62 +83,45 @@ function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () =>
 
 // editando: el botón de archivar solo sale en modo edición.
 function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
+  const [orden, setOrden] = useState<OrdenLista | null>(null);
+  const ordenar = (columna: ColumnaOrden) => setOrden((o) => ({ columna, ascendente: o?.columna === columna ? !o.ascendente : true }));
   if (props.isLoading) return <EsqueletoLista />;
   if (props.error) return <Error mensaje={props.error} onReintentar={props.onReintentar} />;
   if (props.productos.length === 0) return <Vacio hayProductos={props.total > 0} puedeEditar={props.puedeEditar} />;
-  const clase = props.vista === 'lista' ? 'flex flex-col gap-2' : 'grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4';
+  const productos = ordenarProductos(props.productos, orden, props.existencias);
+  const clase = props.vista === 'lista' ? 'flex flex-col divide-y divide-line overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line' : 'grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4';
   const Pieza = props.vista === 'lista' ? FilaProducto : TarjetaProducto;
   const pintar = (p: Producto, i: number) => (
     <Pieza key={p.id} producto={p} categoria={nombreCategoria(props.categorias, p.categoriaId)} hay={textoHay(p, props.existencias)} nuevo={p.id === props.nuevoId}
       puedeEditar={props.puedeEditar && props.editando} className={enCascada(i)} onArchivar={(a) => props.onArchivar(p.id, a)} />
   );
   const lista = props.agrupar
-    ? <GruposCategoria grupos={agruparPorCategoria(props.productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
-    : <ul className={clase}>{props.productos.map(pintar)}</ul>;
+    ? <GruposCategoria grupos={agruparPorCategoria(productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
+    : <ul className={clase}>{productos.map(pintar)}</ul>;
   if (props.vista !== 'lista') return lista;
-  return <div className="flex flex-col gap-2"><EncabezadoProductos conBoton={props.puedeEditar && props.editando} />{lista}</div>;
-}
-
-function AccionesSecundarias({ editando, onEditar }: { editando: boolean; onEditar: (e: boolean) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { hayMas, revisar } = useDesbordeDerecho(ref, editando);
-  return (
-    <div className={cn('relative -mx-1', hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-1 after:w-8 after:bg-gradient-to-r after:from-transparent after:to-light')}>
-      <div ref={ref} onScroll={revisar} className="sin-barra flex snap-x flex-nowrap items-center gap-2 overflow-x-auto px-1 py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap [&_button]:shrink-0 [&_button]:snap-start [&_button]:whitespace-nowrap">
-        <BotonEditar editando={editando} onCambiar={onEditar} />
-        <Link href={RUTA_CATEGORIAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-          <FolderTree size={17} aria-hidden /> Categorías
-        </Link>
-        <Link href={RUTA_ETIQUETAS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-          <Tags size={17} aria-hidden /> Etiquetas
-        </Link>
-        <Link href={RUTA_COMBOS} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">
-          <Gift size={17} aria-hidden /> Combos
-        </Link>
-      </div>
-    </div>
-  );
+  return <div className="flex flex-col gap-2"><EncabezadoCompacto conAccionExtra={props.puedeEditar && props.editando} orden={orden} onOrden={ordenar} />{lista}</div>;
 }
 
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
+  const [estado, setEstado] = useState<EstadoLista>('todos');
+  const conDatos = !props.isLoading && !props.error && props.total > 0;
   return (
-    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
-      <header className="flex flex-col gap-2.5">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-medium text-muted md:text-sm">{props.isLoading ? 'Cargando…' : `${props.total} producto${props.total === 1 ? '' : 's'}`}</p>
-            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Productos</h1>
-          </div>
-          {props.puedeEditar && (
-            <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft sm:w-auto lg:h-10 lg:min-h-0">
-              <PackagePlus size={18} aria-hidden /> Nuevo producto
+    <div className="flex flex-col gap-3 md:gap-4">
+      <PestanasProductos />
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
+        {props.puedeEditar && (
+          <div className="flex items-center gap-2">
+            <BotonEditar editando={editando} onCambiar={setEditando} />
+            <Link href={RUTA_PRODUCTO_NUEVO} aria-label="Nuevo producto" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
+              <PackagePlus size={17} aria-hidden /> <span>Nuevo<span className="hidden sm:inline"> producto</span></span>
             </Link>
-          )}
-        </div>
-        {props.puedeEditar && <AccionesSecundarias editando={editando} onEditar={setEditando} />}
+          </div>
+        )}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
+      {conDatos && <IndicadoresProductos productos={props.productos} existencias={props.existencias} estado={estado} onEstado={setEstado} />}
       <FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro}
         acciones={(
           <>
@@ -144,7 +129,7 @@ export function ListaProductos(props: ListaProductosProps) {
             <SelectorVista vista={props.vista} onCambiar={props.onVista} />
           </>
         )} />
-      <Cuerpo {...props} editando={editando} />
+      <Cuerpo {...props} productos={filtrarPorEstado(props.productos, estado, props.existencias)} editando={editando} />
     </div>
   );
 }

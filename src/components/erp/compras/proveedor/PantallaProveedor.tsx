@@ -11,29 +11,27 @@
  */
 'use client';
 
-import { Banknote, ShoppingCart, Truck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
 import type { useCuentaProveedor } from '@/hooks/useCuentaProveedor';
-import { nitProveedor } from '@/lib/porPagarTextos';
-import { RUTA_COMPRA_DIRECTA, RUTA_PROVEEDORES } from '@/lib/routes';
+import { RUTA_PROVEEDORES } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
-import { ACCION_CABECERA, CabeceraPantalla } from '../../CabeceraPantalla';
 import { EstadoErp } from '../../EstadoErp';
 import { ID_PANEL_FICHA, idTabFicha, Pestanas } from '../../ficha/Pestanas';
 import { CuentaProveedor } from '../porPagar/CuentaProveedor';
 import { HojaPagarProveedor } from '../porPagar/HojaPagarProveedor';
 import { ComprasProveedor } from './ComprasProveedor';
-import { DatosProveedor } from './DatosProveedor';
+import { PerfilProveedor } from './PerfilProveedor';
 import { PreciosProveedor } from './PreciosProveedor';
 import { ResumenProveedor } from './ResumenProveedor';
+import { SaldoProveedor } from './SaldoProveedor';
 
-export type PestanaProveedor = 'resumen' | 'compras' | 'precios' | 'por-pagar' | 'datos';
+export type PestanaProveedor = 'resumen' | 'compras' | 'precios' | 'por-pagar';
 
 const PESTANAS: { valor: PestanaProveedor; texto: string }[] = [
-  { valor: 'resumen', texto: 'Resumen' }, { valor: 'compras', texto: 'Compras' }, { valor: 'precios', texto: 'Precios' },
-  { valor: 'por-pagar', texto: 'Por pagar' }, { valor: 'datos', texto: 'Datos' },
+  { valor: 'resumen', texto: 'Resumen' }, { valor: 'compras', texto: 'Historial de compras' }, { valor: 'precios', texto: 'Precios que cobra' },
+  { valor: 'por-pagar', texto: 'Compras por pagar' },
 ];
 
 const CON_COSTOS: PestanaProveedor[] = ['compras', 'precios'];
@@ -64,19 +62,7 @@ function Contenido({ p, activa }: { p: PantallaProveedorProps; activa: PestanaPr
   if (activa === 'compras') return <ComprasProveedor {...comun} />;
   if (activa === 'precios') return <PreciosProveedor {...comun} />;
   if (activa === 'por-pagar') return <PorPagar p={p} />;
-  if (activa === 'datos') return <DatosProveedor p={p.proveedor} onEditar={p.onEditar} onArchivar={p.onArchivar} />;
-  return <ResumenProveedor companyId={p.companyId} proveedor={p.proveedor} pendientes={p.cuenta.data?.pendientes ?? null} veCostos={p.puedeComprar} />;
-}
-
-function Acciones({ p, onPagar }: { p: PantallaProveedorProps; onPagar: () => void }) {
-  return (
-    <div className="flex gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
-      {p.puedePagar && <Button variant="soft" icon={<Banknote size={16} aria-hidden />} disabled={p.cuenta.debe <= 0} onClick={onPagar}>Pagar</Button>}
-      {p.puedeComprar && !p.proveedor.archivado && (
-        <Link href={`${RUTA_COMPRA_DIRECTA}?proveedor=${p.proveedor.id}`} className={ACCION_CABECERA}><ShoppingCart size={16} aria-hidden /> Comprar</Link>
-      )}
-    </div>
-  );
+  return <ResumenProveedor companyId={p.companyId} proveedor={p.proveedor} veCostos={p.puedeComprar} puedeEditar={p.onEditar !== undefined} />;
 }
 
 export function PantallaProveedor(p: PantallaProveedorProps) {
@@ -85,12 +71,15 @@ export function PantallaProveedor(p: PantallaProveedorProps) {
   const [elegida, setElegida] = useState(p.inicial);
   const activa = visibles.some((t) => t.valor === elegida) ? elegida : 'resumen';
   const [pagando, setPagando] = useState(false);
-  const frase = [nitProveedor(x.nit), x.contacto, x.telefono ? `Tel. ${x.telefono}` : null].filter(Boolean).join(' · ');
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 print:hidden">
-        <CabeceraPantalla volver={{ href: RUTA_PROVEEDORES, texto: 'Proveedores' }} Icon={Truck} titulo={x.nombre} frase={frase}
-          detalle={x.archivado ? 'archivado' : undefined} numeros={[]} accion={<Acciones p={p} onPagar={() => setPagando(true)} />} />
+      <div className="flex flex-col gap-3 print:hidden">
+        <Link href={RUTA_PROVEEDORES} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-dark lg:min-h-0">
+          <ArrowLeft size={15} aria-hidden /> Proveedores
+        </Link>
+        <PerfilProveedor p={x} onEditar={p.onEditar} onArchivar={p.onArchivar} saldo={(
+          <SaldoProveedor p={x} pendientes={p.cuenta.data?.pendientes ?? null} puedePagar={p.puedePagar} puedeComprar={p.puedeComprar} onPagar={() => setPagando(true)} />
+        )} />
         <Pestanas etiqueta="Secciones del proveedor" activa={activa} onElegir={setElegida} pestanas={visibles} />
       </div>
       <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)}><Contenido p={p} activa={activa} /></div>

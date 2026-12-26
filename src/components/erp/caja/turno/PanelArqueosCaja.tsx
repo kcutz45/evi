@@ -108,7 +108,7 @@ function HistorialAprobados({ companyId, version, onVerTurno }: {
   const [filtro, setFiltro] = useState<FiltroDiferenciaTurno>('todos');
   const visibles = useMemo(() => filtrarTurnosAprobados(turnos, filtro), [turnos, filtro]);
   return (
-    <section aria-label="Historial de arqueos aprobados" className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-card ring-1 ring-line">
+    <section aria-label="Historial de arqueos aprobados" className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-dark">Historial de arqueos aprobados</h2>
@@ -140,7 +140,7 @@ export function PanelArqueosCaja(p: PanelArqueosCajaProps) {
       {p.pendientes.length > 0 ? (
         <TurnosPorCuadrar turnos={p.pendientes} esDueno={p.esDueno} ocupado={p.ocupado} error={p.error} onCuadrar={p.onCuadrar} />
       ) : (
-        <div className="flex items-center gap-2.5 rounded-card bg-surface px-4 py-3 text-sm shadow-card ring-1 ring-line">
+        <div className="flex items-center gap-2.5 rounded-sheet bg-surface px-4 py-3 text-sm shadow-card ring-1 ring-line">
           <span className="grid size-7 place-items-center rounded-tile bg-mint-soft text-mint-dark">
             <CheckCircle2 size={15} aria-hidden />
           </span>

@@ -98,7 +98,7 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
   const tarde = atrasado(pedido, hoy);
   const avance = progresoPedido(pedido);
   return (
-    <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1 transition hover:shadow-float motion-safe:animate-sube', tarde ? 'ring-gold' : 'ring-line')}>
+    <li className={cn('flex flex-col gap-2 rounded-sheet bg-surface p-3 shadow-card ring-1 transition hover:shadow-float motion-safe:animate-sube', tarde ? 'ring-gold' : 'ring-line')}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>

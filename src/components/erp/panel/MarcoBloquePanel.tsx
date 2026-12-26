@@ -17,6 +17,7 @@ import { ArrowDown, ArrowUp, ChevronRight, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { SelectorForma, type EleccionForma } from './SelectorForma';
 
 export interface ControlesAjusteBloque {
   ajustando: boolean;
@@ -30,10 +31,13 @@ export interface ControlesAjusteBloque {
 interface MarcoBloquePanelProps {
   id?: string;
   titulo: string;
+  // Qué se está viendo, en una línea.
+  detalle?: string;
   nombreAccesible?: string;
   enlace?: { href: string; texto?: string };
   ajuste?: ControlesAjusteBloque;
   sinCaja?: boolean;
+  forma?: EleccionForma;
   children: ReactNode;
 }
 
@@ -57,16 +61,19 @@ function BotonesAjuste({ nombre, ajuste }: { nombre: string; ajuste: ControlesAj
   );
 }
 
-export function MarcoBloquePanel({ id, titulo, nombreAccesible, enlace, ajuste, sinCaja = false, children }: MarcoBloquePanelProps) {
+export function MarcoBloquePanel({ id, titulo, detalle, nombreAccesible, enlace, ajuste, forma, sinCaja = false, children }: MarcoBloquePanelProps) {
   const nombre = nombreAccesible ?? titulo;
   const claseBase = sinCaja
     ? 'flex min-w-0 flex-col gap-2'
-    : 'flex min-w-0 flex-col gap-2.5 rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4';
+    : 'flex h-full min-w-0 flex-col gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5';
   return (
     <section id={id} aria-label={nombre} className={cn(claseBase, ajuste?.ajustando && 'ring-1 ring-primary/40', sinCaja && ajuste?.ajustando && 'rounded-card bg-surface/60 p-2.5')}>
       {(!sinCaja || ajuste?.ajustando) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-dark">{titulo}</h2>
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold tracking-tight text-dark md:text-lg">{titulo}</h2>
+            {detalle && <p className="text-xs text-muted">{detalle}</p>}
+          </div>
           <div className="flex items-center gap-2">
             {enlace && !ajuste?.ajustando && (
               <Link href={enlace.href}
@@ -78,6 +85,7 @@ export function MarcoBloquePanel({ id, titulo, nombreAccesible, enlace, ajuste, 
           </div>
         </div>
       )}
+      {forma && ajuste?.ajustando && <SelectorForma nombre={nombre} eleccion={forma} />}
       {children}
     </section>
   );
