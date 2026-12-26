@@ -20,8 +20,8 @@ import { Badge } from '@/components/ui/Badge';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { nombreBase } from '@/lib/inventario';
-import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
+import { nombreBase, textoExistencia } from '@/lib/inventario';
+import { estadoMinimo } from '@/lib/listaExistenciasVisual';
 import { rutaProducto } from '@/lib/routes';
 import type { Existencia, Ubicacion } from '@/types/inventario';
 import { AvisosExtraExistencia } from './lista/ComunExistencias';
@@ -54,7 +54,7 @@ export function TarjetaExistencia({ existencia: e, ubicaciones, className }: Tar
   const Icon = ICONO[e.producto.tipo as keyof typeof ICONO] ?? Package;
   const base = nombreBase(e.producto).toLowerCase();
   const estado = estadoMinimo(e);
-  const textoTotal = textoExistenciaUnico(e);
+  const textoTotal = textoExistencia(e.total, e.producto);
   const donde = ubicaciones.map((u) => `${u.nombre} ${(e.porUbicacion[u.id] ?? 0).toLocaleString('en-US')}`).join(' · ');
 
   return (

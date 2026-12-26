@@ -63,7 +63,7 @@ function BloquePrecios({ forma, porCaja, falta, cambiar }: {
         icon={<span className="text-sm font-medium text-muted">Q</span>} hint={hintCosto(forma, porCaja)} />
       <Input label="Precio de venta por unidad (opcional)" inputMode="decimal" value={forma.precio} error={falta('precio')}
         onChange={(e) => cambiar({ precio: escribirMonto(e.target.value, forma.precio) })}
-        icon={<span className="text-sm font-medium text-muted">Q</span>} hint="Lo que cobrás por 1 unidad al cliente." />
+        icon={<span className="text-sm font-medium text-muted">Q</span>} hint="Lo que cobra por 1 unidad al cliente." />
     </div>
   );
 }
@@ -78,13 +78,13 @@ export function HojaProductoRapido({ r }: { r: Rapido }) {
     else cambiar({ presentacion: forma.presentacion.trim() || 'Caja' });
   };
   return (
-    <Hoja titulo="Producto nuevo" subtitulo="Agregá un artículo que aún no está en catálogo para incluirlo en esta compra."
+    <Hoja titulo="Producto nuevo" subtitulo="Se agrega al catálogo y a esta compra."
       onCerrar={r.cerrar} onEnviar={r.guardar}>
       <Input label="Nombre del producto" value={forma.nombre} onChange={(e) => cambiar({ nombre: e.target.value })}
         error={falta('nombre')} placeholder="Ej.: Galleta Chiky 8 pack" autoFocus autoComplete="off" />
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-muted">¿Cómo lo comprás?</span>
-        <Segmentado etiqueta="Cómo lo comprás" valor={modo} onCambiar={elegirModo} opciones={[
+        <span className="text-sm font-medium text-muted">¿Cómo lo compra?</span>
+        <Segmentado etiqueta="Cómo lo compra" valor={modo} onCambiar={elegirModo} opciones={[
           { valor: 'unidad', texto: 'Por unidad' },
           { valor: 'caja', texto: 'Por caja o fardo' },
         ]} />

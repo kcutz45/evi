@@ -147,6 +147,8 @@ export const ANCHO_BARRA_PORCENTAJE = 100;
 export const DIGITOS_PIN = 6;
 // Su cuenta usa un correo inventado que nunca recibe nada (.invalid está reservado: no existe en internet).
 export const DOMINIO_CORREO_PERSONAL = 'personal.evi.invalid';
+// Personas que un mismo aparato recuerda en el inicio de sesión (nombre y teléfono, nunca el PIN).
+export const MAX_CUENTAS_DISPOSITIVO = 5;
 export const MAX_LARGO_NOMBRE_PERSONAL = 80;
 // Tope del código de un rol que llega a /api/erp/personal (los de la base son cortos: «cajero»).
 export const MAX_LARGO_CODIGO_ROL = 30;
@@ -188,3 +190,8 @@ export const ANCHO_MIN_PLACEHOLDER_CON_TECLA = 640;
 
 // Ticket del pedido (ronda 19): se dibuja al doble para que se lea nítido en el celular del proveedor.
 export const ESCALA_TICKET = 2;
+
+// Recorrido guiado: cada cuánto se revisa dónde está lo señalado y cuánto aire lleva el marco.
+export const MS_SEGUIR_ELEMENTO = 120;
+export const MARGEN_SENAL = 4;
+export const RADIO_SENAL = 14;

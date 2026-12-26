@@ -98,13 +98,13 @@ export type FaltasVariante = Partial<Record<'nombre' | 'nombrePrincipal' | `prec
 export function faltasVariante(forma: FormaVariante, p: Producto, varianteId: string | null): FaltasVariante {
   const faltas: FaltasVariante = {};
   const nombre = forma.nombre.trim().toLowerCase();
-  if (!nombre) faltas.nombre = 'Escribí el nombre de la variante (por ejemplo, el sabor).';
+  if (!nombre) faltas.nombre = 'Ingrese el nombre de la variante (por ejemplo, el sabor).';
   else if (forma.nombre.trim().length > MAX_LARGO_SABOR) faltas.nombre = `Hasta ${MAX_LARGO_SABOR} letras.`;
   else if (otrosNombres(forma, p, varianteId).includes(nombre)) faltas.nombre = 'Ya hay una variante con ese nombre.';
   if (pideNombrePrincipal(p, varianteId) && !forma.nombrePrincipal.trim()) {
-    faltas.nombrePrincipal = 'Escribí cómo se llama la que ya tenés (por ejemplo, «Fresa»).';
+    faltas.nombrePrincipal = 'Ingrese cómo se llama la que ya tiene (por ejemplo, «Fresa»).';
   }
-  Object.entries(forma.precios).forEach(([id, t]) => { if (t.trim() && leerMonto(t) === null) faltas[`precio:${id}`] = 'Escribí un precio como 12.50.'; });
+  Object.entries(forma.precios).forEach(([id, t]) => { if (t.trim() && leerMonto(t) === null) faltas[`precio:${id}`] = 'Ingrese un precio como 12.50.'; });
   return faltas;
 }
 

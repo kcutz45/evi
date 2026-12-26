@@ -37,7 +37,7 @@ const COLUMNAS = 'id, company_id, supplier_id, doc_kind, fel_series, fel_number,
 export async function listarFacturas(companyId: string, proveedores: Proveedor[]): Promise<Factura[]> {
   const { data, error } = await supabaseErp.from('supplier_invoices').select(COLUMNAS)
     .eq('company_id', companyId).eq('status', 'confirmada').order('invoice_date', { ascending: false });
-  if (error) falla(error, 'No pudimos cargar las compras registradas.');
+  if (error) falla(error, 'No fue posible cargar las compras registradas.');
   const provs = new Map(proveedores.map((p) => [p.id, p.nombre]));
   return (data ?? []).map((f) => ({
     id: f.id, tipo: f.doc_kind, numero: numeroDocumento(f.doc_kind, f.fel_series, f.fel_number),
@@ -49,7 +49,7 @@ export async function listarFacturas(companyId: string, proveedores: Proveedor[]
 // p_payload como lo arma lib/facturas.ts (aPayloadCompra). Devuelve el id.
 export async function confirmarFactura(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('confirm_supplier_invoice', { p_company: companyId, p_key: clave, p_payload: payload });
-  if (error) falla(error, 'No pudimos registrar la compra.');
+  if (error) falla(error, 'No fue posible registrar la compra.');
   return data;
 }
 
@@ -57,13 +57,13 @@ export async function completarDocumento(companyId: string, facturaId: string, s
   const { error } = await supabaseErp.rpc('complete_supplier_document', {
     p_company: companyId, p_invoice: facturaId, p_series: serie, p_number: numero, p_uuid: '',
   });
-  if (error) falla(error, 'No pudimos guardar el número.');
+  if (error) falla(error, 'No fue posible guardar el número.');
 }
 
 // Separa el IVA de una factura que se guardó sin él (el total no cambia). Deja asiento y bitácora.
 export async function corregirIvaCompra(companyId: string, facturaId: string, motivo: string): Promise<void> {
   const { error } = await supabaseErp.rpc('correct_supplier_invoice_vat', { p_company: companyId, p_invoice: facturaId, p_reason: motivo });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos corregir el IVA de la factura.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible corregir el IVA de la factura.'), { cause: error });
 }
 
 // Anula una compra mal registrada: revierte su asiento, sus ajustes de IVA y sus pagos.
@@ -73,7 +73,7 @@ export async function anularCompra(companyId: string, facturaId: string, motivo:
   const { data, error } = await supabaseErp.rpc('void_purchase', {
     p_company: companyId, p_invoice: facturaId, p_reason: motivo, p_keep_goods: quedaMercaderia,
   });
-  if (error) falla(error, 'No pudimos anular la compra.');
+  if (error) falla(error, 'No fue posible anular la compra.');
   return resultadoAnular.safeParse(data).data?.monto_devuelto ?? 0;
 }
 
@@ -81,7 +81,7 @@ export async function anularCompra(companyId: string, facturaId: string, motivo:
 export async function listarAnuladas(companyId: string, proveedores: Proveedor[]): Promise<FacturaAnulada[]> {
   const { data, error } = await supabaseErp.from('supplier_invoices').select(`${COLUMNAS}, voided_at, void_reason, voided_by`)
     .eq('company_id', companyId).eq('status', 'anulada').order('voided_at', { ascending: false });
-  if (error) falla(error, 'No pudimos cargar las compras anuladas.');
+  if (error) falla(error, 'No fue posible cargar las compras anuladas.');
   const quienes = Array.from(new Set((data ?? []).flatMap((f) => (f.voided_by ? [f.voided_by] : []))));
   const perfiles = quienes.length === 0 ? [] : (await supabaseErp.from('user_profiles').select('id, full_name').in('id', quienes)).data ?? [];
   const nombres = new Map(perfiles.map((p) => [p.id, p.full_name]));

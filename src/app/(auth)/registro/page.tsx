@@ -10,7 +10,7 @@
 import type { Metadata } from 'next';
 import { RegistroForm } from '@/components/auth/RegistroForm';
 
-export const metadata: Metadata = { title: 'Creá tu cuenta — EVI' };
+export const metadata: Metadata = { title: 'Crear cuenta — EVI' };
 
 export default function RegistroPage() {
   return <RegistroForm />;

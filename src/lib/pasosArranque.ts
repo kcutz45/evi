@@ -1,18 +1,17 @@
 /**
  * pasosArranque.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Catálogo estático de los pasos iniciales recomendados para
- *            una empresa nueva en EVI (Idea 5 de Alegra, Punto 64).
+ * PROPÓSITO: Pasos de la guía de inicio, su avance y qué resuelve cada
+ *            módulo del menú.
  *
- * POR QUÉ EXISTE: Separa los textos, orden y rutas reales del diseño de
- *            PasosArranque.tsx para que la lógica de avance (qué está
- *            hecho en Supabase y el filtro por rol) se conecte después
- *            sin tocar los componentes visuales.
+ * POR QUÉ EXISTE: Separa textos, orden y rutas del diseño. El avance lo
+ *            calcula la base (getting_started, 48_registro.sql).
  *
- * DEPENDE DE: lib/routes.ts
- * USADO EN:   pendiente de conectar en components/erp/PanelInicio.tsx
+ * DEPENDE DE: lib/routes.ts, zod
+ * USADO EN:   services/erp/guiaService.ts, components/erp/guia/*
  * ---------------------------------------------------------------
  */
+import { z } from 'zod';
 import {
   RUTA_CAJA,
   RUTA_INVENTARIO_INICIAL,
@@ -33,41 +32,35 @@ export interface PasoArranque extends PasoArranqueBase {
   hecho: boolean;
 }
 
-// Nota para conectar luego: el paso «equipo» (/miembros) solo lo verá el Dueño.
 export const PASOS_ARRANQUE: readonly PasoArranqueBase[] = [
-  {
-    id: 'productos',
-    titulo: 'Creá tus productos',
-    texto: 'Agregá los artículos que vendés con sus presentaciones, códigos y precios.',
-    href: RUTA_PRODUCTO_NUEVO,
-    accion: 'Crear producto',
-  },
-  {
-    id: 'inventario',
-    titulo: 'Cargá el inventario inicial',
-    texto: 'Registrá cuántas unidades tenés y su costo para arrancar con existencias al día.',
-    href: RUTA_INVENTARIO_INICIAL,
-    accion: 'Cargar inventario',
-  },
-  {
-    id: 'caja',
-    titulo: 'Abrí la caja',
-    texto: 'Iniciá tu primer turno con el efectivo inicial para poder cobrar y registrar ventas.',
-    href: RUTA_CAJA,
-    accion: 'Abrir caja',
-  },
-  {
-    id: 'equipo',
-    titulo: 'Agregá a tu equipo',
-    texto: 'Sumá a tus cajeros, vendedores o bodegueros, cada uno con su rol.',
-    href: RUTA_MIEMBROS,
-    accion: 'Agregar equipo',
-  },
-  {
-    id: 'venta',
-    titulo: 'Hacé tu primera venta',
-    texto: 'Escaneá o buscá un producto, agregalo al ticket y cobralo.',
-    href: RUTA_VENDER,
-    accion: 'Ir a vender',
-  },
+  { id: 'productos', titulo: 'Registre sus productos', texto: 'Nombre, código y precio de venta.', href: RUTA_PRODUCTO_NUEVO, accion: 'Crear producto' },
+  { id: 'inventario', titulo: 'Cargue el inventario inicial', texto: 'Cantidad disponible y costo de cada producto.', href: RUTA_INVENTARIO_INICIAL, accion: 'Cargar inventario' },
+  { id: 'caja', titulo: 'Abra la caja', texto: 'Indique el efectivo con el que inicia el turno.', href: RUTA_CAJA, accion: 'Abrir caja' },
+  { id: 'venta', titulo: 'Realice su primera venta', texto: 'Escanee o busque un producto y cobre.', href: RUTA_VENDER, accion: 'Ir a vender' },
+  { id: 'equipo', titulo: 'Agregue a su equipo', texto: 'Cada persona ingresa con su teléfono y un PIN.', href: RUTA_MIEMBROS, accion: 'Agregar equipo' },
 ];
+
+const avanceSchema = z.record(z.boolean());
+export type AvanceGuia = z.infer<typeof avanceSchema>;
+
+export function leerAvance(dato: unknown): AvanceGuia | null {
+  const r = avanceSchema.safeParse(dato);
+  return r.success ? r.data : null;
+}
+
+export function pasosConAvance(avance: AvanceGuia): PasoArranque[] {
+  return PASOS_ARRANQUE.map((p) => ({ ...p, hecho: avance[p.id] === true }));
+}
+
+// Qué resuelve cada módulo del menú, en una línea (claves de gruposNavErp.ts).
+export const RESUMEN_MODULO: Record<string, string> = {
+  vender: 'Punto de venta: cobro y ticket.',
+  ventas: 'Precios especiales y combos.',
+  clientes: 'Datos, crédito y abonos de cada cliente.',
+  compras: 'Pedidos y mercadería por recibir.',
+  proveedores: 'Datos, facturas y saldos por pagar.',
+  inventario: 'Productos, existencias y ajustes.',
+  caja: 'Turnos, efectivo y cuentas bancarias.',
+  reportes: 'Resultados de ventas y contabilidad.',
+  miembros: 'Personas con acceso y sus permisos.',
+};

@@ -16,6 +16,7 @@
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
+import { hoyGT } from '@/lib/dates';
 import { mensajeErp } from '@/lib/erpErrores';
 import { factorIva } from '@/lib/recepcion';
 import { supabaseErp } from '@/lib/supabaseErp';
@@ -41,35 +42,56 @@ type Compra = z.infer<typeof compraSchema>;
 const proveedorDe = (s: Compra['suppliers']) => (Array.isArray(s) ? s[0] : s) ?? null;
 
 function falla(error: unknown): never {
-  throw new Error(mensajeErp(error, 'No pudimos traer las últimas compras.'), { cause: error });
+  throw new Error(mensajeErp(error, 'No fue posible traer las últimas compras.'), { cause: error });
 }
+
+// Supabase entrega hasta 1000 renglones por consulta: 300 compras pueden pasar de eso.
+const POR_PAGINA = 1000;
 
 async function lineasDe(ids: string[]) {
-  const { data, error } = await supabaseErp.from('purchase_receipt_lines').select('receipt_id, variant_id, unit_cost, factor')
-    .in('receipt_id', ids).eq('is_bonus', false);
-  if (error) falla(error);
   const porCompra = new Map<string, z.infer<typeof lineaSchema>[]>();
-  for (const l of z.array(lineaSchema).parse(data ?? [])) porCompra.set(l.receipt_id, [...(porCompra.get(l.receipt_id) ?? []), l]);
-  return porCompra;
+  for (let inicio = 0; ; inicio += POR_PAGINA) {
+    const { data, error } = await supabaseErp.from('purchase_receipt_lines').select('receipt_id, variant_id, unit_cost, factor')
+      .in('receipt_id', ids).eq('is_bonus', false).order('id').range(inicio, inicio + POR_PAGINA - 1);
+    if (error) falla(error);
+    for (const l of z.array(lineaSchema).parse(data ?? [])) porCompra.set(l.receipt_id, [...(porCompra.get(l.receipt_id) ?? []), l]);
+    if ((data ?? []).length < POR_PAGINA) return porCompra;
+  }
 }
 
-// variante → su última compra confirmada. Sin proveedor se guardó sin IVA, igual que régimen general (separaIva).
-export async function cargarUltimasCompras(companyId: string): Promise<Map<string, UltimaCompra>> {
+// Cada costo pagado por variante, de la compra más nueva a la más vieja.
+// Sin proveedor se guardó sin IVA, igual que régimen general (separaIva).
+async function costosPagados(companyId: string): Promise<{ varianteId: string; compra: UltimaCompra }[]> {
   const compras = await supabaseErp.from('purchase_receipts').select('id, supplier_id, confirmed_at, suppliers(name, tax_regime)')
     .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }).limit(ULTIMAS_COMPRAS);
   if (compras.error) falla(compras.error);
   const lista = z.array(compraSchema).parse(compras.data ?? []);
-  if (lista.length === 0) return new Map();
+  if (lista.length === 0) return [];
   const porCompra = await lineasDe(lista.map((c) => c.id));
-  // De la más nueva a la más vieja: la primera que trae la variante manda.
-  const ultima = new Map<string, UltimaCompra>();
-  for (const c of lista) {
+  return lista.flatMap((c) => {
     const prov = proveedorDe(c.suppliers);
     const iva = factorIva(!prov || prov.tax_regime === 'general');
-    for (const l of porCompra.get(c.id) ?? []) {
-      if (ultima.has(l.variant_id) || l.unit_cost <= 0) continue;
-      ultima.set(l.variant_id, { costo: (l.unit_cost * iva) / l.factor, proveedorId: c.supplier_id, proveedor: prov?.name ?? null, fecha: (c.confirmed_at ?? '').slice(0, 10) });
-    }
-  }
+    const fecha = c.confirmed_at ? hoyGT(new Date(c.confirmed_at)) : '';
+    return (porCompra.get(c.id) ?? []).filter((l) => l.unit_cost > 0).map((l) => ({
+      varianteId: l.variant_id,
+      compra: { costo: (l.unit_cost * iva) / l.factor, proveedorId: c.supplier_id, proveedor: prov?.name ?? null, fecha },
+    }));
+  });
+}
+
+// variante → su última compra confirmada.
+export async function cargarUltimasCompras(companyId: string): Promise<Map<string, UltimaCompra>> {
+  const ultima = new Map<string, UltimaCompra>();
+  for (const { varianteId, compra } of await costosPagados(companyId)) if (!ultima.has(varianteId)) ultima.set(varianteId, compra);
   return ultima;
+}
+
+// variante → la última compra a cada proveedor.
+export async function cargarCostosPorProveedor(companyId: string): Promise<Map<string, UltimaCompra[]>> {
+  const mapa = new Map<string, UltimaCompra[]>();
+  for (const { varianteId, compra } of await costosPagados(companyId)) {
+    const lista = mapa.get(varianteId) ?? [];
+    if (!lista.some((c) => c.proveedorId === compra.proveedorId)) mapa.set(varianteId, [...lista, compra]);
+  }
+  return mapa;
 }

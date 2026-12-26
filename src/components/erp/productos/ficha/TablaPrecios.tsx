@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/productos/CostoProducto.tsx
  * ---------------------------------------------------------------
  */
+import { enPlural, nombrePresentable } from '@/lib/catalogo';
 import { Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { cn } from '@/lib/cn';
@@ -94,7 +95,7 @@ function Tabla(p: Interno) {
         {p.filas.map((f) => (
           <Fragment key={f.id}>
             <tr>
-              <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{f.nombre} <span className="block text-xs font-normal text-muted">{f.factor} {p.base}</span></th>
+              <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{nombrePresentable(f.nombre)} <span className="block text-xs font-normal text-muted">{f.factor} {enPlural(f.factor, p.base)}</span></th>
               <td className="tabular px-3 py-2.5 text-right text-sm">{f.costo > 0 ? formatCurrency(f.costo) : '—'}</td>
               {p.listas.map((l) => <td key={l.id} className="px-3 py-2.5 align-top"><CeldaPrecio p={p} lista={l} f={f} /></td>)}
               <td className="px-3 py-2.5 text-right"><GananciaPresentacion f={f} /></td>
@@ -113,7 +114,7 @@ function Tarjetas(p: Interno) {
     <ul className="flex flex-col gap-2 md:hidden">
       {p.filas.map((f) => (
         <li key={f.id} className="flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5">
-          <p className="text-sm font-semibold">{f.nombre} <span className="text-xs font-normal text-muted">· {f.factor} {p.base} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
+          <p className="text-sm font-semibold">{nombrePresentable(f.nombre)} <span className="text-xs font-normal text-muted">· {f.factor} {enPlural(f.factor, p.base)} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
           {p.listas.map((l) => (
             <div key={l.id} className="flex items-start justify-between gap-3">
               <span className="text-sm text-muted">{l.nombre}</span>

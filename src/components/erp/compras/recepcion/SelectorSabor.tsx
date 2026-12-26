@@ -30,7 +30,7 @@ export function SelectorSabor({ producto, valor, onCambiar }: SelectorSaborProps
   if (!conSabores(producto)) return null;
   return (
     <select value={valor ?? ''} onChange={(e) => onCambiar(e.target.value)} aria-label={`Sabor de ${producto.nombre}`} className={CAMPO}>
-      <option value="" disabled>Elegí el sabor</option>
+      <option value="" disabled>Seleccione el sabor</option>
       {producto.sabores.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
     </select>
   );

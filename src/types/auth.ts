@@ -22,15 +22,15 @@ const NAME_MAX_LENGTH = 60;
 const correo = z
   .string()
   .trim()
-  .min(1, 'Escribí tu correo')
-  .email('Ese correo no parece válido')
+  .min(1, 'Ingrese su correo')
+  .email('Ingrese un correo válido')
   .transform((value) => value.toLowerCase());
 
 export const registroSchema = z.object({
   nombre: z
     .string()
     .trim()
-    .min(1, 'Escribí tu nombre')
+    .min(1, 'Ingrese su nombre')
     .max(NAME_MAX_LENGTH, `Máximo ${NAME_MAX_LENGTH} caracteres`),
   correo,
   contrasena: z.string().min(PASSWORD_MIN_LENGTH, `Mínimo ${PASSWORD_MIN_LENGTH} caracteres`),
@@ -40,7 +40,7 @@ export const registroSchema = z.object({
 // vieja tuviera otra regla, el usuario igual debe poder entrar.
 export const loginSchema = z.object({
   correo,
-  contrasena: z.string().min(1, 'Escribí tu contraseña'),
+  contrasena: z.string().min(1, 'Ingrese su contraseña'),
 });
 
 export const recuperarSchema = z.object({ correo });
@@ -50,7 +50,7 @@ export const recuperarSchema = z.object({ correo });
 // campo por campo.)
 export const nuevaContrasenaSchema = z.object({
   contrasena: z.string().min(PASSWORD_MIN_LENGTH, `Mínimo ${PASSWORD_MIN_LENGTH} caracteres`),
-  repetir: z.string().min(1, 'Escribila otra vez'),
+  repetir: z.string().min(1, 'Confirme la contraseña'),
 });
 
 export type RegistroDatos = z.infer<typeof registroSchema>;

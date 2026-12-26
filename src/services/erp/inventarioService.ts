@@ -34,7 +34,7 @@ export async function cargarInventario(companyId: string): Promise<DatosInventar
     supabaseErp.from('lots').select('id, company_id, variant_id, code, expiry_date, blocked').eq('company_id', companyId),
   ]);
   const error = ubicaciones.error ?? niveles.error ?? costos.error ?? lotes.error;
-  if (error) falla(error, 'No pudimos cargar el inventario.');
+  if (error) falla(error, 'No fue posible cargar el inventario.');
   const filas = ubicaciones.data ?? [];
   return {
     productos,
@@ -49,6 +49,6 @@ export async function confirmarDocumento(companyId: string, clave: string, paylo
   const { data, error } = await supabaseErp.rpc('confirm_inventory_document', {
     p_company: companyId, p_key: clave, p_payload: payload,
   });
-  if (error) falla(error, 'No pudimos guardar el inventario.');
+  if (error) falla(error, 'No fue posible guardar el inventario.');
   return data;
 }

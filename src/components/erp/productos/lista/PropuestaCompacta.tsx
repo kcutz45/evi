@@ -19,7 +19,8 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-import { normalizarTextoHay, resumenPrecios } from '@/lib/listaProductosVisual';
+import { AGOTADO, type TextoExistencia } from '@/lib/inventario';
+import { resumenPrecios } from '@/lib/listaProductosVisual';
 import { rutaProducto } from '@/lib/routes';
 import { NOMBRE_TIPO, type Producto } from '@/types/catalogo';
 import { AvisosProducto, BotonArchivarProducto, DetallePresentaciones, IconoProducto } from './ComunProductos';
@@ -27,7 +28,7 @@ import { AvisosProducto, BotonArchivarProducto, DetallePresentaciones, IconoProd
 export interface PropuestaProductoProps {
   producto: Producto;
   categoria: string | null;
-  hay: string | null;
+  hay: TextoExistencia | null;
   nuevo?: boolean;
   puedeEditar?: boolean;
   className?: string;
@@ -94,7 +95,7 @@ function BotonExpandir({
   );
 }
 
-function EnlaceFilaCompacta({ producto, categoria, hayLimpio }: { producto: Producto; categoria: string | null; hayLimpio: string | null }) {
+function EnlaceFilaCompacta({ producto, categoria, hay }: { producto: Producto; categoria: string | null; hay: TextoExistencia | null }) {
   return (
     <Link href={rutaProducto(producto.id)} className={cn(GRID_COMPACTA, 'flex min-w-0 flex-1 flex-col gap-2 rounded-tile')}>
       <div className="flex w-full min-w-0 items-center justify-between gap-3">
@@ -111,9 +112,10 @@ function EnlaceFilaCompacta({ producto, categoria, hayLimpio }: { producto: Prod
       </div>
       <p className="hidden truncate text-xs font-medium text-muted lg:block">{categoria ?? 'Sin categoría'}</p>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs lg:block lg:min-w-0">
-        <p className={cn('truncate text-xs font-medium lg:text-sm', hayLimpio === 'Agotado' ? 'text-gold-ink' : 'text-dark')}>
+        <p className={cn('tabular truncate text-xs font-medium lg:text-sm lg:font-semibold', hay?.principal === AGOTADO ? 'text-gold-ink' : 'text-dark')}>
           <span className="text-muted lg:hidden">Hay: </span>
-          {hayLimpio ?? '—'}
+          {hay?.principal ?? '—'}
+          {hay?.equivalencia && <span className="font-normal text-muted lg:block lg:truncate lg:text-xs"><span className="lg:hidden"> · </span>{hay.equivalencia}</span>}
         </p>
         <p className="truncate text-xs text-muted lg:hidden">{categoria ?? 'Sin categoría'}</p>
       </div>
@@ -133,14 +135,13 @@ export function FilaCompacta({
   onArchivar,
 }: PropuestaProductoProps) {
   const [expandido, setExpandido] = useState(false);
-  const hayLimpio = normalizarTextoHay(hay);
   const tieneDetalle = producto.presentaciones.length > 1 || producto.sabores.length > 1;
   const idDetalle = `detalle-producto-${producto.id}`;
 
   return (
     <li className={cn('min-w-0 overflow-hidden rounded-card bg-surface ring-1 transition-colors', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
       <div className="flex items-center gap-1.5 px-3 py-2.5 lg:py-2.5">
-        <EnlaceFilaCompacta producto={producto} categoria={categoria} hayLimpio={hayLimpio} />
+        <EnlaceFilaCompacta producto={producto} categoria={categoria} hay={hay} />
         <div className="flex flex-none items-center gap-1">
           {tieneDetalle ? (
             <BotonExpandir expandido={expandido} cantidad={producto.presentaciones.length} idDetalle={idDetalle}

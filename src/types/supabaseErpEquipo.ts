@@ -27,5 +27,11 @@ export type FuncionesEquipo = {
   };
   staff_check_create: { Args: { p_company: string; p_role: string }; Returns: undefined };
   staff_check_manage: { Args: { p_company: string; p_user: string }; Returns: undefined };
+  // 47: todos los gerentes (dueño general) y qué dato falló al entrar.
+  owner_managers: { Args: Record<string, never>; Returns: Json };
+  login_account_status: { Args: { p_email: string }; Returns: string };
+  // 48: el cliente crea su empresa, y avance de la guía de inicio.
+  register_my_company: { Args: { p_name: string; p_business_line: string }; Returns: string };
+  getting_started: { Args: { p_company: string }; Returns: Json };
   add_staff_member: { Args: { p_company: string; p_user: string; p_role: string }; Returns: undefined };
 };

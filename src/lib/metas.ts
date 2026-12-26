@@ -27,6 +27,6 @@ export function mensajeDeAnimo(metas: Meta[]): string {
   const casi = activas.filter((m) => avance(m) >= UMBRAL_CASI).length;
   if (casi === 1) return 'Vas bien: una meta ya pasó el 80%. Un abono chiquito la cierra.';
   if (casi > 1) return `Vas bien: ${casi} metas ya pasaron el 80%. Un abono chiquito las cierra.`;
-  if (activas.length === 0) return '¡Cumpliste todas tus metas! ¿Cuál es la siguiente?';
-  return 'Abonar Q50 cada quincena te acerca sin apretarte el mes.';
+  if (activas.length === 0) return '¡Cumplió todas sus metas! ¿Cuál es la siguiente?';
+  return 'Abonar Q50 cada quincena le acerca a su meta sin afectar su mes.';
 }

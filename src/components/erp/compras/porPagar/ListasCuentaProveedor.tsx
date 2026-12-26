@@ -11,7 +11,7 @@
  *
  * DEPENDE DE: Button, lib/cn.ts, lib/formatCurrency.ts,
  *             lib/porPagarTextos.ts, types/porPagar.ts
- * USADO EN:   components/erp/compras/porPagar/PantallaCuentaProveedor.tsx
+ * USADO EN:   components/erp/compras/porPagar/CuentaProveedor.tsx
  * ---------------------------------------------------------------
  */
 import { Ban } from 'lucide-react';
@@ -54,9 +54,9 @@ function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
 export function FacturasPorPagar({ pendientes, hoy }: { pendientes: DocumentoPorPagar[]; hoy: string }) {
   return (
     <section className={SECCION} aria-labelledby="titulo-facturas-debe">
-      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Lo que le debés</h2>
+      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Lo que le debe</h2>
       {pendientes.length === 0 ? (
-        <VacioErp compacto mensaje="No le debés nada." />
+        <VacioErp compacto mensaje="No le debe nada." />
       ) : (
         <ul className="flex flex-col gap-3">
           {pendientes.map((d) => <FilaFactura key={d.id} d={d} hoy={hoy} />)}

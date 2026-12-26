@@ -16,11 +16,14 @@
  */
 import {
   BarChart3,
+  BookOpen,
   Boxes,
   ClipboardCheck,
   LayoutGrid,
   ScanBarcode,
+  ShieldCheck,
   ShoppingCart,
+  Tag,
   Truck,
   UserCog,
   Users,
@@ -38,6 +41,8 @@ import {
   RUTA_EN_CAMINO,
   RUTA_ETIQUETAS,
   RUTA_FACTURAS,
+  RUTA_GERENTES,
+  RUTA_GUIA,
   RUTA_INICIO,
   RUTA_INVENTARIO,
   RUTA_INVENTARIO_INICIAL,
@@ -45,13 +50,10 @@ import {
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
   RUTA_MOVIMIENTOS,
-  RUTA_PEDIDOS,
   RUTA_PENDIENTES,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTOS,
   RUTA_PROVEEDORES,
-  RUTA_QUE_COMPRAR,
-  RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
 } from '@/lib/routes';
@@ -77,22 +79,19 @@ export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'pendientes', label: 'Pendientes', Icon: ClipboardCheck, href: RUTA_PENDIENTES },
   { id: 'vender', label: 'Vender', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
   {
-    // Ventas: lo del cliente (su fiado vive en su ficha) y cómo se le cobra (combos y precios).
-    id: 'ventas', label: 'Ventas', Icon: Users, hijos: [
-      { href: RUTA_CLIENTES, label: 'Clientes y fiado' },
+    // Ventas: cómo se cobra (precios y combos). El cliente y su fiado van en su propio módulo.
+    id: 'ventas', label: 'Ventas', Icon: Tag, hijos: [
       { href: RUTA_COMBOS, label: 'Combos' },
       { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
     ],
   },
+  { id: 'clientes', label: 'Clientes', Icon: Users, href: RUTA_CLIENTES },
   {
-    // Comprar: hacer la compra o el pedido, verlo en ruta y recibirlo.
+    // Ronda 19 (Punto 101): Compras simplificado a 3 entradas.
     id: 'compras', label: 'Compras', Icon: ShoppingCart, hijos: [
-      { href: RUTA_COMPRAS, label: 'Resumen de compras' },
-      { href: RUTA_COMPRA_DIRECTA, label: 'Nueva compra' },
-      { href: RUTA_PEDIDOS, label: 'Pedidos a proveedores' },
+      { href: RUTA_COMPRA_DIRECTA, label: 'Comprar' },
       { href: RUTA_EN_CAMINO, label: 'En ruta' },
-      { href: RUTA_RECIBIR, label: 'Recibir mercadería' },
-      { href: RUTA_QUE_COMPRAR, label: 'Recomendación de compras' },
+      { href: RUTA_COMPRAS, label: 'Resumen' },
     ],
   },
   {
@@ -122,6 +121,8 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   { id: 'reportes', label: 'Reportes', Icon: BarChart3, href: RUTA_REPORTES_ERP },
   { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
+  { id: 'gerentes', label: 'Gerentes', Icon: ShieldCheck, href: RUTA_GERENTES },
+  { id: 'guia', label: 'Guía de inicio', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
 // Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.

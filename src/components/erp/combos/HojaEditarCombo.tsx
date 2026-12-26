@@ -70,7 +70,7 @@ export function HojaEditarCombo({ combo, productos, enviando, onGuardar, onCerra
   };
   const ayuda = b.modo === 'regalo'
     ? 'El cliente arma lo que paga a precio normal y escoge su regalo. Cuando se acaban los regalos, el combo deja de salir.'
-    : 'Un precio fijo por todo el combo, aunque sea a pérdida (para liquidar). Poné un tope para no vender de más.';
+    : 'Un precio fijo por todo el combo, aunque sea a pérdida (para liquidar). Coloque un tope para no vender de más.';
   return (
     <Hoja amplia titulo={combo ? `Cambiar ${combo.nombre}` : 'Nuevo combo'} subtitulo={ayuda} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <Input label="Nombre" placeholder="Combo Tortrix" maxLength={60} value={b.nombre} onChange={(e) => poner({ nombre: e.target.value })} />

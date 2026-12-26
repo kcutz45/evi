@@ -44,7 +44,7 @@ export function HojaPermisosExtra({ miembro, roles, permisos, onCambiar, onCerra
   };
   return (
     <Hoja titulo={`Permisos de ${miembro.nombre || 'esta persona'}`} onCerrar={onCerrar}
-      subtitulo="Marcá lo que puede hacer además de su rol. «Cuadrar caja» o «Ver reportes» le dejan ver los totales de la caja.">
+      subtitulo="Marque lo que puede hacer además de su rol. «Cuadrar caja» o «Ver reportes» le dejan ver los totales de la caja.">
       <ul className="flex flex-col gap-2">
         {permisos.map((p) => {
           const fijo = delRol.has(p.codigo);

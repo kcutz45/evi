@@ -1,9 +1,9 @@
 /**
  * page.tsx (/productos/[id])
  * ---------------------------------------------------------------
- * PROPÓSITO: Ficha única de un producto de la empresa activa: panel de
- *            cifras y ganancias, precios de todas las listas, variantes,
- *            lotes y movimientos recientes, y Ajuste / Merma / Traslado.
+ * PROPÓSITO: Ficha única de un producto de la empresa activa, por
+ *            pestañas: resumen, precios, estadísticas, compras,
+ *            movimientos y variantes, más Ajuste / Merma / Traslado.
  *            Inventario también abre aquí (antes iba al Kardex aparte).
  *
  * POR QUÉ EXISTE: Une la empresa, los permisos (precios: Dueño y
@@ -19,7 +19,6 @@ import { useParams } from 'next/navigation';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { AccionesInventario, LotesFicha, MovimientosRecientes } from '@/components/erp/kardex/KardexProducto';
 import { FichaProducto } from '@/components/erp/precios/FichaProducto';
-import { PanelFicha } from '@/components/erp/productos/ficha/PanelFicha';
 import { HojaVariante } from '@/components/erp/productos/variantes/HojaVariante';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -27,9 +26,7 @@ import { useFichaProducto } from '@/hooks/useFichaProducto';
 import { useKardex } from '@/hooks/useKardex';
 import { useListasPrecios } from '@/hooks/useListasPrecios';
 import { useVarianteProducto } from '@/hooks/useVarianteProducto';
-import { useVentasProducto } from '@/hooks/useVentasProducto';
 import { EDITAN_CATALOGO } from '@/lib/constants';
-import { variantesDe } from '@/lib/fichaResumen';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import { tiposPermitidos } from '@/lib/movimientoInventario';
 import type { Categoria } from '@/types/categorias';
@@ -51,18 +48,15 @@ interface ConFichaProps {
 function ConFicha({ companyId, ficha, carga, listas, categorias, puedePrecios, puedeCatalogo, tipos, empresa }: ConFichaProps) {
   const variante = useVarianteProducto(companyId, ficha, puedePrecios, carga.recargar);
   const kardex = useKardex(companyId, ficha.producto.id);
-  const ventas = useVentasProducto(companyId, variantesDe(ficha));
-  const veCostos = puedePrecios || puedeCatalogo;
   return (
     <>
-      <FichaProducto ficha={ficha} listas={listas} categorias={categorias}
+      <FichaProducto companyId={companyId} ficha={ficha} listas={listas} categorias={categorias}
         puedeEditarPrecios={puedePrecios} onGuardar={carga.guardarPrecios}
-        puedeEditarCatalogo={puedeCatalogo} onCategoria={carga.cambiarCategoria}
+        puedeEditarCatalogo={puedeCatalogo} onCategoria={carga.cambiarCategoria} onVendible={carga.ponerVendible}
         onNuevoCodigo={carga.nuevoCodigo} onQuitarCodigo={carga.sinCodigo}
         onCostoEstimado={puedePrecios ? carga.estimarCosto : null}
         onAgregarVariante={() => variante.abrir('nueva')} onEditarVariante={variante.abrir}
         acciones={<AccionesInventario productoId={ficha.producto.id} tipos={tipos} />}
-        panel={veCostos ? <PanelFicha ficha={ficha} ventas={ventas} /> : null}
         movimientos={<MovimientosRecientes carga={kardex} companyId={companyId} empresa={empresa} />}
         lotes={<LotesFicha carga={kardex} />} />
       {variante.abierta && <HojaVariante h={variante} producto={ficha.producto} />}
@@ -81,9 +75,9 @@ export default function FichaProductoPage() {
   // Solo la primera carga muestra "Cargando…"; al guardar se recarga sin parpadeo.
   if ((ficha.isLoading && !ficha.data) || (listas.isLoading && listas.data.length === 0)) return <EstadoErp tipo="cargando" />;
   const error = ficha.error ?? listas.error;
-  if (error) return <EstadoErp tipo="error" titulo="No pudimos cargar el producto" mensaje={error} />;
+  if (error) return <EstadoErp tipo="error" titulo="No fue posible cargar el producto" mensaje={error} />;
   if (!ficha.data) {
-    return <EstadoErp tipo="sin-empresa" titulo="No encontramos ese producto" mensaje="Puede que sea de otra empresa. Volvé a Productos." />;
+    return <EstadoErp tipo="sin-empresa" titulo="No encontramos ese producto" mensaje="Puede que sea de otra empresa. Vuelva a Productos." />;
   }
   return (
     <ConFicha companyId={activa.id} ficha={ficha.data} carga={ficha} listas={listas.data} categorias={categorias.data}

@@ -31,6 +31,46 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+> **26-dic-2026 — Unidad en ventas y recorrido guiado (Claude, SIN commit):** las líneas de venta y los tickets dicen «3 u de Jabón», «3 libras de Frijol negro», «3 cajas de Aceite» (`lib/textoVenta.ts`; pieza suelta = «u», medidas por su nombre). La guía ahora es un recorrido sobre las pantallas reales (`components/erp/recorrido/`, paradas en `lib/recorrido.ts`): se abre solo la primera vez en Panel o Guía, respeta el rol y se repite desde `/guia`, que ahora ven todos los roles. `PasoEnPantalla` muestra el paso pendiente en su pantalla.
+>
+> **26-dic-2026 — Texto de existencia (Claude, SIN commit):** al dueño no le gusta «3 cajas x12 + 3 botellas». Ahora: total en la unidad chica («39 botellas») y debajo «3 cajas y 3 botellas» (`textoExistencia` en `lib/inventario.ts`). «Caja x12» se muestra «Caja de 12» (`nombrePresentable` en `lib/catalogo.ts`); el dato guardado no cambia.
+>
+> **26-dic-2026 — Cuentas y sesión (Claude, SIN commit):** reporte del dueño: al salir solo ofrecía la cuenta de prueba.
+> - Las cuentas de correo también se recuerdan (`cuentasDispositivo.ts`; `EntrarConContrasena`, `MarcoCuenta`). Nunca se guarda la contraseña.
+> - La empresa activa se guarda por usuario (`useEmpresaActiva(userId)`, llave `evi-empresa-por-usuario`); sin elección previa abre una propia.
+> - Cerrar sesión es solo en ese navegador (`scope: 'local'`); antes la cerraba en todos los dispositivos de la persona.
+> - Animaciones al entrar: aro en la cuenta, círculo en `BotonAcceso` (también registro y recuperación) y `EntradaExitosa` mientras abre el sistema.
+> - Falta probar con cuentas reales.
+>
+> **24-dic-2026 — Ficha del proveedor (Claude, SIN commit):**
+> - `/compras/proveedores/[id]` (`components/erp/compras/proveedor/`): Resumen, Compras, Precios, Por pagar y Datos. `/compras/por-pagar/[id]` redirige a `?ver=por-pagar`.
+> - Cliente y proveedor comparten `ficha/HistorialCompras`, `ListaHistorial`, `ProductosPrincipales`, `TarjetaDatos`, `types/historialCompras.ts` y `lib/historialCompras.ts`.
+> - Costos con IVA si el proveedor da factura. Compras y Precios solo para quien puede comprar.
+> - Probada con datos ficticios (la sesión había vencido). **Falta verla con la tienda de muestra** e imprimir el estado de cuenta.
+>
+> **24-dic-2026 — Registro propio, guía de inicio, módulos y textos formales (Claude, SIN commit):**
+> - **`48_registro.sql` ya corrido en Supabase (24-dic).** Vista la guía con datos reales. Falta probar un registro completo de cliente y la entrada de un gerente real.
+> - Registro en 2 pasos: `/registro` y luego `RegistrarEmpresa` (nombre y giro) → `/guia`. `useEmpresas.esDueno` incluye al Dueño de la empresa; `esDuenoGeneral` es quien ve todas (`/gerentes`).
+> - `/guia`: pasos con avance real y mapa de módulos sacado de `gruposNavErp.ts`. `AvisoGuia` en el Panel hasta completarla. Clientes ya es módulo aparte de Ventas.
+> - Acceso rediseñado (gradiente, ondas, mascota) y PIN que entra solo. Textos de toda la app en usted.
+> - **Ronda 19 de Aty (Compras) revisada y corregida (24-dic):** cambiar entre «Ya lo tengo» y «Va en camino» conserva los productos (`useLineasHeredadas`); Confirmar vuelve a decir qué costos revisar y si hoy ya se recibió de ese proveedor (`AvisosConfirmar`); «Llegó todo» deja pasar a Armar; tras un guardado a medias no permite agregar productos; el Bodeguero vuelve a poder pedir y recibir desde Compras; fechas en hora de Guatemala.
+> - Vista sin guardar nada: falta una compra real de punta a punta, el reintento tras fallar el pago, el rol Bodeguero y enviar el ticket.
+> - Sin uso desde la ronda 19: `AsistenteRecepcion`, `AsistentePedido` y sus pasos (borrar cuando se confirme el flujo nuevo).
+>
+> **24-dic-2026 — Gerentes, inicio de sesión nuevo, muestras y Vercel (Claude, SIN commit):**
+>
+> - **SQL ya corridos en Supabase (24-dic):** `47_gerentes.sql`, `muestras/farmacia.sql`, `muestras/abarroteria.sql`. Vistos con datos reales: Gerentes, aviso de teléfono sin cuenta y las dos empresas de muestra. Falta probar entrar con un gerente real.
+> - **Decisión:** una sola base para todas las empresas, separadas por RLS (no una base por gerente). El dueño general ve
+>   todas; cada gerente, solo la suya.
+> - **`/gerentes`** (solo dueño general): empresas con sus gerentes, crear con teléfono y PIN, cambiar PIN, suspender y
+>   reactivar, última entrada. **`/miembros`** ahora también abre para el Gerente; `editable` (lo decide la base) dice a
+>   quién puede cambiar.
+> - **Inicio de sesión:** `useEntrar` dice qué campo falló (pregunta a la base solo después de un rechazo; sin el SQL 47
+>   sale el mensaje general). Dispositivo conocido → solo el PIN (`useCuentasDispositivo`: nombre y teléfono en
+>   localStorage, nunca el PIN; hasta 5 personas). Quien solo es cajero o vendedor va a Vender; los demás, al Panel.
+> - **Vercel:** pasos en `docs/VERCEL.md`. Falta que el dueño lo monte y ponga sus llaves.
+> - La ronda 19 de Aty sigue en curso en la misma carpeta, sin revisar.
+
 > **ÚLTIMO ESTADO (23-dic-2026, antes del `/clear`) — leer esto primero.**
 >
 > - **Git:** rama `erp/punto-venta`, PR #11 (https://github.com/kcutz45/evi/pull/11) abierto hacia `main`. Último
@@ -905,3 +945,22 @@ Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
 | Retenciones, centros de costo, información exógena | Son de Colombia o de empresas grandes; no para una abarrotería |
 | Prueba gratis con cuenta regresiva | No es nuestro modelo |
 
+## Ficha del producto y Comprar como carrito (24-dic-2026, sin commit)
+
+- Ficha con pestañas (`src/components/erp/productos/ficha/`), estadísticas, historial de compras y de precios, y
+  disponibilidad por presentación (`presentations.sellable`, ya existía: **sin SQL nuevo**).
+- Comprar entra directo al carrito (`FilaCarrito`, `ResumenCarrito`, `PreciosAnteriores`). `ElegirTipoCompra` ya no se
+  muestra; solo se usa su tipo.
+- Probado con la abarrotería de muestra: las cifras de la ficha cuadran con los movimientos y la compra llega a
+  Confirmar en las dos modalidades. **Falta** guardar una compra y mover un interruptor de disponibilidad.
+- Corregido: un solo `enPlural` (`lib/catalogo.ts`), y `useAsyncData` ya no se da por cargado al cambiar de clave
+  (al abrir se veía «Cree su primera empresa» por un instante).
+- Revisión de todas las pantallas y plan por prioridad: `docs/REVISION_PANTALLAS.md`.
+
+## Ficha del cliente (24-dic-2026, sin commit)
+
+- Pestañas Resumen, Compras, Abonos, Datos y crédito (`src/components/erp/clientes/ficha/`). **Sin SQL nuevo**: usa
+  `sales` con la regla de `35_cierre_a_ciegas.sql`.
+- Quien no ve la caja no tiene la pestaña Compras: la base solo le entrega las ventas de su turno.
+- Compartido con la ficha del producto: `src/components/erp/ficha/` (Pestanas, IntervaloFicha, GraficaPeriodo) y
+  `usePeriodoFicha`.

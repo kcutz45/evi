@@ -10,7 +10,8 @@ esto es lo que falta pulir.
   - archivos de hasta 200 líneas: si uno se pasa, dividilo;
   - funciones de hasta 40 líneas;
   - sin `style` en línea y sin colores hex: solo clases de Tailwind y `src/styles/tokens.ts`;
-  - textos con voseo: «ingresá», «revisá», «confirmá».
+  - textos formales, de usted: «ingrese», «revise», «confirme». Sin voseo ni modismos (cambio del 24-dic-2026;
+    lo que diga lo contrario más abajo es historia).
 - **Solo tocá lo de esta lista.** No toques `src/hooks/`, `src/services/`, `src/lib/` (salvo
   los textos del punto 5) ni `supabase/`. Claude está trabajando en la lógica del cobro.
 - No hagas `git commit`, no cambies de rama y no instales dependencias.

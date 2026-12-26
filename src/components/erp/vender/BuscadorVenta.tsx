@@ -19,6 +19,7 @@
 import { ChevronRight, Loader2, ScanBarcode } from 'lucide-react';
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
 import { usePlaceholderVenta } from '@/hooks/usePlaceholderVenta';
+import { nombrePresentable } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { existenciaTotal, precioDe } from '@/lib/lineasMadre';
@@ -50,7 +51,7 @@ function BotonPres({ p, pres, cantidad, hay, onElegir }: {
         'inline-flex h-11 items-center lg:h-10 gap-1.5 rounded-tile bg-surface px-3 text-xs ring-1 ring-line transition-colors',
         sinStock ? 'cursor-not-allowed opacity-45' : 'hover:bg-fuerte hover:text-fuerte-ink hover:ring-fuerte',
       )}>
-      <span className="font-medium">{prefijo}{pres.nombre}</span>
+      <span className="font-medium">{prefijo}{nombrePresentable(pres.nombre)}</span>
       <span className="tabular font-semibold opacity-80">{precio === null ? 'Sin precio' : formatCurrency(precio)}</span>
     </button>
   );

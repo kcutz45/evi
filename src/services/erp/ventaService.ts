@@ -33,9 +33,9 @@ export async function buscarMadre(companyId: string, cajaId: string, texto: stri
   const { data, error } = await supabaseErp.rpc('pos_search', {
     p_company: companyId, p_register: cajaId, p_query: texto, p_price_list: listaId,
   });
-  if (error) falla(error, 'No pudimos buscar el producto.');
+  if (error) falla(error, 'No fue posible buscar el producto.');
   const r = busquedaMadreSchema.safeParse(data);
-  if (!r.success) throw new Error('La búsqueda llegó incompleta. Volvé a intentar.', { cause: r.error });
+  if (!r.success) throw new Error('La búsqueda llegó incompleta. Vuelva a intentar.', { cause: r.error });
   return r.data;
 }
 
@@ -44,9 +44,9 @@ export async function confirmarVenta(companyId: string, clave: string, venta: Ve
   const { data, error } = await supabaseErp.rpc('confirm_sale', { p_company: companyId, p_key: clave, p_payload: venta });
   // Misma clave con otros pagos: el intento anterior sí se guardó (la red falló al responder).
   if (error?.message.startsWith('CLAVE_REUTILIZADA')) {
-    throw new Error('Esta venta ya se guardó con otra forma de pago. Revisá el Registro de ventas en Caja antes de cobrar otra vez.', { cause: error });
+    throw new Error('Esta venta ya se guardó con otra forma de pago. Revise el Registro de ventas en Caja antes de cobrar otra vez.', { cause: error });
   }
-  if (error) falla(error, 'No pudimos guardar la venta. Tu ticket sigue aquí.');
+  if (error) falla(error, 'No fue posible guardar la venta. Su ticket sigue aquí.');
   return data;
 }
 
@@ -61,5 +61,5 @@ export async function numeroDeVenta(companyId: string, ventaId: string): Promise
 // Solo ventas del turno abierto; después es devolución.
 export async function anularVenta(companyId: string, ventaId: string, motivo: string): Promise<void> {
   const { error } = await supabaseErp.rpc('void_sale', { p_company: companyId, p_sale: ventaId, p_reason: motivo.trim() });
-  if (error) falla(error, 'No pudimos anular la venta.');
+  if (error) falla(error, 'No fue posible anular la venta.');
 }

@@ -25,10 +25,10 @@ function Cuenta({ companyId, clienteId, esDueno, abrirAbono }: {
   const c = useCuentaCliente(companyId, clienteId);
   // Solo la primera carga muestra «Cargando…»; al abonar se recarga sin parpadeo.
   if (c.isLoading && !c.data) return <EstadoErp tipo="cargando" />;
-  if (c.error && !c.data) return <EstadoErp tipo="error" titulo="No pudimos cargar la cuenta" mensaje={c.error} onReintentar={c.recargar} />;
-  if (!c.data) return <EstadoErp tipo="error" titulo="No encontramos ese cliente" mensaje="Volvé a Clientes y buscalo de nuevo." />;
+  if (c.error && !c.data) return <EstadoErp tipo="error" titulo="No fue posible cargar la cuenta" mensaje={c.error} onReintentar={c.recargar} />;
+  if (!c.data) return <EstadoErp tipo="error" titulo="No encontramos ese cliente" mensaje="Vuelva a Clientes y búsquelo de nuevo." />;
   return (
-    <PantallaCuentaCliente estado={c.data} debe={c.debe} cuentas={c.cuentasDinero} errorCuentas={c.errorCuentas}
+    <PantallaCuentaCliente companyId={companyId} estado={c.data} debe={c.debe} cuentas={c.cuentasDinero} errorCuentas={c.errorCuentas}
       enviando={c.enviando} esDueno={esDueno} abrirAbono={abrirAbono}
       onAbonar={c.abonar} onGuardarDatos={c.guardarDatos} onCambiarCredito={c.cambiarCredito} />
   );

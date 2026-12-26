@@ -34,10 +34,10 @@ interface EstadoPasos {
 }
 
 const FALTA = {
-  proveedor: 'Elegí quién te trajo la mercadería.',
-  donde: 'Elegí dónde la vas a guardar.',
-  lineas: 'Agregá lo que llegó: buscalo o escaneá su código.',
-  datos: 'Hay productos con datos pendientes: revisá los marcados.',
+  proveedor: 'Seleccione quién entregó la mercadería.',
+  donde: 'Seleccione dónde se guardará.',
+  lineas: 'Agregue lo que llegó: búsquelo o escanee su código.',
+  datos: 'Hay productos con datos pendientes: revise los marcados.',
 };
 
 function faltaEnProductos(e: EstadoPasos): string | null {

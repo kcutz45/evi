@@ -1,50 +1,39 @@
 /**
- * PantallaCuentaProveedor.tsx
+ * CuentaProveedor.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Estado de cuenta de un proveedor (/compras/por-pagar/[id]):
- *            deuda total y vencida, facturas pendientes, pagos hechos,
- *            botón Pagar, impresión limpia y anulación de pago (Dueño).
+ * PROPÓSITO: Pestaña Por pagar del proveedor: facturas pendientes, pagos
+ *            hechos, impresión limpia y anulación de un pago (Dueño).
  *
- * POR QUÉ EXISTE: Punto 24 de docs/ANTIGRAVITY_TAREAS.md. Sigue el modelo
- *            de PantallaCuentaCliente.tsx sin tocar hooks ni SQL.
+ * POR QUÉ EXISTE: Punto 24 de docs/ANTIGRAVITY_TAREAS.md. El encabezado
+ *            y el botón Pagar los pone la ficha (PantallaProveedor.tsx).
  *
- * DEPENDE DE: CabeceraPantalla, Button, HojaPagarProveedor,
- *             HojaAnularPago, ListasCuentaProveedor, lib/dates.ts,
- *             lib/porPagar.ts, lib/porPagarTextos.ts
- * USADO EN:   app/(erp)/compras/por-pagar/[id]/page.tsx
+ * DEPENDE DE: FranjaNumeros, Button, HojaAnularPago, ListasCuentaProveedor,
+ *             lib/dates.ts, lib/porPagar.ts
+ * USADO EN:   components/erp/compras/proveedor/PantallaProveedor.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { AlertTriangle, Banknote, Printer, Truck, Wallet } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { useState } from 'react';
-import { CabeceraPantalla, type NumeroCabecera } from '@/components/erp/CabeceraPantalla';
+import { FranjaNumeros } from '@/components/erp/FranjaNumeros';
 import { Button } from '@/components/ui/Button';
+import type { CifraFranja } from '@/lib/cifrasDetalle';
 import { fechaConAnio, hoyGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { totalVencido } from '@/lib/porPagar';
 import { nitProveedor } from '@/lib/porPagarTextos';
-import { textoCredito } from '@/lib/proveedores';
-import { RUTA_POR_PAGAR } from '@/lib/routes';
 import type { EstadoCuentaProveedor, PagoProveedorHecho } from '@/types/porPagar';
 import { HojaAnularPago } from './HojaAnularPago';
-import { HojaPagarProveedor } from './HojaPagarProveedor';
 import { FacturasPorPagar, PagosProveedor } from './ListasCuentaProveedor';
 
-interface PantallaCuentaProveedorProps {
-  companyId: string;
+interface CuentaProveedorProps {
   empresaNombre: string;
   estado: EstadoCuentaProveedor;
   debe: number;
   esDueno: boolean;
   anulando: boolean;
   onAnular: (pagoId: string, motivo: string) => Promise<string | null>;
-  onRecargar: () => void;
-}
-
-function fraseProveedor(e: EstadoCuentaProveedor): string {
-  const { nit, telefono, diasCredito } = e.proveedor;
-  return [nitProveedor(nit), telefono ? `Tel. ${telefono}` : null, textoCredito(diasCredito)].filter(Boolean).join(' · ');
 }
 
 function EncabezadoImpresion({ empresa, nombre, nit, hoy, debe, vencido }: {
@@ -68,38 +57,20 @@ function EncabezadoImpresion({ empresa, nombre, nit, hoy, debe, vencido }: {
   );
 }
 
-const nada = () => undefined;
-
-function AccionesCuenta({ debe, onPagar }: { debe: number; onPagar: () => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button variant="primary" size="md" icon={<Banknote size={16} aria-hidden />} disabled={debe <= 0} onClick={onPagar}>
-        Pagar
-      </Button>
-      <Button variant="soft" size="md" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>
-        Imprimir
-      </Button>
-    </div>
-  );
-}
-
-export function PantallaCuentaProveedor(p: PantallaCuentaProveedorProps) {
-  const [pagando, setPagando] = useState(false);
+export function CuentaProveedor(p: CuentaProveedorProps) {
   const [aAnular, setAAnular] = useState<PagoProveedorHecho | null>(null);
   const hoy = hoyGT();
   const vencido = totalVencido(p.estado.pendientes, hoy);
   const prov = p.estado.proveedor;
-  const numeros: NumeroCabecera[] = [
-    { Icon: Wallet, valor: formatCurrency(p.debe), texto: 'Debe', onClick: nada },
-    ...(vencido > 0 ? [{ Icon: AlertTriangle, valor: formatCurrency(vencido), texto: 'Vencido', alerta: true, onClick: nada }] : []),
+  const cifras: CifraFranja[] = [
+    { texto: 'Por pagar', valor: formatCurrency(p.debe) },
+    { texto: 'Vencido', valor: formatCurrency(vencido), tono: vencido > 0 ? 'atender' : 'normal' },
   ];
-
   return (
-    <div className="flex flex-col gap-3 md:gap-4 lg:gap-5 print:bg-white print:text-black">
-      <div className="print:hidden">
-        <CabeceraPantalla volver={{ href: RUTA_POR_PAGAR, texto: 'Por pagar' }} Icon={Truck} titulo={prov.nombre}
-          frase={fraseProveedor(p.estado)} detalle={prov.archivado ? 'archivado' : undefined} numeros={numeros}
-          accion={<AccionesCuenta debe={p.debe} onPagar={() => setPagando(true)} />} />
+    <div className="flex flex-col gap-4 print:bg-white print:text-black">
+      <div className="flex flex-col gap-3 print:hidden">
+        <FranjaNumeros cifras={cifras} etiqueta="Cuenta del proveedor" />
+        <Button variant="soft" size="md" className="w-full sm:w-fit sm:self-end" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>Imprimir estado de cuenta</Button>
       </div>
       <EncabezadoImpresion empresa={p.empresaNombre} nombre={prov.nombre} nit={prov.nit} hoy={hoy} debe={p.debe} vencido={vencido} />
       <div className="grid gap-5 lg:grid-cols-2 print:block print:space-y-4">
@@ -110,10 +81,6 @@ export function PantallaCuentaProveedor(p: PantallaCuentaProveedorProps) {
         <span>Saldo pendiente total</span>
         <span className="tabular">{formatCurrency(p.debe)}</span>
       </p>
-      {pagando && (
-        <HojaPagarProveedor companyId={p.companyId} proveedorId={prov.id} nombre={prov.nombre}
-          onCerrar={() => setPagando(false)} onPagado={p.onRecargar} />
-      )}
       {aAnular && p.esDueno && (
         <HojaAnularPago proveedor={prov.nombre} pago={aAnular} anulando={p.anulando}
           onAnular={p.onAnular} onCerrar={() => setAAnular(null)} />

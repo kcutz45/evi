@@ -75,7 +75,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
     return (
       <VacioErp
         Icon={p.texto.trim() ? Search : Users}
-        mensaje={p.texto.trim() ? 'No hay clientes con ese nombre o NIT.' : 'Todavía no hay clientes. Agregá al primero con solo su nombre.'}
+        mensaje={p.texto.trim() ? 'No hay clientes con ese nombre o NIT.' : 'Todavía no hay clientes. Agregue al primero con solo su nombre.'}
       />
     );
   }
@@ -97,7 +97,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
 export function PantallaClientes(p: PantallaClientesProps) {
   return (
     <div className="flex flex-col gap-3">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes y fiado"
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={Users} titulo="Clientes"
         frase="Saldos por cobrar y abonos." numeros={p.texto ? [] : numeros(p.clientes, irALista)}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => p.onCreando(true)}>Nuevo cliente</Button>} />
       <Input label="Buscar" type="search" value={p.texto} onChange={(e) => p.onBuscar(e.target.value)}

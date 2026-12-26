@@ -49,9 +49,9 @@ interface InventarioInicialProps {
 }
 
 const PASOS = [
-  ['¿Dónde está?', 'Elegí Tienda o Bodega arriba.'],
-  ['Agregá productos', 'Buscalos, escaneá su código o tocá «Agregar» en los que no tienen existencia.'],
-  ['Cuánto hay y a qué costo', 'Anotá la cantidad y lo que te costó cada uno; al final, revisá y confirmá.'],
+  ['¿Dónde está?', 'Seleccione Tienda o Bodega arriba.'],
+  ['Agregue productos', 'Buscalos, escanee su código o presione «Agregar» en los que no tienen existencia.'],
+  ['Cuánto hay y a qué costo', 'Anote la cantidad y el costo de cada uno; al final, revise y confirme.'],
 ];
 
 // Lo que se ve mientras la lista está vacía: cómo se hace, en tres pasos.
@@ -81,7 +81,7 @@ function Cabecera() {
         </Link>
       </div>
       <p className="max-w-2xl text-sm font-normal text-muted">
-        Contá lo que ya tenés y anotá cuánto te costó. Así EVI sabe cuánto hay y cuánto ganás en cada venta.
+        Cuente lo que ya tiene y anote su costo. Así EVI sabe cuánto hay y cuánto gana en cada venta.
       </p>
     </header>
   );
@@ -112,7 +112,7 @@ export function InventarioInicial(props: InventarioInicialProps) {
       <SinExistenciaInicial productos={sinExistencia(props.productos, props.existencias, new Set(props.lineas.map((l) => l.productoId)))}
         abierta={n === 0} onAgregar={(p) => props.onAgregar(p)} />
       <PieConfirmar total={props.total} lineas={n} enviando={props.enviando}
-        frase={<>Vas a cargar {n} línea{n === 1 ? '' : 's'} por {formatCurrency(props.total)} en <span className="underline">{donde}</span>.</>}
+        frase={<>Va a cargar {n} línea{n === 1 ? '' : 's'} por {formatCurrency(props.total)} en <span className="underline">{donde}</span>.</>}
         avisos={[...props.avisos.values()].flat().length} onRevisar={props.onRevisar} onConfirmar={props.onConfirmar} />
     </div>
   );

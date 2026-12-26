@@ -1,7 +1,7 @@
 /**
  * PasosArranque.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Tarjeta de guía inicial para /panel que muestra qué pasos
+ * PROPÓSITO: Tarjeta de la guía de inicio que muestra qué pasos
  *            lleva hechos una empresa nueva, destaca en violeta el
  *            siguiente pendiente y desaparece cuando todos están listos.
  *
@@ -10,7 +10,7 @@
  *            tablero sin saber por dónde empezar. Solo pinta props.
  *
  * DEPENDE DE: lib/cn.ts, lib/pasosArranque.ts (tipo PasoArranque)
- * USADO EN:   pendiente de conectar en components/erp/PanelInicio.tsx
+ * USADO EN:   components/erp/guia/PantallaGuia.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -117,11 +117,11 @@ export function PasosArranque({ pasos }: PasosArranqueProps) {
               Primeros pasos
             </h2>
             <p className="text-xs font-normal text-muted md:text-sm">
-              Completá lo básico para dejar tu negocio listo para vender.
+              Complete lo básico para comenzar a vender.
             </p>
           </div>
           <span className="tabular rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-            Vas {hechos} de {pasos.length}
+            {hechos} de {pasos.length} completados
           </span>
         </div>
         <BarraAvance hechos={hechos} total={pasos.length} />

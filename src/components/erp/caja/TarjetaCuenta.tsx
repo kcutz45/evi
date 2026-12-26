@@ -60,7 +60,7 @@ export function TarjetaCuenta({ c, puedeEditar, onMover, onArchivar, className }
           </button>
         )}
       </div>
-      {c.saldo < 0 && <p className="text-xs font-normal text-gold-ink">Saldo negativo: registrá el movimiento faltante.</p>}
+      {c.saldo < 0 && <p className="text-xs font-normal text-gold-ink">Saldo negativo: registre el movimiento faltante.</p>}
     </li>
   );
 }

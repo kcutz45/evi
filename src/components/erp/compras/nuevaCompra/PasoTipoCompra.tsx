@@ -31,7 +31,7 @@ export function PasoTipoCompra({ tipo, onTipo }: PasoTipoCompraProps) {
       <div>
         <h2 className="text-xl font-semibold tracking-tight text-dark">¿Qué tipo de compra es?</h2>
         <p className="text-sm font-normal text-muted">
-          Definí si la mercadería ingresa hoy al inventario o si llega después.
+          Defina si la mercadería ingresa hoy al inventario o si llega después.
         </p>
       </div>
       <div role="radiogroup" aria-label="Tipo de compra" className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -39,14 +39,14 @@ export function PasoTipoCompra({ tipo, onTipo }: PasoTipoCompraProps) {
           Icon={PackageCheck}
           titulo="Ya la tengo aquí"
           ayuda="Se suma al inventario de inmediato en la tienda o bodega que elijas."
-          ejemplo="Compra entregada en mostrador o que trajiste directamente al local"
+          ejemplo="Compra entregada en mostrador o que usted llevó directamente al local"
           elegida={tipo === 'en_sitio'}
           onElegir={() => onTipo('en_sitio')}
         />
         <TarjetaOpcion
           Icon={Truck}
           titulo="Va en ruta"
-          ayuda="Se registra como pedido con su fecha de llegada y aparece en «En ruta»; entra al inventario cuando se recibe."
+          ayuda="Queda «En ruta» hasta que se recibe."
           ejemplo="Compra realizada al proveedor cuyo envío o traslado llega después"
           elegida={tipo === 'en_ruta'}
           onElegir={() => onTipo('en_ruta')}

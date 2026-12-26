@@ -102,7 +102,7 @@ export function useCompraDirecta(companyId: string, proveedor: Proveedor | undef
 
   // guardarRecepcion: el guardado del asistente (devuelve el id o null si no se pudo).
   const guardar = async (guardarRecepcion: () => Promise<string | null>): Promise<ResultadoDirecta> => {
-    if (falta || !proveedor) { setMarcar(true); g.setError(falta ? `Revisá «Documento y pago»: ${falta}` : null); return null; }
+    if (falta || !proveedor) { setMarcar(true); g.setError(falta ? `Revise «Documento y pago»: ${falta}` : null); return null; }
     let recepcion = g.hecho.recepcion;
     if (!recepcion) {
       const id = await guardarRecepcion();

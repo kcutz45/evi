@@ -32,7 +32,7 @@ export function CostoEstimado({ base, actual, onGuardar }: CostoEstimadoProps) {
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     const costo = leerMonto(texto);
-    if (costo === null) { setError('Escribí un costo como 8.50.'); return; }
+    if (costo === null) { setError('Ingrese un costo como 8.50.'); return; }
     setError(null);
     setEnviando(true);
     try { await onGuardar(costo); } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo guardar.'); } finally { setEnviando(false); }

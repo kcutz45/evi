@@ -22,5 +22,5 @@ export const PASOS_PRODUCTO: PasoAsistente[] = [
   { titulo: 'Qué es', ayuda: 'Nombre, tipo y unidad', ir: '' },
   { titulo: 'Presentaciones', ayuda: 'Unidad, caja, fardo y sus códigos', ir: 'Seguir a presentaciones' },
   { titulo: 'Precio', ayuda: 'Lista Público', ir: 'Seguir a precios' },
-  { titulo: 'Revisar', ayuda: 'Confirmá y queda listo', ir: 'Revisar' },
+  { titulo: 'Revisar', ayuda: 'Confirme y queda listo', ir: 'Revisar' },
 ];

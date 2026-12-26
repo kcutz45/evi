@@ -43,13 +43,13 @@ export function leerMonto(texto: string): number | null {
 
 // null = todo bien. Si no, el mensaje que se muestra al usuario.
 export function validarDivision(total: number, deudores: Deudor[]): string | null {
-  if (deudores.length === 0) return 'Agregá al menos una persona.';
+  if (deudores.length === 0) return 'Agregue al menos una persona.';
   if (deudores.length > MAX_PERSONAS_DIVISION) return `Máximo ${MAX_PERSONAS_DIVISION} personas.`;
-  if (deudores.some((d) => d.nombre.trim() === '')) return 'Escribí el nombre de cada persona.';
+  if (deudores.some((d) => d.nombre.trim() === '')) return 'Ingrese el nombre de cada persona.';
   if (deudores.some((d) => d.nombre.trim().length > NOMBRE_MAX)) return `Cada nombre, máximo ${NOMBRE_MAX} letras.`;
   if (deudores.some((d) => !(d.monto > 0))) return 'Cada persona debe tener un monto mayor que Q0.';
   if (calcularMiParte(total, deudores) <= 0) {
-    return 'Tu parte debe ser mayor que Q0. Revisá los montos de cada persona.';
+    return 'Su parte debe ser mayor que Q0. Revise los montos de cada persona.';
   }
   return null;
 }

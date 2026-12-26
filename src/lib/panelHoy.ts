@@ -14,10 +14,11 @@
  * USADO EN:   services/erp/panelService.ts, components/erp/panel/*
  * ---------------------------------------------------------------
  */
+import { enPlural } from '@/lib/catalogo';
 import { z } from 'zod';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { dineroPanelSchema, preferenciaPanelSchema, recibidoPanelSchema } from '@/lib/panelBloques';
-import { RUTA_CAJA, RUTA_CLIENTES, RUTA_INVENTARIO, RUTA_POR_PAGAR, RUTA_RECIBIR } from '@/lib/routes';
+import { RUTA_CAJA, RUTA_CLIENTES, RUTA_EN_CAMINO, RUTA_INVENTARIO, RUTA_POR_PAGAR } from '@/lib/routes';
 
 const monto = z.coerce.number();
 const cuenta = z.coerce.number().int();
@@ -76,8 +77,7 @@ const cifra = new Intl.NumberFormat('es-GT', { maximumFractionDigits: 3 });
 
 /** 1 unidad · 12 unidades · 2.5 libras (la unidad llega en singular desde la base). */
 export function cantidadConUnidad(n: number, unidad: string): string {
-  const varias = /[aeiouáéíóú]$/.test(unidad) ? `${unidad}s` : `${unidad}es`;
-  return `${cifra.format(n)} ${n === 1 ? unidad : varias}`;
+  return `${cifra.format(n)} ${enPlural(n, unidad)}`;
 }
 
 /** «+12 %» / «−5 %» contra la base; null si la base es cero (no hay contra qué comparar). */
@@ -93,16 +93,16 @@ function tareasDeCompras(t: TareasDeHoy): TareaHoy[] {
   const hoy = t.pedidos_hoy ?? 0;
   if (atrasados > 0) {
     lista.push({ clave: 'atrasados', titulo: plural(atrasados, 'pedido atrasado', 'pedidos atrasados'),
-      detalle: 'Ya pasó la fecha en que debían llegar. Llamá al proveedor o recibilo.', href: RUTA_RECIBIR, tono: 'aviso' });
+      detalle: 'Consulte al proveedor o registre la entrega.', href: RUTA_EN_CAMINO, tono: 'aviso' });
   }
   if (hoy > 0) {
     lista.push({ clave: 'llegan-hoy', titulo: `${plural(hoy, 'pedido llega', 'pedidos llegan')} hoy`,
-      detalle: 'Tené lista la bodega para recibirlos.', href: RUTA_RECIBIR, tono: 'normal' });
+      detalle: 'Tenga lista la bodega para recibirlos.', href: RUTA_EN_CAMINO, tono: 'normal' });
   }
   const bajos = t.bajo_minimo ?? 0;
   if (bajos > 0) {
     lista.push({ clave: 'bajo-minimo', titulo: `${plural(bajos, 'producto', 'productos')} bajo el mínimo`,
-      detalle: 'Revisá cuáles son y armá el pedido al proveedor.', href: `${RUTA_INVENTARIO}?bajos=1`, tono: 'aviso' });
+      detalle: 'Revise cuáles son y prepare el pedido al proveedor.', href: `${RUTA_INVENTARIO}?bajos=1`, tono: 'aviso' });
   }
   return lista;
 }
@@ -128,10 +128,10 @@ function tareasDeDinero(t: TareasDeHoy): TareaHoy[] {
 function tareaDeTurno(t: TareasDeHoy, hora: (iso: string) => string): TareaHoy[] {
   if (t.turno_abierto_desde === undefined) return [];
   if (t.turno_abierto_desde === null) {
-    return [{ clave: 'turno', titulo: 'No tenés turno abierto', detalle: 'Abrí la caja con el fondo antes de vender.', href: RUTA_CAJA, tono: 'aviso' }];
+    return [{ clave: 'turno', titulo: 'No tiene turno abierto', detalle: 'Abra la caja con el fondo antes de vender.', href: RUTA_CAJA, tono: 'aviso' }];
   }
-  return [{ clave: 'turno', titulo: `Tu turno está abierto desde las ${hora(t.turno_abierto_desde)}`,
-    detalle: 'Al terminar, contá el efectivo y cerrá el turno.', href: RUTA_CAJA, tono: 'listo' }];
+  return [{ clave: 'turno', titulo: `Su turno está abierto desde las ${hora(t.turno_abierto_desde)}`,
+    detalle: 'Al terminar, cuente el efectivo y cierre el turno.', href: RUTA_CAJA, tono: 'listo' }];
 }
 
 export function tareasDeHoy(t: TareasDeHoy, hora: (iso: string) => string): TareaHoy[] {

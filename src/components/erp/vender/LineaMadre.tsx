@@ -18,6 +18,7 @@
 
 import { ArrowRightLeft, ChevronDown, Minus, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentacion, nombreSabor, porPresentacion, totalDeLineas, type LineaCobro } from '@/lib/lineasMadre';
@@ -147,7 +148,7 @@ function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, o
           className={cn('flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-left lg:min-h-0', puedeCambiarPres && 'group')}>
           <span className={cn('tabular inline-flex max-w-full items-center gap-1 text-sm font-medium text-dark',
             puedeCambiarPres && 'rounded-tile bg-light px-2 py-0.5 ring-1 ring-line transition-colors group-hover:bg-track')}>
-            <span className="truncate">{variosSabores ? `${linea.cantidad} × ` : ''}{linea.presentacion.nombre}</span>
+            <span className="truncate">{variosSabores ? `${linea.cantidad} ` : ''}{enPlural(linea.cantidad, linea.presentacion.nombre)}</span>
             {puedeCambiarPres && <ChevronDown size={13} className="shrink-0 text-muted" aria-hidden />}
           </span>
           <span className="tabular whitespace-nowrap text-xs font-normal text-muted">{linea.precio === null ? '' : `a ${formatCurrency(linea.precio)}`}</span>

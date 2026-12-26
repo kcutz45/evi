@@ -33,7 +33,7 @@ function cargarImagen(url: string): Promise<HTMLImageElement> {
   return new Promise((resolver, fallar) => {
     const img = new Image();
     img.onload = () => resolver(img);
-    img.onerror = () => fallar(new Error('No pudimos dibujar el ticket.'));
+    img.onerror = () => fallar(new Error('No fue posible dibujar el ticket.'));
     img.src = url;
   });
 }
@@ -58,7 +58,7 @@ export async function svgAPng(svg: SVGSVGElement): Promise<Blob> {
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
     ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
     return await new Promise<Blob>((resolver, fallar) =>
-      lienzo.toBlob((b) => (b ? resolver(b) : fallar(new Error('No pudimos armar la imagen del ticket.'))), 'image/png'));
+      lienzo.toBlob((b) => (b ? resolver(b) : fallar(new Error('No fue posible armar la imagen del ticket.'))), 'image/png'));
   } finally {
     URL.revokeObjectURL(url);
   }

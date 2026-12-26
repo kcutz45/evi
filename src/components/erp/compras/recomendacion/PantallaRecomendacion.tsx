@@ -104,7 +104,7 @@ function Listado({ p, modo, onModo }: { p: PantallaRecomendacionProps; modo: Mod
         { valor: 'proveedor', texto: 'Por proveedor' },
       ]} />
       {grupos && (
-        <AccionesGrupo nombre={`Todos los productos (${activos.length})`} detalle="Para separar por proveedor, elegí «Por proveedor»."
+        <AccionesGrupo nombre={`Todos los productos (${activos.length})`} detalle="Para separar por proveedor, seleccione «Por proveedor»."
           onPedido={() => p.onArmarPedido(activos, null)} onComprar={comprar(activos, null)} />
       )}
       {grupos?.map(({ grupo, items }) => (
@@ -141,7 +141,7 @@ export function PantallaRecomendacion(p: PantallaRecomendacionProps) {
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={ShoppingCart} titulo="Recomendación de compras"
         frase="Sugerencias según existencias, ventas y pedidos en ruta." numeros={numeros} />
       {p.error && (
-        <VacioErp Icon={PackageX} titulo="No pudimos generar la recomendación" mensaje={p.error}
+        <VacioErp Icon={PackageX} titulo="No fue posible generar la recomendación" mensaje={p.error}
           accion={<Button variant="soft" onClick={p.onReintentar}>Reintentar</Button>} />
       )}
       {!p.error && p.isLoading && p.items.length === 0 && <EsqueletoLista />}

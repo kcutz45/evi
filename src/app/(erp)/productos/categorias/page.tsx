@@ -32,9 +32,9 @@ export default function CategoriasPage() {
   const cerrarAviso = useCallback(() => setAviso(null), []);
   if (!activa) return null;
   if (!esDueno && !activa.roles.some((r) => EDITAN_CATALOGO.includes(r))) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no maneja categorías" mensaje="Pedile al Gerente o al Bodeguero que las ordene." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no maneja categorías" mensaje="Solicite al Gerente o al Bodeguero que las ordene." />;
   }
-  if (categorias.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las categorías" mensaje={categorias.error} onReintentar={categorias.recargar} />;
+  if (categorias.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las categorías" mensaje={categorias.error} onReintentar={categorias.recargar} />;
 
   const guardar = async (cambio: CambioCategoria) => {
     try {

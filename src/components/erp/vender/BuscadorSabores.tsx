@@ -29,7 +29,7 @@ interface BuscadorSaboresProps {
 }
 
 export function BuscadorSabores({
-  valor, etiqueta, placeholder = 'Buscá o filtrá un sabor (ej. «bbq», «fresa» o «maní»)…',
+  valor, etiqueta, placeholder = 'Busque o filtre un sabor (ej. «bbq», «fresa» o «maní»)…',
   hayResultados, onCambiar, onEnterResultado,
 }: BuscadorSaboresProps) {
   const alTeclear = (e: KeyboardEvent<HTMLInputElement>) => {

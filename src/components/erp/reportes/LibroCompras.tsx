@@ -31,7 +31,7 @@ const CEL = 'px-2 py-2.5 xl:px-3';
 const COLUMNAS = ['Fecha', 'Documento', 'Serie y número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'];
 const DERECHA = ['Base', 'IVA', 'Total'];
 const CHIP = 'ml-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold-ink ring-1 ring-gold print:bg-white print:text-black print:ring-black/30';
-const AYUDA_SIN_IVA = 'Esta factura no da crédito de IVA: revisá si el proveedor es pequeño contribuyente.';
+const AYUDA_SIN_IVA = 'Esta factura no da crédito de IVA: revise si el proveedor es pequeño contribuyente.';
 
 function ChipSinIva({ onCorregir }: { onCorregir?: () => void }) {
   if (!onCorregir) return <span title={AYUDA_SIN_IVA} className={CHIP}>Sin IVA</span>;
@@ -50,7 +50,7 @@ function FilaCompra({ c, onCorregir }: { c: CompraReporte; onCorregir?: (c: Comp
       <td className={`${CEL} whitespace-nowrap font-medium`}>{TEXTO_DOCUMENTO[c.tipo]}</td>
       <td className={`${CEL} min-w-0 font-normal`}>
         <span>{[c.serie, c.numero].filter(Boolean).join(' ') || '—'}</span>
-        {c.pendiente_papel && <span className={CHIP}>Falta papel</span>}
+        {c.pendiente_papel && <span className={CHIP}>Falta comprobante</span>}
         {facturaSinIva(c) && <ChipSinIva onCorregir={onCorregir ? () => onCorregir(c) : undefined} />}
       </td>
       <td className={`${CEL} whitespace-nowrap font-mono font-normal text-muted print:text-black/75`}>{c.nit ?? '—'}</td>
@@ -81,7 +81,7 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
             </div>
             {(c.pendiente_papel || facturaSinIva(c)) && (
               <div className="flex flex-wrap gap-1.5">
-                {c.pendiente_papel && <span className={CHIP}>Falta papel</span>}
+                {c.pendiente_papel && <span className={CHIP}>Falta comprobante</span>}
                 {facturaSinIva(c) && <ChipSinIva onCorregir={onCorregir ? () => onCorregir(c) : undefined} />}
               </div>
             )}
@@ -109,7 +109,7 @@ function TablaEscritorio({ compras, totales, onCorregir }: {
   const { hayMas, revisar } = useDesbordeDerecho(scrollRef, compras.length);
   return (
     <div className="hidden md:block print:block">
-      {hayMas && <p className="mb-1.5 flex justify-end text-xs font-medium text-muted print:hidden">Deslizá de lado para ver Base, IVA y Total →</p>}
+      {hayMas && <p className="mb-1.5 flex justify-end text-xs font-medium text-muted print:hidden">Deslice de lado para ver Base, IVA y Total →</p>}
       <div className={cn('relative rounded-card bg-surface ring-1 ring-line print:bg-white print:text-black print:ring-black/20',
         hayMas && 'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-12 after:rounded-r-card after:bg-gradient-to-l after:from-track/90 after:via-surface/75 after:to-transparent print:after:hidden')}>
         <div ref={scrollRef} onScroll={revisar} className="overflow-x-auto print:overflow-visible">

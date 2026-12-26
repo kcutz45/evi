@@ -29,7 +29,7 @@ const ICONO: Record<Tono, { Icon: typeof Circle; clase: string }> = {
 function conAutorizaciones(tareas: TareaHoy[], pendientes: number | null): TareaHoy[] {
   if (!pendientes) return tareas;
   const titulo = pendientes === 1 ? '1 autorización esperando respuesta' : `${pendientes} autorizaciones esperando respuesta`;
-  return [{ clave: 'autorizaciones', titulo, detalle: 'Aprobá o rechazá para continuar.', href: RUTA_PENDIENTES, tono: 'aviso' }, ...tareas];
+  return [{ clave: 'autorizaciones', titulo, detalle: 'Apruebe o rechace para continuar.', href: RUTA_PENDIENTES, tono: 'aviso' }, ...tareas];
 }
 
 interface TareasDeHoyProps {

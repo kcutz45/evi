@@ -50,7 +50,7 @@ export function evaluarCobroSimple(
     const vacio = datos.efectivoTexto.trim() === '';
     if (comaMalPuesta(datos.efectivoTexto)) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: AVISO_COMA };
     const recibido = vacio ? total : leerMonto(datos.efectivoTexto);
-    if (recibido === null) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Escribí un monto válido.' };
+    if (recibido === null) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Ingrese un monto válido.' };
     const recC = aCentavos(recibido);
     if (recC < totalC) return { ok: false, pagos: [], vuelto: null, faltante: deCentavos(totalC - recC), aviso: `Faltan ${formatCurrency(deCentavos(totalC - recC))}.` };
     return {
@@ -61,8 +61,8 @@ export function evaluarCobroSimple(
       aviso: null,
     };
   }
-  if (!datos.tieneBancos) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Agregá una cuenta de banco en Cuentas para cobrar así.' };
-  if (!datos.cuentaId) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Elegí la cuenta de banco donde entra el dinero.' };
+  if (!datos.tieneBancos) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Agregue una cuenta de banco en Cuentas para cobrar así.' };
+  if (!datos.cuentaId) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Seleccione la cuenta de banco donde entra el dinero.' };
   const ref = datos.referencia.trim();
   const pago: PagoVentaPayload = { method: modo, amount: total, money_account_id: datos.cuentaId, ...(ref ? { reference: ref } : {}) };
   return { ok: true, pagos: totalC > 0 ? [pago] : [], vuelto: 0, faltante: 0, aviso: null };
@@ -73,15 +73,15 @@ function leerLineaMixta(l: LineaPagoMixto, tieneBancos: boolean): { ok: true; ce
   const valor = leerMonto(l.monto);
   if (valor === null || valor <= 0) return { ok: false, aviso: 'Cada forma de pago debe tener un monto mayor a Q0.00.' };
   if (l.metodo !== 'efectivo') {
-    if (!tieneBancos) return { ok: false, aviso: 'Agregá una cuenta de banco en Cuentas para usar tarjeta o transferencia.' };
-    if (!l.cuentaId) return { ok: false, aviso: 'Elegí la cuenta de banco en cada pago con tarjeta o transferencia.' };
+    if (!tieneBancos) return { ok: false, aviso: 'Agregue una cuenta de banco en Cuentas para usar tarjeta o transferencia.' };
+    if (!l.cuentaId) return { ok: false, aviso: 'Seleccione la cuenta de banco en cada pago con tarjeta o transferencia.' };
   }
   return { ok: true, centavos: aCentavos(valor) };
 }
 
 export function evaluarCobroMixto(total: number, lineas: LineaPagoMixto[], tieneBancos: boolean): ResultadoEvaluacionCobro {
   const totalC = aCentavos(total);
-  if (lineas.length < 2) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Agregá al menos dos formas de pago.' };
+  if (lineas.length < 2) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Agregue al menos dos formas de pago.' };
   let bancoC = 0;
   let efectivoC = 0;
   const pagosBanco: PagoVentaPayload[] = [];

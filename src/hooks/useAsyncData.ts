@@ -23,6 +23,9 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
   const [error, setError] = useState<string | null>(null);
   // Cambiar este número vuelve a ejecutar la carga (recargar()).
   const [version, setVersion] = useState(0);
+  // Al cambiar la clave hay un render antes del efecto: sin esto se pintaba
+  // como «ya cargado y vacío» y parpadeaba la pantalla equivocada.
+  const [claveVista, setClaveVista] = useState(clave);
   // La función llega nueva en cada render; guardarla en un ref evita
   // recargar sin fin y deja el efecto atado solo a `version`.
   const cargarRef = useRef(cargar);
@@ -31,6 +34,7 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
   useEffect(() => {
     let isActive = true;
     setIsLoading(true);
+    setClaveVista(clave);
     cargarRef
       .current()
       .then((resultado) => {
@@ -53,5 +57,5 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
 
   // establecer: cambiar el dato sin volver a consultar (ej. agregar a la
   // lista la categoría recién creada, sin esperar otra carga).
-  return { data, isLoading, error, recargar, establecer: setData };
+  return { data, isLoading: isLoading || claveVista !== clave, error, recargar, establecer: setData };
 }

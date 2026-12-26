@@ -114,6 +114,18 @@ se le compró a cada proveedor a «lo que hay + 12», para ver las sugerencias d
 existencias, ventas ni contabilidad, y guarda el mínimo original en el esquema `prueba` (la API no lo ve).
 `sugerencias_deshacer.sql` lo devuelve todo como estaba. Probados con `tests/sugerencias_datos.mjs` (14 pruebas).
 
+**`47_gerentes.sql`** (re-ejecutable): el Gerente maneja a su equipo (permiso `equipo.manejar`) sin poder tocar al Dueño, a
+otro Gerente ni a sí mismo, ni dar lo que no tiene; `owner_managers()` para la pantalla Gerentes; y
+`login_account_status()` para decir si falló la cuenta o la clave (con tope de consultas).
+
+**`48_registro.sql`** (re-ejecutable): registro propio (`register_my_company`: correo confirmado, una empresa por persona,
+tope de 40 empresas nuevas al día), el Dueño de una empresa sin topes en la suya (antes su tope era 0) y
+`getting_started` para la guía de inicio. Se prueba con `tests/registro.mjs` (27 pruebas).
+
+**Empresas de muestra** (`muestras/`, no son migraciones; necesitan 01-47 y un dueño general): `farmacia.sql` (código
+`FARMA`) y `abarroteria.sql` (código `ABARR`). Cada uno se pega completo, una sola vez; si algo falla no deja nada a
+medias. 47 y las muestras se prueban con `tests/gerentes_muestras.mjs` (64 pruebas).
+
 Lo que PGlite **no** prueba: dos transacciones a la vez (bloqueos reales), Storage, ni la API de Supabase.
 Eso se verifica en un proyecto de Supabase de prueba.
 

@@ -12,16 +12,16 @@
  * ---------------------------------------------------------------
  */
 export const MENSAJES_POR_PAGAR: Record<string, string> = {
-  NECESITA_PERMISO: 'Este pago pasa de tu límite: pedí el permiso del Dueño desde Compras → Por pagar.',
-  PAGO_MAYOR_A_LA_DEUDA: 'El pago pasa de lo que se le debe. Volvé a cargar la cuenta y revisá el monto.',
-  CAJA_DE_OTRO: 'Esa caja tiene abierto el turno de otra persona. Pagá desde tu caja o desde un banco.',
+  NECESITA_PERMISO: 'Este pago pasa de su límite: solicite el permiso del Dueño desde Compras → Por pagar.',
+  PAGO_MAYOR_A_LA_DEUDA: 'El pago pasa de lo que se le debe. Vuelva a cargar la cuenta y revise el monto.',
+  CAJA_DE_OTRO: 'Esa caja tiene abierto el turno de otra persona. Pague desde su caja o desde un banco.',
   METODO_NO_VA_CON_CUENTA: 'Del cajón solo sale efectivo; de un banco, transferencia, depósito o cheque.',
-  REPARTO_INVALIDO: 'Revisá las facturas elegidas: alguna ya no tiene saldo o el monto pasa de lo que debe.',
-  REPARTO_NO_CUADRA: 'Lo repartido en las facturas no da el total del pago. Revisalo.',
+  REPARTO_INVALIDO: 'Revise las facturas elegidas: alguna ya no tiene saldo o el monto pasa de lo que debe.',
+  REPARTO_NO_CUADRA: 'Lo repartido en las facturas no da el total del pago. Revíselo.',
   PAGO_YA_ANULADO: 'Ese pago ya estaba anulado.',
   // Confirmación de transferencias (41).
-  YA_CONFIRMADA: 'Esa transferencia ya se dio por recibida. Volvé a cargar la lista.',
-  NOTA_LARGA: 'La nota es muy larga: dejala en 300 letras o menos.',
-  ESTADO_INVALIDO: 'Elegí si llegó o no llegó.',
-  CLAVE_REQUERIDA: 'No se pudo identificar este intento. Cerrá la ventana y volvé a probar.',
+  YA_CONFIRMADA: 'Esa transferencia ya se dio por recibida. Vuelva a cargar la lista.',
+  NOTA_LARGA: 'La nota es muy larga: déjela en 300 letras o menos.',
+  ESTADO_INVALIDO: 'Seleccione si llegó o no llegó.',
+  CLAVE_REQUERIDA: 'No se pudo identificar este intento. Cierre la ventana y vuelva a probar.',
 };

@@ -35,16 +35,16 @@ async function llamar(metodo: 'POST' | 'PATCH', cuerpo: NuevoPersonal | CambioDe
 }
 
 export function crearPersonal(datos: NuevoPersonal): Promise<void> {
-  return llamar('POST', datos, 'No pudimos crear a esa persona.');
+  return llamar('POST', datos, 'No fue posible crear a esa persona.');
 }
 
 export function cambiarPinPersonal(datos: CambioDePin): Promise<void> {
-  return llamar('PATCH', datos, 'No pudimos cambiar el PIN.');
+  return llamar('PATCH', datos, 'No fue posible cambiar el PIN.');
 }
 
 export async function cambiarPermisoExtra(companyId: string, userId: string, permiso: string, activo: boolean): Promise<void> {
   const { error } = await supabaseErp.rpc('set_member_permission', {
     p_company: companyId, p_user: userId, p_permission: permiso, p_active: activo,
   });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos cambiar el permiso.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible cambiar el permiso.'), { cause: error });
 }

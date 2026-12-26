@@ -111,7 +111,7 @@ function FormularioAbono({ nombre, debe, f, cuentas, errorCuentas, error, envian
         Paga todo ({formatCurrency(debe)})
       </button>
       <Segmentado<FormaPago> etiqueta="¿Cómo pagó?" opciones={FORMAS_PAGO} valor={f.forma} onCambiar={(forma) => onCambiar({ forma })} />
-      {f.forma === 'efectivo' ? <p className="text-sm text-muted">Entra a tu caja abierta y se cuenta en tu arqueo.</p>
+      {f.forma === 'efectivo' ? <p className="text-sm text-muted">Entra a su caja abierta y se cuenta en su arqueo.</p>
         : <CamposNoEfectivo f={f} cuentas={cuentas} errorCuentas={errorCuentas} onCambiar={onCambiar} />}
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <div className="flex justify-end gap-2">

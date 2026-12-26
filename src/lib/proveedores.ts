@@ -39,12 +39,12 @@ export function nitRepetido(existentes: Proveedor[], nit: string, propioId: stri
 }
 
 const esquema = z.object({
-  nit: z.string().transform(limpiarNit).refine((n) => NIT.test(n), 'Revisá el NIT: solo números y la K final, o CF.'),
-  nombre: z.string().trim().min(1, 'Escribí el nombre del proveedor.').max(120, 'Usá un nombre más corto.'),
+  nit: z.string().transform(limpiarNit).refine((n) => NIT.test(n), 'Revise el NIT: solo números y la K final, o CF.'),
+  nombre: z.string().trim().min(1, 'Ingrese el nombre del proveedor.').max(120, 'Utilice un nombre más corto.'),
   telefono: z.string().trim(),
   contacto: z.string().trim(),
   documento: z.enum(['general', 'pequeno', 'sin_factura']),
-  diasCredito: z.coerce.number({ invalid_type_error: 'Escribí un número entero, ej. 15.' })
+  diasCredito: z.coerce.number({ invalid_type_error: 'Ingrese un número entero, ej. 15.' })
     .int('Días enteros, ej. 15.').min(0, 'Desde 0 (de contado).').max(MAX_DIAS_CREDITO, `Hasta ${MAX_DIAS_CREDITO} días.`),
   // 29_dias_pedido.sql. Sin días repetidos; al mercado se compra el mismo día.
   pedido: z.object({
@@ -54,7 +54,7 @@ const esquema = z.object({
     cadaSemanas: z.number().int().min(1).max(MAX_CADA_SEMANAS),
     desde: z.string().nullable(),
   }).transform((p) => ({ ...p, entregaEn: p.forma === 'mercado' ? 0 : p.entregaEn, desde: p.cadaSemanas > 1 ? p.desde : null }))
-    .refine((p) => p.cadaSemanas === 1 || p.desde !== null, 'Decí si esta semana le toca.'),
+    .refine((p) => p.cadaSemanas === 1 || p.desde !== null, 'Indique si esta semana le toca.'),
 });
 
 export type ProveedorValido = z.output<typeof esquema>;

@@ -30,6 +30,6 @@ export async function unirseALista(
     .from('waitlist')
     .insert({ email: correo, plan_interest: plan, source: fuente?.slice(0, FUENTE_MAX) ?? null });
   if (error && error.code !== DUPLICADO) {
-    throw new Error('No pudimos anotarte. Intentá de nuevo.', { cause: error });
+    throw new Error('No fue posible anotarte. Intentá de nuevo.', { cause: error });
   }
 }

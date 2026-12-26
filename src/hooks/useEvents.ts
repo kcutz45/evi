@@ -34,7 +34,7 @@ export function useEvents() {
   const crear = useCallback(async (datos: NuevoEvento): Promise<string | null> => {
     const parsed = nuevoEventoSchema.safeParse(datos);
     if (!parsed.success) {
-      setErrorCrear(parsed.error.issues[0]?.message ?? 'Revisá los datos');
+      setErrorCrear(parsed.error.issues[0]?.message ?? 'Revise los datos');
       return null;
     }
     setCreando(true);
@@ -48,7 +48,7 @@ export function useEvents() {
       });
       return id;
     } catch (err) {
-      setErrorCrear(err instanceof Error ? err.message : 'No pudimos crear el evento.');
+      setErrorCrear(err instanceof Error ? err.message : 'No fue posible crear el evento.');
       return null;
     } finally {
       setCreando(false);

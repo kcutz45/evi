@@ -18,7 +18,7 @@
 
 import type { ResultadoBusqueda } from '@/lib/buscadorErp';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { rutaCliente, rutaCuentaProveedor, rutaProducto } from '@/lib/routes';
+import { rutaCliente, rutaProveedor, rutaProducto } from '@/lib/routes';
 import { listarProveedores } from '@/services/erp/compraService';
 import { listarCuentas } from '@/services/erp/fiadoService';
 import { listarProductos } from '@/services/erp/productoService';
@@ -43,7 +43,7 @@ const deCliente = (c: CuentaCliente): ResultadoBusqueda => ({
 });
 
 const deProveedor = (p: Proveedor): ResultadoBusqueda => ({
-  id: `proveedor-${p.id}`, tipo: 'proveedor', titulo: p.nombre, href: rutaCuentaProveedor(p.id),
+  id: `proveedor-${p.id}`, tipo: 'proveedor', titulo: p.nombre, href: rutaProveedor(p.id),
   detalle: `NIT ${p.nit}`, claves: `${p.contacto ?? ''} ${p.telefono ?? ''}`,
 });
 

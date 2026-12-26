@@ -18,6 +18,7 @@
 
 import { Gift, Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import { nombrePresentable } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { llevaExistencia } from '@/lib/inventario';
 import type { Producto } from '@/types/catalogo';
@@ -40,7 +41,7 @@ interface BonificacionesLineaProps {
 // Qué pasa si se quita: si venía del pedido, queda como que no vino.
 function avisoQuitar(b: Bonificacion, pedir: boolean): string {
   if (pedir) return '¿Quitar esta bonificación del pedido?';
-  if (b.pedido) return `Venía en el pedido (${b.pedido.pedidas}). Si la quitás, se guarda como que no vino y no entra al inventario.`;
+  if (b.pedido) return `Venía en el pedido (${b.pedido.pedidas}). Si la quita, se guarda como que no vino y no entra al inventario.`;
   return '¿Quitar esta bonificación? No entra al inventario.';
 }
 
@@ -64,9 +65,9 @@ function FilaBonificacion({ b, producto, onCambiar, onQuitar }: { b: Bonificacio
           <Gift size={16} className="flex-none text-mint-dark" aria-hidden /> <span className="truncate">{producto.nombre}</span>
         </p>
         <select value={b.presentacionId} onChange={(e) => onCambiar({ presentacionId: e.target.value })} aria-label="Presentación de la bonificación" className={CAMPO}>
-          {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
+          {producto.presentaciones.map((p) => <option key={p.id} value={p.id}>{nombrePresentable(p.nombre)}{p.factor > 1 ? ` (${p.factor})` : ''}</option>)}
         </select>
-        <input inputMode="decimal" value={b.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="Cuántas" aria-label={pedir ? 'Cuántas te da de bonificación' : 'Cuántas vinieron de bonificación'} className={CAMPO} />
+        <input inputMode="decimal" value={b.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="Cuántas" aria-label={pedir ? 'Cuántas entrega de bonificación' : 'Cuántas vinieron de bonificación'} className={CAMPO} />
         <button type="button" onClick={() => setSeguro(true)} aria-label={`Quitar bonificación de ${producto.nombre}`} aria-expanded={seguro}
           className="grid size-11 place-items-center rounded-tile text-muted hover:bg-surface hover:text-dark lg:size-9"><X size={16} aria-hidden /></button>
       </div>
@@ -83,7 +84,7 @@ function Agregar({ producto, productos, onAgregar, onListo, varianteId }: Pick<B
   return (
     <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
       <div className="min-w-0 flex-1">
-        <BuscadorProducto productos={productos.filter(llevaExistencia)} onElegir={elegir} placeholder={pedir ? '¿Qué te da de bonificación? Buscá el producto' : '¿Qué vino de bonificación? Buscá el producto'} autoFocus />
+        <BuscadorProducto productos={productos.filter(llevaExistencia)} onElegir={elegir} placeholder={pedir ? '¿Qué entrega de bonificación? Busque el producto' : '¿Qué vino de bonificación? Busque el producto'} autoFocus />
       </div>
       <button type="button" onClick={() => elegir(producto, undefined, varianteId)} className="h-12 rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-dark">
         Lo mismo ({producto.nombre})
@@ -107,7 +108,7 @@ export function BonificacionesLinea(props: BonificacionesLineaProps) {
   }
   return (
     <div className="flex basis-full flex-col gap-2 rounded-tile bg-light p-3 ring-1 ring-line">
-      <p className="text-xs font-medium uppercase tracking-wide text-mint-dark">{pedir ? 'Te da de bonificación' : 'Vino de bonificación'} · sin costo</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-mint-dark">{pedir ? 'Bonificación del proveedor' : 'Bonificación recibida'} · sin costo</p>
       {hay && (
         <ul className="flex flex-col gap-2">
           {props.linea.bonificaciones.map((b) => {

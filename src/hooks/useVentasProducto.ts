@@ -14,21 +14,17 @@
  */
 'use client';
 
-import { useState } from 'react';
-import { hoyGT } from '@/lib/dates';
-import { rangoFicha, type PeriodoFicha, type Rango } from '@/lib/fichaResumen';
 import { cargarVentasProducto, type VentasProducto } from '@/services/erp/reporteService';
 import { useAsyncData } from './useAsyncData';
+import { usePeriodoFicha } from './usePeriodoFicha';
 
 export function useVentasProducto(companyId: string, variantes: string[]) {
-  const [periodo, setPeriodo] = useState<PeriodoFicha>('mes');
-  const [propio, setPropio] = useState<Rango>(() => ({ desde: `${hoyGT().slice(0, 7)}-01`, hasta: hoyGT() }));
-  const { desde, hasta } = rangoFicha(periodo, propio);
-  const clave = variantes.join(',');
+  const periodo = usePeriodoFicha('mes');
+  const { desde, hasta } = periodo;
   const carga = useAsyncData<VentasProducto | null>(
     () => (variantes.length > 0 ? cargarVentasProducto(companyId, variantes, desde, hasta) : Promise.resolve(null)),
     null,
-    `${companyId}|${clave}|${desde}|${hasta}`,
+    `${companyId}|${variantes.join(',')}|${desde}|${hasta}`,
   );
-  return { ...carga, periodo, cambiarPeriodo: setPeriodo, propio, cambiarPropio: setPropio };
+  return { ...carga, ...periodo };
 }

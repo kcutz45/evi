@@ -82,7 +82,7 @@ function Acciones({ pedido, puedePedir, puedeRecibir, onCerrar, onMandar }: Omit
       )}
       {puedePedir && (
         <button type="button" onClick={() => onMandar(pedido)} className={cn(BOTON, 'text-dark ring-1 ring-line hover:ring-dark')}>
-          <MessageCircle size={16} aria-hidden /> Mandar
+          <MessageCircle size={16} aria-hidden /> Enviar
         </button>
       )}
       {puedeRecibir && (

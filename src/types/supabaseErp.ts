@@ -60,7 +60,8 @@ export type ErpDatabase = {
       };
       // Las variantes se guardan por RPC (save_variant, 45); Update queda por compatibilidad.
       product_variants: { Row: ProductVariantRow; Insert: ProductVariantInsert; Update: { name?: string }; Relationships: [] };
-      presentations: SoloLectura<PresentationRow>;
+      // Update: solo la marca «disponible para la venta» (12_seguridad.sql, catalogo.editar).
+      presentations: { Row: PresentationRow; Insert: never; Update: { sellable?: boolean }; Relationships: [] };
       barcodes: SoloLectura<BarcodeRow>;
       prices: SoloLectura<PriceRow>;
       // Se escriben por RPC (16_rpc_precios.sql): save_price_list y set_prices.

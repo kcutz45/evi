@@ -76,7 +76,7 @@ function AccesosRapidos({
         tono="bg-primary-soft ring-1 ring-primary/15" onClick={onEnfocarBuscador} />
       <BotonAcceso Icon={Gift} titulo="Promos" subtitulo={promosCount === 1 ? '1 activa' : promosCount > 1 ? `${promosCount} activas` : 'Sin promos'} tecla="F6"
         tono="bg-mint-soft ring-1 ring-mint/25" deshabilitado={promosCount === 0} onClick={onAbrirPromos} />
-      <BotonAcceso Icon={UserRound} titulo="Elegir cliente" subtitulo="Buscar o fiar" tecla="F8"
+      <BotonAcceso Icon={UserRound} titulo="Elegir cliente" subtitulo="Buscar o vender a crédito" tecla="F8"
         tono="bg-gold-soft ring-1 ring-gold/25" onClick={onElegirCliente} />
       <BotonAcceso Icon={UserPlus} titulo="Cliente nuevo" subtitulo="Agregar NIT"
         tono="bg-light ring-1 ring-line" onClick={onNuevoCliente} />
@@ -91,9 +91,9 @@ function VacioTicket(props: Pick<TicketVentaProps, 'promosCount' | 'onEnfocarBus
         <ScanBarcode size={22} strokeWidth={1.8} aria-hidden />
       </span>
       <div>
-        <p className="text-base font-semibold tracking-tight text-dark">Escaneá o buscá un producto</p>
+        <p className="text-base font-semibold tracking-tight text-dark">Escanee o busque un producto</p>
         <p className="mt-1 max-w-lg text-sm font-normal text-muted">
-          Los productos con código o presentación única se suman directo al ticket. Si tiene sabores o presentaciones, elegís cuántas lleva.
+          Los productos con código o presentación única se suman directo al ticket. Si tiene sabores o presentaciones, seleccione cuántas lleva.
         </p>
       </div>
       <AccesosRapidos {...props} />

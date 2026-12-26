@@ -14,15 +14,15 @@
  */
 import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
-import type { Empresa, NuevaEmpresa } from '@/types/erp';
+import type { Empresa, NuevaEmpresa, Rubro } from '@/types/erp';
 
 export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
   const [empresas, membresias] = await Promise.all([
     supabaseErp.from('companies').select('id, code, name, nit, business_line').eq('active', true).order('code'),
     supabaseErp.from('company_members').select('company_id, role_code').eq('user_id', userId).eq('active', true),
   ]);
-  if (empresas.error) throw new Error(mensajeErp(empresas.error, 'No pudimos cargar tus empresas.'), { cause: empresas.error });
-  if (membresias.error) throw new Error(mensajeErp(membresias.error, 'No pudimos cargar tus roles.'), { cause: membresias.error });
+  if (empresas.error) throw new Error(mensajeErp(empresas.error, 'No fue posible cargar sus empresas.'), { cause: empresas.error });
+  if (membresias.error) throw new Error(mensajeErp(membresias.error, 'No fue posible cargar sus roles.'), { cause: membresias.error });
 
   return empresas.data.map((e) => ({
     id: e.id,
@@ -42,7 +42,13 @@ export async function crearEmpresa(nueva: NuevaEmpresa): Promise<string> {
     p_business_line: nueva.rubro,
   });
   if (error?.code === '23505') throw new Error('Ya existe una empresa con ese código.', { cause: error });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos crear la empresa.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible crear la empresa.'), { cause: error });
+  return data;
+}
+
+export async function registrarEmpresa(nombre: string, rubro: Rubro): Promise<string> {
+  const { data, error } = await supabaseErp.rpc('register_my_company', { p_name: nombre, p_business_line: rubro });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible registrar la empresa. Intente nuevamente.'), { cause: error });
   return data;
 }
 
@@ -52,6 +58,6 @@ export async function contarPendientes(companyId: string): Promise<number> {
     .select('id', { count: 'exact', head: true })
     .eq('company_id', companyId)
     .eq('status', 'pendiente');
-  if (error) throw new Error(mensajeErp(error, 'No pudimos contar los pendientes.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible contar los pendientes.'), { cause: error });
   return count ?? 0;
 }

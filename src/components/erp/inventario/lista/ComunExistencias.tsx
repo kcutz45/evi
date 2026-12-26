@@ -19,8 +19,8 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { nombreBase } from '@/lib/inventario';
-import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
+import { nombreBase, textoExistencia } from '@/lib/inventario';
+import { estadoMinimo } from '@/lib/listaExistenciasVisual';
 import type { Existencia, Ubicacion } from '@/types/inventario';
 
 const fechaCorta = (iso: string) => iso.split('-').reverse().join('/');
@@ -110,7 +110,7 @@ export function TarjetaMovilExistencia({ e, ubicaciones, href }: { e: Existencia
   const base = nombreBase(e.producto).toLowerCase();
   const precio = e.producto.presentaciones.find((p) => p.factor === 1)?.precio ?? null;
   const estado = estadoMinimo(e);
-  const textoTotal = textoExistenciaUnico(e);
+  const textoTotal = textoExistencia(e.total, e.producto);
 
   return (
     <li className="min-w-0 overflow-hidden rounded-card bg-surface ring-1 ring-line transition-colors hover:ring-primary">

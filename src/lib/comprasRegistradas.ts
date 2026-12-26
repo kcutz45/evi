@@ -26,7 +26,7 @@ export interface ResumenCompras {
   nVencidas: number;
   // A cuántos proveedores distintos se les debe.
   nProveedores: number;
-  // Papeles que faltan: entregas sin compra + compras sin número.
+  // Documentos pendientes: entregas sin compra + compras sin número.
   nPapeles: number;
 }
 

@@ -22,20 +22,20 @@ function falla(error: unknown, texto: string): never {
 
 export async function listarEquipo(companyId: string): Promise<EquipoEmpresa> {
   const { data, error } = await supabaseErp.rpc('list_company_members', { p_company: companyId });
-  if (error) falla(error, 'No pudimos cargar el equipo.');
+  if (error) falla(error, 'No fue posible cargar el equipo.');
   const r = equipoSchema.safeParse(data);
-  if (!r.success) throw new Error('El equipo llegó incompleto. Volvé a cargar.', { cause: r.error });
+  if (!r.success) throw new Error('El equipo llegó incompleto. Vuelva a cargar.', { cause: r.error });
   return r.data;
 }
 
 export async function agregarMiembro(companyId: string, correo: string, rol: string): Promise<void> {
   const { error } = await supabaseErp.rpc('add_company_member', { p_company: companyId, p_email: correo, p_role: rol });
-  if (error) falla(error, 'No pudimos agregar a esa persona.');
+  if (error) falla(error, 'No fue posible agregar a esa persona.');
 }
 
 export async function cambiarRolActivo(companyId: string, userId: string, rol: string, activo: boolean): Promise<void> {
   const { error } = await supabaseErp.rpc('set_company_member_active', {
     p_company: companyId, p_user: userId, p_role: rol, p_active: activo,
   });
-  if (error) falla(error, 'No pudimos cambiar el rol.');
+  if (error) falla(error, 'No fue posible cambiar el rol.');
 }

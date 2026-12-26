@@ -99,8 +99,8 @@ export function CobroMixto({ total, bancos, lineas, onActualizar, onAgregar, onQ
   if (bancos.length === 0) {
     return (
       <div role="alert" className="flex flex-col gap-2 rounded-card bg-gold-soft p-4 text-sm text-gold-ink ring-1 ring-gold-dark/20">
-        <p className="font-semibold">Agregá una cuenta de banco</p>
-        <p className="text-xs font-normal opacity-90">Para combinar efectivo con tarjeta o transferencia necesitás al menos una cuenta bancaria.</p>
+        <p className="font-semibold">Agregue una cuenta de banco</p>
+        <p className="text-xs font-normal opacity-90">Para combinar efectivo con tarjeta o transferencia necesita al menos una cuenta bancaria.</p>
         <Link href={RUTA_CUENTAS_DINERO} className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold underline">
           <Building2 size={14} aria-hidden /> Ir a Cuentas de dinero
         </Link>

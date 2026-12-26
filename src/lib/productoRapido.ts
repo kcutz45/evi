@@ -42,14 +42,14 @@ export type Faltas = Partial<Record<keyof FormaProductoRapido, string>>;
 
 export function faltasProductoRapido(f: FormaProductoRapido): Faltas {
   const faltas: Faltas = {};
-  if (f.nombre.trim().length < LARGO_MINIMO_NOMBRE) faltas.nombre = 'Escribí el nombre del producto.';
+  if (f.nombre.trim().length < LARGO_MINIMO_NOMBRE) faltas.nombre = 'Ingrese el nombre del producto.';
   if (f.presentacion.trim()) {
     const n = leerNumero(f.factor);
-    if (!n || !Number.isInteger(n) || n < FACTOR_MINIMO) faltas.factor = 'Escribí cuántas unidades trae (2 o más).';
+    if (!n || !Number.isInteger(n) || n < FACTOR_MINIMO) faltas.factor = 'Ingrese cuántas unidades trae (2 o más).';
   }
-  if (!leerMonto(f.costo)) faltas.costo = 'Escribí cuánto te costó.';
-  if (f.precio.trim() && !leerMonto(f.precio)) faltas.precio = 'Escribí un precio como 12.50.';
-  if (f.minimo.trim() && leerNumero(f.minimo) === null) faltas.minimo = 'Escribí un número.';
+  if (!leerMonto(f.costo)) faltas.costo = 'Ingrese el costo.';
+  if (f.precio.trim() && !leerMonto(f.precio)) faltas.precio = 'Ingrese un precio como 12.50.';
+  if (f.minimo.trim() && leerNumero(f.minimo) === null) faltas.minimo = 'Ingrese un número.';
   return faltas;
 }
 

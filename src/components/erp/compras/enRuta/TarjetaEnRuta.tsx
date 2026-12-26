@@ -26,13 +26,14 @@ import {
   type CompraEnRuta,
   type EstadoPagoEnRuta,
 } from '@/lib/comprasEnRuta';
+import { fechaCorta } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 
 interface TarjetaEnRutaProps {
   compra: CompraEnRuta;
   hoy: string;
-  // null: el rol no recibe mercadería y no ve el botón.
-  onRecibir: ((id: string) => void) | null;
+  // null: el rol no recibe mercadería y no ve los botones.
+  onRecibir: ((id: string, distinto: boolean) => void) | null;
 }
 
 const PAGO_TEXTO: Record<EstadoPagoEnRuta, { label: string; tone: 'mint' | 'gold' | 'neutral' }> = {
@@ -101,7 +102,7 @@ function CabeceraTarjeta({ compra, hoy, tarde }: { compra: CompraEnRuta; hoy: st
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <span>Comprado: {compra.fechaCompra} · Esperado: {compra.fechaEsperada}</span>
+        <span>{compra.origen === 'pedido' ? 'Pedido' : 'Comprado'}: {fechaCorta(compra.fechaCompra, hoy)} · Esperado: {fechaCorta(compra.fechaEsperada, hoy)}</span>
         <Badge tone={pago.tone}>{pago.label}</Badge>
       </div>
     </>
@@ -123,10 +124,16 @@ export function TarjetaEnRuta({ compra, hoy, onRecibir }: TarjetaEnRutaProps) {
           <ChevronDown size={15} className={cn('transition-transform', abierta && 'rotate-180')} aria-hidden />
         </button>
         {onRecibir && (
-          <button type="button" onClick={() => onRecibir(compra.id)}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-mint px-4 text-sm font-semibold text-mint-ink transition-opacity hover:opacity-90 lg:h-10 lg:min-h-0">
-            <PackageCheck size={16} aria-hidden /> Recibir
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => onRecibir(compra.id, true)}
+              className="inline-flex min-h-11 items-center justify-center rounded-tile bg-surface px-3.5 text-sm font-semibold text-dark ring-1 ring-line transition-colors hover:ring-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-10 lg:min-h-0">
+              Llegó distinto
+            </button>
+            <button type="button" onClick={() => onRecibir(compra.id, false)}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-mint px-4 text-sm font-semibold text-mint-ink transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-10 lg:min-h-0">
+              <PackageCheck size={16} aria-hidden /> Llegó todo
+            </button>
+          </div>
         )}
       </div>
       {abierta && <DetalleProductos compra={compra} />}

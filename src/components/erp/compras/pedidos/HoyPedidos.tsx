@@ -86,7 +86,7 @@ export function HoyPedidos(props: HoyPedidosProps) {
           compacto
           mensaje={(
             <>
-              Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tenés <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
+              Hoy no toca pedir ni llega nada.{atrasados > 0 && <> Pero tiene <a href="#por-llegar" className="text-gold-ink underline">{atrasados === 1 ? '1 pedido atrasado' : `${atrasados} pedidos atrasados`}</a>.</>}
             </>
           )}
         />

@@ -34,7 +34,7 @@ export function useListaEspera() {
 
   const enviar = async (plan: PlanName | null = null) => {
     const r = recuperarSchema.safeParse({ correo });
-    if (!r.success) return setError(r.error.issues[0]?.message ?? 'Revisá tu correo');
+    if (!r.success) return setError(r.error.issues[0]?.message ?? 'Revise su correo');
     setEnviando(true);
     setError(null);
     try {
@@ -42,7 +42,7 @@ export function useListaEspera() {
       void track('waitlist_submitted', { plan_interest: plan });
       setListo(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No pudimos anotarte.');
+      setError(err instanceof Error ? err.message : 'No fue posible anotarte.');
     } finally {
       setEnviando(false);
     }

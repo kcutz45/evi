@@ -17,7 +17,7 @@ import { Archive, ArchiveRestore, ChevronRight, Pencil, Phone, User } from 'luci
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import { TEXTO_DOCUMENTO, textoCredito } from '@/lib/proveedores';
-import { rutaCuentaProveedor } from '@/lib/routes';
+import { rutaProveedor } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 
 export const COLUMNAS_PROVEEDOR =
@@ -37,8 +37,8 @@ const CHIP = 'inline-flex w-fit items-center whitespace-nowrap rounded-full px-2
 function Acciones({ p, puedeEditar, onEditar, onArchivar }: Omit<FilaProveedorProps, 'className'>) {
   return (
     <div className="flex flex-none items-center justify-end gap-0.5">
-      <Link href={rutaCuentaProveedor(p.id)} className="inline-flex min-h-11 items-center gap-0.5 rounded-tile px-2 text-xs font-semibold text-dark hover:bg-light lg:h-8 lg:min-h-0">
-        Ver cuenta <ChevronRight size={14} aria-hidden />
+      <Link href={rutaProveedor(p.id)} className="inline-flex min-h-11 items-center gap-0.5 rounded-tile px-2 text-xs font-semibold text-dark hover:bg-light lg:h-8 lg:min-h-0">
+        Abrir <ChevronRight size={14} aria-hidden />
       </Link>
       {puedeEditar && (
         <>
@@ -58,7 +58,7 @@ function FilaPc({ p, credito, ...rest }: Omit<FilaProveedorProps, 'className'> &
   return (
     <div className={cn('hidden items-center gap-x-3 lg:grid', COLUMNAS_PROVEEDOR)}>
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold leading-tight" title={p.nombre}>{p.nombre}</p>
+        <Link href={rutaProveedor(p.id)} className="block truncate text-sm font-semibold leading-tight underline-offset-2 hover:underline" title={p.nombre}>{p.nombre}</Link>
         <p className="truncate font-mono text-xs text-muted">NIT {p.nit}</p>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -78,7 +78,7 @@ function FilaMovil({ p, credito, ...rest }: Omit<FilaProveedorProps, 'className'
   return (
     <div className="flex flex-col gap-0.5 lg:hidden">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="min-w-0 truncate text-sm font-semibold">{p.nombre}</p>
+        <Link href={rutaProveedor(p.id)} className="inline-flex min-h-11 min-w-0 flex-1 items-center text-sm font-semibold"><span className="truncate">{p.nombre}</span></Link>
         <span className={cn(CHIP, credito)}>{textoCredito(p.diasCredito)}</span>
       </div>
       <div className="flex items-center justify-between gap-2">

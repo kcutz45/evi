@@ -36,6 +36,7 @@ interface ListaComprasProps {
   proveedores: number;
   isLoading: boolean;
   error: string | null;
+  puedeComprar: boolean;
   puedeRecibir: boolean;
   puedeFacturar: boolean;
 }
@@ -116,7 +117,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
   if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
-  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay ingresos registrados. Cuando completés una compra o recepción, aparecerá aquí." />;
+  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay ingresos registrados. Cuando complete una compra o recepción, aparecerá aquí." />;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
 
@@ -130,7 +131,7 @@ export function ListaCompras(props: ListaComprasProps) {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="order-last min-w-0 xl:order-first"><Cuerpo {...props} /></div>
         <PanelCompras r={resumenRecepciones(props.recepciones)} proveedores={props.proveedores}
-          puedeRecibir={props.puedeRecibir} puedeFacturar={props.puedeFacturar} />
+          puedeComprar={props.puedeComprar} puedeRecibir={props.puedeRecibir} puedeFacturar={props.puedeFacturar} />
       </div>
     </div>
   );

@@ -51,7 +51,7 @@ export function useCompartirTicket(nombre: string) {
         setResultado('bajado');
       }
     } catch (err) {
-      if (!esCancelado(err)) setError(err instanceof Error ? err.message : 'No pudimos armar el ticket.');
+      if (!esCancelado(err)) setError(err instanceof Error ? err.message : 'No fue posible armar el ticket.');
     } finally {
       setEnviando(false);
     }

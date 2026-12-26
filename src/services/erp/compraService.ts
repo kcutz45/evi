@@ -30,7 +30,7 @@ const COLUMNAS_PROVEEDOR = 'id, company_id, nit, name, phone, contact_name, cred
 export async function listarProveedores(companyId: string): Promise<Proveedor[]> {
   const { data, error } = await supabaseErp.from('suppliers').select(COLUMNAS_PROVEEDOR)
     .eq('company_id', companyId).order('name');
-  if (error) falla(error, 'No pudimos cargar los proveedores.');
+  if (error) falla(error, 'No fue posible cargar los proveedores.');
   return (data ?? []).map(aProveedor);
 }
 
@@ -46,14 +46,14 @@ export async function guardarProveedor(companyId: string, id: string | null, d: 
     ? supabaseErp.from('suppliers').update(aFila(d)).eq('id', id).eq('company_id', companyId)
     : supabaseErp.from('suppliers').insert({ company_id: companyId, ...aFila(d) });
   const { data, error } = await consulta.select(COLUMNAS_PROVEEDOR).single();
-  if (error?.code === '23505') throw new Error('Ya tenés un proveedor con ese NIT.', { cause: error });
-  if (error) falla(error, 'No pudimos guardar el proveedor.');
+  if (error?.code === '23505') throw new Error('Ya tiene un proveedor con ese NIT.', { cause: error });
+  if (error) falla(error, 'No fue posible guardar el proveedor.');
   return aProveedor(data);
 }
 
 export async function archivarProveedor(companyId: string, id: string, archivar: boolean): Promise<void> {
   const { error } = await supabaseErp.from('suppliers').update({ archived: archivar }).eq('id', id).eq('company_id', companyId);
-  if (error) falla(error, 'No pudimos archivar el proveedor.');
+  if (error) falla(error, 'No fue posible archivar el proveedor.');
 }
 
 const valor = (ls: PurchaseReceiptLineRow[]) => Math.round(ls.reduce((t, l) => t + l.quantity * l.unit_cost, 0) * 100) / 100;
@@ -69,7 +69,7 @@ async function estadoCompras(enlaces: { invoice_id: string; receipt_id: string }
   const ids = Array.from(new Set(enlaces.map((e) => e.invoice_id)));
   if (ids.length === 0) return { conCompra: new Set(), anuladaEl: new Map() };
   const { data, error } = await supabaseErp.from('supplier_invoices').select('id, voided_at').in('id', ids).eq('status', 'anulada');
-  if (error) falla(error, 'No pudimos cargar las compras.');
+  if (error) falla(error, 'No fue posible cargar las compras.');
   const anuladas = new Map((data ?? []).map((f) => [f.id, f.voided_at ?? '']));
   const conCompra = new Set(enlaces.filter((e) => !anuladas.has(e.invoice_id)).map((e) => e.receipt_id));
   const anuladaEl = new Map<string, string>();
@@ -83,7 +83,7 @@ async function estadoCompras(enlaces: { invoice_id: string; receipt_id: string }
 // Entrega sin compra que no llegó o se anotó por error: la mercadería vuelve al proveedor.
 export async function anularEntrega(companyId: string, recepcionId: string, motivo: string): Promise<void> {
   const { error } = await supabaseErp.rpc('void_purchase_receipt', { p_company: companyId, p_receipt: recepcionId, p_reason: motivo });
-  if (error) falla(error, 'No pudimos anular la entrega.');
+  if (error) falla(error, 'No fue posible anular la entrega.');
 }
 
 // Recepciones confirmadas, la más nueva arriba, con su valor y si ya tienen factura.
@@ -94,13 +94,13 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
       .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }),
     supabaseErp.from('locations').select('id, name').eq('company_id', companyId),
   ]);
-  if (recepciones.error ?? ubicaciones.error) falla(recepciones.error ?? ubicaciones.error, 'No pudimos cargar las compras.');
+  if (recepciones.error ?? ubicaciones.error) falla(recepciones.error ?? ubicaciones.error, 'No fue posible cargar las compras.');
   const ids = (recepciones.data ?? []).map((r) => r.id);
   const [lineas, facturas] = await Promise.all([
     supabaseErp.from('purchase_receipt_lines').select('receipt_id, quantity, unit_cost, is_bonus').in('receipt_id', ids),
     supabaseErp.from('supplier_invoice_receipts').select('invoice_id, receipt_id').in('receipt_id', ids),
   ]);
-  if (lineas.error ?? facturas.error) falla(lineas.error ?? facturas.error, 'No pudimos cargar las compras.');
+  if (lineas.error ?? facturas.error) falla(lineas.error ?? facturas.error, 'No fue posible cargar las compras.');
   const compras = await estadoCompras(facturas.data ?? []);
   const provs = new Map(proveedores.map((p) => [p.id, p]));
   const ubis = new Map((ubicaciones.data ?? []).map((u) => [u.id, u.name]));
@@ -120,14 +120,14 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
 // El número (R-000013) de una recepción recién guardada: la compra sin documento lo usa.
 export async function numeroRecepcion(companyId: string, id: string): Promise<string> {
   const { data, error } = await supabaseErp.from('purchase_receipts').select('number').eq('company_id', companyId).eq('id', id).single();
-  if (error) falla(error, 'No pudimos leer la recepción.');
+  if (error) falla(error, 'No fue posible leer la recepción.');
   return data.number ?? '';
 }
 
 // p_payload como lo espera 11_rpc_compras_inventario.sql. Devuelve el id.
 export async function confirmarRecepcion(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('confirm_purchase_receipt', { p_company: companyId, p_key: clave, p_payload: payload });
-  if (error) falla(error, 'No pudimos guardar la recepción.');
+  if (error) falla(error, 'No fue posible guardar la recepción.');
   return data;
 }
 
@@ -135,6 +135,6 @@ export async function confirmarRecepcion(companyId: string, clave: string, paylo
 export async function ultimaUbicacionRecepcion(companyId: string): Promise<string | null> {
   const { data, error } = await supabaseErp.from('purchase_receipts').select('location_id')
     .eq('company_id', companyId).eq('status', 'confirmada').order('confirmed_at', { ascending: false }).limit(1);
-  if (error) falla(error, 'No pudimos ver dónde guardaste la última compra.');
+  if (error) falla(error, 'No fue posible consultar la última ubicación.');
   return data?.[0]?.location_id ?? null;
 }

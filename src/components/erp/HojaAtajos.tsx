@@ -74,7 +74,7 @@ export function HojaAtajos({ grupos = ATAJOS_ERP, onCerrar }: HojaAtajosProps) {
     <Hoja
       tamano="medio"
       titulo="Atajos de teclado"
-      subtitulo="Usá el teclado en PC para trabajar más rápido sin soltar el lector."
+      subtitulo="Utilice el teclado en PC para trabajar más rápido sin soltar el lector."
       onCerrar={onCerrar}
     >
       <div className="flex flex-col gap-4">

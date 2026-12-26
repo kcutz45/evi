@@ -39,7 +39,7 @@ function Proveedores() {
     void proveedores.archivar(p.id, !p.archivado).then((error) => setAviso(error ?? (p.archivado ? `${p.nombre} volvió a la lista` : `${p.nombre} quedó archivado`)));
   };
   const listo = (p: Proveedor) => {
-    setAviso(hoja ? `Guardamos los cambios de ${p.nombre}` : `${p.nombre} ya está en tus proveedores`);
+    setAviso(hoja ? `Guardamos los cambios de ${p.nombre}` : `${p.nombre} ya está en sus proveedores`);
     setHoja(undefined);
   };
   return (

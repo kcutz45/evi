@@ -28,7 +28,7 @@ interface PasoProductosProps {
 
 const MODOS: [ModoAjuste, string, string][] = [
   ['conteo', 'Escribo lo que conté', 'EVI calcula si sobra o falta.'],
-  ['diferencia', 'Escribo cuánto sobra o falta', 'Si ya sabés la diferencia.'],
+  ['diferencia', 'Escribo cuánto sobra o falta', 'Si ya sabe la diferencia.'],
 ];
 
 function Modo({ forma }: { forma: FormaMovimiento }) {
@@ -71,12 +71,12 @@ function Lineas({ forma, datos }: PasoProductosProps) {
 }
 
 export function PasoProductos({ forma, datos }: PasoProductosProps) {
-  const vacio = forma.tipo === 'ajuste' ? 'Buscá el producto que contaste.' : 'Solo salen los productos que hay en este lugar.';
+  const vacio = forma.tipo === 'ajuste' ? 'Busque el producto contado.' : 'Solo salen los productos que hay en este lugar.';
   return (
     <section className="flex flex-col gap-4">
       <div>
         <h2 className="text-xl font-semibold">Productos</h2>
-        <p className="text-sm font-normal text-muted">Buscá o escaneá. Podés agregar varios en el mismo documento.</p>
+        <p className="text-sm font-normal text-muted">Busque o escanee. Puede agregar varios en el mismo documento.</p>
       </div>
       {forma.tipo === 'ajuste' && <Modo forma={forma} />}
       <BuscadorProducto productos={buscables(datos, forma)} onElegir={forma.agregar} />

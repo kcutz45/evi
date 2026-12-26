@@ -61,8 +61,8 @@ export function HojaCerrarPedido({ pedido, cerrando, error, onCerrarPedido, onCe
   if (listo) {
     return (
       <Hoja titulo={llegoAlgo ? 'Pedido cerrado' : 'Pedido anulado'} subtitulo={subtitulo} onCerrar={onCerrar}>
-        <ListoAnular titulo={llegoAlgo ? 'Cerraste el pedido correctamente.' : 'Anulaste el pedido correctamente.'} onCerrar={onCerrar}>
-          <p className={PUNTO_ANULAR}>Ya no sale como «por llegar». Si el proveedor trae algo después, recibilo sin pedido.</p>
+        <ListoAnular titulo={llegoAlgo ? 'Pedido cerrado correctamente.' : 'Pedido anulado correctamente.'} onCerrar={onCerrar}>
+          <p className={PUNTO_ANULAR}>Ya no sale como «por llegar». Si el proveedor trae algo después, recíbalo sin pedido.</p>
         </ListoAnular>
       </Hoja>
     );
@@ -76,7 +76,7 @@ export function HojaCerrarPedido({ pedido, cerrando, error, onCerrarPedido, onCe
       </p>
       <MotivosRapidos motivo={motivo} onMotivo={setMotivo} />
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={cerrando}
-        placeholder="O escribí otro motivo" textoBoton={llegoAlgo ? 'Cerrar lo que falta' : 'Anular pedido'} />
+        placeholder="O ingrese otro motivo" textoBoton={llegoAlgo ? 'Cerrar lo que falta' : 'Anular pedido'} />
     </Hoja>
   );
 }

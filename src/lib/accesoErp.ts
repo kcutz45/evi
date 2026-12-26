@@ -37,6 +37,7 @@ import {
   RUTA_COMPRA_DIRECTA,
   RUTA_CUENTAS_DINERO,
   RUTA_ETIQUETAS,
+  RUTA_GERENTES,
   RUTA_INVENTARIO_INICIAL,
   RUTA_LISTAS_PRECIOS,
   RUTA_LOTES_PENDIENTES,
@@ -52,6 +53,8 @@ import {
   RUTA_REPORTES_ERP,
   RUTA_VENDER,
 } from './routes';
+
+export const ROL_DUENO_GENERAL = 'dueno_general';
 
 type Regla = (esDueno: boolean, roles: string[]) => boolean;
 
@@ -69,7 +72,7 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_PEDIDO_NUEVO]: pideCompras,
   [RUTA_QUE_COMPRAR]: pideCompras,
   // Recibe y registra el documento en un solo recorrido: pide los dos permisos.
-  [RUTA_COMPRA_DIRECTA]: (esDueno, roles) => recibeCompras(esDueno, roles) && facturaCompras(esDueno, roles),
+  [RUTA_COMPRA_DIRECTA]: (esDueno, roles) => pideCompras(esDueno, roles) || (recibeCompras(esDueno, roles) && facturaCompras(esDueno, roles)),
   [RUTA_POR_PAGAR]: conRol(PAGAN_PROVEEDORES),
   [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
   [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
@@ -80,7 +83,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_ETIQUETAS]: conRol(EDITAN_CATALOGO),
   [RUTA_COMBOS]: soloGerente,
   [RUTA_LISTAS_PRECIOS]: soloGerente,
-  [RUTA_MIEMBROS]: (esDueno, roles) => esDueno || roles.includes('dueno'),
+  [RUTA_MIEMBROS]: conRol(['dueno', 'gerente']),
+  // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
+  [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),
   [RUTA_REPORTES_ERP]: conRol(VEN_REPORTES),
 };
 

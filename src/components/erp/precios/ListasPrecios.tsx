@@ -35,7 +35,7 @@ function NuevaLista({ enviando, onGuardar }: Pick<ListasPreciosProps, 'enviando'
   const [nombre, setNombre] = useState('');
   const [error, setError] = useState<string | undefined>();
   const crear = async () => {
-    if (!nombre.trim()) return setError('Escribí un nombre, como Mayorista.');
+    if (!nombre.trim()) return setError('Ingrese un nombre, como Mayorista.');
     setError(undefined);
     if (await onGuardar({ nombre: nombre.trim() })) setNombre('');
   };

@@ -87,7 +87,7 @@ export function HojaClienteVenta({ companyId, actual, empezarCreando = false, es
   };
   const cerrarConfirmando = () => { if (esSolicitudInicial) onElegir(actual); onCerrar(); };
   const titulo = creando ? 'Nuevo cliente' : esSolicitudInicial ? '¿A nombre de quién va esta venta?' : 'Cliente de la venta';
-  const subtitulo = creando ? 'Nombre y, si lo da, su NIT; queda guardado para futuras ventas.' : 'Buscá por NIT o nombre, o presioná Enter para seguir como Consumidor final.';
+  const subtitulo = creando ? 'Nombre y, si lo da, su NIT; queda guardado para futuras ventas.' : 'Busque por NIT o nombre, o presione Enter para seguir como Consumidor final.';
 
   return (
     <Hoja titulo={titulo} subtitulo={subtitulo} onCerrar={cerrarConfirmando} onEnviar={creando ? () => void guardarNuevo() : undefined}>

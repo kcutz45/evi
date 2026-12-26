@@ -35,7 +35,7 @@ function assertUrl(value: string): string {
 function assertPublicKey(value: string): string {
   if (value.startsWith(SECRET_KEY_PREFIX)) {
     throw new Error(
-      'NEXT_PUBLIC_SUPABASE_ANON_KEY tiene una clave SECRETA. Usá la clave publishable/anon.',
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY tiene una clave SECRETA. Utilice la clave publishable/anon.',
     );
   }
   return value;

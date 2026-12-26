@@ -32,6 +32,9 @@ export const RUTA_METAS = '/metas';
 export const RUTA_VENDER = '/vender';
 export const RUTA_CAJA = '/caja';
 export const RUTA_MIEMBROS = '/miembros';
+// Solo el dueño general: los gerentes de todas las empresas (47_gerentes.sql).
+export const RUTA_GERENTES = '/gerentes';
+export const RUTA_GUIA = '/guia';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
@@ -70,16 +73,20 @@ export const rutaPedidoConProductos = (lista: { id: string; cantidad: number }[]
 export const rutaCompraConProductos = (lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
   conProductos(RUTA_COMPRA_DIRECTA, lista, proveedorId);
 export const rutaRecibirPedido = (pedidoId: string) => `${RUTA_RECIBIR}?pedido=${pedidoId}`;
+export const rutaPedidoDistinto = (pedidoId: string) => `${rutaRecibirPedido(pedidoId)}&distinto=1`;
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
 export const RUTA_POR_PAGAR = '/compras/por-pagar';
-export const rutaCuentaProveedor = (id: string) => `${RUTA_POR_PAGAR}/${id}`;
+export const rutaProveedor = (id: string) => `${RUTA_PROVEEDORES}/${id}`;
+// La cuenta vive en la ficha del proveedor, en su pestaña «Por pagar».
+export const VER_POR_PAGAR = 'por-pagar';
+export const rutaCuentaProveedor = (id: string) => `${rutaProveedor(id)}?ver=${VER_POR_PAGAR}`;
 export const RUTA_CLIENTES = '/clientes';
 export const RUTA_PENDIENTES = '/pendientes';
 export const rutaCliente = (id: string) => `/clientes/${id}`;
 export const rutaAbonarCliente = (id: string) => `${rutaCliente(id)}?abonar=1`;
 export const RUTA_REPORTES_ERP = '/reportes-erp';
-const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP];
+const RUTAS_ERP = [RUTA_INICIO, RUTA_VENDER, RUTA_CAJA, RUTA_PRODUCTOS, RUTA_INVENTARIO, RUTA_COMPRAS, RUTA_CLIENTES, RUTA_PENDIENTES, RUTA_REPORTES_ERP, RUTA_MIEMBROS, RUTA_GERENTES, RUTA_GUIA];
 
 // Carpetas de app/(dashboard) definidas en §2.3.
 export const RUTAS_PROTEGIDAS = [...RUTAS_ERP, RUTA_INICIO_PERSONAL, '/dinero', '/eventos', '/reportes', RUTA_POR_COBRAR, RUTA_CUENTAS, RUTA_METAS];

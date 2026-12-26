@@ -115,7 +115,7 @@ function GrillaCombo({ visibles, cant, faltaPaso, disponible, primerInput, onCam
   disponible: (p: ProductoMadre, varianteId: string) => number;
   primerInput: (el: HTMLInputElement | null) => void; onCambiar: (r: RenglonCombo, n: number) => void;
 }) {
-  if (visibles.length === 0) return <p className="py-4 text-center text-xs text-muted">Ningún sabor coincide con tu búsqueda.</p>;
+  if (visibles.length === 0) return <p className="py-4 text-center text-xs text-muted">Ningún sabor coincide con su búsqueda.</p>;
   return (
     <ul className="grid grid-cols-2 gap-2 p-0.5 sm:grid-cols-3 lg:grid-cols-4">
       {visibles.map((r, idx) => {
@@ -178,14 +178,14 @@ export function HojaVenderCombo({ combo, productos, maxVeces, disponible, onAgre
     if (paso === 'paga' && f.paga === 0 && combo.modo === 'regalo' && f.regalo > 0) { setPaso('regalo'); setFiltro(''); }
   };
   const cambiarVeces = (n: number) => { setError(null); setVeces(n); setCant((x) => llenarUnicos(combo, renglones, n, x)); };
-  const agregar = () => setError(completo ? onAgregar(pedidos, veces) : 'Completá el combo: revisá cuántas faltan.');
+  const agregar = () => setError(completo ? onAgregar(pedidos, veces) : 'Complete el combo: revise cuántas faltan.');
   return (
     <Hoja amplia titulo={combo.nombre} subtitulo={queEs(combo)} onCerrar={onCerrar} onEnviar={agregar}>
       <BarraPasos combo={combo} veces={veces} maxVeces={maxVeces} falta={falta} paso={paso}
         onVeces={cambiarVeces} onPaso={(r) => { setPaso(r); setFiltro(''); }} />
       {activos.length > 4 && (
         <BuscadorSabores valor={filtro} etiqueta="Filtrar sabor en combo" hayResultados={visibles.length > 0}
-          placeholder={`Buscá un sabor para ${paso === 'paga' ? 'pagadas' : 'regalo'}…`}
+          placeholder={`Busque un sabor para ${paso === 'paga' ? 'pagadas' : 'regalo'}…`}
           onCambiar={setFiltro} onEnterResultado={() => primerSabor.current?.focus()} />
       )}
       <GrillaCombo visibles={visibles} cant={cant} faltaPaso={falta[paso]} disponible={disponible}

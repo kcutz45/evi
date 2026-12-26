@@ -78,10 +78,10 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
         <div>
           <p className="text-sm font-medium text-muted">Compras</p>
           <h1 className="text-2xl font-semibold tracking-tight">{props.directa ? 'Nueva compra' : 'Recibir mercadería'}</h1>
-          {props.directa && <p className="text-sm font-normal text-muted">Registrá lo que compraste, el comprobante y cómo pagaste: todo se guarda junto.</p>}
+          {props.directa && <p className="text-sm font-normal text-muted">Productos, comprobante y pago en un solo registro.</p>}
           {forma.pedido && (
             <p className="mt-1 w-fit rounded-tile bg-primary-soft px-2 py-1 text-sm font-medium text-primary">
-              Pedido {forma.pedido.numero}: ya trae lo que falta por llegar. Corregí lo que vino distinto.
+              Pedido {forma.pedido.numero}: ya trae lo que falta por llegar. Corrija lo que vino distinto.
             </p>
           )}
         </div>

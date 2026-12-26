@@ -31,10 +31,10 @@ export default function InventarioInicialPage() {
   const forma = useInventarioInicial(activa?.id ?? null, productos, existencias, ubicaciones[0]?.id ?? '');
   if (!activa) return null;
   if (!esDueno && !activa.roles.some((r) => CARGAN_INVENTARIO.includes(r))) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no carga inventario inicial" mensaje="Pedile al Dueño o al Gerente que lo cargue." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no carga inventario inicial" mensaje="Solicite al Dueño o al Gerente que lo cargue." />;
   }
   if (inventario.isLoading && productos.length === 0) return <EstadoErp tipo="cargando" />;
-  if (inventario.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
+  if (inventario.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los productos" mensaje={inventario.error} onReintentar={inventario.recargar} />;
 
   const confirmar = () => {
     void forma.confirmar().then((ok) => { if (ok) router.push(`${RUTA_INVENTARIO}?listo=inicial`); });

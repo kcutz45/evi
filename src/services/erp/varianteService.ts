@@ -33,11 +33,11 @@ export async function guardarVariante(companyId: string, clave: string, v: Varia
       })),
     },
   });
-  if (error) falla(error, 'No pudimos guardar la variante.');
+  if (error) falla(error, 'No fue posible guardar la variante.');
   return data;
 }
 
 export async function ponerCostoEstimado(companyId: string, productoId: string, costo: number): Promise<void> {
   const { error } = await supabaseErp.rpc('set_estimated_cost', { p_company: companyId, p_product: productoId, p_cost: costo });
-  if (error) falla(error, 'No pudimos guardar el costo estimado.');
+  if (error) falla(error, 'No fue posible guardar el costo estimado.');
 }

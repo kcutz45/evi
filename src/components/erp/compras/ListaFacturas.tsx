@@ -59,7 +59,7 @@ type Abrir = (a: Abierta) => void;
 function ErrorCarga({ error, onReintentar }: { error: string; onReintentar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center ring-1 ring-gold">
-      <p className="font-semibold text-gold-ink">No pudimos cargar tus compras.</p>
+      <p className="font-semibold text-gold-ink">No fue posible cargar sus compras.</p>
       <p className="text-sm font-normal text-gold-ink">{error}</p>
       <Button variant="soft" onClick={onReintentar}>Reintentar</Button>
     </div>

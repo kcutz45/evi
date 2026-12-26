@@ -17,6 +17,7 @@
 'use client';
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { nombrePresentable } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { tieneMouse } from '@/lib/dispositivo';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -55,7 +56,7 @@ function BotonPres({ producto, pres, idx, activa, asignarRef, onClick, onKeyDown
       )}>
       <kbd className={cn('hidden size-5 place-items-center rounded text-xs font-medium lg:inline-grid',
         activa ? 'bg-fuerte-ink/15 text-fuerte-ink' : 'bg-track text-muted')}>{idx + 1}</kbd>
-      <span className="font-medium">{pres.nombre}</span>
+      <span className="font-medium">{nombrePresentable(pres.nombre)}</span>
       <span className="tabular text-xs font-semibold opacity-80">
         {precio === null ? 'Sin precio' : formatCurrency(precio)}{pres.factor > 1 ? ` · ${pres.factor} u` : ''}
       </span>
@@ -90,7 +91,7 @@ export function PasoPresentacion({ producto, marcada, autoEnfocar = false, onMar
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted">1. Elegí la presentación</p>
+        <p className="text-xs font-medium text-muted">1. Seleccione la presentación</p>
         <span className="hidden text-xs text-muted-soft lg:inline">← → o 1–{lista.length} cambia · Enter pasa a la cantidad</span>
       </div>
       <div role="radiogroup" aria-label="Presentación" className="flex flex-wrap gap-2">

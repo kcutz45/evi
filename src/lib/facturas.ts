@@ -74,9 +74,9 @@ export function montosCompra(d: DatosCompra, separa: boolean): MontosCompra {
 // Qué le falta a la compra; null = lista. El número puede quedar vacío.
 export function faltaEnCompra(d: DatosCompra): string | null {
   if (comaMalPuesta(d.total) || comaMalPuesta(d.descuento)) return AVISO_COMA;
-  if (!leerMonto(d.total)) return 'Escribí el total que dice el papel (solo números, ej. 8800.00).';
-  if (d.descuento.trim() && leerMonto(d.descuento) === null) return 'El descuento va solo con números, o dejalo vacío.';
-  if (!d.fecha || d.fecha > hoyGT()) return 'Revisá la fecha: no puede ser de un día que no ha llegado.';
+  if (!leerMonto(d.total)) return 'Ingrese el total del comprobante (solo números, ej. 8800.00).';
+  if (d.descuento.trim() && leerMonto(d.descuento) === null) return 'El descuento va solo con números, o déjelo vacío.';
+  if (!d.fecha || d.fecha > hoyGT()) return 'Revise la fecha: no puede ser de un día que no ha llegado.';
   if (d.credito && (!d.vence || d.vence < d.fecha)) return 'La fecha de pago no puede ser antes de la fecha de la compra.';
   return null;
 }

@@ -38,7 +38,7 @@ export function ResumenIva({ r }: { r: ReporteMes }) {
         <p className="text-sm font-normal text-fuerte-ink/85 dark:text-muted print:text-black/75 dark:print:text-black/75">
           Débito (ventas) {formatCurrency(r.iva.debito)} · Crédito (compras) {formatCurrency(r.iva.credito)}
         </p>
-        {remanente && <p className="text-sm font-normal text-fuerte-ink/85 dark:text-muted print:text-black/75 dark:print:text-black/75">No debés IVA este mes; el crédito pasa al mes siguiente.</p>}
+        {remanente && <p className="text-sm font-normal text-fuerte-ink/85 dark:text-muted print:text-black/75 dark:print:text-black/75">No debe IVA este mes; el crédito pasa al mes siguiente.</p>}
       </div>
       <Recuadro titulo="Compras del mes" valor={formatCurrency(compras.total)}
         ayuda={`${r.compras.length} ${r.compras.length === 1 ? 'documento' : 'documentos'}`} />

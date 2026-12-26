@@ -33,7 +33,7 @@ export function CostoProducto({ ficha, listas, onCostoEstimado, onGuardar }: Cos
   const base = nombreBase(ficha.producto).toLowerCase();
   return (
     <SeccionErp Icon={BadgeDollarSign} tono="mint" titulo="Precios y ganancia"
-      ayuda="Cada lista con sus escalas. La ganancia usa el precio principal y el costo promedio.">
+      ayuda="Ganancia según precio principal y costo promedio.">
       <TablaPrecios filas={filasPresentaciones(ficha)} listas={listas} precios={ficha.precios} base={base} onGuardar={onGuardar} />
       {onCostoEstimado && totalFicha(ficha) === 0 && <CostoEstimado base={base} actual={ficha.costo.promedio} onGuardar={onCostoEstimado} />}
     </SeccionErp>

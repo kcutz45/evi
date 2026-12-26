@@ -16,34 +16,48 @@
 'use client';
 
 import { LogOut, Search } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
 import { atajosPara } from '@/lib/atajosErp';
-import { RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
+import { PASOS_ARRANQUE } from '@/lib/pasosArranque';
+import { esCorreoDePersonal } from '@/lib/personal';
+import { RUTA_GUIA, RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { BuscadorErp } from './BuscadorErp';
 import { EstadoErp } from './EstadoErp';
+import { PasoEnPantalla } from './guia/PasoEnPantalla';
 import { HojaAtajos } from './HojaAtajos';
 import { NavInferiorErp } from './NavInferiorErp';
 import { NuevaEmpresaForm } from './NuevaEmpresaForm';
 import { ProveedorEmpresa, useEmpresaActual } from './ProveedorEmpresa';
+import { RecorridoErp } from './recorrido/RecorridoErp';
+import { RegistrarEmpresa } from './RegistrarEmpresa';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
 function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => void }) {
-  const { empresas, activa, esDueno, isLoading, error, elegir, crear } = useEmpresaActual();
+  const { empresas, activa, esDueno, esDuenoGeneral, isLoading, error, elegir, crear, registrar } = useEmpresaActual();
+  const { usuario } = useAuth();
+  const router = useRouter();
   const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
   const atajos = useHojaAtajos();
   const puedeEntrar = useAccesoErp();
+  const pathname = usePathname();
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
   if (error) return <EstadoErp tipo="error" mensaje={error} />;
-  if (!activa && esDueno) return <NuevaEmpresaForm onCrear={crear} primera />;
+  if (!activa && esDuenoGeneral) return <NuevaEmpresaForm onCrear={crear} primera />;
+  if (!activa && usuario?.email && !esCorreoDePersonal(usuario.email)) {
+    return <RegistrarEmpresa correo={usuario.email} onSalir={onSalir}
+      onRegistrar={async (nombre, rubro) => { await registrar(nombre, rubro); router.push(RUTA_GUIA); }} />;
+  }
   if (!activa) return <EstadoErp tipo="sin-empresa" />;
+  // Los pasos de arranque son de quien configura la empresa, no del cajero.
+  const conPasos = (esDueno || activa.roles.includes('gerente')) && PASOS_ARRANQUE.some((p) => p.href === pathname);
 
   return (
     <>
@@ -59,7 +73,9 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
           <LogOut size={16} aria-hidden />
         </button>
       </div>
+      {conPasos && <PasoEnPantalla key={pathname} companyId={activa.id} href={pathname} />}
       {children}
+      {usuario && <RecorridoErp userId={usuario.id} />}
       <BuscadorErp companyId={activa.id} />
       {atajos.abierta && <HojaAtajos grupos={atajosPara(puedeEntrar)} onCerrar={atajos.cerrar} />}
     </>

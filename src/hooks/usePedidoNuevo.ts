@@ -39,14 +39,14 @@ export const PASOS_PEDIDO_CORTO: PasoPedido[] = ['armar', 'confirmar'];
 const esFinalPedido = (p: PasoPedido) => p === 'revisar' || p === 'confirmar';
 
 function faltaEnProductos(l: LineasRecepcion): string | null {
-  if (l.lineas.length === 0) return 'Agregá lo que le pedís: buscalo o escaneá su código.';
-  if ([...l.faltas.values()].some(Boolean)) return 'Hay productos con datos pendientes: revisá los marcados.';
+  if (l.lineas.length === 0) return 'Agregue lo que le pide: búsquelo o escanee su código.';
+  if ([...l.faltas.values()].some(Boolean)) return 'Hay productos con datos pendientes: revise los marcados.';
   return presentacionRepetida(l.lineas);
 }
 
 function faltaDelPaso(paso: PasoPedido, proveedorId: string, llega: string, l: LineasRecepcion): string | null {
-  if ((paso === 'proveedor' || paso === 'armar') && !proveedorId) return 'Elegí a qué proveedor le pedís.';
-  if ((paso === 'cuando' || paso === 'confirmar') && (!llega || llega < hoyGT())) return 'Elegí cuándo llega: hoy o después.';
+  if ((paso === 'proveedor' || paso === 'armar') && !proveedorId) return 'Seleccione a qué proveedor le pide.';
+  if ((paso === 'cuando' || paso === 'confirmar') && (!llega || llega < hoyGT())) return 'Seleccione cuándo llega: hoy o después.';
   if (paso === 'productos' || paso === 'armar') return faltaEnProductos(l);
   return null;
 }

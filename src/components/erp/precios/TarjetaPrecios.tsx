@@ -17,6 +17,7 @@
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
+import { nombrePresentable } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { ahorroPorcentaje } from '@/lib/precios';
 import type { PresentacionProducto } from '@/types/catalogo';
@@ -65,7 +66,7 @@ export function TarjetaPrecios({ presentacion, escalas, principal, porUnidad, av
     <li className={`flex flex-col gap-3 rounded-card bg-surface p-4 ring-1 ring-line ${className ?? ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold">{presentacion.nombre}</p>
+          <p className="truncate font-semibold">{nombrePresentable(presentacion.nombre)}</p>
           <p className="text-xs font-normal text-muted">Trae {presentacion.factor} · {presentacion.codigos[0] ?? 'Sin código'}</p>
           {porUnidad && <p className="text-xs font-medium text-muted">Sale a {porUnidad}</p>}
         </div>

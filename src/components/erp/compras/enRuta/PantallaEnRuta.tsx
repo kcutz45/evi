@@ -40,7 +40,7 @@ interface PantallaEnRutaProps {
   isLoading: boolean;
   error: string | null;
   // null: el rol no recibe mercadería.
-  onRecibir: ((id: string) => void) | null;
+  onRecibir: ((id: string, distinto: boolean) => void) | null;
   // Solo quien hace pedidos ve el enlace a la Recomendación (el Cajero vería «Tu rol no hace pedidos»).
   puedePedir: boolean;
   onReintentar: () => void;
@@ -54,7 +54,7 @@ const enlaceVacio = (
 
 function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePedir }: {
   compras: readonly CompraEnRuta[]; hoy: string; res: ResumenEnRuta; puedePedir: boolean;
-  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; onRecibir: ((id: string) => void) | null;
+  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; onRecibir: ((id: string, distinto: boolean) => void) | null;
 }) {
   const visibles = filtrarComprasEnRuta(compras, filtro, hoy);
   if (compras.length === 0) {
@@ -98,7 +98,7 @@ export function PantallaEnRuta({ compras, hoy, isLoading, error, onRecibir, pued
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="En ruta"
         frase="Pedidos y compras en tránsito." numeros={numeros} />
       {error && (
-        <VacioErp Icon={PackageX} titulo="No pudimos cargar las compras en ruta" mensaje={error}
+        <VacioErp Icon={PackageX} titulo="No fue posible cargar las compras en ruta" mensaje={error}
           accion={<Button variant="soft" onClick={onReintentar}>Reintentar</Button>} />
       )}
       {!error && isLoading && compras.length === 0 && <EsqueletoLista />}

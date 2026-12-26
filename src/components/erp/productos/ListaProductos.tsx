@@ -61,8 +61,8 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
   return (
     <VacioErp
       Icon={hayProductos ? Search : PackagePlus}
-      titulo={hayProductos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
-      mensaje={hayProductos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá el primero: en 4 pasos queda listo para vender.'}
+      titulo={hayProductos ? 'Nada coincide con su búsqueda' : 'Todavía no hay productos'}
+      mensaje={hayProductos ? 'Intente con otra palabra o quite los filtros.' : 'Cree el primero: en 4 pasos queda listo para vender.'}
       accion={!hayProductos && puedeEditar ? (
         <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary">Crear producto</Link>
       ) : undefined}

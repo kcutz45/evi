@@ -10,7 +10,7 @@
  *            generada según el período». Funciones puras.
  *
  * DEPENDE DE: lib/dates.ts, lib/fichaCosto.ts
- * USADO EN:   components/erp/productos/ficha/PanelFicha.tsx, hooks/useVentasProducto.ts
+ * USADO EN:   components/erp/productos/ficha/EstadisticasFicha.tsx, ficha/ResumenFicha.tsx, hooks/useVentasProducto.ts
  * ---------------------------------------------------------------
  */
 import { enDiasGT, hoyGT } from '@/lib/dates';

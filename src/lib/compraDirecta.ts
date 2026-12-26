@@ -39,7 +39,7 @@ export interface DocumentoPago {
 
 export const OPCIONES_MODALIDAD: { valor: ModalidadPago; titulo: string; ayuda: string }[] = [
   { valor: 'contado', titulo: 'Sí, todo', ayuda: 'Queda pagada por completo hoy.' },
-  { valor: 'parcial', titulo: 'Sí, una parte', ayuda: 'Pagás una parte y el resto queda por pagar.' },
+  { valor: 'parcial', titulo: 'Sí, una parte', ayuda: 'Paga una parte y el resto queda por pagar.' },
   { valor: 'credito', titulo: 'No, quedó a crédito', ayuda: 'Se paga después, en Compras registradas.' },
 ];
 
@@ -72,8 +72,8 @@ export function pagoDeHoy(d: DocumentoPago, total: number): number {
 function faltaEnAbono(d: DocumentoPago, total: number): string | null {
   if (comaMalPuesta(d.abono)) return AVISO_COMA;
   const abono = leerMonto(d.abono);
-  if (!abono) return 'Escribí cuánto pagaste hoy (solo números, ej. 1000.00).';
-  if (abono >= total) return `Si pagaste ${formatCurrency(total)} o más, elegí «Sí, todo».`;
+  if (!abono) return 'Ingrese cuánto pagó hoy (solo números, ej. 1000.00).';
+  if (abono >= total) return `Si pagó ${formatCurrency(total)} o más, seleccione «Sí, todo».`;
   return null;
 }
 

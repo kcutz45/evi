@@ -29,11 +29,11 @@ async function movimientos(client: Cliente, id: string): Promise<MovimientoDeCue
   const { data, error } = await client.from('movements')
     .select('id, type, amount, note, occurred_on, created_at, categories(name, icon), events(name), receivables(amount)')
     .eq('account_id', id).order('occurred_on', { ascending: false }).limit(LIMITE);
-  if (error) throw new Error('No pudimos cargar el historial.', { cause: error });
+  if (error) throw new Error('No fue posible cargar el historial.', { cause: error });
   return data.map((f) => {
     const prestado = f.receivables.reduce((s, r) => s + Number(r.amount), 0);
     const categoria = f.categories?.name ?? 'Sin categoría';
-    const extra = prestado > 0 ? ` · pagaste todo (tu parte ${formatCurrency(Number(f.amount))})` : '';
+    const extra = prestado > 0 ? ` · pagó todo (su parte ${formatCurrency(Number(f.amount))})` : '';
     const ingreso = f.type === 'ingreso';
     return {
       id: f.id, tipo: ingreso ? 'ingreso' : 'gasto', fecha: f.occurred_on, creado: f.created_at,
@@ -47,7 +47,7 @@ async function cobros(client: Cliente, id: string): Promise<MovimientoDeCuenta[]
   const { data, error } = await client.from('receivables')
     .select('id, debtor_name, amount, collected_at, movements(note)')
     .eq('collected_account_id', id).eq('status', 'cobrado').limit(LIMITE);
-  if (error) throw new Error('No pudimos cargar el historial.', { cause: error });
+  if (error) throw new Error('No fue posible cargar el historial.', { cause: error });
   return data.flatMap((f) => (f.collected_at ? [{
     id: f.id, tipo: 'cobro' as const, fecha: hoyGT(new Date(f.collected_at)), creado: f.collected_at,
     titulo: `${f.debtor_name} te pagó`, detalle: `Cobro${f.movements?.note ? ` · ${f.movements.note}` : ''} (no es ingreso)`,
@@ -59,13 +59,13 @@ async function transferencias(client: Cliente, id: string, nombres: Map<string, 
   const { data, error } = await client.from('account_transfers')
     .select('id, from_account_id, to_account_id, amount, occurred_on, created_at')
     .or(`from_account_id.eq.${id},to_account_id.eq.${id}`).limit(LIMITE);
-  if (error) throw new Error('No pudimos cargar el historial.', { cause: error });
+  if (error) throw new Error('No fue posible cargar el historial.', { cause: error });
   return data.map((f) => {
     const sale = f.from_account_id === id;
     const otra = nombres.get(sale ? f.to_account_id : f.from_account_id) ?? 'otra cuenta';
     return {
       id: f.id, tipo: 'transferencia', fecha: f.occurred_on, creado: f.created_at,
-      titulo: sale ? `Transferencia a ${otra}` : `Transferencia de ${otra}`, detalle: 'Entre tus cuentas',
+      titulo: sale ? `Transferencia a ${otra}` : `Transferencia de ${otra}`, detalle: 'Entre sus cuentas',
       icono: 'arrow-left-right', monto: sale ? -Number(f.amount) : Number(f.amount),
     };
   });
@@ -74,7 +74,7 @@ async function transferencias(client: Cliente, id: string, nombres: Map<string, 
 async function abonos(client: Cliente, id: string): Promise<MovimientoDeCuenta[]> {
   const { data, error } = await client.from('savings_contributions')
     .select('id, goal_id, amount, occurred_on, created_at').eq('account_id', id).limit(LIMITE);
-  if (error) throw new Error('No pudimos cargar el historial.', { cause: error });
+  if (error) throw new Error('No fue posible cargar el historial.', { cause: error });
   const ids = [...new Set(data.map((f) => f.goal_id))];
   const { data: metas } = ids.length > 0 ? await client.from('savings_goals').select('id, name').in('id', ids) : { data: [] };
   const nombre = new Map((metas ?? []).map((m) => [m.id, m.name]));
@@ -83,7 +83,7 @@ async function abonos(client: Cliente, id: string): Promise<MovimientoDeCuenta[]
     const meta = nombre.get(f.goal_id) ?? 'una meta';
     return {
       id: f.id, tipo: 'meta', fecha: f.occurred_on, creado: f.created_at,
-      titulo: abono ? `Abono a ${meta}` : `Retiro de ${meta}`, detalle: abono ? 'Apartado para tu meta' : 'Volvió de tu meta',
+      titulo: abono ? `Abono a ${meta}` : `Retiro de ${meta}`, detalle: abono ? 'Apartado para su meta' : 'Volvió de su meta',
       icono: 'piggy-bank', monto: -Number(f.amount),
     };
   });

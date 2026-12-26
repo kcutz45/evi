@@ -76,7 +76,7 @@ function HojaPromos({ combos, enTicket, maxVeces, error, onAbrir, onReintentar, 
   const q = normal(filtro.trim());
   const visibles = q ? combos.filter((c) => normal(`${c.nombre} ${queEs(c)}`).includes(q)) : combos;
   return (
-    <Hoja amplia titulo="Promociones y combos activos" subtitulo="Elegí una promoción para armarla y agregarla al ticket." onCerrar={onCerrar}>
+    <Hoja amplia titulo="Promociones y combos activos" subtitulo="Seleccione una promoción para armarla y agregarla al ticket." onCerrar={onCerrar}>
       {error && (
         <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">
           <span>Las promociones no cargaron: {error}</span>
@@ -87,7 +87,7 @@ function HojaPromos({ combos, enTicket, maxVeces, error, onAbrir, onReintentar, 
         <label className="flex h-11 w-full items-center gap-2.5 rounded-tile bg-light px-3.5 ring-1 ring-fuerte/25 focus-within:ring-2 focus-within:ring-fuerte">
           <Search size={17} className="text-dark/70" aria-hidden />
           <input value={filtro} onChange={(e) => setFiltro(e.target.value)} autoFocus={tieneMouse()}
-            placeholder="Buscá una promoción o combo…" aria-label="Buscar promoción"
+            placeholder="Busque una promoción o combo…" aria-label="Buscar promoción"
             className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
           {filtro && (
             <button type="button" tabIndex={-1} aria-label="Limpiar filtro" onClick={() => setFiltro('')}

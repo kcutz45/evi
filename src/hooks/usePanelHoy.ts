@@ -38,7 +38,7 @@ export function useGuardarPreferenciaPanel(companyId: string | null) {
       await guardarPreferenciaPanel(companyId, p);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos guardar cómo querés ver el Panel.');
+      setError(e instanceof Error ? e.message : 'No fue posible guardar cómo desea ver el Panel.');
     }
   }, [companyId]);
   return { guardar, error };

@@ -33,9 +33,9 @@ function Reportes() {
   const { activa, esDueno } = useEmpresaActual();
   const pedida = useSearchParams().get('vista');
   if (!activa) return null;
-  // La base pide reportes.ver; sin él, decirlo en vez de «No pudimos cargar».
+  // La base pide reportes.ver; sin él, decirlo en vez de «No fue posible cargar».
   if (!puedeEntrar(RUTA_REPORTES_ERP, esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no ve los reportes" mensaje="Los reportes los ven el Dueño, el Gerente o el Contador." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no ve los reportes" mensaje="Los reportes los ven el Dueño, el Gerente o el Contador." />;
   }
   const soloContador = !esDueno && activa.roles.every((r) => r === 'contador');
   const vista = vistaDe(pedida, soloContador);

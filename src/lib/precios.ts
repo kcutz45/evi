@@ -38,12 +38,12 @@ export function erroresEscalas(filas: FilaEscala[], principal: boolean): Errores
   const vistos = new Set<number>();
   filas.forEach((f) => {
     const minimo = leerMinimo(f.minimo);
-    if (minimo === null) errores[`${f.clave}_minimo`] = 'Escribí una cantidad mayor que 0.';
+    if (minimo === null) errores[`${f.clave}_minimo`] = 'Ingrese una cantidad mayor que 0.';
     else if (vistos.has(minimo)) errores[`${f.clave}_minimo`] = 'Esa cantidad ya tiene precio.';
     else vistos.add(minimo);
     const precio = leerMonto(f.precio);
     if (comaMalPuesta(f.precio)) errores[`${f.clave}_precio`] = AVISO_COMA;
-    else if (precio === null || precio <= 0) errores[`${f.clave}_precio`] = 'Escribí un precio mayor a Q0.00, ej. 12.50.';
+    else if (precio === null || precio <= 0) errores[`${f.clave}_precio`] = 'Ingrese un precio mayor a Q0.00, ej. 12.50.';
   });
   if (principal && filas.length > 0 && !vistos.has(1)) {
     errores.general = 'La lista principal necesita el precio “desde 1”: es el que se cobra normalmente.';

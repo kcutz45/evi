@@ -30,7 +30,7 @@ export function useBancosVenta(companyId: string) {
       const todas = await listarCuentas(companyId);
       setBancos(todas.filter((c) => c.tipo === 'banco'));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos cargar las cuentas de banco.');
+      setError(e instanceof Error ? e.message : 'No fue posible cargar las cuentas de banco.');
     } finally {
       setCargando(false);
     }

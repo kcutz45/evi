@@ -41,7 +41,7 @@ function Asistente({ empresa, conPrecios, base, onOtro }: AsistenteProps) {
   // Si las categorías fallan, se crea igual sin categoría.
   const categorias = useCategorias(empresa.id);
   if (unidades.isLoading) return <EstadoErp tipo="cargando" />;
-  if (unidades.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las unidades" mensaje={unidades.error} />;
+  if (unidades.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las unidades" mensaje={unidades.error} />;
   return (
     <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} conPrecios={conPrecios}
       onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)}
@@ -59,7 +59,7 @@ function CargaDeProductos({ empresa, conPrecios }: { empresa: Empresa; conPrecio
   const otro = (b: BaseProducto, nombre: string) => {
     setBase(b);
     setVuelta((v) => v + 1);
-    setAviso(`«${nombre}» quedó creado. Seguí con el siguiente.`);
+    setAviso(`«${nombre}» quedó creado. Continúe con el siguiente.`);
   };
   return (
     <>
@@ -74,7 +74,7 @@ export default function NuevoProductoPage() {
   if (!activa) return null;
   const puedeCatalogo = esDueno || activa.roles.some((r) => EDITAN_CATALOGO.includes(r));
   if (!puedeCatalogo) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no crea productos" mensaje="Pedile al Gerente o al Bodeguero que lo agregue." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no crea productos" mensaje="Solicite al Gerente o al Bodeguero que lo agregue." />;
   }
   // key: si cambia la empresa activa, el asistente empieza de cero.
   return <CargaDeProductos key={activa.id} empresa={activa} conPrecios={esDueno || activa.roles.includes('gerente')} />;

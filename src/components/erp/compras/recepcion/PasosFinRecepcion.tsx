@@ -41,49 +41,57 @@ interface PasoProps {
   proveedorClave?: string;
 }
 
-const AYUDA_RECIBIR = 'Ingresá presentación, cantidad y costo unitario tal como figura en el comprobante (con IVA incluido); ya viene sugerido el último costo. Si incluye producto sin costo, agregalo con «Agregar bonificación». Tocá cualquier línea resumida para volver a editarla.';
-const AYUDA_PEDIR = 'Elegí presentación, cantidad y costo pactado según lista de precios del proveedor (ya viene sugerido el último costo). Si incluye producto sin costo, agregalo con «Agregar bonificación». Tocá cualquier línea resumida para editarla.';
+const AYUDA_RECIBIR = 'Ingrese presentación, cantidad y costo unitario tal como figura en el comprobante (con IVA incluido); ya viene sugerido el último costo. Si incluye producto sin costo, agréguelo con «Agregar bonificación». Presione cualquier línea resumida para volver a editarla.';
+const AYUDA_PEDIR = 'Seleccione presentación, cantidad y costo pactado según lista de precios del proveedor (ya viene sugerido el último costo). Si incluye producto sin costo, agréguelo con «Agregar bonificación». Presione cualquier línea resumida para editarla.';
 
 export function Total({ forma }: { forma: FormaLineas }) {
   const n = forma.lineas.length;
+  const sinCosto = forma.lineas.filter((l) => !l.costo.trim()).length;
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-tile bg-light px-4 py-3">
-      <span className="text-sm font-medium text-muted">{n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}</span>
+      <span className="text-sm font-medium text-muted">
+        {n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}
+        {sinCosto > 0 && <span className="font-semibold text-gold-ink"> · falta costo en {sinCosto}</span>}
+      </span>
       <span className="tabular whitespace-nowrap text-xl font-semibold">{formatCurrency(forma.total)}</span>
     </div>
   );
 }
 
-function ListaLineas({ forma, datos, porId }: { forma: FormaLineas; datos: DatosInventario; porId: Map<string, Producto> }) {
+function ListaLineas({ forma, datos, porId, rotulo }: { forma: FormaLineas; datos: DatosInventario; porId: Map<string, Producto>; rotulo: string | null }) {
   if (forma.lineas.length === 0) {
-    return <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">Buscá el primer producto o escaneá su código.</p>;
+    return <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">Busque el primer producto o escanee su código.</p>;
   }
   return (
-    <ul className="flex flex-col gap-2">
-      {forma.lineas.map((l) => {
-        const producto = porId.get(l.productoId);
-        if (!producto) return null;
-        return <FilaRecepcion key={l.clave} linea={l} producto={producto} productos={datos.productos}
-          falta={forma.marcar ? forma.faltas.get(l.clave) ?? null : null} avisos={forma.avisos.get(l.clave) ?? []}
-          abierta={forma.abierta === l.clave} onAbrir={() => forma.abrir(l.clave)} onCerrar={() => forma.abrir(null)}
-          onCambiar={(c) => forma.cambiar(l.clave, c)} onQuitar={() => forma.quitar(l.clave)}
-          onAgregarBonificacion={(p, pres, sabor) => forma.agregarBonificacion(l.clave, p, pres, sabor)}
-          onCambiarBonificacion={(b, c) => forma.cambiarBonificacion(l.clave, b, c)} onQuitarBonificacion={(b) => forma.quitarBonificacion(l.clave, b)} />;
-      })}
-    </ul>
+    <div className="flex flex-col gap-2">
+      {rotulo && <p className="text-xs font-semibold uppercase tracking-wide text-muted">{rotulo}</p>}
+      <ul className="flex flex-col gap-2">
+        {forma.lineas.map((l) => {
+          const producto = porId.get(l.productoId);
+          if (!producto) return null;
+          return <FilaRecepcion key={l.clave} linea={l} producto={producto} productos={datos.productos}
+            falta={forma.marcar ? forma.faltas.get(l.clave) ?? null : null} avisos={forma.avisos.get(l.clave) ?? []}
+            abierta={forma.abierta === l.clave} onAbrir={() => forma.abrir(l.clave)} onCerrar={() => forma.abrir(null)}
+            onCambiar={(c) => forma.cambiar(l.clave, c)} onQuitar={() => forma.quitar(l.clave)}
+            onAgregarBonificacion={(p, pres, sabor) => forma.agregarBonificacion(l.clave, p, pres, sabor)}
+            onCambiarBonificacion={(b, c) => forma.cambiarBonificacion(l.clave, b, c)} onQuitarBonificacion={(b) => forma.quitarBonificacion(l.clave, b)} />;
+        })}
+      </ul>
+    </div>
   );
 }
 
 export function PasoProductosRecepcion({ forma, datos, onProductoNuevo, sugerencias, proveedorNombre, proveedorClave }: PasoProps) {
   const porId = new Map(datos.productos.map((p) => [p.id, p]));
   const pedir = useAlPedir();
+  const haySugerencias = Boolean(sugerencias && !sugerencias.error && sugerencias.items.length > 0);
+  const rotulo = haySugerencias ? (pedir ? 'En su pedido' : 'En esta compra') : null;
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">{pedir ? '¿Qué le pedís?' : '¿Qué llegó?'}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{pedir ? '¿Qué le pide?' : '¿Qué llegó?'}</h2>
         <p className="text-sm font-normal text-muted">{pedir ? AYUDA_PEDIR : AYUDA_RECIBIR}</p>
       </div>
-      <SugerenciasProveedor key={proveedorClave ?? proveedorNombre ?? 'sin-prov'} sugerencias={sugerencias} proveedorNombre={proveedorNombre} />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1"><BuscadorProducto productos={datos.productos.filter(llevaExistencia)} onElegir={(p, pres) => forma.agregar(p, pres)} /></div>
         {onProductoNuevo && (
@@ -93,7 +101,8 @@ export function PasoProductosRecepcion({ forma, datos, onProductoNuevo, sugerenc
           </button>
         )}
       </div>
-      <ListaLineas forma={forma} datos={datos} porId={porId} />
+      <SugerenciasProveedor key={proveedorClave ?? proveedorNombre ?? 'sin-prov'} sugerencias={sugerencias} proveedorNombre={proveedorNombre} />
+      <ListaLineas forma={forma} datos={datos} porId={porId} rotulo={rotulo} />
       {forma.lineas.length > 0 && <Total forma={forma} />}
     </div>
   );

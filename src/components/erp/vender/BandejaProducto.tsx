@@ -17,6 +17,7 @@
 'use client';
 
 import { ArrowRightLeft, X } from 'lucide-react';
+import { nombrePresentable } from '@/lib/catalogo';
 import type { ItemBandeja } from '@/lib/bandejaProducto';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { Presentacion } from '@/lib/madreSchemas';
@@ -33,7 +34,7 @@ function ChipItem({ it, onQuitar }: { it: ItemBandeja; onQuitar: () => void }) {
   return (
     <li className="inline-flex items-center gap-1.5 rounded-tile bg-surface py-1 pl-2.5 pr-1.5 text-xs ring-1 ring-line">
       <span className="tabular font-semibold text-dark">{it.cantidad}×</span>
-      <span className="text-muted">{it.presentacion.nombre}</span>
+      <span className="text-muted">{nombrePresentable(it.presentacion.nombre)}</span>
       <span className="font-medium text-dark">· {it.variante.nombre}</span>
       {it.subtotal !== null && <span className="tabular font-medium text-muted">{formatCurrency(it.subtotal)}</span>}
       <button type="button" aria-label={`Quitar ${it.variante.nombre} (${it.presentacion.nombre})`}

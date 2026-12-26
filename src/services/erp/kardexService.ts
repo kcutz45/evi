@@ -16,11 +16,11 @@ import { MAX_KARDEX } from '@/lib/constants';
 import { mensajeErp } from '@/lib/erpErrores';
 import { nombreDocumento } from '@/lib/kardex';
 import { supabaseErp } from '@/lib/supabaseErp';
-import { formatCurrency } from '@/lib/formatCurrency';
+import { lineaVendida, partirDescripcion, precioConUnidad } from '@/lib/textoVenta';
 import type { DetalleMovimiento, MovimientoKardex, StockMoveRow } from '@/types/kardex';
 
 function falla(error: unknown): never {
-  throw new Error(mensajeErp(error, 'No pudimos cargar los movimientos.'), { cause: error });
+  throw new Error(mensajeErp(error, 'No fue posible cargar los movimientos.'), { cause: error });
 }
 
 const unicos = (ids: (string | null)[]) => [...new Set(ids.filter((x): x is string => !!x))];
@@ -53,12 +53,14 @@ async function nombres(companyId: string, movs: StockMoveRow[]) {
 // Qué llevó el cliente de este producto en cada venta: «1 Docena a Q120.00».
 async function lineasDeVentas(ventaIds: string[], variantIds: string[]) {
   if (ventaIds.length === 0) return new Map<string, string[]>();
-  const { data, error } = await supabaseErp.from('sale_lines').select('sale_id, quantity, unit_price, description')
+  const { data, error } = await supabaseErp.from('sale_lines').select('sale_id, quantity, factor, unit_price, description')
     .in('sale_id', ventaIds).in('variant_id', variantIds).order('line_no');
   if (error) falla(error);
   const porVenta = new Map<string, string[]>();
   for (const l of data ?? []) {
-    const texto = `${Number(l.quantity)} × ${l.description} a ${formatCurrency(Number(l.unit_price))}`;
+    const { producto, presentacion } = partirDescripcion(l.description);
+    const pres = { nombre: presentacion, factor: Number(l.factor) || 1 };
+    const texto = `${lineaVendida(Number(l.quantity), pres, producto)} · ${precioConUnidad(Number(l.unit_price), pres)}`;
     porVenta.set(l.sale_id, [...(porVenta.get(l.sale_id) ?? []), texto]);
   }
   return porVenta;

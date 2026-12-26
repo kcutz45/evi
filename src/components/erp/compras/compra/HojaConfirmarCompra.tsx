@@ -47,7 +47,7 @@ function Renglon({ que, valor }: { que: string; valor: string }) {
 function papel({ datos }: FormaCompra): string {
   if (datos.tipo === 'sin_documento') return 'Sin documento';
   const numero = datos.numero.trim();
-  if (!numero) return `${datos.tipo === 'factura' ? 'Factura' : 'Recibo'} · el número lo anotás después`;
+  if (!numero) return `${datos.tipo === 'factura' ? 'Factura' : 'Recibo'} · el número lo anota después`;
   return datos.tipo === 'factura' ? `Factura ${numeroDocumento('factura', datos.serie.trim(), numero)}` : numeroDocumento('recibo', '', numero);
 }
 
@@ -68,7 +68,7 @@ function Pago({ forma, cuentas }: Pick<HojaConfirmarCompraProps, 'forma' | 'cuen
 export function HojaConfirmarCompra({ forma, cuentas, textoBoton, onConfirmar, onCerrar }: HojaConfirmarCompraProps) {
   const entregas = forma.elegidas.map((r) => r.numero).join(', ');
   return (
-    <Hoja titulo="¿Todo bien?" subtitulo="Revisá antes de guardar: una compra de contado no se puede deshacer desde aquí." onCerrar={onCerrar} onEnviar={onConfirmar}>
+    <Hoja titulo="Confirmar compra" subtitulo="Una compra de contado no se puede deshacer desde aquí." onCerrar={onCerrar} onEnviar={onConfirmar}>
       <dl className="divide-y divide-line rounded-tile bg-light px-3">
         <Renglon que="Proveedor" valor={forma.proveedor?.nombre ?? '—'} />
         <Renglon que={forma.elegidas.length === 1 ? 'Entrega' : 'Entregas'} valor={entregas} />

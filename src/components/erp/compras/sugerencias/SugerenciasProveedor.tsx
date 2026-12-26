@@ -1,7 +1,7 @@
 /**
  * SugerenciasProveedor.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Bloque plegable «Se te está acabando» dentro del paso
+ * PROPÓSITO: Bloque plegable «Por agotarse» dentro del paso
  *            Productos de Nueva compra y Nuevo pedido. Lista hasta 5
  *            sugerencias (con «Ver N más»), botón «Agregar todo» y, en
  *            celular con más de 3 productos, arranca plegado para no
@@ -57,7 +57,7 @@ function BarraPlegada({ total, hayAgotados, onAbrir }: { total: number; hayAgota
       <span className="inline-flex min-w-0 items-center gap-2">
         <AlertCircle size={16} className={cn('flex-none', hayAgotados ? 'text-gold-dark' : 'text-primary')} aria-hidden />
         <span className="text-sm font-semibold text-dark">
-          Se te está acabando · {total} {total === 1 ? 'producto' : 'productos'}
+          Por agotarse · {total} {total === 1 ? 'producto' : 'productos'}
         </span>
       </span>
       <ChevronRight size={16} className="flex-none text-muted" aria-hidden />
@@ -80,7 +80,7 @@ function CabeceraBloque({ proveedorNombre, onPlegar, onAgregarTodo }: {
       >
         <ChevronDown size={16} className="flex-none text-muted" aria-hidden />
         <span className="text-sm font-semibold leading-snug text-dark">
-          Se te está acabando{proveedorNombre ? ` · de ${proveedorNombre}` : ''}
+          Por agotarse{proveedorNombre ? ` · de ${proveedorNombre}` : ''}
         </span>
       </button>
       <button

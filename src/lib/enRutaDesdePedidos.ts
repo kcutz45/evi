@@ -15,6 +15,7 @@
  * ---------------------------------------------------------------
  */
 import type { CompraEnRuta, ProductoEnRuta } from '@/lib/comprasEnRuta';
+import { hoyGT } from '@/lib/dates';
 import { estaAbierto, valorPedido } from '@/lib/pedidos';
 import type { Producto } from '@/types/catalogo';
 import type { LineaPedido, Pedido } from '@/types/pedidos';
@@ -38,7 +39,7 @@ function productoEnRuta(l: LineaPedido, porVariante: Map<string, Producto>): Pro
 export function comprasEnRutaDe(pedidos: Pedido[], porVariante: Map<string, Producto>): CompraEnRuta[] {
   return pedidos.filter(estaAbierto).map((p) => ({
     id: p.id, numero: p.numero, origen: 'pedido', proveedor: p.proveedor || 'Proveedor', destinoNombre: null,
-    fechaCompra: p.creado.slice(0, 10), fechaEsperada: p.llega, total: valorPedido(p), estadoPago: 'pendiente_documento',
+    fechaCompra: hoyGT(new Date(p.creado)), fechaEsperada: p.llega, total: valorPedido(p), estadoPago: 'pendiente_documento',
     etapa: etapaDe(p),
     productos: p.lineas.map((l) => productoEnRuta(l, porVariante)),
   }));

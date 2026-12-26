@@ -40,12 +40,12 @@ function Comprobante({ c }: { c: FormaCompraDirecta }) {
         <div className={cn('grid gap-3', doc.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {doc.tipo === 'factura' && <Input label="Serie (opcional)" value={doc.serie} autoComplete="off" onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} />}
           <Input label={doc.tipo === 'factura' ? 'Número de factura' : 'Número de recibo'} value={doc.numero} autoComplete="off"
-            onChange={(e) => cambiar({ numero: e.target.value })} hint="Si no lo tenés a mano, dejalo vacío y lo anotás después en Compras registradas." />
+            onChange={(e) => cambiar({ numero: e.target.value })} hint="Opcional: puede anotarlo después." />
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Input label="Total del comprobante" inputMode="decimal" value={c.total} onChange={(e) => c.setTotalEscrito(e.target.value)}
-          hint={c.separa && c.montos.iva > 0 ? `Trae ${formatCurrency(c.montos.iva)} de IVA incluido.` : 'Viene de los productos; cambialo si el papel dice otra cosa.'} />
+          hint={c.separa && c.montos.iva > 0 ? `Trae ${formatCurrency(c.montos.iva)} de IVA incluido.` : 'Viene de los productos; cámbielo si el comprobante indica otro monto.'} />
         <Input label="Fecha del comprobante" type="date" value={doc.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
     </section>
@@ -56,11 +56,11 @@ function Pago({ c }: { c: FormaCompraDirecta }) {
   const total = c.montos.total;
   const saldo = Math.max(0, total - pagoDeHoy(c.doc, total));
   if (c.cuentas.isLoading && c.cuentas.data.length === 0) return <EstadoErp tipo="cargando" />;
-  if (c.cuentas.error) return <EstadoErp tipo="error" titulo="No pudimos cargar las cuentas" mensaje={c.cuentas.error} onReintentar={c.cuentas.recargar} />;
+  if (c.cuentas.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las cuentas" mensaje={c.cuentas.error} onReintentar={c.cuentas.recargar} />;
   return (
     <section className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-tight">¿Pagaste esta compra ahora?</h2>
+        <h2 className="text-base font-semibold tracking-tight">¿Pagó esta compra ahora?</h2>
         <span className="tabular whitespace-nowrap rounded-tile bg-light px-3 py-1 text-sm font-semibold ring-1 ring-line">Total: {formatCurrency(total)}</span>
       </div>
       <ElegirModalidad valor={c.doc.modalidad} onElegir={(modalidad) => c.cambiar({ modalidad })} />

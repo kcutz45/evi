@@ -30,7 +30,10 @@ const HECHO: Record<EstadoCombo, string> = { activa: 'Combo activo: ya sale en V
 export function useCombos(companyId: string) {
   const combos = useAsyncData<Combo[]>(() => listarCombos(companyId), [], companyId);
   const productos = useAsyncData<Producto[]>(
-    async () => (await listarProductos(companyId)).filter((p) => !p.archivado && !p.receta), [], companyId);
+    async () => (await listarProductos(companyId)).filter((p) => !p.archivado && !p.receta)
+      // Lo que no está disponible para la venta tampoco se ofrece en un combo.
+      .map((p) => ({ ...p, presentaciones: p.presentaciones.filter((x) => x.vendible) }))
+      .filter((p) => p.presentaciones.length > 0), [], companyId);
   const envio = useEnvio();
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -44,7 +47,7 @@ export function useCombos(companyId: string) {
     combos, productos, enviando: envio.enviando,
     aviso: aviso ?? envio.error,
     cerrarAviso: () => { setAviso(null); envio.cerrarError(); },
-    guardar: (id: string | null, c: ComboNuevo) => hacer(() => guardarCombo(companyId, id, c), id ? 'Combo guardado' : 'Combo creado: activalo para venderlo'),
+    guardar: (id: string | null, c: ComboNuevo) => hacer(() => guardarCombo(companyId, id, c), id ? 'Combo guardado' : 'Combo creado: actívelo para venderlo'),
     cambiarEstado: (id: string, estado: EstadoCombo) => hacer(() => cambiarEstadoCombo(companyId, id, estado), HECHO[estado]),
     sumarRegalos: (id: string, cuantos: number) => hacer(() => ajustarCupo(companyId, id, cuantos), cuantos > 0 ? `+${cuantos} de regalo` : 'Cupo corregido'),
   };

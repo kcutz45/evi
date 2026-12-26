@@ -10,7 +10,7 @@
  *            el dueño, 37_personal_pin.sql). Al terminar se muestra el
  *            PIN una vez para que el Dueño se lo pase.
  *
- * DEPENDE DE: components/ui (Hoja, Input, Button), SelectorRol,
+ * DEPENDE DE: components/ui (Hoja, Input, Button), SelectorRol, HojaDatosAcceso,
  *             CamposPersonal, lib/personal.ts
  * USADO EN:   components/erp/miembros/PantallaMiembros.tsx
  * ---------------------------------------------------------------
@@ -23,10 +23,11 @@ import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
-import { generarPin, normalizarTelefono, telefonoLegible } from '@/lib/personal';
+import { generarPin } from '@/lib/personal';
 import { RUTA_REGISTRO } from '@/lib/routes';
 import type { RolDisponible } from '@/types/miembros';
 import { CamposPersonal, type DatosPersonal } from './CamposPersonal';
+import { HojaDatosAcceso } from './HojaDatosAcceso';
 import { SelectorRol } from './SelectorRol';
 
 type Forma = 'pin' | 'correo';
@@ -51,22 +52,6 @@ function Pestanas({ forma, onCambiar }: { forma: Forma; onCambiar: (f: Forma) =>
   return <div className="flex gap-1 rounded-card bg-light p-1">{boton('pin', 'Teléfono y PIN')}{boton('correo', 'Con correo')}</div>;
 }
 
-// El PIN solo se ve aquí: después nadie lo puede volver a leer.
-function Listo({ datos, onCerrar }: { datos: DatosPersonal; onCerrar: () => void }) {
-  const tel = normalizarTelefono(datos.telefono);
-  return (
-    <Hoja titulo="Listo" subtitulo="Pasale estos datos. El PIN no se vuelve a mostrar; si se le olvida, le das uno nuevo." onCerrar={onCerrar}>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-card bg-mint-soft p-4 text-mint-ink dark:text-mint-dark">
-        <dt className="text-sm">Nombre</dt><dd className="min-w-0 break-words font-semibold">{datos.nombre.trim()}</dd>
-        <dt className="text-sm">Teléfono</dt><dd className="min-w-0 break-words font-semibold">{tel ? telefonoLegible(tel) : datos.telefono}</dd>
-        <dt className="text-sm">PIN</dt><dd className="font-mono text-xl font-bold tracking-widest">{datos.pin}</dd>
-      </dl>
-      <p className="text-sm text-muted">Entra en EVI con «Soy personal de tienda: entrar con teléfono y PIN».</p>
-      <div className="flex justify-end"><Button type="button" variant="primary" onClick={onCerrar}>Entendido</Button></div>
-    </Hoja>
-  );
-}
-
 export function HojaAgregarMiembro({ roles, enviando, onAgregar, onAgregarPersonal, onCerrar }: HojaAgregarMiembroProps) {
   const [forma, setForma] = useState<Forma>('pin');
   const [correo, setCorreo] = useState('');
@@ -86,7 +71,7 @@ export function HojaAgregarMiembro({ roles, enviando, onAgregar, onAgregarPerson
     setError(null);
     setRol((r) => (r === 'dueno' ? '' : r));
   };
-  if (creado) return <Listo datos={personal} onCerrar={onCerrar} />;
+  if (creado) return <HojaDatosAcceso datos={personal} onCerrar={onCerrar} />;
   return (
     <Hoja titulo="Agregar al equipo" onCerrar={onCerrar} onEnviar={() => void enviar()}
       subtitulo={forma === 'pin' ? 'Para cajeros y demás personal: entra con su teléfono y un PIN, sin correo.'

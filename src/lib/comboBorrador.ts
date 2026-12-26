@@ -56,7 +56,7 @@ function cantidades(b: BorradorCombo): { error: string } | { paga: number; regal
   const precio = b.modo === 'precio' ? Number(b.precio) : null;
   if (paga === null || Number.isNaN(paga)) return { error: `¿Cuántas se pagan? Un número de 1 a ${MAX_CANTIDAD_COMBO}.` };
   if (regalo === null || Number.isNaN(regalo)) return { error: '¿Cuántas van de regalo? Un número de 1 en adelante.' };
-  if (precio !== null && !(precio > 0)) return { error: 'Escribí el precio del combo, como 25.' };
+  if (precio !== null && !(precio > 0)) return { error: 'Ingrese el precio del combo, como 25.' };
   return { paga, regalo, precio };
 }
 
@@ -67,10 +67,10 @@ export function aGuardar(b: BorradorCombo): { combo: ComboNuevo } | { error: str
   const cupo = b.cupo.trim() ? Number(b.cupo) : 0;
   const [topeTotal, topeVenta] = [entero(b.topeTotal), entero(b.topeVenta)];
   if (!Number.isInteger(cupo) || cupo < 0) return { error: 'El cupo de regalos es un número entero.' };
-  if (Number.isNaN(topeTotal) || Number.isNaN(topeVenta)) return { error: 'Los topes son números enteros (o dejalos vacíos).' };
+  if (Number.isNaN(topeTotal) || Number.isNaN(topeVenta)) return { error: 'Los topes son números enteros (o déjelos vacíos).' };
   const items = b.items.filter((i) => b.modo === 'regalo' || i.rol === 'paga');
-  if (!items.some((i) => i.rol === 'paga')) return { error: 'Elegí qué productos se pagan.' };
-  if (b.modo === 'regalo' && !items.some((i) => i.rol === 'regalo')) return { error: 'Elegí qué producto va de regalo.' };
+  if (!items.some((i) => i.rol === 'paga')) return { error: 'Seleccione qué productos se pagan.' };
+  if (b.modo === 'regalo' && !items.some((i) => i.rol === 'regalo')) return { error: 'Seleccione qué producto va de regalo.' };
   return {
     combo: {
       nombre: b.nombre.trim(), modo: b.modo, paga: c.paga, regalo: c.regalo, precio: c.precio, cupoRegalos: cupo,

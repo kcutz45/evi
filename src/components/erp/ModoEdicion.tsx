@@ -43,7 +43,7 @@ export function AvisoEdicion({ editando, onCambiar, que }: ModoEdicionProps) {
   return (
     <div role="status" className={`flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 ring-1 ring-gold-dark/20 ${CRECE}`}>
       <p className="flex items-center gap-2 text-sm font-medium text-gold-ink">
-        <Pencil size={15} strokeWidth={1.75} aria-hidden /> Estás editando {que}. Cada cambio se guarda al momento y queda en la bitácora.
+        <Pencil size={15} strokeWidth={1.75} aria-hidden /> Está editando {que}. Cada cambio se guarda al momento.
       </p>
       <button type="button" onClick={() => onCambiar(false)}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-fuerte px-3.5 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft lg:h-9 lg:min-h-0">

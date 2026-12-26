@@ -13,6 +13,7 @@
  */
 'use client';
 
+import { AvisoGuia } from '@/components/erp/guia/AvisoGuia';
 import { PanelInicio } from '@/components/erp/PanelInicio';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useGuardarPreferenciaPanel, usePanelHoy } from '@/hooks/usePanelHoy';
@@ -31,6 +32,7 @@ export default function PanelPage() {
       {preferencia.error && (
         <p role="alert" className="mb-3 rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{preferencia.error}</p>
       )}
+      <AvisoGuia companyId={puedeDecidir ? activa.id : null} />
       <PanelInicio empresa={activa} esDueno={esDueno} pendientes={pendientes} resumen={resumen}
         onCambiarPreferencia={(p) => void preferencia.guardar(p)} />
     </>

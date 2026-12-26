@@ -99,6 +99,7 @@ export type PriceRow = {
   variant_id: string | null;
   min_qty: number;
   price: number;
+  valid_from: string;
   valid_to: string | null;
 };
 
@@ -111,6 +112,8 @@ export interface PresentacionProducto {
   codigosDetalle: CodigoBarras[];
   // Precio vigente en la lista principal (1 unidad); null = sin precio.
   precio: number | null;
+  // false = no aparece en Vender (se puede seguir comprando y contando).
+  vendible: boolean;
 }
 
 // Un sabor (variante): cada uno lleva su existencia y su costo.

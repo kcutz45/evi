@@ -66,6 +66,12 @@ export function useLineasRecepcion(datos: DatosInventario, papel: Map<string, nu
       setLineas((ls) => [nueva, ...ls]);
       setAbierta(nueva.clave);
     },
+    // Como en un carrito: entra con cantidad 1 y solo se abre si falta algo que elegir.
+    alCarrito: (p: Producto, presentacionId?: string) => {
+      const nueva = { ...lineaRecepcion(p, existencia.get(p.id), papel.get(p.id), presentacionId), cantidad: '1' };
+      setLineas((ls) => [nueva, ...ls]);
+      setAbierta(faltaEnRecepcion(nueva, porId, pedir) ? nueva.clave : null);
+    },
     cambiar: (clave: string, cambio: Partial<LineaRecepcion>) => setLineas((ls) => ls.map((l) => (l.clave === clave ? ajustar(l, cambio) : l))),
     quitar: (clave: string) => setLineas((ls) => ls.filter((l) => l.clave !== clave)),
     ...accionesBonificacion(setLineas),
@@ -112,7 +118,7 @@ function useConfirmarCostos(l: LineasRecepcion) {
   const hayAvisos = [...l.avisos.values()].some((a) => a.length > 0);
   return {
     costosOk, hayAvisos, confirmarCostos: setCostosOk,
-    faltaCostos: hayAvisos && !costosOk ? 'Revisá los costos marcados en dorado y confirmá que están bien.' : null,
+    faltaCostos: hayAvisos && !costosOk ? 'Revise los costos marcados en dorado y confirme que están bien.' : null,
   };
 }
 

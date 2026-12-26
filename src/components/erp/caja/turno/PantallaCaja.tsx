@@ -128,7 +128,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
   if (isLoading && !resumen.caja) return <EsqueletoLista />;
   if (error) return <ErrorCaja error={error} onReintentar={onReintentar} />;
   const { caja, turno } = resumen;
-  if (!caja) return <EstadoErp tipo="sin-empresa" titulo="Esta empresa no tiene caja configurada" mensaje="Pedile al dueño que configure la caja." />;
+  if (!caja) return <EstadoErp tipo="sin-empresa" titulo="Esta empresa no tiene caja configurada" mensaje="Solicite al dueño que configure la caja." />;
   const irALista = () => { setPestana('turno'); window.setTimeout(() => listaRef.current?.scrollIntoView({ behavior: 'smooth' })); };
   const verTurnos = props.verTurnos || resumen.porCuadrar.length > 0;
 

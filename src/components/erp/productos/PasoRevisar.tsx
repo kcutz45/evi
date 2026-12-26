@@ -72,7 +72,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
 
 export function PasoRevisar({ producto, unidad, categoria, conPrecios, costo, errorServidor }: PasoRevisarProps) {
   return (
-    <SeccionErp Icon={ClipboardList} titulo="Revisá antes de crear" ayuda="Después podés archivarlo, pero no borrarlo: queda en la bitácora.">
+    <SeccionErp Icon={ClipboardList} titulo="Revise antes de crear" ayuda="Después puede archivarlo, pero no borrarlo: queda en la bitácora.">
       <dl className="grid grid-cols-2 gap-4 rounded-tile bg-light p-4 sm:grid-cols-3">
         <Dato titulo="Nombre" valor={producto.nombre} />
         <Dato titulo="Tipo" valor={NOMBRE_TIPO[producto.tipo]} />

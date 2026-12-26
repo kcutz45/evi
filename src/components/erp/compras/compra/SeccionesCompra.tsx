@@ -48,7 +48,7 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
           </button>
         ))}
         {forma.otras.filter((r) => !forma.ids.includes(r.id)).map((r) => (
-          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Si vienen en el mismo papel" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
+          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Si vienen en el mismo comprobante" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
             <Plus size={15} aria-hidden /> {r.numero} · {formatCurrency(r.valor)}
           </button>
         ))}
@@ -56,7 +56,7 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
       <p className="text-xs font-normal text-muted">
         Esta mercadería ya ingresó al inventario con la recepción seleccionada.
       </p>
-      {forma.otras.length > 0 && <p className="text-xs font-medium text-muted-soft">Si un comprobante cubre varias entregas, tocá las otras para juntarlas.</p>}
+      {forma.otras.length > 0 && <p className="text-xs font-medium text-muted-soft">Si un comprobante cubre varias entregas, presione las otras para juntarlas.</p>}
     </Bloque>
   );
 }
@@ -72,7 +72,7 @@ export function Documento({ forma }: { forma: FormaCompra }) {
         <div className={cn('grid gap-3', datos.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {datos.tipo === 'factura' && <Input label="Serie (opcional)" value={datos.serie} onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} autoComplete="off" />}
           <Input label={datos.tipo === 'factura' ? 'Número de factura' : 'Número de recibo (si son varios: 101, 102, 103)'} value={datos.numero}
-            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Si no lo tenés a mano, dejalo vacío: lo anotás después en Compras registradas." />
+            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Opcional: puede anotarlo después." />
         </div>
       )}
     </Bloque>

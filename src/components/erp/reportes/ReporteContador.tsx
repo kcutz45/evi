@@ -42,7 +42,7 @@ function AlertaPapeles({ n }: { n: number }) {
     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card bg-gold-soft p-4 text-gold-ink ring-1 ring-gold print:break-inside-avoid print:bg-white print:text-black print:ring-black/25">
       <AlertTriangle size={20} className="shrink-0" aria-hidden />
       <p className="min-w-0 flex-1 font-semibold">
-        {n === 1 ? 'Falta 1 papel de compras este mes' : `Faltan ${n} papeles de compras este mes`}
+        {n === 1 ? 'Falta 1 comprobante de compras este mes' : `Faltan ${n} comprobantes de compras este mes`}
       </p>
       <Link href={RUTA_FACTURAS} className="inline-flex min-h-11 items-center rounded-tile bg-fuerte px-4 text-sm font-semibold text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0 print:hidden">
         Completarlos
@@ -54,8 +54,8 @@ function AlertaPapeles({ n }: { n: number }) {
 function ErrorReporte({ onReintentar }: { onReintentar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-8 text-center text-gold-ink print:bg-white print:text-black print:ring-1 print:ring-black/20">
-      <p className="font-semibold">No pudimos cargar el reporte de este mes.</p>
-      <p className="text-sm font-normal">Revisá el internet e intentá otra vez.</p>
+      <p className="font-semibold">No fue posible cargar el reporte de este mes.</p>
+      <p className="text-sm font-normal">Revise el internet e intente otra vez.</p>
       <Button variant="soft" onClick={onReintentar} className="print:hidden">Reintentar</Button>
     </div>
   );

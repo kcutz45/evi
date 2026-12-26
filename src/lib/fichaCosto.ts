@@ -43,7 +43,7 @@ export function filasPresentaciones(f: FichaProducto): FilaPresentacion[] {
 
 function cifraCosto(f: FichaProducto): CifraFranja {
   const base = nombreBase(f.producto).toLowerCase();
-  if (f.costo.promedio <= 0) return { texto: `Costo por ${base}`, valor: 'Sin costo', tono: 'atender', nota: 'Escribí un costo estimado o registrá una compra' };
+  if (f.costo.promedio <= 0) return { texto: `Costo por ${base}`, valor: 'Sin costo', tono: 'atender', nota: 'Ingrese un costo estimado o registre una compra' };
   if (costoEstimado(f)) return { texto: `Costo por ${base}`, valor: formatCurrency(f.costo.promedio), nota: 'Estimado: la primera compra lo reemplaza' };
   const subio = f.costo.ultimo > f.costo.promedio;
   return {

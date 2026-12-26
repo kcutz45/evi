@@ -70,7 +70,7 @@ export function disponible(l: LineaMovimiento, p: Producto, origen: string, exis
 interface Contexto { tipo: TipoMovimiento; origen: string; nombreOrigen: string; existencia: Existencia | undefined; lotes: LoteExistencia[] }
 
 function faltaEntrada(l: LineaMovimiento, p: Producto): string | null {
-  if (l.costo.trim() && leerMonto(l.costo) === null) return 'El costo va solo en números, ej. 48.50 (o dejalo vacío).';
+  if (l.costo.trim() && leerMonto(l.costo) === null) return 'El costo va solo en números, ej. 48.50 (o déjelo vacío).';
   if (p.vence && (!l.lote.trim() || !l.vence)) return 'Este producto pide lote y vencimiento.';
   if (l.vence && l.vence < hoyGT()) return 'Esa fecha ya pasó: lo vencido no entra al inventario.';
   return null;
@@ -79,10 +79,10 @@ function faltaEntrada(l: LineaMovimiento, p: Producto): string | null {
 // Qué le falta a la línea (no deja confirmar); null = lista.
 export function faltaEnMovimiento(l: LineaMovimiento, p: Producto | undefined, c: Contexto): string | null {
   if (!p) return 'Ese producto ya no existe.';
-  if (conSabores(p) && !p.sabores.some((s) => s.id === l.varianteId)) return 'Elegí qué sabor es.';
+  if (conSabores(p) && !p.sabores.some((s) => s.id === l.varianteId)) return 'Seleccione qué sabor es.';
   if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   const base = cantidadBase(l, p);
-  if (base === null) return 'Escribí la cantidad.';
+  if (base === null) return 'Ingrese la cantidad.';
   if (p.tipo !== 'peso' && !Number.isInteger(leerNumero(l.cantidad))) return 'Se cuentan enteras.';
   if (!saleDeOrigen(c.tipo, l)) return faltaEntrada(l, p);
   const hay = disponible(l, p, c.origen, c.existencia, c.lotes);
@@ -90,8 +90,8 @@ export function faltaEnMovimiento(l: LineaMovimiento, p: Producto | undefined, c
     const hoy = hoyGT();
     const hayVencidos = !l.loteId && c.lotes.some((x) => x.variantId === varianteDe(p, l.varianteId) && x.ubicacionId === c.origen
       && (x.bloqueado || (!!x.vence && x.vence < hoy)));
-    const vencidos = hayVencidos ? ' sin contar lo vencido (para sacarlo, elegí su lote)' : '';
-    return `Querés sacar ${base} ${enPlural(base, nombreBase(p).toLowerCase())}, pero en ${c.nombreOrigen} hay ${hay > 0 ? conBase(hay, p) : 'nada'}${vencidos}.`;
+    const vencidos = hayVencidos ? ' sin contar lo vencido (para sacarlo, seleccione su lote)' : '';
+    return `Desea sacar ${base} ${enPlural(base, nombreBase(p).toLowerCase())}, pero en ${c.nombreOrigen} hay ${hay > 0 ? conBase(hay, p) : 'nada'}${vencidos}.`;
   }
   return null;
 }

@@ -29,7 +29,7 @@ function Pantalla({ companyId, puedeRecibir, puedePedir }: { companyId: string; 
   const compras = useMemo(() => comprasEnRutaDe(pedidos.data, pedidos.porVariante), [pedidos.data, pedidos.porVariante]);
   return (
     <PantallaEnRuta compras={compras} hoy={pedidos.hoy} isLoading={pedidos.isLoading} error={pedidos.error}
-      onRecibir={puedeRecibir ? (id) => router.push(rutaRecibirPedido(id)) : null} puedePedir={puedePedir} onReintentar={pedidos.recargar} />
+      onRecibir={puedeRecibir ? (id, distinto) => router.push(distinto ? `${rutaRecibirPedido(id)}&distinto=1` : rutaRecibirPedido(id)) : null} puedePedir={puedePedir} onReintentar={pedidos.recargar} />
   );
 }
 

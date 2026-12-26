@@ -1,7 +1,7 @@
 /**
  * ModalidadPago.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: «¿Pagaste esta compra ahora?» con tres respuestas grandes
+ * PROPÓSITO: «¿Pagó esta compra ahora?» con tres respuestas grandes
  *            (todo, una parte, a crédito) y, si queda saldo, cuánto se
  *            pagó hoy y cuándo vence el resto.
  *
@@ -22,7 +22,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 
 export function ElegirModalidad({ valor, onElegir }: { valor: ModalidadPago; onElegir: (m: ModalidadPago) => void }) {
   return (
-    <div role="radiogroup" aria-label="¿Pagaste esta compra ahora?" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="¿Pagó esta compra ahora?" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {OPCIONES_MODALIDAD.map((op) => {
         const activa = valor === op.valor;
         return (
@@ -51,7 +51,7 @@ export function CamposSaldo({ doc, saldo, onCambiar }: SaldoProps) {
     <div className="grid grid-cols-1 gap-3 rounded-tile bg-light/80 p-3 ring-1 ring-line sm:grid-cols-2">
       {doc.modalidad === 'parcial' && (
         <div className="flex flex-col gap-1">
-          <Input label="¿Cuánto pagaste hoy?" inputMode="decimal" value={doc.abono} placeholder="Ej. 1000.00"
+          <Input label="¿Cuánto pagó hoy?" inputMode="decimal" value={doc.abono} placeholder="Ej. 1000.00"
             onChange={(e) => onCambiar({ abono: e.target.value })} />
           <p className="tabular text-xs font-medium text-muted">Queda por pagar: <strong className="text-dark">{formatCurrency(saldo)}</strong></p>
         </div>

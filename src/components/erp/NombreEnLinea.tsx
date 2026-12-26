@@ -32,7 +32,7 @@ export function NombreEnLinea({ inicial = '', etiqueta, placeholder, enviando, o
   const [nombre, setNombre] = useState(inicial);
   const [error, setError] = useState<string | undefined>();
   const guardar = async () => {
-    if (!nombre.trim()) return setError('Escribí un nombre.');
+    if (!nombre.trim()) return setError('Ingrese un nombre.');
     if (await onGuardar(nombre.trim())) onCerrar();
   };
   return (

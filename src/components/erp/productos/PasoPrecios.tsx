@@ -38,7 +38,7 @@ type Leida = ReturnType<typeof leidas>[number];
 // «Ganás Q2.50 (25 %)» debajo del precio cuando hay costo y precio.
 function ayudaPrecio(d: Leida, unidad: string): string | undefined {
   const m = margenDe(d.precioN, d.costoN ?? 0);
-  if (m) return m.ganancia > 0 ? `Ganás ${formatCurrency(m.ganancia)} (${m.porcentaje}%)` : 'Queda por debajo del costo';
+  if (m) return m.ganancia > 0 ? `Gana ${formatCurrency(m.ganancia)} (${m.porcentaje}%)` : 'Queda por debajo del costo';
   const porUnidad = precioPorUnidad(d.precioN, d.factorN);
   return porUnidad !== null && d.factorN !== 1 ? `${formatCurrency(porUnidad)} por ${unidad}` : undefined;
 }
@@ -62,7 +62,7 @@ function FilaPrecio({ d, errores, unidad, onCambiar }: { d: Leida; errores: Erro
 function SinPermiso() {
   return (
     <p className="rounded-tile bg-gold-soft p-4 text-sm font-medium text-gold-ink">
-      Tu rol no pone precios. El producto queda &ldquo;Sin precio&rdquo; y el Gerente lo completa desde Productos.
+      Su rol no pone precios. El producto queda &ldquo;Sin precio&rdquo; y el Gerente lo completa desde Productos.
     </p>
   );
 }
@@ -72,7 +72,7 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
   const caras = cajasMasCaras(datos.map((d) => ({ nombre: d.nombre, factor: d.factorN, precio: d.precioN })));
   return (
     <SeccionErp Icon={BadgeDollarSign} tono="mint" titulo="Costo y precio de venta"
-      ayuda="Precio de la lista Público, con IVA. El costo es estimado y es opcional: con uno basta (por ejemplo, lo que cuesta la caja); la primera compra lo reemplaza.">
+      ayuda="Precio al público con IVA. El costo es opcional.">
       {!conPrecios ? <SinPermiso /> : (
         <ul className="flex flex-col gap-2">
           {datos.map((d) => <FilaPrecio key={d.clave} d={d} errores={errores} unidad={unidad} onCambiar={onCambiar} />)}

@@ -63,7 +63,7 @@ function BarraFiltros({ texto, onTexto, archivados, onArchivados }: {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="min-w-[14rem] flex-1">
-        <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre, NIT o contacto" value={texto} onChange={(e) => onTexto(e.target.value)} aria-label="Buscar proveedor" />
+        <Input icon={<Search size={18} aria-hidden />} placeholder="Busque por nombre, NIT o contacto" value={texto} onChange={(e) => onTexto(e.target.value)} aria-label="Buscar proveedor" />
       </div>
       <button type="button" aria-pressed={archivados} onClick={() => onArchivados(!archivados)}
         className={cn('min-h-11 rounded-tile px-4 text-sm font-semibold ring-1 lg:h-10 lg:min-h-0', archivados ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-muted ring-line hover:text-dark')}>
@@ -82,7 +82,7 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
   if (lista.length === 0) {
     return (
       <VacioErp Icon={props.proveedores.length === 0 ? Truck : Search}
-        mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregá al que te surte.' : 'Nada coincide con tu búsqueda.'} />
+        mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregue el primero.' : 'Nada coincide con su búsqueda.'} />
     );
   }
   return (

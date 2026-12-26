@@ -50,7 +50,7 @@ function ListaEncontrados({ id, encontrados, actual, idDe, onElegir }: {
   );
 }
 
-export function BuscadorProducto({ productos, onElegir, placeholder = 'Buscá o escaneá un producto para agregarlo', autoFocus }: BuscadorProductoProps) {
+export function BuscadorProducto({ productos, onElegir, placeholder = 'Busque o escanee un producto para agregarlo', autoFocus }: BuscadorProductoProps) {
   const [texto, setTexto] = useState('');
   const encontrados = useMemo(() => (texto.trim()
     ? filtrarProductos(productos, { texto, tipo: 'todos', archivados: false, categoria: '' }).slice(0, MAX_RESULTADOS_BUSCADOR)

@@ -30,7 +30,7 @@ function Presentacion({ h, x }: { h: Hoja; x: Producto['presentaciones'][number]
       <p aria-hidden className="text-sm font-semibold text-dark">{x.nombre}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Input label="Código de barras (opcional)" value={h.forma.codigos[x.id] ?? ''} autoComplete="off"
-          onChange={(e) => h.cambiarCodigo(x.id, e.target.value)} hint="Escaneá o escribí el código de esta variante" />
+          onChange={(e) => h.cambiarCodigo(x.id, e.target.value)} hint="Escanee o ingrese el código de esta variante" />
         {h.puedePrecios && (
           <Input label="Precio propio (opcional)" inputMode="decimal" value={h.forma.precios[x.id] ?? ''} error={falta}
             onChange={(e) => h.cambiarPrecio(x.id, escribirMonto(e.target.value, h.forma.precios[x.id] ?? ''))}
@@ -48,14 +48,14 @@ export function HojaVariante({ h, producto }: { h: Hoja; producto: Producto }) {
   return (
     <Hoja titulo={nueva ? 'Agregar variante' : 'Corregir variante'} subtitulo={producto.nombre} onCerrar={h.cerrar} onEnviar={h.guardar} tamano="medio">
       {principal && (
-        <Input label="¿Cómo se llama la que ya tenés?" value={h.forma.nombrePrincipal} autoFocus autoComplete="off"
+        <Input label="¿Cómo se llama la que ya tiene?" value={h.forma.nombrePrincipal} autoFocus autoComplete="off"
           onChange={(e) => h.cambiar({ nombrePrincipal: e.target.value })} error={h.intento ? h.faltas.nombrePrincipal : undefined}
-          hint="Hoy se llama igual que el producto. Su existencia y sus códigos se quedan con ella." />
+          hint="Conserva su existencia y sus códigos." />
       )}
       <Input label={nueva ? 'Nombre de la variante nueva' : 'Nombre'} value={h.forma.nombre} autoFocus={!principal} autoComplete="off"
         onChange={(e) => h.cambiar({ nombre: e.target.value })} error={h.intento ? h.faltas.nombre : undefined} placeholder="Ej.: Chile limón" />
       {producto.presentaciones.map((x) => <Presentacion key={x.id} h={h} x={x} />)}
-      {!nueva && <p className="text-xs font-normal text-muted">Los códigos que escribás se agregan a los que ya tiene. Para quitar uno, usá «Códigos de barras» más abajo en la ficha.</p>}
+      {!nueva && <p className="text-xs font-normal text-muted">Los códigos que ingrese se agregan a los que ya tiene. Para quitar uno, utilice «Códigos de barras» más abajo en la ficha.</p>}
       {h.error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{h.error}</p>}
       <Button type="submit" size="lg" fullWidth disabled={h.enviando}>{h.enviando ? 'Guardando…' : nueva ? 'Agregar variante' : 'Guardar cambios'}</Button>
     </Hoja>

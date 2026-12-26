@@ -62,7 +62,7 @@ function Hacer({ tipos }: { tipos: TipoMovimiento[] }) {
 
 function Lista({ p }: { p: PantallaMovimientosProps }) {
   if (p.isLoading && p.documentos.length === 0) return <EsqueletoLista />;
-  if (p.error) return <EstadoErp tipo="error" titulo="No pudimos cargar los movimientos" mensaje={p.error} onReintentar={p.onReintentar} />;
+  if (p.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los movimientos" mensaje={p.error} onReintentar={p.onReintentar} />;
   if (p.documentos.length === 0) {
     return <VacioErp Icon={History} mensaje={p.filtro === 'todos' ? 'Todavía no hay movimientos de inventario.' : 'No hay movimientos de este tipo en los últimos registros.'} />;
   }
@@ -77,7 +77,7 @@ export function PantallaMovimientos(p: PantallaMovimientosProps) {
   return (
     <div className="flex w-full flex-col gap-3 md:gap-4">
       <CabeceraPantalla volver={{ href: RUTA_INVENTARIO, texto: 'Inventario' }} Icon={History} titulo="Movimientos"
-        frase="Todo lo que entró, salió o se movió de lugar. Tocá uno para ver sus productos." numeros={[]}
+        frase="Entradas, salidas y traslados." numeros={[]}
         accion={<Hacer tipos={p.tipos} />} />
       <div role="group" aria-label="Tipo de movimiento" className="sin-barra -mx-1 flex snap-x gap-2 overflow-x-auto px-1 py-0.5 md:flex-wrap">
         {OPCIONES_FILTRO.map((o) => <Chip key={o.valor} activo={p.filtro === o.valor} texto={o.texto} onClick={() => p.onFiltro(o.valor)} />)}

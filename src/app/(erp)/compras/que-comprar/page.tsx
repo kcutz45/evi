@@ -35,7 +35,7 @@ export default function QueComprarPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   if (!pideCompras(esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no hace pedidos" mensaje="Pedile al Dueño, al Gerente o al Bodeguero que revise qué comprar." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no hace pedidos" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que revise qué comprar." />;
   }
   // «Comprar ahora» lleva a Nueva compra, que pide recibir y registrar compras.
   const puedeComprar = recibeCompras(esDueno, activa.roles) && facturaCompras(esDueno, activa.roles);

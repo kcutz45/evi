@@ -1,7 +1,7 @@
 /**
  * FilaSugerenciaProveedor.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Una fila dentro del bloque «Se te está acabando»: muestra el
+ * PROPÓSITO: Una fila dentro del bloque «Por agotarse»: muestra el
  *            nombre completo del producto, si está agotado (en dorado) o
  *            cuánto queda, la cantidad sugerida en su presentación, el
  *            último costo con CifraTabla y el botón «Agregar».
@@ -21,7 +21,7 @@ import { Plus } from 'lucide-react';
 import { CifraTabla } from '@/components/erp/CifraTabla';
 import { cn } from '@/lib/cn';
 import { costoLineaRecomendada, type ProductoRecomendado } from '@/lib/recomendacionCompras';
-import { enPlural } from '@/lib/unidadesRecepcion';
+import { enPlural } from '@/lib/catalogo';
 
 interface FilaSugerenciaProveedorProps {
   item: ProductoRecomendado;
@@ -51,9 +51,9 @@ function textoCantidadSugerida(item: ProductoRecomendado): string {
 
 function CostoSugerido({ costo }: { costo: number | null }) {
   return (
-    <div className="w-24 flex-none">
+    <div className="w-[5.25rem] flex-none">
       {costo !== null ? (
-        <CifraTabla monto={costo} ancho="min-w-[5rem]" className="text-sm font-medium text-dark" />
+        <CifraTabla monto={costo} ancho="min-w-[4.75rem]" className="text-sm font-medium text-dark" />
       ) : (
         <span className="block text-right text-xs text-muted">Sin costo</span>
       )}

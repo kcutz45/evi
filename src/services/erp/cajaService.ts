@@ -29,9 +29,9 @@ function falla(error: unknown, texto: string): never {
 // Nunca trae el efectivo esperado del turno abierto (cierre a ciegas).
 export async function cargarResumenCaja(companyId: string): Promise<ResumenCaja> {
   const { data, error } = await supabaseErp.rpc('cash_session_summary', { p_company: companyId });
-  if (error) falla(error, 'No pudimos cargar la caja.');
+  if (error) falla(error, 'No fue posible cargar la caja.');
   const r = resumenCajaSchema.safeParse(data);
-  if (!r.success) throw new Error('La caja llegó incompleta. Volvé a intentar.', { cause: r.error });
+  if (!r.success) throw new Error('La caja llegó incompleta. Vuelva a intentar.', { cause: r.error });
   return r.data;
 }
 
@@ -40,7 +40,7 @@ export async function abrirCaja(companyId: string, cajaId: string, conteo: Conte
   const { data, error } = await supabaseErp.rpc('open_cash_session', {
     p_company: companyId, p_register: cajaId, p_denominations: conteo,
   });
-  if (error) falla(error, 'No pudimos abrir la caja.');
+  if (error) falla(error, 'No fue posible abrir la caja.');
   return data;
 }
 
@@ -51,7 +51,7 @@ export async function registrarMovimientoCaja(
   const { data, error } = await supabaseErp.rpc('register_cash_movement', {
     p_company: companyId, p_key: clave, p_payload: movimiento,
   });
-  if (error) falla(error, 'No pudimos guardar el movimiento de efectivo.');
+  if (error) falla(error, 'No fue posible guardar el movimiento de efectivo.');
   return data;
 }
 
@@ -60,14 +60,14 @@ export async function cerrarCaja(companyId: string, turnoId: string, conteo: Con
   const { data, error } = await supabaseErp.rpc('close_cash_session', {
     p_company: companyId, p_session: turnoId, p_denominations: conteo,
   });
-  if (error) falla(error, 'No pudimos cerrar la caja. Tu conteo sigue aquí.');
+  if (error) falla(error, 'No fue posible cerrar la caja. Su conteo sigue aquí.');
   const r = cierreCajaSchema.safeParse(data);
-  if (!r.success) throw new Error('La caja se cerró, pero el resultado llegó incompleto. Volvé a cargar.', { cause: r.error });
+  if (!r.success) throw new Error('La caja se cerró, pero el resultado llegó incompleto. Vuelva a cargar.', { cause: r.error });
   return r.data;
 }
 
 // Lleva la diferencia (faltante o sobrante) al libro y deja el turno cuadrado.
 export async function cuadrarCaja(companyId: string, turnoId: string): Promise<void> {
   const { error } = await supabaseErp.rpc('review_cash_session', { p_company: companyId, p_session: turnoId });
-  if (error) falla(error, 'No pudimos cuadrar la caja.');
+  if (error) falla(error, 'No fue posible cuadrar la caja.');
 }

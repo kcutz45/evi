@@ -111,7 +111,7 @@ export function ListaVentasHistorial(p: ListaVentasHistorialProps) {
       <VacioErp
         Icon={Search}
         titulo="Sin ventas para mostrar con este filtro"
-        mensaje="Ajustá el período, el estado o el término de búsqueda."
+        mensaje="Ajuste el período, el estado o el término de búsqueda."
         accion={p.periodo !== 'todas' ? <Button variant="soft" onClick={p.onTodos}>Ver todo el historial</Button> : undefined}
       />
     );

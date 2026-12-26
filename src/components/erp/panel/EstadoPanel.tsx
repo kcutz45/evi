@@ -33,7 +33,7 @@ export function EsqueletoPanel() {
 export function ErrorPanel({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-2.5 rounded-card bg-gold-soft p-4 ring-1 ring-gold md:p-5">
-      <p className="text-sm font-semibold text-gold-ink">No pudimos cargar el panel</p>
+      <p className="text-sm font-semibold text-gold-ink">No fue posible cargar el panel</p>
       <p className="text-xs text-gold-ink/90">{mensaje}</p>
       <Button type="button" variant="soft" onClick={onReintentar}>Reintentar</Button>
     </div>

@@ -45,12 +45,12 @@ function EstadoInline({ f }: { f: Factura }) {
   if (f.estadoPago === 'pagada') {
     return <span className={cn(ETIQUETA, 'bg-mint-soft text-mint-ink dark:text-mint-dark')}>Pagada</span>;
   }
-  const abono = f.pagado > 0 ? ` · abonaste ${formatCurrency(f.pagado)}` : '';
+  const abono = f.pagado > 0 ? ` · abonado ${formatCurrency(f.pagado)}` : '';
   const vence = textoVence(f);
   const tono = vencida(f) ? 'bg-gold text-carbon' : 'bg-gold-soft text-gold-ink';
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-      <span className={cn(ETIQUETA, tono)}>Debés {formatCurrency(saldoDe(f))}{abono}</span>
+      <span className={cn(ETIQUETA, tono)}>Debe {formatCurrency(saldoDe(f))}{abono}</span>
       {vence && <span className={cn('whitespace-nowrap text-xs', vencida(f) ? 'font-medium text-gold-ink' : 'text-muted')}>{vence}</span>}
     </span>
   );

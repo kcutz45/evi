@@ -33,7 +33,7 @@ export async function buscarClientesVenta(companyId: string, consulta: string): 
     req = req.or(`name.ilike.%${q}%,nit.ilike.%${nitLimpio}%`);
   }
   const { data, error } = await req.order('name').limit(15);
-  if (error) throw new Error(mensajeErp(error, 'No pudimos buscar clientes.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible buscar clientes.'), { cause: error });
   return (data ?? []).map(mapear);
 }
 
@@ -45,6 +45,6 @@ export async function crearClienteRapido(companyId: string, datos: ClienteRapido
     p_company: companyId, p_customer: null,
     p_payload: { nombre: datos.nombre, nit, telefono: datos.telefono, direccion: '' },
   });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos guardar el cliente.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar el cliente.'), { cause: error });
   return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: null };
 }

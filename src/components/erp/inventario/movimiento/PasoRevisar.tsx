@@ -77,7 +77,7 @@ export function PasoRevisar({ forma, datos }: PasoRevisarProps) {
     <section className="flex flex-col gap-4">
       <div>
         <h2 className="text-xl font-semibold">{TITULO_PASO.revisar.nombre}</h2>
-        <p className="text-sm font-normal text-muted">Mirá cómo queda cada producto. Al guardar no se puede deshacer: se corrige con otro ajuste.</p>
+        <p className="text-sm font-normal text-muted">Consulte cómo queda cada producto. Al guardar no se puede deshacer: se corrige con otro ajuste.</p>
       </div>
       <div className="rounded-card bg-light px-4 py-1">
         <Dato titulo="Qué pasó" valor={QUE_PASO[forma.tipo].nombre} paso="tipo" forma={forma} />

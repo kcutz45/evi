@@ -6,7 +6,7 @@
  *            motivo y muestra el resultado en la misma ventana.
  *
  * POR QUÉ EXISTE: Sin esto, una entrega equivocada pide su factura para
- *            siempre en «Papeles que faltan». Solo pinta: el envío lo hace
+ *            siempre en «Documentos pendientes». Solo pinta: el envío lo hace
  *            hooks/useFacturas.ts.
  *
  * DEPENDE DE: components/ui/Hoja.tsx, ./MotivoAnular.tsx, lib/formatCurrency.ts
@@ -42,16 +42,16 @@ export function HojaAnularEntrega({ entrega, anulando, error, onAnular, onCerrar
   if (listo) {
     return (
       <Hoja titulo="Entrega anulada" subtitulo={subtitulo} onCerrar={onCerrar}>
-        <ListoAnular titulo="Anulaste la entrega correctamente." onCerrar={onCerrar}>
-          <p className={PUNTO_ANULAR}>La mercadería salió del inventario y ya no se pide su papel.</p>
+        <ListoAnular titulo="Entrega anulada correctamente." onCerrar={onCerrar}>
+          <p className={PUNTO_ANULAR}>La mercadería salió del inventario y ya no se solicita su comprobante.</p>
         </ListoAnular>
       </Hoja>
     );
   }
   return (
     <Hoja titulo="Anular esta entrega" subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={enviar}>
-      <p className={PUNTO_ANULAR}>Usalo si la mercadería no llegó o se anotó por error. Sale del inventario y ya no pide papel.</p>
-      <p className={PUNTO_ANULAR}>Si llegó y la vendiste, no se puede: registrá la compra con «Registrar».</p>
+      <p className={PUNTO_ANULAR}>Utilícelo si la mercadería no llegó o se anotó por error. Sale del inventario y ya no solicita comprobante.</p>
+      <p className={PUNTO_ANULAR}>Si llegó y ya se vendió, no es posible: registre la compra con «Registrar».</p>
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={anulando}
         placeholder="Se anotó dos veces" textoBoton="Anular entrega" />
     </Hoja>

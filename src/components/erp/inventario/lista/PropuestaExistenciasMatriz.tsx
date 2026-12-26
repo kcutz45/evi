@@ -17,8 +17,8 @@ import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { agruparPorCategoria } from '@/lib/categorias';
 import { cn } from '@/lib/cn';
-import { nombreBase } from '@/lib/inventario';
-import { estadoMinimo, textoExistenciaUnico } from '@/lib/listaExistenciasVisual';
+import { nombreBase, textoExistencia } from '@/lib/inventario';
+import { estadoMinimo } from '@/lib/listaExistenciasVisual';
 import { rutaProducto } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
 import type { Existencia, Ubicacion } from '@/types/inventario';
@@ -73,7 +73,7 @@ function FilaMatriz({ e, ubicaciones, conScroll, href }: { e: Existencia; ubicac
   const base = nombreBase(e.producto).toLowerCase();
   const precio = e.producto.presentaciones.find((p) => p.factor === 1)?.precio ?? null;
   const estado = estadoMinimo(e);
-  const textoTotal = textoExistenciaUnico(e);
+  const textoTotal = textoExistencia(e.total, e.producto);
 
   return (
     <tr className="group border-b border-line last:border-b-0">

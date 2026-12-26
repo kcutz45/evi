@@ -30,7 +30,7 @@ async function pagina(companyId: string, desde: string, hasta: string, n: number
     .eq('sales.company_id', companyId).eq('sales.status', 'confirmada')
     .gte('sales.business_date', desde).lte('sales.business_date', hasta)
     .order('id').range(inicio, inicio + FILAS_POR_PAGINA - 1);
-  if (error) throw new Error(mensajeErp(error, 'No pudimos traer las ventas recientes.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible traer las ventas recientes.'), { cause: error });
   return z.array(lineaSchema).parse(data ?? []);
 }
 

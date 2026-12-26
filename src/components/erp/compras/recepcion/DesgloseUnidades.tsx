@@ -15,7 +15,8 @@
  */
 import { Gift, Package } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { enPlural, textoUnidades, totalesPorProducto, type ParteUnidades } from '@/lib/unidadesRecepcion';
+import { enPlural } from '@/lib/catalogo';
+import { textoUnidades, totalesPorProducto, type ParteUnidades } from '@/lib/unidadesRecepcion';
 import { useAlPedir } from './modoLineas';
 
 function Renglon({ x, otroProducto }: { x: ParteUnidades; otroProducto: boolean }) {
@@ -41,7 +42,7 @@ export function DesgloseUnidades({ partes, productoId }: { partes: ParteUnidades
   const totales = totalesPorProducto(partes);
   return (
     <section aria-label="Unidades que entran" className="flex flex-col gap-1.5 rounded-tile bg-primary-soft px-3 py-2.5 text-sm font-medium">
-      <p className="text-xs font-medium uppercase tracking-wide text-primary">{pedir ? 'Vas a pedir' : 'Vas a recibir'}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-primary">{pedir ? 'Va a pedir' : 'Va a recibir'}</p>
       <ul className="flex flex-col gap-1">
         {partes.map((x, i) => <Renglon key={`${x.productoId}-${i}`} x={x} otroProducto={x.productoId !== productoId} />)}
       </ul>

@@ -11,7 +11,7 @@
  * DEPENDE DE: Hoja, Button, Input, MontoGrande, lib/constants.ts,
  *             lib/dispositivo.ts, lib/formatCurrency.ts,
  *             lib/porPagarTextos.ts
- * USADO EN:   components/erp/compras/porPagar/PantallaCuentaProveedor.tsx
+ * USADO EN:   components/erp/compras/porPagar/CuentaProveedor.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -83,7 +83,7 @@ export function HojaAnularPago({ proveedor, pago, anulando, onAnular, onCerrar }
     <Hoja titulo="Anular pago" subtitulo={proveedor} onCerrar={anulando ? () => undefined : onCerrar} onEnviar={() => void enviar()}>
       <ResumenPagoAnular pago={pago} />
       <p className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-xs font-medium leading-relaxed text-gold-ink ring-1 ring-gold-dark/20">
-        Esto devuelve {formatCurrency(pago.monto)} a lo que le debés a {proveedor}. No se puede deshacer.
+        Esto devuelve {formatCurrency(pago.monto)} a lo que le debe a {proveedor}. No se puede deshacer.
       </p>
       <Input label="Motivo de la anulación" value={motivo} maxLength={MOTIVO_MAXIMO} autoFocus={tieneMouse()}
         placeholder="Ej. Se anotó en la cuenta equivocada"

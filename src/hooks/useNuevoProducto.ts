@@ -72,7 +72,7 @@ export function useNuevoProducto(companyId: string, conPrecios: boolean, base?: 
       if (costo !== null) await ponerCostoEstimado(companyId, id, costo).catch(() => undefined);
       return id;
     } catch (err) {
-      setErrorServidor(err instanceof Error ? err.message : 'No pudimos crear el producto.');
+      setErrorServidor(err instanceof Error ? err.message : 'No fue posible crear el producto.');
       return null;
     } finally {
       setEnviando(false);

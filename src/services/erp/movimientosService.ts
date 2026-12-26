@@ -24,7 +24,7 @@ import type { FiltroMovimientos, MovimientoPlano } from '@/types/movimientos';
 const MAX_FILAS = 500;
 
 function falla(error: unknown): never {
-  throw new Error(mensajeErp(error, 'No pudimos cargar los movimientos.'), { cause: error });
+  throw new Error(mensajeErp(error, 'No fue posible cargar los movimientos.'), { cause: error });
 }
 
 const unicos = (ids: (string | null)[]) => [...new Set(ids.filter((x): x is string => !!x))];

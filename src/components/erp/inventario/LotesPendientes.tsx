@@ -63,7 +63,7 @@ export function LotesPendientes({ lotes, onCompletar }: LotesPendientesProps) {
       <header className="flex flex-col gap-1">
         <Link href={RUTA_INVENTARIO} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={16} aria-hidden /> Inventario</Link>
         <h1 className="text-2xl font-semibold tracking-tight">Lotes pendientes <span className="text-base font-medium text-muted">{lotes.length}</span></h1>
-        <p className="text-xs font-normal text-muted md:text-sm">Completá lote y vencimiento de lo recibido.</p>
+        <p className="text-xs font-normal text-muted md:text-sm">Complete lote y vencimiento de lo recibido.</p>
       </header>
       {lotes.length === 0 ? (
         <VacioErp Icon={CheckCircle2} mensaje="No hay lotes pendientes. Todo está al día." />

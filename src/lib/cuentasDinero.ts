@@ -37,10 +37,10 @@ export function nombreSugerido(d: DatosCuenta): string {
 
 export function erroresCuenta(d: DatosCuenta): ErroresCuenta {
   const e: ErroresCuenta = {};
-  if (!nombreSugerido(d)) e.nombre = d.tipo === 'banco' ? 'Escribí el banco o un nombre.' : 'Escribí un nombre.';
+  if (!nombreSugerido(d)) e.nombre = d.tipo === 'banco' ? 'Ingrese el banco o un nombre.' : 'Ingrese un nombre.';
   if (d.tipo === 'banco' && d.ultimos4.trim() && !/^\d{4}$/.test(d.ultimos4.trim())) e.ultimos4 = 'Son los últimos 4 números.';
   if (comaMalPuesta(d.saldoInicial)) e.saldoInicial = AVISO_COMA;
-  else if (d.saldoInicial.trim() && leerMonto(d.saldoInicial) === null) e.saldoInicial = 'Escribí un monto, por ejemplo 1500.00';
+  else if (d.saldoInicial.trim() && leerMonto(d.saldoInicial) === null) e.saldoInicial = 'Ingrese un monto, por ejemplo 1500.00';
   return e;
 }
 

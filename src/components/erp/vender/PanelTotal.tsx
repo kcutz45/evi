@@ -64,7 +64,7 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
     <div className="flex flex-col gap-1.5 lg:hidden">
       {hayLineas && !puedeCobrar && (
         <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">
-          Revisá las líneas marcadas antes de cobrar.
+          Revise las líneas marcadas antes de cobrar.
         </p>
       )}
       <div className="flex items-center justify-between gap-3 rounded-card bg-surface px-3.5 py-2.5 shadow-float ring-1 ring-line [@media(max-height:480px)]:py-1.5 [@media(max-height:480px)]:shadow-card">
@@ -97,7 +97,7 @@ function DetalleVacio() {
     <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-tile bg-light/70 px-4 py-6 text-center">
       <ReceiptText size={22} className="text-muted-soft" strokeWidth={1.6} aria-hidden />
       <p className="max-w-[16rem] text-xs leading-relaxed text-muted">
-        Aquí verás el detalle del cobro conforme agregués productos al ticket.
+        Aquí verá el detalle del cobro conforme agregue productos al ticket.
       </p>
     </div>
   );
@@ -117,7 +117,7 @@ function PieCobro({ total, resumen, puedeCobrar, hayLineas, onCobrar, onVaciar }
         <span className="text-sm font-semibold text-dark">Total a cobrar</span>
         <MontoGrande monto={total} className="text-2xl text-dark xl:text-3xl" />
       </div>
-      {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revisá las líneas marcadas antes de cobrar.</p>}
+      {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revise las líneas marcadas antes de cobrar.</p>}
       <div className="flex items-center gap-2">
         {hayLineas && <BotonVaciar onVaciar={onVaciar} />}
         <Button variant="mint" size="lg" fullWidth icon={<Banknote size={19} strokeWidth={1.75} aria-hidden />} disabled={!puedeCobrar} onClick={onCobrar}>

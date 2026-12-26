@@ -36,10 +36,10 @@ export function useTransferencias(companyId: string, activa: boolean) {
   const revisar = async (pagoId: string, resultado: ResultadoRevision, nota: string): Promise<string | null> => {
     const n = nota.trim();
     if (resultado === 'no_llego' && n.length < MOTIVO_MINIMO_NO_LLEGO) {
-      return `Contá qué viste en el banco (al menos ${MOTIVO_MINIMO_NO_LLEGO} letras).`;
+      return `Cuente qué viste en el banco (al menos ${MOTIVO_MINIMO_NO_LLEGO} letras).`;
     }
-    if (n.length > MAX_LARGO_NOTA_TRANSFERENCIA) return `Dejá la nota en ${MAX_LARGO_NOTA_TRANSFERENCIA} letras o menos.`;
-    if (ocupado.current) return 'Esperá: se está guardando otra revisión.';
+    if (n.length > MAX_LARGO_NOTA_TRANSFERENCIA) return `Deje la nota en ${MAX_LARGO_NOTA_TRANSFERENCIA} letras o menos.`;
+    if (ocupado.current) return 'Espere: se está guardando otra revisión.';
     ocupado.current = true;
     setGuardando(pagoId);
     try {
@@ -47,7 +47,7 @@ export function useTransferencias(companyId: string, activa: boolean) {
       carga.recargar();
       return null;
     } catch (err) {
-      return err instanceof Error ? err.message : 'No pudimos guardar la revisión.';
+      return err instanceof Error ? err.message : 'No fue posible guardar la revisión.';
     } finally {
       ocupado.current = false;
       setGuardando(null);

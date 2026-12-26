@@ -44,7 +44,7 @@ function SinTurno() {
     <div className="flex flex-col items-center gap-3.5 rounded-card bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
       <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-dark">Abrí la caja para vender</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-dark">Abra la caja para vender</h1>
         <p className="mt-1 max-w-md text-sm font-normal text-muted">Cada venta queda en el turno de la caja, para que al cerrar se pueda cuadrar.</p>
       </div>
       <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-10 lg:min-h-0">

@@ -60,7 +60,7 @@ function Papel({ Icon, que, detalle, nota, children }: PapelProps) {
 }
 
 // Por qué volvió a pedir papel una entrega que ya tenía compra.
-const notaEntrega = (r: Recepcion) => (r.compraAnulada ? `Su compra se anuló el ${fechaCorta(r.compraAnulada)}: registrala de nuevo.` : undefined);
+const notaEntrega = (r: Recepcion) => (r.compraAnulada ? `Su compra se anuló el ${fechaCorta(r.compraAnulada)}: regístrela de nuevo.` : undefined);
 
 export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeAnular, onAnotar, onAnularEntrega }: PapelesPendientesProps) {
   const total = sinRegistrar.length + sinNumero.length;
@@ -70,8 +70,8 @@ export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeA
       <div className="flex items-start gap-2 text-gold-ink">
         <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h2 id="papeles" className="scroll-mt-5 font-semibold">Te {total === 1 ? 'falta 1 papel' : `faltan ${total} papeles`} por anotar</h2>
-          <p className="text-sm font-normal">Anotalos cuando tengas el papel en la mano; si se deja para después, se olvida.</p>
+          <h2 id="papeles" className="scroll-mt-5 font-semibold">{total === 1 ? 'Falta 1 documento' : `Faltan ${total} documentos`} por anotar</h2>
+          <p className="text-sm font-normal">Anótelos al tener el comprobante.</p>
         </div>
       </div>
       <ul className="grid gap-2 xl:grid-cols-2">

@@ -26,5 +26,5 @@ export function usePlaceholderVenta(): string {
     mq.addEventListener('change', actualizar);
     return () => mq.removeEventListener('change', actualizar);
   }, []);
-  return angosta ? 'Escaneá o buscá' : 'Escaneá o buscá · F2';
+  return angosta ? 'Escanee o busque' : 'Escanee o busque · F2';
 }

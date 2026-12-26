@@ -13,7 +13,7 @@
  * USADO EN:   components/erp/productos/*
  * ---------------------------------------------------------------
  */
-import { enPlural } from '@/lib/catalogo';
+import { nombrePresentable } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { PresentacionProducto, Producto } from '@/types/catalogo';
 
@@ -32,7 +32,7 @@ const UNIDADES_COMPACTAS = new Set(['ml', 'l', 'lt', 'g', 'kg', 'mg', 'lb', 'oz'
 
 // Normaliza palabras («CAJA» → «Caja», «MEDIA DOCENA» → «Media docena») preservando unidades técnicas.
 export function normalizarNombrePresentacion(texto: string): string {
-  const limpio = texto.trim().replace(/\s+/g, ' ');
+  const limpio = nombrePresentable(texto).replace(/\s+/g, ' ');
   if (!limpio) return '';
   const palabras = limpio.split(' ');
   return palabras
@@ -43,25 +43,6 @@ export function normalizarNombrePresentacion(texto: string): string {
       return lower;
     })
     .join(' ');
-}
-
-// Homogeniza cadenas como «24 Caja + 1 Media Docena + 2 Bolsa» en «24 cajas + 1 media docena + 2 bolsas».
-export function normalizarTextoHay(hay: string | null): string | null {
-  if (!hay) return null;
-  const trimmed = hay.trim();
-  if (!trimmed || trimmed === 'Agotado') return trimmed || null;
-  return trimmed
-    .split(' + ')
-    .map((segmento) => {
-      const match = /^([\d,.]+)\s+(.+)$/.exec(segmento.trim());
-      if (!match) return segmento.trim();
-      const cantidadTexto = match[1] ?? '';
-      const cantidadNum = Number(cantidadTexto.replace(/,/g, ''));
-      const unidadCruda = (match[2] ?? '').trim().toLowerCase();
-      const unidad = cantidadNum !== 1 && !unidadCruda.endsWith('s') ? enPlural(cantidadNum, unidadCruda) : unidadCruda;
-      return `${cantidadTexto} ${unidad}`;
-    })
-    .join(' + ');
 }
 
 export function ordenPresentaciones(presentaciones: PresentacionProducto[]): PresentacionProducto[] {

@@ -71,5 +71,5 @@ export function combosQueQuedan(c: Combo): number | null {
 
 // «Pagá 6, llevá 1 de regalo» o «3 por Q25.00».
 export const queEs = (c: Combo) => (c.modo === 'regalo'
-  ? `Pagá ${c.paga}, llevá ${c.regalo} de regalo`
+  ? `Pague ${c.paga}, lleve ${c.regalo} de regalo`
   : `${c.paga} por ${formatCurrency(c.precio ?? 0)}`);

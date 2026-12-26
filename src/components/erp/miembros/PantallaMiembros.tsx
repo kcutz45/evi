@@ -63,6 +63,8 @@ function HojaDeMiembro({ hoja, equipo, personal, onCerrar }: { hoja: HojaAbierta
     onCambiar={(p, a) => personal.cambiarPermiso(m.userId, p, a)} onCerrar={onCerrar} />;
 }
 
+const ROL_NO_OFRECIDO: Record<string, string> = { dueno: 'Dueño', gerente: 'Gerente' };
+
 interface ListaProps {
   equipo: EquipoEmpresa;
   onCambiar: (userId: string, rol: string, activo: boolean) => void;
@@ -71,8 +73,8 @@ interface ListaProps {
 
 function Lista({ equipo, onCambiar, onAbrir }: ListaProps) {
   const nombres = new Map(equipo.roles.map((r) => [r.codigo, r.nombre]));
-  // El rol «dueno» no viene en roles si quien mira no es el dueño general.
-  const nombreRol = (codigo: string) => nombres.get(codigo) ?? (codigo === 'dueno' ? 'Dueño' : codigo);
+  // Los roles que quien mira no puede dar no vienen en la lista.
+  const nombreRol = (codigo: string) => nombres.get(codigo) ?? ROL_NO_OFRECIDO[codigo] ?? codigo;
   return (
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {equipo.miembros.map((m) => (
@@ -101,7 +103,7 @@ export function PantallaMiembros(props: PantallaMiembrosProps) {
           <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
         </div>
       ) : equipo.miembros.length === 0 ? (
-        <VacioErp Icon={UserCog} mensaje="Todavía no hay nadie más en el equipo. Agregá a tu primer cajero." />
+        <VacioErp Icon={UserCog} mensaje="Todavía no hay nadie más en el equipo. Agregue a su primer cajero." />
       ) : <Lista equipo={equipo} onCambiar={(u, r, a) => void cambiar(u, r, a)} onAbrir={setHoja} />}
       {agregando && <HojaAgregarMiembro roles={equipo.roles} enviando={props.enviando || props.personal.enviando}
         onAgregar={props.onAgregar} onAgregarPersonal={props.personal.agregar} onCerrar={() => setAgregando(false)} />}

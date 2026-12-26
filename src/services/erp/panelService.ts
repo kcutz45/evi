@@ -20,14 +20,14 @@ import { supabaseErp } from '@/lib/supabaseErp';
 
 export async function cargarPanelHoy(companyId: string): Promise<PanelHoy> {
   const { data, error } = await supabaseErp.rpc('today_panel', { p_company: companyId });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos armar el resumen de hoy.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible armar el resumen de hoy.'), { cause: error });
   const r = panelHoySchema.safeParse(data);
-  if (!r.success) throw new Error('El resumen de hoy llegó incompleto. Volvé a intentar en un momento.', { cause: r.error });
+  if (!r.success) throw new Error('El resumen de hoy llegó incompleto. Vuelva a intentar en un momento.', { cause: r.error });
   return r.data;
 }
 
 // Orden y bloques ocultos de quien está trabajando; la base rechaza claves desconocidas.
 export async function guardarPreferenciaPanel(companyId: string, p: PreferenciaPanel): Promise<void> {
   const { error } = await supabaseErp.rpc('save_panel_preferences', { p_company: companyId, p_layout: p });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos guardar cómo querés ver el Panel.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar cómo desea ver el Panel.'), { cause: error });
 }

@@ -55,7 +55,7 @@ function SinDias({ proveedores, puedeEditar, onEditar }: { proveedores: Proveedo
     <section aria-labelledby="sin-dias" className="flex flex-col gap-2.5 rounded-card bg-gold-soft p-3 ring-1 ring-gold md:p-4">
       <div className="text-gold-ink">
         <h2 id="sin-dias" className="font-semibold">{proveedores.length === 1 ? '1 proveedor' : `${proveedores.length} proveedores`} sin día fijo</h2>
-        <p className="text-sm font-normal">No salen en el calendario. Poneles el día en que pasan, les pedís o vas a comprar.</p>
+        <p className="text-sm font-normal">No salen en el calendario. Asigne el día de visita, de pedido o de compra.</p>
       </div>
       <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {proveedores.map((p) => (
@@ -95,7 +95,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   if (c.isLoading && c.proveedores.length === 0) return <EsqueletoLista />;
   if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{c.error}</p>;
   if (c.proveedores.length === 0) {
-    return <VacioErp Icon={Truck} mensaje="Todavía no tenés proveedores. Agregalos en Compras → Proveedores." />;
+    return <VacioErp Icon={Truck} mensaje="Todavía no tiene proveedores. Agréguelos en Compras → Proveedores." />;
   }
   const numeros = {
     hoy: c.hoy, pedir: c.deHoy.filter((e) => e.tipo === 'pedir').length, llegan: c.deHoy.filter((e) => e.tipo === 'llega').length,
@@ -110,7 +110,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
         <ListaPedidos p={p} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} onCerrar={props.onCerrar} onMandar={props.onMandar} />
       </div>
       <SinDias proveedores={c.sinDias} puedeEditar={props.puedeEditar} onEditar={props.onEditar} />
-      <p className="text-xs font-normal text-muted">Para cambiar los días de un proveedor, editalo desde Compras → Proveedores.</p>
+      <p className="text-xs font-normal text-muted">Para cambiar los días de un proveedor, edítelo desde Compras → Proveedores.</p>
     </>
   );
 }

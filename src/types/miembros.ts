@@ -25,6 +25,8 @@ export interface Miembro {
   personal: boolean;
   telefono: string | null;
   permisosExtra: string[];
+  // 47: quien mira puede cambiarle roles, permisos y PIN.
+  editable: boolean;
 }
 
 export interface RolDisponible {

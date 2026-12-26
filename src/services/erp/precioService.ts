@@ -27,7 +27,7 @@ function falla(error: unknown, texto: string): never {
 export async function listarListas(companyId: string): Promise<ListaPrecios[]> {
   const { data, error } = await supabaseErp.from('price_lists').select('*')
     .eq('company_id', companyId).order('is_default', { ascending: false }).order('name');
-  if (error) falla(error, 'No pudimos cargar las listas de precios.');
+  if (error) falla(error, 'No fue posible cargar las listas de precios.');
   return data.map((l) => ({ id: l.id, nombre: l.name, principal: l.is_default, archivada: l.archived }));
 }
 
@@ -36,7 +36,7 @@ export async function guardarLista(companyId: string, lista: { id?: string; nomb
     p_company: companyId,
     p_payload: { id: lista.id ?? null, name: lista.nombre, archived: lista.archivada ?? false },
   });
-  if (error) falla(error, 'No pudimos guardar la lista.');
+  if (error) falla(error, 'No fue posible guardar la lista.');
   return data;
 }
 
@@ -57,7 +57,7 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
       .eq('product_id', productoId).is('valid_to', null).order('factor'),
   ]);
   const error = producto.error ?? variantes.error ?? presentaciones.error;
-  if (error) falla(error, 'No pudimos cargar el producto.');
+  if (error) falla(error, 'No fue posible cargar el producto.');
   if (!producto.data) return null;
 
   const ids = (presentaciones.data ?? []).map((p) => p.id);
@@ -72,7 +72,7 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
     supabaseErp.from('locations').select('id, company_id, code, name, kind, is_sellable, archived').eq('company_id', companyId).eq('kind', 'interna'),
   ]);
   const error2 = codigos.error ?? precios.error ?? principal.error ?? costos.error ?? niveles.error ?? ubicaciones.error;
-  if (error2) falla(error2, 'No pudimos cargar los precios.');
+  if (error2) falla(error2, 'No fue posible cargar los precios.');
 
   const vigentes = precios.data ?? [];
   const reales = (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id));
@@ -107,5 +107,5 @@ export async function guardarEscalas(
       scales: escalas.map((e) => ({ min_qty: e.minimo, price: e.precio })),
     },
   });
-  if (error) falla(error, 'No pudimos guardar los precios.');
+  if (error) falla(error, 'No fue posible guardar los precios.');
 }

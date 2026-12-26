@@ -69,10 +69,10 @@ export function VariantesProducto({ ficha, puedeEditar, onAgregar, onEditar }: V
   if (una && !puedeEditar) return null;
   return (
     <SeccionErp Icon={Layers} titulo="Variantes"
-      ayuda="Sabores, colores o tamaños del mismo producto. Cada una lleva su existencia, sus códigos y, si cuesta distinto, su propio precio.">
+      ayuda="Sabores, colores o tamaños, con existencia propia.">
       {una ? (
         <p className="rounded-tile bg-light px-3 py-2.5 text-sm font-normal text-muted">
-          Este producto no tiene variantes: todo se cuenta junto. Si viene en varios sabores, agregalos uno por uno.
+          Este producto no tiene variantes: todo se cuenta junto. Si viene en varios sabores, agréguelos uno por uno.
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">

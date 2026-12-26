@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { enPlural } from '@/lib/catalogo';
 import { Archive, ArchiveRestore, Package, Pill, Scale, Wrench, type LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
@@ -44,6 +45,7 @@ export function AvisosProducto({ producto }: { producto: Producto }) {
   return (
     <>
       {producto.archivado && <Badge tone="neutral">Archivado</Badge>}
+      {!producto.archivado && producto.presentaciones.every((p) => !p.vendible) && <Badge tone="gold">No disponible</Badge>}
       {producto.receta && <Badge tone="primary">Receta</Badge>}
       {producto.sabores.length > 1 && <Badge tone="neutral">{producto.sabores.length} variantes</Badge>}
       {sinPrecio && <Badge tone="gold">Sin precio</Badge>}
@@ -67,7 +69,7 @@ export function BotonArchivarProducto({ producto, onArchivar }: { producto: Prod
 
 export function textoFactorPresentacion(p: PresentacionProducto, unidad: string): string {
   if (p.factor <= 1) return `1 ${unidad.toLowerCase()}`;
-  return `×${p.factor} ${unidad.toLowerCase()}`;
+  return `${p.factor} ${enPlural(p.factor, unidad.toLowerCase())}`;
 }
 
 function FilaTablaPresentacion({ p, unidad }: { p: PresentacionProducto; unidad: string }) {

@@ -16,14 +16,13 @@
 import { Archive, ArchiveRestore, ChevronRight, Package } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
-import { normalizarTextoHay } from '@/lib/listaProductosVisual';
+import { AGOTADO } from '@/lib/inventario';
 import { rutaProducto } from '@/lib/routes';
 import { NOMBRE_TIPO } from '@/types/catalogo';
 import { Faltantes, ICONO_TIPO, PreciosEnRenglones, type FilaProductoProps } from './FilaProducto';
 
 export function TarjetaProducto({ producto, categoria, hay, nuevo, puedeEditar, className, onArchivar }: FilaProductoProps) {
   const Icon = ICONO_TIPO[producto.tipo] ?? Package;
-  const hayLimpio = normalizarTextoHay(hay);
   return (
     <li className={cn('relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface p-4 ring-1 md:p-5', nuevo ? 'ring-2 ring-mint' : 'ring-line hover:ring-primary', className)}>
       <Link href={rutaProducto(producto.id)} className="flex flex-1 flex-col gap-3.5">
@@ -36,9 +35,9 @@ export function TarjetaProducto({ producto, categoria, hay, nuevo, puedeEditar, 
             <p className="truncate text-xs font-normal text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]} · <span className="font-mono">{producto.sku}</span></p>
           </div>
         </div>
-        {hayLimpio && (
-          <p className={cn('rounded-tile px-3 py-2 text-sm font-medium', hayLimpio === 'Agotado' ? 'bg-gold-soft text-gold-ink' : 'bg-mint-soft text-mint-ink dark:text-mint-dark')}>
-            {hayLimpio === 'Agotado' ? 'Agotado' : `Hay ${hayLimpio}`}
+        {hay && (
+          <p className={cn('rounded-tile px-3 py-2 text-sm font-medium', hay.principal === AGOTADO ? 'bg-gold-soft text-gold-ink' : 'bg-mint-soft text-mint-ink dark:text-mint-dark')}>
+            {hay.principal}{hay.equivalencia && <span className="font-normal"> · {hay.equivalencia}</span>}
           </p>
         )}
         <div className="rounded-tile bg-light px-3 py-2.5"><PreciosEnRenglones producto={producto} /></div>

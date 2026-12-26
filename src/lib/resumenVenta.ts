@@ -18,9 +18,10 @@
 
 import { CENTAVOS } from '@/lib/constants';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { enPresentacion, porPresentacion, type LineaCobro } from '@/lib/lineasMadre';
+import { porPresentacion, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo, LineaCombo } from '@/lib/ticketCombo';
+import { cantidadConUnidad, lineaVendida, precioConUnidad, saborVendido, type PresentacionVendida } from '@/lib/textoVenta';
 import { varianteDe } from '@/lib/ticketMadre';
 
 export interface ItemResumen {
@@ -28,6 +29,8 @@ export interface ItemResumen {
   tipo: 'combo' | 'producto';
   titulo: string;
   subtitulo: string;
+  // Cuánto cuesta cada una, para el ticket impreso. Un combo no lo lleva.
+  precio?: string;
   detalles: string[];
   monto: number | null;
   unidades: number;
@@ -38,12 +41,12 @@ export interface ResumenPedido {
   totalUnidades: number;
 }
 
-function listaSabores(p: ProductoMadre, sabores: Record<string, number>, factor: number): string[] {
+function listaSabores(p: ProductoMadre, sabores: Record<string, number>, pres: PresentacionVendida): string[] {
   if (p.variantes.length <= 1) return [];
   return Object.entries(sabores)
     .filter(([, u]) => u > 0)
     .sort(([, a], [, b]) => b - a)
-    .map(([id, u]) => `${enPresentacion(u, factor)} ${varianteDe(p, id)?.nombre ?? 'Sabor'}`);
+    .map(([id, u]) => saborVendido(u, pres, varianteDe(p, id)?.nombre ?? 'Sabor'));
 }
 
 function textoRolCombo(lineas: LineaCombo[], rol: 'paga' | 'regalo'): string | null {
@@ -53,7 +56,7 @@ function textoRolCombo(lineas: LineaCombo[], rol: 'paga' | 'regalo'): string | n
     Object.entries(l.componentes).map(([vid, bods]) => {
       const u = Object.values(bods).reduce((a, n) => a + n, 0);
       const nombre = l.producto.variantes.length > 1 ? varianteDe(l.producto, vid)?.nombre ?? l.producto.nombre : l.producto.nombre;
-      return `${enPresentacion(u, l.presentacion.factor)} ${nombre}`;
+      return saborVendido(u, l.presentacion, nombre);
     }),
   );
   return partes.length > 0 ? `${rol === 'paga' ? 'Pagadas' : 'Regalo'}: ${partes.join(', ')}` : null;
@@ -66,7 +69,7 @@ function itemDeCombo(g: GrupoCombo): ItemResumen {
   return {
     id: `combo-${instancia.no}`,
     tipo: 'combo',
-    titulo: `${instancia.veces}× ${instancia.combo.nombre}`,
+    titulo: `${instancia.veces} u de ${instancia.combo.nombre}`,
     subtitulo: `${unidades.toLocaleString('en-US')} u`,
     detalles,
     monto: centavos / CENTAVOS,
@@ -76,16 +79,15 @@ function itemDeCombo(g: GrupoCombo): ItemResumen {
 
 function itemDeLinea(producto: ProductoMadre, l: LineaCobro, idx: number): ItemResumen {
   const unidades = l.cantidad * l.presentacion.factor;
-  const sub = l.precio !== null
-    ? `${unidades.toLocaleString('en-US')} u · ${formatCurrency(l.precio)} c/${l.presentacion.nombre.toLowerCase()}`
-    : `${unidades.toLocaleString('en-US')} u · Sin precio`;
-  const unidadLabel = l.presentacion.factor === 1 ? 'u' : l.presentacion.nombre;
+  const precio = l.precio === null ? 'Sin precio' : precioConUnidad(l.precio, l.presentacion);
+  const base = producto.presentaciones.find((x) => x.factor === 1) ?? { nombre: 'Unidad', factor: 1 };
   return {
     id: `prod-${producto.productoId}-${l.presentacion.id}-${idx}`,
     tipo: 'producto',
-    titulo: `${l.cantidad} ${unidadLabel} · ${producto.nombre}`,
-    subtitulo: sub,
-    detalles: listaSabores(producto, l.sabores, l.presentacion.factor),
+    titulo: lineaVendida(l.cantidad, l.presentacion, producto.nombre),
+    subtitulo: l.presentacion.factor === 1 ? precio : `${cantidadConUnidad(unidades, base)} · ${precio}`,
+    precio,
+    detalles: listaSabores(producto, l.sabores, l.presentacion),
     monto: l.precio === null ? null : l.centavos / CENTAVOS,
     unidades,
   };

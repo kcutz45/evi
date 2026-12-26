@@ -58,9 +58,9 @@ export function validarMovimientoCaja(datos: {
 }): { ok: true; datos: MovimientoCajaValido } | { ok: false; error: string } {
   if (comaMalPuesta(datos.montoTexto)) return { ok: false, error: AVISO_COMA };
   const amount = leerMonto(datos.montoTexto);
-  if (amount === null || amount <= 0) return { ok: false, error: 'Ingresá un monto mayor a Q0.00.' };
+  if (amount === null || amount <= 0) return { ok: false, error: 'Ingrese un monto mayor a Q0.00.' };
   const reason = datos.motivo.trim();
-  if (reason.length < 3) return { ok: false, error: 'Indicá el motivo del movimiento (mínimo 3 caracteres).' };
+  if (reason.length < 3) return { ok: false, error: 'Indique el motivo del movimiento (mínimo 3 caracteres).' };
   if (reason.length > 200) return { ok: false, error: 'El motivo no puede superar los 200 caracteres.' };
   return { ok: true, datos: { kind: datos.tipo, amount, reason } };
 }

@@ -35,7 +35,7 @@ export function SinExistenciaInicial({ productos, abierta, onAgregar }: SinExist
         <span className="grid size-10 flex-none place-items-center rounded-tile bg-gold-soft text-gold-ink" aria-hidden><PackageOpen size={18} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-dark md:text-base">Sin existencia todavía ({productos.length})</p>
-          <p className="text-xs text-muted">Productos creados que aún no contaste. Tocá «Agregar» y anotá cuánto hay.</p>
+          <p className="text-xs text-muted">Productos creados sin conteo inicial. Presione «Agregar» y anote cuánto hay.</p>
         </div>
         <ChevronDown size={17} className="flex-none text-muted transition-transform group-open:rotate-180" aria-hidden />
       </summary>

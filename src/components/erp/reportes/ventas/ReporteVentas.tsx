@@ -64,7 +64,7 @@ export function ReporteVentas({ companyId }: { companyId: string }) {
         onModo={rep.cambiarModo} onAnterior={rep.anterior} onSiguiente={rep.siguiente} />
       {rep.error && (
         <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-8 text-center text-gold-ink">
-          <p className="font-semibold">No pudimos cargar las ventas.</p>
+          <p className="font-semibold">No fue posible cargar las ventas.</p>
           <p className="text-sm font-normal">{rep.error}</p>
           <Button variant="soft" onClick={rep.recargar}>Reintentar</Button>
         </div>

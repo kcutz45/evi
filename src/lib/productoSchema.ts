@@ -53,11 +53,11 @@ const numero = (texto: string) => {
 };
 
 const queEsSchema = z.object({
-  tipo: z.enum(TIPOS_PRODUCTO, { errorMap: () => ({ message: 'Elegí cómo se vende.' }) }),
-  nombre: z.string().trim().min(2, 'Escribí el nombre.').max(120, 'Máximo 120 letras.'),
-  unidad: z.string().min(1, 'Elegí la unidad.'),
+  tipo: z.enum(TIPOS_PRODUCTO, { errorMap: () => ({ message: 'Seleccione cómo se vende.' }) }),
+  nombre: z.string().trim().min(2, 'Ingrese el nombre.').max(120, 'Máximo 120 letras.'),
+  unidad: z.string().min(1, 'Seleccione la unidad.'),
   sku: z.string().trim().max(40, 'Máximo 40 letras.').regex(/^[A-Za-z0-9-]*$/, 'Solo letras, números y guion.'),
-  minimo: z.string().refine((t) => t.trim() === '' || numero(t) >= 0, 'Escribí un número (0 o más).'),
+  minimo: z.string().refine((t) => t.trim() === '' || numero(t) >= 0, 'Ingrese un número (0 o más).'),
 });
 
 const filaSchema = z.object({
@@ -94,7 +94,7 @@ export function erroresPresentaciones(filas: FilaPresentacion[]): Errores {
     if (nombre && nombres.has(nombre)) salida[`${f.clave}.nombre`] = 'Ya hay una presentación con ese nombre.';
     nombres.add(nombre);
   });
-  if (filas.length === 0) salida.filas = 'Agregá al menos una presentación.';
+  if (filas.length === 0) salida.filas = 'Agregue al menos una presentación.';
   return salida;
 }
 
@@ -102,10 +102,10 @@ export function erroresPrecios(filas: FilaPresentacion[]): Errores {
   const salida: Errores = {};
   filas.forEach((f) => {
     if (f.costo.trim() && comaMalPuesta(f.costo)) salida[`${f.clave}.costo`] = AVISO_COMA;
-    else if (f.costo.trim() && leerMonto(f.costo) === null) salida[`${f.clave}.costo`] = 'Escribí un costo como 8.50.';
+    else if (f.costo.trim() && leerMonto(f.costo) === null) salida[`${f.clave}.costo`] = 'Ingrese un costo como 8.50.';
     if (!f.precio.trim()) return;
     if (comaMalPuesta(f.precio)) salida[`${f.clave}.precio`] = AVISO_COMA;
-    else if ((leerMonto(f.precio) ?? 0) <= 0) salida[`${f.clave}.precio`] = 'Escribí un precio mayor a Q0.00.';
+    else if ((leerMonto(f.precio) ?? 0) <= 0) salida[`${f.clave}.precio`] = 'Ingrese un precio mayor a Q0.00.';
   });
   return salida;
 }

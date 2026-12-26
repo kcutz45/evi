@@ -43,13 +43,11 @@ interface PantallaPorPagarProps {
   onRecargar: () => void;
 }
 
-const nada = () => undefined;
-
 function numerosCabecera(t: TotalesPorPagar): NumeroCabecera[] {
   return [
-    { Icon: Wallet, valor: formatCurrency(t.debe), texto: 'Debés', onClick: nada },
-    { Icon: AlertTriangle, valor: formatCurrency(t.vencido), texto: 'Vencido', alerta: t.vencido > 0, onClick: nada },
-    { Icon: CalendarClock, valor: formatCurrency(t.venceEstaSemana), texto: 'Vence esta semana', onClick: nada },
+    { Icon: Wallet, valor: formatCurrency(t.debe), texto: 'Por pagar' },
+    { Icon: AlertTriangle, valor: formatCurrency(t.vencido), texto: 'Vencido', alerta: t.vencido > 0 },
+    { Icon: CalendarClock, valor: formatCurrency(t.venceEstaSemana), texto: 'Vence esta semana' },
   ];
 }
 
@@ -58,7 +56,7 @@ export function PantallaPorPagar({
 }: PantallaPorPagarProps) {
   const [aPagar, setAPagar] = useState<DeudaProveedor | null>(null);
   if (sinPermiso) {
-    return <EstadoErp tipo="error" titulo="No tenés permiso para ver esto" mensaje={error ?? undefined} />;
+    return <EstadoErp tipo="error" titulo="No tiene permiso para ver esto" mensaje={error ?? undefined} />;
   }
   const hoy = hoyGT();
   return (
@@ -73,7 +71,7 @@ export function PantallaPorPagar({
         </div>
       )}
       {!isLoading && !error && deudas.length === 0 && (
-        <VacioErp Icon={HandCoins} mensaje="No le debés nada a ningún proveedor." />
+        <VacioErp Icon={HandCoins} mensaje="No le debe nada a ningún proveedor." />
       )}
       {!error && deudas.length > 0 && (
         <ListaPorPagar deudas={deudas} hoy={hoy} onAbrir={onAbrir} onPagar={setAPagar} />

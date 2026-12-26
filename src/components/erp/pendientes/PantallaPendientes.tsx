@@ -73,7 +73,7 @@ export function PantallaPendientes(p: PantallaPendientesProps) {
   return (
     <div className="flex flex-col gap-3.5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Panel' }} Icon={ClipboardCheck} titulo="Pendientes"
-        frase={p.datos.puedeDecidir ? 'Autorizaciones por revisar.' : 'Tus solicitudes.'}
+        frase={p.datos.puedeDecidir ? 'Autorizaciones por revisar.' : 'Sus solicitudes.'}
         detalle={p.isLoading || p.error ? undefined : `${esperando} esperando`} numeros={[]}
         accion={<Button variant="soft" icon={<RefreshCw size={16} aria-hidden />} onClick={p.onRecargar} disabled={p.isLoading}>Actualizar</Button>} />
       <Contenido p={p} />

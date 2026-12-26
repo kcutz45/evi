@@ -95,7 +95,7 @@ export function leerCantidad(p: ProductoMadre, texto: string): Cantidad {
   const t = texto.trim();
   if (!t) return null;
   const m = /^(\d{0,4})\s*([a-záéíóúñ]*)$/i.exec(t);
-  if (!m || (!m[1] && !m[2])) return { error: `«${t}» no se entiende. Escribí 3d, 5u o solo el número.` };
+  if (!m || (!m[1] && !m[2])) return { error: `«${t}» no se entiende. Ingrese 3d, 5u o solo el número.` };
   const cantidad = m[1] ? Number(m[1]) : 1;
   if (!m[2]) return { cantidad, presentacionId: null };
   const pres = presentacionPorLetras(p, m[2]);
@@ -126,5 +126,5 @@ export function armarPedidos(p: ProductoMadre, textos: Record<string, string>, m
     if (c && c.cantidad > 0) pedidos.push({ varianteId: v.id, presentacionId: c.presentacionId ?? marcada, cantidad: c.cantidad });
   }
   if (pedidos.length === 0 && Object.values(textos).every((t) => !t.trim())) pedidos.push({ varianteId: primero, presentacionId: marcada, cantidad: 1 });
-  return { pedidos, error: pedidos.length ? null : 'Escribí cuántas querés agregar.' };
+  return { pedidos, error: pedidos.length ? null : 'Ingrese cuántas desea agregar.' };
 }

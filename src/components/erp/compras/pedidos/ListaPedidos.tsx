@@ -71,7 +71,7 @@ function Cuerpo({ p, puedePedir, puedeRecibir, onCerrar, onMandar }: ListaPedido
   if (p.error) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 rounded-tile bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink">
-        <span className="flex-1">No pudimos cargar los pedidos. Revisá tu conexión.</span>
+        <span className="flex-1">No fue posible cargar los pedidos. Revise su conexión.</span>
         <button type="button" onClick={p.recargar} className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 font-semibold text-dark ring-1 ring-gold lg:h-10 lg:min-h-0">
           <RotateCw size={16} aria-hidden /> Reintentar
         </button>

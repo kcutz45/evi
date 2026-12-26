@@ -38,7 +38,7 @@ function CajaCerrada({ onAbrir }: { onAbrir: () => void }) {
       <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
       <div>
         <h2 className="text-lg font-semibold tracking-tight text-dark">Abrir caja para iniciar operaciones</h2>
-        <p className="mt-1 max-w-md text-sm font-normal text-muted">Registrá el efectivo inicial del turno. Al finalizar la jornada se realizará el arqueo de cierre.</p>
+        <p className="mt-1 max-w-md text-sm font-normal text-muted">Registre el efectivo inicial del turno. Al finalizar la jornada se realizará el arqueo de cierre.</p>
       </div>
       <Button variant="primary" size="lg" icon={<LockOpen size={17} strokeWidth={1.75} aria-hidden />} onClick={onAbrir}>Abrir caja</Button>
     </div>

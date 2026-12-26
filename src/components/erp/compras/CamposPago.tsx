@@ -34,7 +34,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
   const cuenta = cuentas.find((c) => c.id === pago.cuentaId);
   const metodos = metodosDe(cuenta);
   if (cuentas.length === 0) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Pedile al Dueño que la revise.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Solicite al Dueño que la revise.</p>;
   }
   return (
     <div className="flex flex-col gap-3">
@@ -49,7 +49,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
           <p className="inline-flex items-center gap-2 text-sm font-medium text-muted">
             <Banknote size={18} className="text-mint-dark" aria-hidden /> Sale en efectivo del {cuenta?.nombre ?? 'Cajón'}.
           </p>
-          <Link href={RUTA_CUENTAS_DINERO} className="inline-flex min-h-11 w-fit items-center text-xs font-medium text-muted underline underline-offset-2 hover:text-dark lg:min-h-0">¿Pagás desde el banco? Agregá tu cuenta</Link>
+          <Link href={RUTA_CUENTAS_DINERO} className="inline-flex min-h-11 w-fit items-center text-xs font-medium text-muted underline underline-offset-2 hover:text-dark lg:min-h-0">¿Paga desde el banco? Agregue su cuenta</Link>
         </div>
       )}
       {metodos.length === 1 && pago.metodo === 'efectivo' && cuentas.length > 1 && (
@@ -60,7 +60,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
       {metodos.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted">Medio de pago</span>
-          <Segmentado etiqueta="Cómo pagás" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
+          <Segmentado etiqueta="Cómo paga" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
             opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
         </div>
       )}

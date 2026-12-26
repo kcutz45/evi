@@ -94,8 +94,8 @@ function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: bool
   return (
     <VacioErp
       Icon={hayDatos ? Search : PackageOpen}
-      titulo={hayDatos ? 'Nada coincide con tu búsqueda' : 'Todavía no hay productos'}
-      mensaje={hayDatos ? 'Probá con otra palabra o quitá los filtros.' : 'Creá tus productos y después cargá lo que tenés en la tienda.'}
+      titulo={hayDatos ? 'Nada coincide con su búsqueda' : 'Todavía no hay productos'}
+      mensaje={hayDatos ? 'Intente con otra palabra o quite los filtros.' : 'Cree sus productos y después cargue lo que tiene en la tienda.'}
       accion={!hayDatos && puedeCargar ? <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link> : undefined}
     />
   );

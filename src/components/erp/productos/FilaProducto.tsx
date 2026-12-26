@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { PRESENTACIONES_EN_FILA } from '@/lib/constants';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
+import type { TextoExistencia } from '@/lib/inventario';
 import { normalizarNombrePresentacion, ordenPresentaciones } from '@/lib/listaProductosVisual';
 import type { Producto } from '@/types/catalogo';
 import { AvisosProducto, ICONO_TIPO_PRODUCTO } from './lista/ComunProductos';
@@ -30,7 +31,7 @@ export interface FilaProductoProps {
   // "Bebidas › Gaseosas" o null.
   categoria: string | null;
   // «4 cajas + 2 bolsas», «Agotado»; null = no lleva existencia o todavía no cargó.
-  hay: string | null;
+  hay: TextoExistencia | null;
   nuevo: boolean;
   puedeEditar: boolean;
   className?: string;

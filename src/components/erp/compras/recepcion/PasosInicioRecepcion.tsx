@@ -52,10 +52,10 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
   const lista = proveedores.data.filter((p) => !p.archivado && (!buscado || sinTildes(`${p.nombre} ${p.nit}`).includes(buscado)));
   return (
     <div>
-      <Titulo titulo={titulo ?? 'Seleccioná el proveedor'} ayuda={ayuda ?? 'Elegí el proveedor de la entrega o creá uno nuevo. Después se registra su factura o recibo.'} />
+      <Titulo titulo={titulo ?? 'Seleccione el proveedor'} ayuda={ayuda ?? 'Seleccione el proveedor de la entrega o cree uno nuevo. Después se registra su factura o recibo.'} />
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div className="min-w-0 flex-1 sm:min-w-[14rem]">
-          <Input icon={<Search size={18} aria-hidden />} placeholder="Buscá por nombre o NIT" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
+          <Input icon={<Search size={18} aria-hidden />} placeholder="Busque por nombre o NIT" value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Buscar proveedor" />
         </div>
         {puedeCrear && (
           <button type="button" onClick={() => setCreando(true)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-surface px-4 text-sm font-semibold text-dark ring-1 ring-fuerte/25 transition-colors hover:bg-track sm:w-auto">
@@ -65,7 +65,7 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
       </div>
       {lista.length === 0 ? (
         <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">
-          {proveedores.isLoading ? 'Cargando proveedores…' : proveedores.data.length === 0 ? 'Todavía no hay proveedores: creá el primero.' : 'Nada coincide con tu búsqueda.'}
+          {proveedores.isLoading ? 'Cargando proveedores…' : proveedores.data.length === 0 ? 'Todavía no hay proveedores: cree el primero.' : 'Nada coincide con su búsqueda.'}
         </p>
       ) : (
         <div role="radiogroup" aria-label="Proveedor" className={GRUPO}>
@@ -96,7 +96,7 @@ export function PasoDondeRecepcion({ forma, ubicaciones }: { forma: FormaRecepci
   const variasVendibles = ubicaciones.filter((u) => u.vendible).length > 1;
   return (
     <div>
-      <Titulo titulo="¿Dónde la guardás?" ayuda="Aquí se suma la existencia. Si luego necesitás moverla a otra área, hacé un traslado." />
+      <Titulo titulo="¿Dónde la guarda?" ayuda="En esta ubicación se suma la existencia." />
       <div role="radiogroup" aria-label="Ubicación" className={GRUPO}>
         {ubicaciones.map((u) => (
           <TarjetaOpcion key={u.id} Icon={u.vendible ? Store : Warehouse} titulo={u.nombre}

@@ -30,7 +30,7 @@ function Cuentas({ companyId }: { companyId: string }) {
   const [aviso, setAviso] = useState<string | null>(listo === 'movimiento' ? 'Movimiento registrado.' : null);
   const crear = async (d: DatosCuenta) => {
     const ok = await cuentas.crear(d);
-    if (ok) setAviso('Cuenta agregada. Ya podés pagar desde ella.');
+    if (ok) setAviso('Cuenta agregada. Ya puede pagar desde ella.');
     return ok;
   };
   const archivar = (c: CuentaConSaldo) => {
@@ -51,7 +51,7 @@ function CuentasDinero() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   if (!editaCuentas(esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Tu rol no ve las cuentas" mensaje="Las cuentas de dinero las maneja el Dueño o el Gerente." />;
+    return <EstadoErp tipo="sin-empresa" titulo="Su rol no ve las cuentas" mensaje="Las cuentas de dinero las maneja el Dueño o el Gerente." />;
   }
   return <Cuentas key={activa.id} companyId={activa.id} />;
 }

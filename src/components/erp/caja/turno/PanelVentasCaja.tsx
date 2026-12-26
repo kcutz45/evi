@@ -89,7 +89,7 @@ function FiltrosVentas({ consulta, periodo, estado, onConsulta, onPeriodo, onEst
     <div className="flex flex-col gap-2 rounded-card bg-surface p-3 shadow-card ring-1 ring-line xl:flex-row xl:items-center">
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:min-h-10">
         <Search size={15} className="text-muted" aria-hidden />
-        <input value={consulta} onChange={(e) => onConsulta(e.target.value)} placeholder="Buscá V-…, cliente, NIT o pago"
+        <input value={consulta} onChange={(e) => onConsulta(e.target.value)} placeholder="Busque V-…, cliente, NIT o pago"
           aria-label="Buscar en registro de ventas" className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
         {consulta && (
           <button type="button" aria-label="Limpiar búsqueda" onClick={() => onConsulta('')} className="grid size-11 place-items-center text-muted hover:text-dark lg:size-8">
@@ -130,7 +130,7 @@ export function PanelVentasCaja({
     <section aria-label="Registro histórico de ventas" className="flex flex-col gap-3">
       {verTotales ? <KpisVentas confirmadas={kpis.confirmadas} anuladas={kpis.anuladas} total={kpis.totalConfirmado} /> : (
         <p className="rounded-tile bg-light px-3.5 py-2 text-xs font-medium text-muted ring-1 ring-line">
-          Aquí ves las ventas que registraste vos en el turno abierto (todas, si el turno lo abriste vos). El historial completo lo revisa el gerente o el dueño.
+          Ventas que usted registró en el turno abierto (todas, si usted lo abrió). El historial completo lo revisa el gerente o el dueño.
         </p>
       )}
       {verTotales && cortado && (

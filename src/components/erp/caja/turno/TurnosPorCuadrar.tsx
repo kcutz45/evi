@@ -37,7 +37,7 @@ function AccionCuadre({ propio, esDueno, confirmando, ocupado, onPedir, onCancel
   onPedir: () => void; onCancelar: () => void; onConfirmar: () => void;
 }) {
   if (propio && !esDueno) {
-    return <p className="text-xs text-muted">Este turno fue abierto o cerrado por tu usuario: debe revisarlo otro encargado o el dueño.</p>;
+    return <p className="text-xs text-muted">Este turno fue abierto o cerrado por su usuario: debe revisarlo otro encargado o el dueño.</p>;
   }
   if (!confirmando) {
     return (
@@ -51,7 +51,7 @@ function AccionCuadre({ propio, esDueno, confirmando, ocupado, onPedir, onCancel
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-surface px-3 py-2 ring-1 ring-line">
       <span className="text-xs font-medium text-dark">
-        {propio ? '¿Confirmás aprobar el cuadre de tu propio turno? (Queda registrado en auditoría.)' : '¿Confirmás aprobar el cuadre y registrar la diferencia contable?'}
+        {propio ? '¿Confirma aprobar el cuadre de su propio turno? (Queda registrado en auditoría.)' : '¿Confirma aprobar el cuadre y registrar la diferencia contable?'}
       </span>
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={onCancelar} disabled={ocupado}>Cancelar</Button>
@@ -110,7 +110,7 @@ export function TurnosPorCuadrar({ turnos, esDueno, ocupado, error, onCuadrar }:
       <div className="flex items-baseline justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold tracking-tight text-dark">Turnos cerrados pendientes de cuadre</h2>
-          <p className="text-xs text-muted">Revisá el arqueo; al aprobar el cuadre, cualquier diferencia se registra en Diferencias de caja.</p>
+          <p className="text-xs text-muted">Revise el arqueo; al aprobar el cuadre, cualquier diferencia se registra en Diferencias de caja.</p>
         </div>
         <span className="tabular rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold-ink">{turnos.length}</span>
       </div>

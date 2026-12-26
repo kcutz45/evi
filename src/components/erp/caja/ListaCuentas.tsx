@@ -58,7 +58,7 @@ function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
       <div className="rounded-card bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4">
         <p className="text-xs font-medium text-muted">Saldo total</p>
         <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight md:text-3xl">{formatCurrency(total)}</p>
-        {sinBanco && <p className="mt-1 text-xs font-normal text-gold-ink">Registrá una cuenta bancaria para pagos con transferencia o tarjeta.</p>}
+        {sinBanco && <p className="mt-1 text-xs font-normal text-gold-ink">Registre una cuenta bancaria para pagos con transferencia o tarjeta.</p>}
       </div>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {cuentas.map((c, i) => <TarjetaCuenta key={c.id} c={c} puedeEditar={props.puedeEditar} className={enCascada(i)} onMover={() => props.onAbrir({ hoja: 'movimiento', id: c.id })} onArchivar={() => props.onArchivar(c)} />)}

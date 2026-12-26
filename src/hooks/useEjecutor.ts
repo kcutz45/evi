@@ -40,7 +40,7 @@ export function useEjecutor(recargar: () => void) {
   // Devuelve los datos válidos, o null y deja el mensaje de Zod en error.
   const validar = useCallback(<T,>(resultado: Validacion<T>) => {
     if (resultado.success) return resultado.data;
-    setError(resultado.error.issues[0]?.message ?? 'Revisá los datos');
+    setError(resultado.error.issues[0]?.message ?? 'Revise los datos');
     return null;
   }, []);
 

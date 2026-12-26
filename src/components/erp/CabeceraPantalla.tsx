@@ -24,7 +24,8 @@ export interface NumeroCabecera {
   texto: string;
   // Dorado: algo que atender (atrasados, vencido, papeles).
   alerta?: boolean;
-  onClick: () => void;
+  // Sin acción es solo un dato: no se pinta como botón.
+  onClick?: () => void;
 }
 
 interface CabeceraPantallaProps {
@@ -39,18 +40,22 @@ interface CabeceraPantallaProps {
 
 function Numero({ n, deslizable }: { n: NumeroCabecera; deslizable: boolean }) {
   const tono = n.alerta
-    ? 'bg-gold-soft text-gold-ink ring-gold-dark/25 hover:bg-gold-soft/80'
-    : 'bg-surface text-dark ring-line hover:bg-track md:bg-light';
+    ? 'bg-gold-soft text-gold-ink ring-gold-dark/25'
+    : 'bg-surface text-dark ring-line md:bg-light';
   const base = deslizable ? 'min-w-[7.5rem] shrink-0 snap-start md:min-w-0 md:flex-1 md:basis-[11rem]' : 'min-w-0 flex-1 md:basis-[11rem]';
-  return (
-    <button type="button" onClick={n.onClick}
-      className={cn('group flex min-h-11 items-center gap-1.5 overflow-hidden rounded-tile px-2.5 py-1.5 text-left ring-1 transition-colors duration-150 md:gap-2.5 md:px-3.5 md:py-2', base, tono)}>
+  const caja = cn('group flex min-h-11 items-center gap-1.5 overflow-hidden rounded-tile px-2.5 py-1.5 text-left ring-1 transition-colors duration-150 md:gap-2.5 md:px-3.5 md:py-2', base, tono);
+  const contenido = (
+    <>
       <n.Icon size={15} strokeWidth={1.75} className={cn('hidden flex-none motion-safe:transition-transform duration-150 group-hover:scale-105 sm:block', n.alerta ? 'text-gold-dark' : 'text-muted')} aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="tabular block whitespace-nowrap text-sm font-semibold leading-tight tracking-tight sm:text-base lg:text-xl">{n.valor}</span>
         <span className={cn('block truncate text-xs font-normal leading-snug', n.alerta ? 'text-gold-ink/80' : 'text-muted')}>{n.texto}</span>
       </span>
-    </button>
+    </>
+  );
+  if (!n.onClick) return <div className={caja}>{contenido}</div>;
+  return (
+    <button type="button" onClick={n.onClick} className={cn(caja, n.alerta ? 'hover:bg-gold-soft/80' : 'hover:bg-track')}>{contenido}</button>
   );
 }
 

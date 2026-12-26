@@ -33,7 +33,7 @@ export function PasoMonto({ monto, debe, vencido, onMonto }: {
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <CampoMonto etiqueta="¿Cuánto le pagás?" valor={monto} autoFocus onCambiar={(t) => onMonto(escribirMonto(t, monto))} />
+      <CampoMonto etiqueta="¿Cuánto le paga?" valor={monto} autoFocus onCambiar={(t) => onMonto(escribirMonto(t, monto))} />
       <div className="flex flex-wrap gap-2">
         {vencido > 0 && vencido < debe && (
           <Button variant="soft" onClick={() => onMonto(escribirMonto(vencido.toFixed(2)))}>Todo lo vencido ({formatCurrency(vencido)})</Button>
@@ -53,7 +53,7 @@ export function PasoCuenta({ cuentas, pago, onCambiar }: {
       {pago.metodo === 'efectivo' && (
         <p className="flex items-start gap-2 rounded-tile bg-light px-3.5 py-2.5 text-xs text-muted ring-1 ring-line">
           <Info size={14} className="mt-0.5 flex-none" aria-hidden />
-          Si sale del cajón con tu turno abierto, se resta del efectivo al cuadrar la caja.
+          Si sale del cajón con su turno abierto, se resta del efectivo al cuadrar la caja.
         </p>
       )}
     </div>
@@ -90,7 +90,7 @@ export function PasoFacturas({ docs, hoy, monto, reparto, onReparto }: {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">
-        {reparto ? 'Escribí cuánto va a cada factura.' : 'Va primero a la factura que vence antes.'}
+        {reparto ? 'Ingrese cuánto va a cada factura.' : 'Va primero a la factura que vence antes.'}
       </p>
       <ul className="flex flex-col gap-2">
         {docs.map((d) => (

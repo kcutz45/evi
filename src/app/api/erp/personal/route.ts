@@ -24,7 +24,7 @@ import { cambiarPin, crearPersonal, type RespuestaPersonal } from '@/services/er
 const HTTP_DATO = 400;
 const HTTP_TIPO = 415;
 const HTTP_PROHIBIDO = 403;
-const DATO_INVALIDO = 'Revisá los datos: nombre, teléfono de 8 dígitos y PIN de 6 números.';
+const DATO_INVALIDO = 'Revise los datos: nombre, teléfono de 8 dígitos y PIN de 6 números.';
 
 async function leer<S extends ZodTypeAny>(request: NextRequest, schema: S): Promise<z.output<S> | NextResponse> {
   const origen = request.headers.get('origin');

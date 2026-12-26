@@ -24,10 +24,10 @@ export async function listarTransferencias(companyId: string): Promise<Transfere
   const { data, error } = await supabaseErp.rpc('transfer_queue', { p_company: companyId });
   if (error) {
     if (codigoErp(error) === 'SIN_PERMISO') throw new Error(SIN_PERMISO_TRANSFERENCIAS, { cause: error });
-    throw new Error(mensajeErp(error, 'No pudimos cargar las transferencias.'), { cause: error });
+    throw new Error(mensajeErp(error, 'No fue posible cargar las transferencias.'), { cause: error });
   }
   const r = colaTransferenciasSchema.safeParse(data);
-  if (!r.success) throw new Error('Los datos llegaron incompletos. Volvé a cargar.', { cause: r.error });
+  if (!r.success) throw new Error('Los datos llegaron incompletos. Vuelva a cargar.', { cause: r.error });
   return r.data;
 }
 
@@ -37,5 +37,5 @@ export async function revisarTransferencia(companyId: string, pagoId: string, re
   const { error } = await supabaseErp.rpc('verify_transfer', {
     p_company: companyId, p_payment: pagoId, p_result: resultado, ...(nota ? { p_note: nota } : {}),
   });
-  if (error) throw new Error(mensajeErp(error, 'No pudimos guardar la revisión.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar la revisión.'), { cause: error });
 }

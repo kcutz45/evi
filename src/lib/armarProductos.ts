@@ -29,7 +29,7 @@ interface FilasCatalogo {
   variantes: SinEmpresa<ProductVariantRow>[];
   presentaciones: SinEmpresa<PresentationRow>[];
   codigos: SinEmpresa<BarcodeRow>[];
-  precios: SinEmpresa<PriceRow>[];
+  precios: Omit<PriceRow, 'company_id' | 'valid_from'>[];
   // Lista "Público" (la principal): su precio es el que se muestra.
   listaPrincipal: string | null;
 }
@@ -77,6 +77,7 @@ export function armarProductos(filas: FilasCatalogo): Producto[] {
       codigos: (codigosPorPres.get(x.id) ?? []).map((c) => c.code),
       codigosDetalle: (codigosPorPres.get(x.id) ?? []).map((c) => ({ id: c.id, codigo: c.code, interno: c.is_internal, varianteId: c.variant_id })),
       precio: precioPorPres.get(x.id) ?? null,
+      vendible: x.sellable,
     })),
   }));
 }

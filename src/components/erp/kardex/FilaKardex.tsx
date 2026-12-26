@@ -14,6 +14,7 @@
  * USADO EN:   components/erp/kardex/KardexProducto.tsx
  * ---------------------------------------------------------------
  */
+import { enPlural } from '@/lib/catalogo';
 import { ArrowRight, ChevronDown, ReceiptText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { APP_TIME_ZONE } from '@/lib/constants';
@@ -97,12 +98,12 @@ export function FilaKardex({ fila, base, onTicket }: FilaKardexProps) {
           </span>
           <span className="order-3 col-span-2 min-w-0 truncate text-sm text-muted lg:order-none lg:col-span-1 lg:text-dark">{quien(fila)}</span>
           <span className="text-right"><Cantidad fila={fila} /></span>
-          <span className="hidden text-right lg:block"><span className="tabular font-semibold">{fila.saldo}</span> <span className="text-xs text-muted">{base}</span></span>
+          <span className="hidden text-right lg:block"><span className="tabular font-semibold">{fila.saldo}</span> <span className="text-xs text-muted">{enPlural(fila.saldo, base)}</span></span>
           <ChevronDown size={16} aria-hidden className="hidden text-muted transition-transform group-open:rotate-180 lg:block" />
         </summary>
         <dl className="grid grid-cols-2 gap-3 border-t border-line px-4 py-3 xl:grid-cols-4">
           <Dato titulo="De → a"><span className="inline-flex flex-wrap items-center gap-1">{fila.de} <ArrowRight size={12} aria-label="a" /> {fila.a}</span></Dato>
-          <Dato titulo="Quedan">{fila.saldo} {base}</Dato>
+          <Dato titulo="Quedan">{fila.saldo} {enPlural(fila.saldo, base)}</Dato>
           <Dato titulo={`Costo por ${base}`}>{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</Dato>
           <Dato titulo="Lote">{fila.lote ? nombreLote(fila.lote) : 'Sin lote'}</Dato>
           {fila.nota && <Dato titulo="Motivo" ancho>{fila.nota}</Dato>}

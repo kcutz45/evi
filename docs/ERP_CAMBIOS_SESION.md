@@ -1696,13 +1696,118 @@ Datos reales en `/compras/que-comprar` (`8` productos por comprar, `Q1,522.90`, 
 
 ### Pendientes para Claude
 
-1. **Productos agotados sin proveedor (`Sin proveedor anterior asignado`):** en la BD actual los 2 únicos agotados (`Galleta Wafer Rich Fresa` y `Golosiona para dar a Q1`) no tienen compra previa ni proveedor asignado, así que no salen en «Se te está acabando» de ningún proveedor. Decidir si quedan solo en `/compras/que-comprar` o si se permite asignar proveedor preferido al producto.
-2. **Desborde subpíxel en `375×812` (`0.2 px`):** `document.documentElement.scrollWidth` marcó `375.2 px` frente a `375 px` tanto en Nueva compra como en Nuevo pedido (no produce recorte visual, viene del marco general de la página).
-3. **Capturas extra si se cargan más datos:** con un proveedor que tenga `>= 6` sugerencias y al menos `1` agotado, validar visualmente `Ver N más`, el resaltado dorado y la línea `Quedaron N agotados sin pedir · Agregar`.
+1. **Orden del buscador frente a «Se te está acabando» (reportado por el dueño):** el dueño vio que el buscador quedaba «en medio» entre las sugerencias y las líneas ya agregadas. Aty lo movió arriba del bloque de sugerencias en `PasosFinRecepcion.tsx` y rotuló la lista inferior (`En tu pedido` / `En esta compra`). Confirmar en revisión si queda así definitivamente.
+2. **Productos sin proveedor ni costo llegados desde `/compras/que-comprar` (`Q0.00`):** en la captura del dueño, al abrir un pedido con `Galleta Wafer Rich Fresa` y `Golosiona para dar a Q1` (sin proveedor previo) y luego elegir `Señorial`, ambos quedan en la lista inferior sin costo mientras arriba aparecen sugerencias de `Señorial`. Evaluar si al venir sin proveedor o al cambiar proveedor conviene un aviso/flujo distinto o permitir asignar proveedor preferido al producto.
+3. **Aviso de costo sospechosamente bajo en presentaciones grandes sin compras previas (`lib/recepcion.ts` → `avisosRecepcion`):** en `Golosiona para dar a Q1` (`Caja (432)` vendida en `Q335.80` / `Q1.00` c/u), escribir `Q8.75` (`= Q0.02 por unidad`, típico error de poner costo de unidad/docena en vez de caja) no dispara alerta porque `avisosRecepcion` solo avisa si `costo >= precio` o si hay compra previa (`antes > 0`). Evaluar agregar una alerta suave cuando `costo` sea muy bajo frente al precio de venta (ej. `< 10 %` del precio) en presentaciones con `factor > 1`.
+4. **Desborde subpíxel en `375×812` (`0.2 px`):** `document.documentElement.scrollWidth` marcó `375.2 px` frente a `375 px` tanto en Nueva compra como en Nuevo pedido (no produce recorte visual, viene del marco general de la página).
+5. **Capturas extra si se cargan más datos:** con un proveedor que tenga `>= 6` sugerencias y al menos `1` agotado, validar visualmente `Ver N más`, el resaltado dorado y la línea `Quedaron N agotados sin pedir · Agregar`.
+
+### Correcciones visuales aplicadas tras revisión en vivo del dueño (23-dic)
+
+- **`PasosFinRecepcion.tsx`:** buscador (`<BuscadorProducto />` + `Producto nuevo`) movido **arriba** de `<SugerenciasProveedor />` para que no quede en medio; rótulo `En tu pedido` / `En esta compra` sobre la lista agregada cuando hay sugerencias visibles; aviso `· falta costo en N` en dorado dentro de `Total` cuando hay líneas sin costo.
+- **`TicketRecepcion.tsx`:** en pedidos ahora dice **`son`** en lugar de `entran` (`3 cajas · son 48 bolsas`); cuando una línea cerrada no tiene costo, muestra píldora dorada **`Falta costo`** y borde `ring-gold/70` en vez de `Q0.00`.
+- **`FilaRecepcion.tsx`:** `= Q… por unidad` se movió a la misma fila horizontal que `Extras` (`Agregar bonificación` / lote) para que no quede flotando a la derecha debajo de la `×`.
+- **`FilaSugerenciaProveedor.tsx`:** contenedor de `CostoSugerido` ajustado de `w-24` (`min-w-[5rem]`) a `w-[5.25rem]` (`min-w-[4.75rem]`) para acercar la `Q` al monto manteniendo la alineación vertical.
 
 ### No lo vi en pantalla
 
 - **Resaltado dorado (`Agotado`) y línea gris en «Revisar» (`Quedaron N agotados sin pedir · Agregar`):** ninguno de los 2 proveedores activos tiene productos agotados en la BD actual (los 2 agotados pertenecen a `Sin proveedor anterior asignado`).
 - **Botón `Ver N más` / `Ver menos`:** el proveedor con más sugerencias (`Distribuidora Prueba`) tiene `4` productos (`<= 5`).
 - **Recaptura tras el pulido móvil en `375×812` (`nueva-compra-375-abierto.png`):** al recargar para verificar el cambio CSS (`flex-col` + botones `w-full sm:w-auto`), la sesión del navegador expiró y redirigió a `/login`. La captura guardada `nueva-compra-375-abierto.png` refleja el estado previo al pulido.
+- **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.
+
+---
+
+## 26. Decimonovena ronda (Aty)
+
+**Fecha:** 2026-12-24  
+**Negocio / sesión al probar:** `Deposito Kandy · Abarrotería` (`http://localhost:3000`, `Kilmer Cutz · Dueño`).  
+**Base usada:** punto 98 de Claude (`lib/pasosCompra.ts`, `hooks/useRecepcion.ts`, `hooks/usePedidoNuevo.ts`, `hooks/useRecibirYPagar.ts`, `hooks/useCompartirTicket.ts`, `lib/imagenSvg.ts`, commit `65dba3e`).  
+**Cero mutaciones:** no se guardó ninguna compra, pedido ni recepción real; se salió siempre con `Cancelar` → `Sí, salir`. **Sin `git commit`**.
+
+---
+
+### 1. Qué se hizo y archivos (`20` archivos, todos `<= 182` líneas)
+
+No se tocó `src/hooks/`, `src/services/`, `src/lib/` existentes, `supabase/`, `src/styles/tokens.ts`, `src/styles/globals.css` ni `/muestra-panel`.
+
+- **Punto 102 — Ticket del pedido en SVG puro y `HojaMandarPedido`:**
+  - `src/components/erp/compras/pedidos/datosTicketPedido.ts` (nuevo, `110` L): arma líneas pendientes, bonificaciones, fecha, día esperado, total opcional con/sin IVA y envuelve nombres largos para 80 mm.
+  - `src/components/erp/compras/pedidos/TicketPedido.tsx` (nuevo, `182` L): SVG puro (`forwardRef`, `viewBox` dinámico ancho `384`), cero clases Tailwind internas, colores desde `marca` (`styles/tokens.ts`) + `white`, fuente `Outfit, Arial, sans-serif`, siempre papel claro y pie discreto `Hecho con EVI`.
+  - `src/components/erp/compras/pedidos/HojaMandarPedido.tsx` (actualizado, `135` L): interruptor `Con precios` (apagado por defecto), vista previa del ticket, `useCompartirTicket`, avisos de compartido/descargado y botones **`Mandar ticket`** (ancho completo arriba), **`Copiar`** y **`Abrir WhatsApp`** (en 2 columnas debajo, sin scroll horizontal).
+- **Punto 99 — Flujo unificado «Comprar» (2 pasos: Armar → Confirmar):**
+  - `src/components/erp/compras/comprar/ElegirTipoCompra.tsx` (nuevo, `79` L): dos tarjetas grandes (`Ya lo tengo` / `Va en camino`).
+  - `src/components/erp/compras/comprar/SelectorProveedorRapido.tsx` (nuevo, `131` L): chips con los 4 proveedores más usados (franja deslizable en `375 px`) + `Otro proveedor` con buscador y botón `Nuevo`.
+  - `src/components/erp/compras/comprar/BarraResumenFija.tsx` (nuevo, `48` L): barra inferior `sticky bottom-20 lg:bottom-4` (despeja la píldora móvil) con conteo, total y `Seguir`.
+  - `src/components/erp/compras/comprar/PasoArmarCompra.tsx` (nuevo, `134` L): proveedor, buscador, «Se te está acabando», lista de líneas y barra fija.
+  - `src/components/erp/compras/comprar/RenglonConfirmar.tsx` (nuevo, `50` L) y `EditorPagoConfirmar.tsx` (nuevo, `120` L): renglones tocables con editores inline (`fecha`, `ubicación`, `pago`, `documento`).
+  - `src/components/erp/compras/comprar/PasoConfirmarCompra.tsx` (nuevo, `172` L): resumen compacto en 1 pantalla móvil con lista plegada (`N productos · ver`), `AvisoAgotadosRevisar`, confirmación de costos en dorado y botón final contextual (`Guardar y pagar Q…` / `Guardar a crédito` / `Guardar pedido` / `Guardar recepción`).
+  - `src/components/erp/compras/comprar/MarcoComprar.tsx` (nuevo, `71` L): cabecera ligera de 1 línea, indicador `1 · Armar → 2 · Confirmar` (oculto en «Llegó todo»), botón de cambio de modo y `CancelarConAviso`.
+  - `src/app/(erp)/compras/directa/page.tsx` (actualizado, `172` L) y `src/app/(erp)/compras/pedidos/nuevo/page.tsx` (actualizado, `83` L): conectados a `PASOS_ARMAR_CONFIRMAR` y `PASOS_PEDIDO_CORTO`. Con `?proveedor` o `?productos` salta las tarjetas iniciales.
+- **Punto 100 — En ruta y «Llegó todo» / «Llegó distinto»:**
+  - `src/components/erp/compras/enRuta/TarjetaEnRuta.tsx` (`141` L), `PantallaEnRuta.tsx` (`110` L) y `src/app/(erp)/compras/en-camino/page.tsx` (`41` L): dos botones (`Llegó distinto` y `Llegó todo` principal en menta).
+  - `src/app/(erp)/compras/recibir/page.tsx` (actualizado, `134` L): `?pedido=ID` usa `PASOS_LLEGO_TODO` (un paso: Confirmar con «¿Ya le pagaste?» vía `useRecibirYPagar`); `&distinto=1` usa `PASOS_ARMAR_CONFIRMAR`.
+- **Punto 101 — Menú de Compras de 3 entradas y pestaña «Pedidos» en Resumen:**
+  - `src/components/erp/gruposNavErp.ts` (`146` L): solo se cambió el grupo `compras` → `Comprar`, `En ruta`, `Resumen`.
+  - `src/components/erp/compras/inicio/PanelCompras.tsx` (`93` L): botón principal `Comprar` y lista de accesos simplificada.
+  - `src/app/(erp)/compras/page.tsx` (`96` L): pestañas `Entregas` | `Pedidos` (`?tab=pedidos` abre directo `CalendarioPedidos` con `HojaMandarPedido`, `HojaCerrarPedido` y `HojaProveedor`). Las rutas viejas (`/compras/pedidos`, `/compras/pedidos/nuevo`, `/compras/recibir`, `/compras/que-comprar`) siguen abriendo.
+
+---
+
+### 2. Tabla de toques de punta a punta (Punto 103)
+
+Contados en pantalla sobre `Deposito Kandy` con 2 productos sugeridos (sin sabor obligatorio). *(El toque final de «Guardar» no se pulsó; se suma entre paréntesis).*
+
+| Recorrido | Antes (pasos / pantallas) | Después (ronda 19) | Toques (hasta Confirmar / +Guardar) |
+| :--- | :--- | :--- | :--- |
+| **Compra en el momento (2 productos)** | 6 pasos (Tipo → Proveedor → Dónde → Productos → Documento y pago → Revisar) | 2 pasos (`Ya lo tengo` → Armar → Confirmar) | **5 toques** *(6 con Guardar)* |
+| **Pedido al proveedor (2 productos)** | 5 pasos (Proveedor → Cuándo → Productos → Revisar → Mandar) | 2 pasos (`Va en camino` → Armar → Confirmar) | **5 toques** *(6 con Guardar)* |
+| **Recibir pedido completo** | 7 pasos en 2 pantallas (En ruta → Dónde → Productos → Revisar → Registrar compra → Elegir entrega → Documento y pago) | 1 pantalla (`Llegó todo` → Confirmar con «¿Ya le pagaste?») | **1 toque** *(2 con Guardar y pagar)* |
+
+*(Si un producto exige sabor, ej. `TRIDENT`, suma 1 toque adicional en Armar).*
+
+---
+
+### 3. Prueba de estrés y resultados (Punto 103)
+
+- **Menú Compras y Resumen (`/compras`):** 3 entradas exactas (`Comprar`, `En ruta`, `Resumen`); pestañas `Entregas` y `Pedidos` verificadas (`Semana del 21 al 27 de diciembre` y pedido abierto `PE-000007`).
+- **Comprar (`/compras/directa`):**
+  - Tarjetas iniciales verificadas en `1280×800` y `375×812`.
+  - En `Armar`: chips de proveedor (`Distribuidora Prueba`, `Señorial`, `Otro proveedor`), buscador arriba, sugerencias «Se te está acabando» (ya con el pulido móvil de ronda 18 limpio), cambio de proveedor manteniendo los 2 productos intactos, y barra fija `sticky bottom-20` claramente por encima de la píldora móvil en `375×812`.
+  - Prueba de estrés «Va en camino» con los **8 productos únicos** disponibles en catálogo: todos cargaron en lista y barra inferior (`8 productos`) sin romperse.
+  - En `Confirmar`: `Se guarda en Tienda`, `Pago de contado · Cajón`, `Documento: Factura`, lista plegada `2 productos · ver` (probada expandida y plegada), cambio a **A crédito** (botón pasa a `Guardar a crédito` y regresa a `Guardar y pagar Q…`). En `375×812` cabe completo en **1 sola pantalla** con la lista plegada.
+  - **Modo oscuro (`1280×800`):** verificado tras esperar > 1 s (`html.classList.contains('dark') === true`). Buen contraste en cabecera, renglones tocables y total.
+  - **Anchos `768×1024`, `1280×800`, `1600×900` y `375×812`:** `scrollX === false` en todos (solo redondeo subpíxel `375.2 px` en `375`).
+- **En ruta (`/compras/en-camino`):** pedido real `PE-000007` (`Señorial`, atrasado 1 día, 4 productos, Q260.28) con botones **`Llegó distinto`** y **`Llegó todo`**:
+  - `Llegó todo` → `/compras/recibir?pedido=…` abre directo **Confirmar** (`Recibir PE-000007 · Llegó todo`, `4 productos · ver`, `Revisé los costos (1) y están bien`, `Guardar y pagar Q291.51`).
+  - `Llegó distinto` → `/compras/recibir?pedido=…&distinto=1` abre **Armar** precargado con los 4 productos (`Q291.51`).
+- **Ticket del pedido (`HojaMandarPedido` con `PE-000007`):**
+  - Interruptor **`Con precios`** arranca apagado (`false`); al encenderlo muestra precios por línea y `TOTAL ESTIMADO Q291.51` en papel blanco legible tanto en `1280×800` como en `375×812`.
+  - **Corrección aplicada en vivo:** la fila de 3 botones provocaba un scroll horizontal dentro de `Hoja`; se cambió a `grid grid-cols-1 sm:grid-cols-2` (`Mandar ticket` en `sm:col-span-2`) y se verificó en captura y por medidas (`384.8 px <= 448 px`, sin scroll horizontal).
+- **Rutas viejas:** `/compras/pedidos/nuevo`, `/compras/recibir` y `/compras/que-comprar` devuelven HTTP `200` y abren sin errores.
+- **Consola / red:** cero errores de consola y cero respuestas HTTP `4xx/5xx` (solo `net::ERR_ABORTED` en prefetches `_rsc` al cancelar navegación).
+
+---
+
+### 4. Comprobaciones técnicas y capturas (`docs/capturas/ronda19/`, `15` PNG)
+
+- `npm run lint`: **`✔ No ESLint warnings or errors`** (código `0`, también tras el ajuste de `HojaMandarPedido`).
+- `npx tsc --noEmit`: **código `0`** (también tras el ajuste de `HojaMandarPedido`).
+- **Capturas:** `menu-compras-1280.png`, `resumen-pedidos-1280.png`, `comprar-inicio-1280.png`, `comprar-inicio-375.png`, `comprar-armar-1280.png`, `comprar-armar-375.png`, `comprar-confirmar-1280.png`, `comprar-confirmar-375.png`, `comprar-confirmar-oscuro-1280.png`, `en-ruta-1280.png`, `en-ruta-llego-todo-1280.png`, `ticket-sin-precios-1280.png`, `ticket-con-precios-1280.png`, `ticket-botones-1280.png`, `ticket-375.png`.
+
+---
+
+### Pendientes para Claude
+
+1. **Botón `Recibir` en pestaña `Pedidos` (`Para hoy`):** sigue en `/compras?tab=pedidos` apuntando al flujo de recibir general; evaluar si conviene unificarlo con «Llegó todo» / «Ya lo tengo» de la ronda 19.
+2. **Alineación `BarraErp` en modo oscuro:** en `comprar-confirmar-oscuro-1280.png` se nota que el buscador `Buscar Ctrl K` y el botón `+` de la barra lateral se ven con fondo blanco (estilo global de la barra, fuera de `compras/`).
+3. **Datos de prueba en Supabase (`pruebas/sugerencias_preparar.sql`):** sigue pendiente correr `sugerencias_deshacer.sql` cuando el dueño termine de probar.
+4. **Limpieza opcional de `src/components/erp/compras/recepcion/AsistenteRecepcion.tsx` y `pedidos/AsistentePedido.tsx`:** ya no los usan las páginas principales, pero se conservaron sin borrar por seguridad.
+
+### No lo vi en pantalla
+
+- **Descarga o compartido nativo de `Mandar ticket` (`navigator.share` / PNG en Descargas):** no se pulsó en el sandbox automatizado para no disparar descargas ni menús nativos del sistema; se verificó el renderizado SVG y el interruptor `Con precios`.
+- **Pedido de 15 productos exactos:** el catálogo real de `Deposito Kandy` tiene `8` productos únicos; se estresó `Armar` con los `8` cargados.
+- **Proveedor a crédito configurado de fábrica:** los 2 proveedores actuales son `De contado`; la modalidad `A crédito` se validó cambiándola manualmente en `Confirmar` (`Guardar a crédito`).
+- **Vista de Bodeguero (`puedePagar = false`):** no se cambió de cuenta; el código oculta `Pago` y `Documento` cuando `compra === null`.
 - **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.
