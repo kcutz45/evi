@@ -47,7 +47,7 @@ export function SelectorEmpresa({ empresas, activa, onElegir, oscuro = false }: 
       <select
         value={activa.id}
         onChange={(e) => onElegir(e.target.value)}
-        className="min-w-0 flex-1 cursor-pointer bg-transparent py-1 text-sm font-medium outline-none"
+        className="min-w-0 flex-1 cursor-pointer bg-transparent py-1 text-base lg:text-sm font-medium outline-none"
       >
         {empresas.map((e) => (
           <option key={e.id} value={e.id} className="text-dark">

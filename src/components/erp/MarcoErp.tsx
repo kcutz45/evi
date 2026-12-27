@@ -110,7 +110,7 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
       <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir(perfil?.fullName ?? '')} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
+        <main ref={principal} className="flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir(perfil?.fullName ?? '')}>{children}</Contenido>
           </div>

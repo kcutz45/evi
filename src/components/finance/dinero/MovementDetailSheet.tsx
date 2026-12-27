@@ -39,7 +39,7 @@ export function MovementDetailSheet({ movimiento: m, ocupado, error, onEditar, o
   const esIngreso = m.type === 'ingreso';
 
   return (
-    <MarcoHoja onCerrar={onCerrar} etiquetaCerrar="Cerrar detalle" etiqueta="Detalle del movimiento" clasePanel="max-h-[92dvh]">
+    <MarcoHoja onCerrar={onCerrar} etiquetaCerrar="Cerrar detalle" etiqueta="Detalle del movimiento" clasePanel="max-h-[92%]">
         <div className="flex flex-col items-center gap-2 text-center">
           <span className={cn('grid h-14 w-14 place-items-center rounded-tile',
             esIngreso ? 'bg-mint-soft text-mint-dark' : 'bg-primary-soft text-primary')}>

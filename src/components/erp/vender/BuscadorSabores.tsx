@@ -29,7 +29,7 @@ interface BuscadorSaboresProps {
 }
 
 export function BuscadorSabores({
-  valor, etiqueta, placeholder = 'Busque o filtre un sabor (ej. «bbq», «fresa» o «maní»)…',
+  valor, etiqueta, placeholder = 'Busque un sabor',
   hayResultados, onCambiar, onEnterResultado,
 }: BuscadorSaboresProps) {
   const alTeclear = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -47,7 +47,7 @@ export function BuscadorSabores({
       <Search size={17} strokeWidth={2} className="flex-none text-dark/70" aria-hidden />
       <input value={valor} onChange={(e) => onCambiar(e.target.value)} onFocus={(e) => e.target.select()}
         onKeyDown={alTeclear} placeholder={placeholder} aria-label={etiqueta} autoComplete="off"
-        className="min-w-0 flex-1 bg-transparent text-sm font-normal text-dark outline-none placeholder:text-muted" />
+        className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-normal text-dark outline-none placeholder:text-muted" />
       {valor && (
         <button type="button" tabIndex={-1} aria-label="Limpiar filtro de sabor" onClick={() => onCambiar('')}
           className="grid size-6 flex-none place-items-center rounded text-muted transition-colors hover:bg-track hover:text-dark">

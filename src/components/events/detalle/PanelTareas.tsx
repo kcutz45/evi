@@ -59,7 +59,7 @@ function NuevaTarea({ onAgregar }: { onAgregar: (titulo: string) => Promise<bool
       <label htmlFor="nueva-tarea" className="sr-only">Nueva tarea</label>
       <input id="nueva-tarea" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={TITULO_TAREA_MAX}
         placeholder="Agregar tarea (ej. Comprar hielo)"
-        className="min-w-0 flex-1 bg-transparent text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
+        className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
       <button type="submit" disabled={titulo.trim() === '' || enviando} aria-label="Agregar tarea"
         className="grid h-10 w-10 flex-none place-items-center rounded-[14px] bg-primary text-white transition hover:bg-primary-dark disabled:opacity-40">
         <Plus size={20} strokeWidth={2.6} />

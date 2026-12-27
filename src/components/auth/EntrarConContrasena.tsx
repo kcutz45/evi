@@ -14,7 +14,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useEntrar } from '@/hooks/useEntrar';
 import { correoDe } from '@/lib/cuentasDispositivo';
 import { RUTA_RECUPERAR } from '@/lib/routes';
@@ -29,6 +29,8 @@ export function EntrarConContrasena({ cuenta, onEntro, onOtra, onOlvidar }: Entr
   const [error, setError] = useState<string | undefined>();
   const [aviso, setAviso] = useState<string | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  // También en el celular: acaba de tocar su cuenta y lo único que falta es la contraseña.
+  useEffect(() => campo.current?.focus(), []);
 
   const enviar = async (event: FormEvent) => {
     event.preventDefault();
@@ -46,7 +48,7 @@ export function EntrarConContrasena({ cuenta, onEntro, onOtra, onOlvidar }: Entr
       <form onSubmit={(e) => void enviar(e)} noValidate className="flex flex-col gap-4">
         {/* Oculto: así el gestor de contraseñas sabe de qué cuenta es la clave. */}
         <input type="email" autoComplete="username" value={correoDe(cuenta)} readOnly tabIndex={-1} aria-hidden className="sr-only" />
-        <PasswordInput ref={campo} label="Contraseña" autoComplete="current-password" autoFocus value={clave} error={error}
+        <PasswordInput ref={campo} label="Contraseña" autoComplete="current-password" value={clave} error={error}
           onChange={(e) => { setClave(e.target.value); setError(undefined); }} />
         <Link href={RUTA_RECUPERAR} className="-my-2 inline-flex min-h-11 items-center self-end text-sm font-semibold text-primary dark:text-dark">¿Olvidó su contraseña?</Link>
         <FormAlert message={aviso} />

@@ -153,7 +153,7 @@ export function AsistenteMovimiento({ cuenta, destinos, enviando, error, onGuard
   const otro = () => { setD(MOVIMIENTO_VACIO); setGrupo(null); ir('tipo'); };
 
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[88dvh]">
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[88%] md:max-h-full">
       {paso !== 'listo' && <Cabecera cuenta={cuenta} paso={paso} grupo={grupo} d={d} ir={ir} />}
       <h2 id={idTitulo} className={paso === 'listo' ? 'text-lg font-semibold tracking-tight text-dark' : 'mt-3 text-lg font-semibold tracking-tight text-dark'}>
         {PREGUNTA[paso]}

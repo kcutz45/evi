@@ -59,7 +59,7 @@ function Agregar({ p, onAgregar }: { p: PresentacionProducto; onAgregar: Accione
   return (
     <form onSubmit={enviar} className="flex flex-wrap gap-2">
       <input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Escanee o ingrese el código" aria-label={`Código para ${p.nombre}`}
-        className="h-10 min-w-0 flex-1 rounded-tile bg-surface px-3 font-mono text-sm font-medium ring-1 ring-line placeholder:font-sans focus:outline-none focus:ring-primary" />
+        className="h-10 min-w-0 flex-1 rounded-tile bg-surface px-3 font-mono text-base lg:text-sm font-medium ring-1 ring-line placeholder:font-sans focus:outline-none focus:ring-primary" />
       <button type="submit" className="min-h-11 rounded-tile bg-fuerte px-3 text-xs font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">Agregar</button>
       <button type="button" onClick={() => void onAgregar(p.id, null).catch(() => undefined)}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-tile bg-surface px-3 text-xs font-medium text-muted ring-1 ring-line hover:text-dark lg:h-10 lg:min-h-0">

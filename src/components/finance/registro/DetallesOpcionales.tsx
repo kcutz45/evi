@@ -51,7 +51,7 @@ export function DetallesOpcionales(props: DetallesOpcionalesProps) {
             <span className="sr-only">Nota</span>
             <input type="text" value={props.nota} maxLength={140} onChange={(e) => props.onNota(e.target.value)}
               placeholder="Ej. Almuerzo con Sofía"
-              className="min-w-0 flex-1 bg-transparent text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
+              className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
           </label>
           {props.eventos && (
             <EventPicker events={props.eventos} selectedId={props.eventoId} onSelect={props.onEvento} />

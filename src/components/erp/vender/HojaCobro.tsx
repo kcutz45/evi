@@ -132,6 +132,15 @@ const conResultado = (venta: VentaHecha, vuelto: number, empresa: EmpresaTicket,
   ticket: armarTicketDesdeCobro({ empresa, numero: venta.numero ?? 'Guardada', total: venta.total, pagos: venta.pagos, vuelto, cliente, resumen }),
 });
 
+function TotalACobrar({ total }: { total: number }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+      <span className="text-sm font-medium text-muted">Total a cobrar</span>
+      <MontoGrande monto={total} className="text-3xl text-dark" />
+    </div>
+  );
+}
+
 export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado }: HojaCobroProps) {
   const [modo, setModo] = useState<ModoCobro>('efectivo');
   const [texto, setTexto] = useState('');
@@ -156,10 +165,7 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
   const etiqueta = cobrando ? 'Cobrando…' : esExacto && exactoListo ? `Confirmar cobro exacto · ${formatCurrency(total)}` : `Cobrar ${formatCurrency(total)}`;
   return (
     <Hoja titulo="Cobrar venta" subtitulo={etiquetaCliente(cliente)} onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
-        <span className="text-sm font-medium text-muted">Total a cobrar</span>
-        <MontoGrande monto={total} className="text-3xl text-dark" />
-      </div>
+      <TotalACobrar total={total} />
       <SelectorModo modo={modo} hayBancos={bancos.length > 0} onModo={(m) => { setModo(m); setExactoListo(false); }} />
       {onAbrirFiado && cliente && <BotonFiar nombre={cliente.nombre} onClick={onAbrirFiado} />}
       <CuerpoModo modo={modo} total={total} bancos={bancos} texto={texto} exactoListo={exactoListo}
@@ -168,7 +174,10 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
         onBillete={(v) => { setTexto(v); setExactoListo(false); window.setTimeout(() => boton.current?.focus()); }}
         onCuenta={setCuentaId} onReferencia={setReferencia} onMixtas={setMixtas} />
       {(evalCobro.aviso ?? error) && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{evalCobro.aviso ?? error}</p>}
-      <Button ref={boton} type="submit" variant="mint" size="lg" fullWidth disabled={!evalCobro.ok || cobrando}>{etiqueta}</Button>
+      {/* Pegado abajo: con el teclado abierto, Cobrar sigue a la vista. */}
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
+        <Button ref={boton} type="submit" variant="mint" size="lg" fullWidth disabled={!evalCobro.ok || cobrando}>{etiqueta}</Button>
+      </div>
     </Hoja>
   );
 }

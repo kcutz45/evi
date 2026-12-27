@@ -21,6 +21,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import type { VentanaAbierta } from '@/hooks/useVentanaProducto';
+import { enPlural } from '@/lib/catalogo';
 import {
   cambiarPresBandeja, claveBandeja, itemsDeBandeja, pedidosDeBandeja, subtotalDeBandeja, unidadesEnOtrasPres, type MapaBandeja,
 } from '@/lib/bandejaProducto';
@@ -122,7 +123,7 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
   const irACantidad = () => window.setTimeout(() => document.getElementById('cantidad-unica-pos')?.focus());
   const precio = pres && cantidad > 0 ? precioDe(p, pres, v?.id ?? null, cantidad) : null;
   const subtotal = precio !== null ? formatCurrency(precio * cantidad) : null;
-  const etiqueta = `${cantidad} ${pres?.nombre.toLowerCase() ?? ''}${subtotal ? ` · ${subtotal}` : ''}`;
+  const etiqueta = `${cantidad} ${pres ? enPlural(cantidad, pres.nombre).toLowerCase() : ''}${subtotal ? ` · ${subtotal}` : ''}`;
   const agregar = () => {
     if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese cuántas desea agregar.');
     setError(onAgregar([{ varianteId: v.id, presentacionId: marcada, cantidad }]));

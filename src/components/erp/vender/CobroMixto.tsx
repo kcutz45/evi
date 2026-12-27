@@ -45,12 +45,12 @@ function CamposBancoMixto({ linea, bancos, onActualizar }: {
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <select aria-label="Cuenta de banco" value={linea.cuentaId} onChange={(e) => onActualizar({ cuentaId: e.target.value })}
-        className={cn('h-9 rounded-tile bg-surface px-2.5 text-xs font-medium text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte')}>
+        className={cn('h-9 rounded-tile bg-surface px-2.5 text-base lg:text-xs font-medium text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte')}>
         {bancos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}
       </select>
       <input type="text" value={linea.referencia} placeholder="Referencia / voucher (opcional)" aria-label="Referencia"
         onChange={(e) => onActualizar({ referencia: e.target.value })}
-        className="h-9 rounded-tile bg-surface px-3 text-xs text-dark outline-none ring-1 ring-line placeholder:text-muted focus:ring-2 focus:ring-fuerte" />
+        className="h-9 rounded-tile bg-surface px-3 text-base lg:text-xs text-dark outline-none ring-1 ring-line placeholder:text-muted focus:ring-2 focus:ring-fuerte" />
     </div>
   );
 }
@@ -67,7 +67,7 @@ function FilaMixta({ linea, bancos, resto, puedeQuitar, onActualizar, onQuitar }
             const metodo = e.target.value as MetodoCobro;
             onActualizar({ metodo, cuentaId: metodo === 'efectivo' ? '' : linea.cuentaId || bancos[0]?.id || '' });
           }}
-          className="h-10 rounded-tile bg-surface px-2.5 text-sm font-medium text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte">
+          className="h-10 rounded-tile bg-surface px-2.5 text-base lg:text-sm font-medium text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte">
           {METODOS.map((m) => <option key={m.id} value={m.id} disabled={m.id !== 'efectivo' && bancos.length === 0}>{m.nombre}</option>)}
         </select>
         <div className="flex min-w-[8rem] flex-1 items-center gap-1.5 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte">
@@ -75,7 +75,7 @@ function FilaMixta({ linea, bancos, resto, puedeQuitar, onActualizar, onQuitar }
           <input type="text" inputMode="decimal" autoComplete="off" value={linea.monto} placeholder="0.00"
             aria-label={`Monto en ${linea.metodo}`} onFocus={(e) => e.target.select()}
             onChange={(e) => onActualizar({ monto: escribirMonto(e.target.value, linea.monto) })}
-            className="tabular h-10 min-w-0 flex-1 bg-transparent text-sm font-semibold text-dark outline-none" />
+            className="tabular h-10 min-w-0 flex-1 bg-transparent text-base lg:text-sm font-semibold text-dark outline-none" />
         </div>
         {resto > 0 && (
           <button type="button" onClick={() => onActualizar({ monto: resto.toFixed(2) })}

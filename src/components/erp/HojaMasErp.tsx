@@ -63,7 +63,7 @@ export function HojaMasErp({ activo, onCerrar }: HojaMasErpProps) {
   const directos = visibles.filter((e) => !e.hijos);
   const grupos = visibles.filter((e) => e.hijos);
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[85dvh] pb-24">
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[85%] pb-24">
       <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-dark">Menú</h2>
       <div className="mt-3 flex flex-col gap-3.5">
         {directos.length > 0 && (

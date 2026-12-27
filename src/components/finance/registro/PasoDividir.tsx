@@ -92,12 +92,12 @@ function FilaDeudor({ fila, numero, puedeQuitar, onNombre, onMonto, onQuitar }: 
       <UserRound size={18} className="flex-none text-primary" aria-hidden />
       <input type="text" value={fila.nombre} maxLength={60} placeholder={`Persona ${numero}`}
         aria-label={`Nombre de la persona ${numero}`} onChange={(e) => onNombre(e.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
+        className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-bold text-dark outline-none placeholder:text-muted-faint" />
       <label className="flex w-28 flex-none items-center gap-1 rounded-xl bg-light px-2.5 py-2">
         <span className="text-sm font-black text-muted-soft">Q</span>
         <input type="text" inputMode="decimal" value={fila.montoTexto} aria-label={`Monto de la persona ${numero}`}
           onChange={(e) => onMonto(e.target.value)}
-          className="tabular min-w-0 flex-1 bg-transparent text-right text-sm font-black text-dark outline-none" />
+          className="tabular min-w-0 flex-1 bg-transparent text-right text-base lg:text-sm font-black text-dark outline-none" />
       </label>
       {puedeQuitar && (
         <button type="button" onClick={onQuitar} aria-label={`Quitar persona ${numero}`}

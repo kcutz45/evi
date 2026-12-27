@@ -39,13 +39,13 @@ export function MarcoHoja({ onCerrar, etiquetaCerrar = 'Cerrar', tituloId, etiqu
   // (los pasos del asistente), un `fixed` quedaría encerrado en ese recuadro.
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className={cn('hoja-marco print:hidden', centrada && 'items-center justify-center p-4', lateral && 'md:items-end md:justify-start md:p-3')}>
+    <div className={cn('ventana-marco hoja-marco print:hidden', centrada && 'items-center justify-center p-4', lateral && 'md:items-end md:justify-start md:p-3')}>
       <button type="button" tabIndex={-1} aria-label={etiquetaCerrar} onClick={onCerrar}
-        className="absolute inset-0 bg-black/45 backdrop-blur-sm" />
+        className="fixed inset-0 bg-black/45 backdrop-blur-sm" />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={tituloId} aria-label={etiqueta}
         className={cn(
           'hoja-panel scroll-pb-24 overflow-y-auto px-5 pb-6 outline-none md:p-6',
-          centrada ? 'max-h-[85dvh] rounded-sheet pt-5' : 'pt-3',
+          centrada ? 'max-h-[85%] rounded-sheet pt-5 md:max-h-full' : 'pt-3',
           clasePanel,
           lateral && 'md:flex md:h-full md:max-h-none md:animate-desliza md:flex-col',
         )}>

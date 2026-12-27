@@ -52,7 +52,7 @@ function BuscadorDeudores({ inputRef, texto, buscando, hayResultados, onTexto, o
       <Search size={17} className="flex-none text-dark/70" aria-hidden />
       <input ref={inputRef} value={texto} onChange={(e) => onTexto(e.target.value)} onKeyDown={alTeclear}
         autoFocus={tieneMouse()} placeholder="Busque por nombre o NIT…" aria-label="Buscar cliente que debe"
-        className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
+        className="min-w-0 flex-1 bg-transparent text-base lg:text-sm text-dark outline-none placeholder:text-muted" />
       {buscando ? <Loader2 size={15} className="animate-spin text-muted" aria-hidden /> : texto && (
         <button type="button" tabIndex={-1} aria-label="Limpiar búsqueda" onClick={() => onTexto('')}
           className="grid size-8 place-items-center rounded text-muted hover:bg-track hover:text-dark"><X size={14} aria-hidden /></button>

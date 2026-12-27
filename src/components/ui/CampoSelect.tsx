@@ -59,7 +59,7 @@ export function CampoSelect({ label, value, opciones, onChange, hint, error, dis
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
         className={cn(
-          'rounded-tile bg-surface px-3.5 py-3 text-sm font-bold text-dark ring-1 ring-line outline-none',
+          'rounded-tile bg-surface px-3.5 py-3 text-base lg:text-sm font-bold text-dark ring-1 ring-line outline-none',
           'focus:ring-primary disabled:opacity-60',
           error && 'ring-gold',
         )}

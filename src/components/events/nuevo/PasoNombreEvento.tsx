@@ -13,6 +13,7 @@ import { useFocoConFlechas } from '@/hooks/useFocoConFlechas';
 import type { EventoWizardEstado } from '@/hooks/useEventoWizard';
 import { cn } from '@/lib/cn';
 import { NOMBRE_EVENTO_MAX } from '@/types/event';
+import { tieneMouse } from '@/lib/dispositivo';
 
 export function PasoNombreEvento({ w }: { w: EventoWizardEstado }) {
   const iconos = useFocoConFlechas<HTMLDivElement>();
@@ -23,7 +24,7 @@ export function PasoNombreEvento({ w }: { w: EventoWizardEstado }) {
           <AppIcon name={w.icono} size={24} />
         </span>
         <span className="sr-only">Nombre del evento</span>
-        <input type="text" value={w.nombre} onChange={(e) => w.setNombre(e.target.value)} autoFocus
+        <input type="text" value={w.nombre} onChange={(e) => w.setNombre(e.target.value)} autoFocus={tieneMouse()}
           maxLength={NOMBRE_EVENTO_MAX} placeholder="Ej. Cumple de Sofi"
           className="min-w-0 flex-1 bg-transparent text-lg font-black text-dark outline-none placeholder:text-muted-faint" />
       </label>

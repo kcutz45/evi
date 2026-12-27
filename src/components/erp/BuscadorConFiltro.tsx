@@ -38,7 +38,7 @@ export function BuscadorConFiltro<T extends string>({ etiqueta, placeholder, tex
         <label className="flex h-full flex-none items-center gap-1.5 border-l border-line pl-3 text-muted">
           <ListFilter size={16} aria-hidden /><span className="sr-only">Mostrar</span>
           <select value={filtro} onChange={(e) => elegir(e.target.value)}
-            className="h-full max-w-[7.5rem] cursor-pointer bg-surface text-sm font-medium text-dark outline-none focus-visible:underline sm:max-w-none">
+            className="h-full max-w-[7.5rem] cursor-pointer bg-surface text-base lg:text-sm font-medium text-dark outline-none focus-visible:underline sm:max-w-none">
             {opciones.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
           </select>
         </label>

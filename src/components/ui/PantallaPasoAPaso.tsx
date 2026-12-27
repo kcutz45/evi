@@ -20,10 +20,12 @@ export function PantallaPasoAPaso({ children }: { children: ReactNode }) {
   // Esc lo maneja WizardHeader: vuelve un paso, no cierra todo.
   const panel = useVentana<HTMLDivElement>();
   return (
-    <div className="fixed inset-0 z-50 bg-light md:grid md:place-items-center md:bg-black/60 md:p-6 md:backdrop-blur-sm bajo:block bajo:bg-light bajo:p-0">
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Paso a paso"
-        className="mx-auto flex h-dvh max-w-md flex-col outline-none md:h-[min(800px,100%)] md:w-full md:overflow-hidden md:rounded-sheet md:bg-light md:shadow-float bajo:h-dvh bajo:max-w-3xl bajo:rounded-none bajo:shadow-none">
-        {children}
+    <div className="fixed inset-0 z-50 bg-light md:bg-black/60 md:backdrop-blur-sm bajo:bg-light">
+      <div className="ventana-marco md:grid md:place-items-center md:p-6 bajo:block bajo:p-0">
+        <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Paso a paso"
+          className="mx-auto flex h-full max-w-md flex-col outline-none md:h-[min(800px,100%)] md:w-full md:overflow-hidden md:rounded-sheet md:bg-light md:shadow-float bajo:h-full bajo:max-w-3xl bajo:rounded-none bajo:shadow-none">
+          {children}
+        </div>
       </div>
     </div>
   );
