@@ -112,6 +112,8 @@ export interface CuentaDinero {
   id: string;
   nombre: string;
   tipo: MoneyAccountRow['kind'];
+  // Lo que hay registrado; sin él, el rol no puede ver saldos.
+  saldo?: number;
 }
 
 // Para la pantalla de Cuentas de dinero: con banco, últimos 4 y saldo del libro.

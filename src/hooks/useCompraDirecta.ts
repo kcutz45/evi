@@ -26,7 +26,7 @@ import { separaIva } from '@/lib/proveedores';
 import { nuevoUuid } from '@/lib/uuid';
 import { numeroRecepcion } from '@/services/erp/compraService';
 import { confirmarFactura } from '@/services/erp/facturaService';
-import { listarCuentas } from '@/services/erp/pagoService';
+import { listarCuentasParaPagar } from '@/services/erp/pagoService';
 import { pagarProveedor } from '@/services/erp/porPagarService';
 import type { Proveedor } from '@/types/compras';
 import type { CuentaDinero, DatosPago } from '@/types/facturas';
@@ -93,7 +93,7 @@ function useGuardarCompra(companyId: string, proveedor: Proveedor | undefined, d
 }
 
 export function useCompraDirecta(companyId: string, proveedor: Proveedor | undefined, totalLineas: number) {
-  const cuentas = useAsyncData<CuentaDinero[]>(() => listarCuentas(companyId), [], companyId);
+  const cuentas = useAsyncData<CuentaDinero[]>(() => listarCuentasParaPagar(companyId), [], companyId);
   const d = useDocumento(proveedor, cuentas.data, totalLineas);
   const [marcar, setMarcar] = useState(false);
   const separa = d.doc.tipo === 'factura' && separaIva(proveedor);

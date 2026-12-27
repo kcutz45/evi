@@ -1,7 +1,7 @@
 /**
  * ElegirEntrega.tsx
  *
- * PROPÓSITO:  Elegir entre «Compra rápida» (la mercadería ya está) y «Realizar un
+ * PROPÓSITO:  Elegir entre «Compra normal» (la mercadería ya está) y «Realizar un
  *             pedido» (llegará después).
  * POR QUÉ EXISTE: Es lo primero que se pregunta: el dueño no encontraba cómo hacer un
  *             pedido (26-dic-2026). Cambiar conserva el proveedor y los productos.
@@ -15,7 +15,7 @@ import { cn } from '@/lib/cn';
 import type { ModoComprar } from './ElegirTipoCompra';
 
 const OPCIONES: { valor: ModoComprar; texto: string; ayuda: string; Icon: LucideIcon }[] = [
-  { valor: 'ahora', texto: 'Compra rápida', ayuda: 'La mercadería ya está en su negocio.', Icon: PackageCheck },
+  { valor: 'ahora', texto: 'Compra normal', ayuda: 'La mercadería ya está en su negocio.', Icon: PackageCheck },
   { valor: 'pedido', texto: 'Realizar un pedido', ayuda: 'El proveedor la entregará después.', Icon: CalendarClock },
 ];
 

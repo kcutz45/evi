@@ -112,7 +112,7 @@ function EncabezadoSeccion({ titulo, children }: { titulo: string; children: Rea
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p aria-hidden className="text-lg font-semibold tracking-tight text-dark">{titulo}</p>
-      <div className="flex w-full flex-wrap gap-2 empty:hidden sm:w-auto [&>*]:flex-1 [&>*]:justify-center [&>*]:whitespace-nowrap sm:[&>*]:flex-none">{children}</div>
+      <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:flex sm:w-auto sm:flex-wrap sm:items-center [&>*]:whitespace-nowrap">{children}</div>
     </div>
   );
 }
@@ -147,8 +147,8 @@ function Contenido({ pestana, editando, veCostos, ...p }: FichaProductoProps & {
 
 type PreciosProps = Omit<FichaProductoProps, 'acciones' | 'movimientos' | 'lotes'> & { editando: boolean };
 
-// Quien ve costos: la tabla con todas las listas; en modo edición cada
-// precio se cambia ahí mismo. Los demás: los precios por lista, solo lectura.
+// Quien ve costos: la tabla con todas las listas y «Cambiar precio» sin entrar
+// a editar. Los demás: los precios por lista, solo lectura.
 function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado, presentaciones }: PreciosProps) {
   const p = ficha.producto;
   if (!puedeEditarPrecios && !puedeEditarCatalogo) {
@@ -156,6 +156,6 @@ function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatal
   }
   return (
     <CostoProducto ficha={ficha} listas={listas} onCostoEstimado={puedeEditarPrecios ? onCostoEstimado : null}
-      onGuardar={puedeEditarPrecios && editando ? onGuardar : null} presentaciones={puedeEditarCatalogo && editando ? presentaciones : null} />
+      onGuardar={puedeEditarPrecios ? onGuardar : null} presentaciones={puedeEditarCatalogo && editando ? presentaciones : null} />
   );
 }

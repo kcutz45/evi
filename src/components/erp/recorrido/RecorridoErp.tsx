@@ -27,7 +27,8 @@ function selectoresMenu(href: string, grupo?: string): string[] {
   return [`${MENU} a[href="${href}"]`, ...(grupo ? [`${MENU} [aria-label="${grupo}"]`] : []), `${MENU} button[aria-label="Más módulos"]`];
 }
 
-export function RecorridoErp({ userId }: { userId: string }) {
+// ofrecer: se inicia solo. Quien configura la empresa tiene antes la práctica y lo inicia desde la guía.
+export function RecorridoErp({ userId, ofrecer }: { userId: string; ofrecer: boolean }) {
   const { paso, vistos, ir, iniciar, terminar } = useRecorrido();
   const puede = useAccesoErp();
   const router = useRouter();
@@ -38,8 +39,8 @@ export function RecorridoErp({ userId }: { userId: string }) {
 
   // Se ofrece solo al llegar al Panel o a la Guía: nunca interrumpe una venta.
   useEffect(() => {
-    if (paso === null && !vistos.includes(userId) && [RUTA_INICIO, RUTA_GUIA].includes(pathname)) iniciar();
-  }, [paso, vistos, userId, pathname, iniciar]);
+    if (ofrecer && paso === null && !vistos.includes(userId) && [RUTA_INICIO, RUTA_GUIA].includes(pathname)) iniciar();
+  }, [ofrecer, paso, vistos, userId, pathname, iniciar]);
 
   useEffect(() => { if (destino) router.push(destino); }, [destino, router]);
 

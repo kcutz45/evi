@@ -19,6 +19,7 @@
 
 import { Minus, Plus } from 'lucide-react';
 import { tieneMouse } from '@/lib/dispositivo';
+import type { CobroPrevisto } from '@/lib/cobroPrevisto';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { precioDe } from '@/lib/lineasMadre';
 import type { Presentacion, ProductoMadre } from '@/lib/madreSchemas';
@@ -28,6 +29,8 @@ interface PasoCantidadUnicaProps {
   pres: Presentacion | undefined;
   cantidad: number;
   maximo: number;
+  // El mismo cálculo del ticket.
+  previsto: CobroPrevisto;
   autoEnfocar?: boolean;
   onCambiar: (siguiente: number) => void;
 }
@@ -35,20 +38,24 @@ interface PasoCantidadUnicaProps {
 const STEP = 'grid size-11 flex-none place-items-center rounded-tile bg-light text-dark ring-1 ring-line transition-colors hover:bg-track disabled:opacity-35';
 const RAPIDOS = [1, 5, 10] as const;
 
-function ResumenPrecio({ producto, pres, cantidad, maximo }: {
-  producto: ProductoMadre; pres: Presentacion | undefined; cantidad: number; maximo: number;
-}) {
+// «Desde 30, cada una a Q0.90»: antes solo se descubría al escribir la cantidad.
+function PreciosPorCantidad({ pres }: { pres: Presentacion | undefined }) {
+  const rebajas = [...(pres?.precios ?? [])].filter((e) => e.desde > 1).sort((a, b) => a.desde - b.desde);
+  if (rebajas.length === 0) return null;
+  return <p className="tabular text-sm font-medium text-mint-dark">{rebajas.map((e) => `Desde ${e.desde}: ${formatCurrency(e.precio)} c/u`).join(' · ')}</p>;
+}
+
+function ResumenPrecio({ producto, pres, cantidad, maximo, previsto }: Pick<PasoCantidadUnicaProps, 'producto' | 'pres' | 'cantidad' | 'maximo' | 'previsto'>) {
   const precio = pres && cantidad > 0 ? precioDe(producto, pres, null, cantidad) : null;
-  const total = precio !== null ? precio * cantidad : null;
   const unidades = (pres?.factor ?? 1) * cantidad;
   const plural = pres?.nombre.toLowerCase() ?? 'unidad';
   return (
     <div className="flex w-full items-baseline justify-between gap-2 border-t border-line pt-2.5 text-left sm:ml-auto sm:w-auto sm:flex-col sm:border-t-0 sm:pt-0 sm:text-right">
       <p className="tabular text-lg font-semibold tracking-tight text-dark">
-        {total !== null ? formatCurrency(total) : 'Sin precio'}
+        {previsto.total !== null ? formatCurrency(previsto.total) : 'Sin precio'}
       </p>
       <p className="tabular text-xs text-muted">
-        {precio !== null && cantidad > 1 ? `${formatCurrency(precio)} c/${plural} · ` : ''}
+        {precio !== null && cantidad > 1 && !previsto.agrupado ? `${formatCurrency(precio)} c/${plural} · ` : ''}
         {unidades.toLocaleString('en-US')} {unidades === 1 ? 'unidad' : 'unidades'}
         {' · '}
         <span className={maximo <= 0 ? 'font-medium text-gold-ink' : undefined}>
@@ -59,7 +66,7 @@ function ResumenPrecio({ producto, pres, cantidad, maximo }: {
   );
 }
 
-export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfocar = false, onCambiar }: PasoCantidadUnicaProps) {
+export function PasoCantidadUnica({ producto, pres, cantidad, maximo, previsto, autoEnfocar = false, onCambiar }: PasoCantidadUnicaProps) {
   const titulo = producto.presentaciones.length > 1 ? '2. Cantidad' : 'Cantidad';
   const limitar = (n: number) => Math.max(0, Math.min(maximo, n));
 
@@ -90,8 +97,10 @@ export function PasoCantidadUnica({ producto, pres, cantidad, maximo, autoEnfoca
             </button>
           ))}
         </div>
-        <ResumenPrecio producto={producto} pres={pres} cantidad={cantidad} maximo={maximo} />
+        <ResumenPrecio producto={producto} pres={pres} cantidad={cantidad} maximo={maximo} previsto={previsto} />
       </div>
+      <PreciosPorCantidad pres={pres} />
+      {previsto.agrupado && <p role="status" className="rounded-tile bg-mint-soft px-3.5 py-2.5 text-sm font-medium text-dark">{previsto.agrupado}</p>}
     </section>
   );
 }

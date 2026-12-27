@@ -66,6 +66,22 @@ function InsigniaPaso({ numero, hecho, actual }: { numero: number; hecho: boolea
   );
 }
 
+function AccionesPaso({ paso, actual }: { paso: PasoArranque; actual: boolean }) {
+  return (
+    <div className="flex flex-none flex-col gap-2 sm:flex-row-reverse sm:items-center">
+      <Link href={paso.href}
+        className={cn('inline-flex min-h-11 flex-none items-center justify-center gap-1.5 rounded-tile px-3.5 text-sm font-medium transition-colors lg:h-10 lg:min-h-0',
+          actual ? 'bg-primary text-white shadow-card hover:bg-primary-dark' : 'bg-surface text-muted ring-1 ring-line hover:bg-track hover:text-dark')}>
+        <span>{paso.accion}</span>
+        <ArrowRight size={15} aria-hidden />
+      </Link>
+      {actual && paso.otra && (
+        <Link href={paso.otra.href} className="inline-flex min-h-11 items-center justify-center rounded-tile px-3 text-sm font-medium text-dark hover:bg-surface lg:h-10 lg:min-h-0">{paso.otra.texto}</Link>
+      )}
+    </div>
+  );
+}
+
 function FilaPaso({ paso, numero, actual }: { paso: PasoArranque; numero: number; actual: boolean }) {
   return (
     <li
@@ -85,20 +101,7 @@ function FilaPaso({ paso, numero, actual }: { paso: PasoArranque; numero: number
           <p className="mt-0.5 text-xs font-normal leading-snug text-muted">{paso.texto}</p>
         </div>
       </div>
-      {!paso.hecho && (
-        <Link
-          href={paso.href}
-          className={cn(
-            'inline-flex min-h-11 flex-none items-center justify-center gap-1.5 rounded-tile px-3.5 text-sm font-medium transition-colors lg:h-10 lg:min-h-0',
-            actual
-              ? 'bg-primary text-white shadow-card hover:bg-primary-dark'
-              : 'bg-surface text-muted ring-1 ring-line hover:bg-track hover:text-dark',
-          )}
-        >
-          <span>{paso.accion}</span>
-          <ArrowRight size={15} aria-hidden />
-        </Link>
-      )}
+      {!paso.hecho && <AccionesPaso paso={paso} actual={actual} />}
     </li>
   );
 }

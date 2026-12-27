@@ -13,7 +13,7 @@
 
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { enPlural, nombrePresentable } from '@/lib/catalogo';
+import { nombrePresentable } from '@/lib/catalogo';
 import { contenidoDe } from '@/lib/carritoCompra';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -39,6 +39,9 @@ interface FilaCarritoProps {
   otras: ReactNode;
   onAbrir: () => void;
   onCantidad: (cantidad: string) => void;
+  onCosto: (costo: string) => void;
+  // Lo que el proveedor da sin cobrar.
+  bonificacion: ReactNode;
   onQuitar: () => void;
 }
 
@@ -59,9 +62,7 @@ function Cantidad({ nombre, valor, onCantidad }: { nombre: string; valor: string
 
 function Notas({ linea, producto, hayAviso, falta }: Pick<FilaCarritoProps, 'linea' | 'producto' | 'hayAviso' | 'falta'>) {
   const pedir = useAlPedir();
-  const bonos = linea.bonificaciones.length;
   const notas = [
-    bonos > 0 ? `${bonos} ${enPlural(bonos, 'bonificación')}` : null,
     !pedir && lotePendiente(linea, producto) ? 'Lote pendiente' : null,
   ].filter(Boolean).join(' · ');
   return (
@@ -89,20 +90,23 @@ export function FilaCarrito(p: FilaCarritoProps) {
               {!p.seguido && <span className="font-semibold">{nombreConSabor(producto, linea.varianteId)} </span>}
               <span className={cn(p.seguido ? 'font-medium' : 'text-muted')}>{presentacion}</span>
             </span>
-            <span className={cn('block text-xs', sinCosto ? 'font-semibold text-gold-ink' : 'text-muted')}>
-              {sinCosto ? 'Falta el costo' : `Costo: Q${linea.costo}`} · <span className="font-semibold text-primary dark:text-dark">{sinCosto ? 'Ingresar' : 'Cambiar'}</span>
-            </span>
             <Notas linea={linea} producto={producto} hayAviso={p.hayAviso} falta={p.falta} />
           </span>
         </button>
+        <label className="order-1 flex items-center gap-2 text-xs text-muted">
+          <span className="whitespace-nowrap">Costo Q</span>
+          <input inputMode="decimal" value={linea.costo} onChange={(e) => p.onCosto(e.target.value)} placeholder="0.00" aria-label={`Costo de ${nombre}`}
+            className={cn('tabular h-11 w-24 rounded-tile bg-surface px-2.5 text-right text-base font-semibold text-dark ring-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:text-sm', sinCosto ? 'ring-gold-dark' : 'ring-line')} />
+        </label>
         {p.otras}
-        {!p.seguido && p.precios.length > 0 && <div className="order-1 pl-14 md:order-2 md:basis-full"><PreciosAnteriores precios={p.precios} proveedorId={p.proveedorId} factor={pres?.factor ?? 1} /></div>}
+        {!p.seguido && p.precios.length > 0 && <div className="order-1 md:order-2 md:basis-full md:pl-14"><PreciosAnteriores precios={p.precios} proveedorId={p.proveedorId} factor={pres?.factor ?? 1} /></div>}
       </div>
       <Cantidad nombre={nombre} valor={linea.cantidad} onCantidad={p.onCantidad} />
       <div className="flex items-center justify-end gap-1 md:contents">
         <span className="tabular whitespace-nowrap text-right font-semibold">{sinCosto ? '—' : formatCurrency(subtotalRecepcion(linea))}</span>
         <button type="button" onClick={p.onQuitar} aria-label={`Quitar ${nombre}`} className={cn(BOTON, 'text-muted hover:bg-track')}><Trash2 size={16} aria-hidden /></button>
       </div>
+      <div className="col-span-full md:pl-14">{p.bonificacion}</div>
     </li>
   );
 }

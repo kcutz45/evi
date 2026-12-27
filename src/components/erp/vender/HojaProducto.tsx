@@ -25,8 +25,8 @@ import { enPlural } from '@/lib/catalogo';
 import {
   cambiarPresBandeja, claveBandeja, itemsDeBandeja, pedidosDeBandeja, subtotalDeBandeja, unidadesEnOtrasPres, type MapaBandeja,
 } from '@/lib/bandejaProducto';
+import { cobroPrevisto } from '@/lib/cobroPrevisto';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { precioDe } from '@/lib/lineasMadre';
 import type { Presentacion, ProductoMadre } from '@/lib/madreSchemas';
 import type { Pedido } from '@/lib/ticketMadre';
 import { BandejaProducto } from './BandejaProducto';
@@ -121,8 +121,8 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
 
   // El campo vive en PasoCantidadUnica; al enfocarlo se selecciona el número para escribir encima.
   const irACantidad = () => window.setTimeout(() => document.getElementById('cantidad-unica-pos')?.focus());
-  const precio = pres && cantidad > 0 ? precioDe(p, pres, v?.id ?? null, cantidad) : null;
-  const subtotal = precio !== null ? formatCurrency(precio * cantidad) : null;
+  const previsto = cobroPrevisto(p, { varianteId: v?.id ?? '', presentacionId: marcada, cantidad });
+  const subtotal = previsto.total !== null ? formatCurrency(previsto.total) : null;
   const etiqueta = `${cantidad} ${pres ? enPlural(cantidad, pres.nombre).toLowerCase() : ''}${subtotal ? ` · ${subtotal}` : ''}`;
   const agregar = () => {
     if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese cuántas desea agregar.');
@@ -132,7 +132,7 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
   return (
     <Hoja tamano="medio" titulo={p.nombre} subtitulo="Seleccione la presentación y la cantidad." onCerrar={onCerrar} onEnviar={agregar}>
       {p.presentaciones.length > 1 && <PasoPresentacion producto={p} marcada={marcada} autoEnfocar onMarcar={cambiarPres} onSiguiente={irACantidad} />}
-      <PasoCantidadUnica producto={p} pres={pres} cantidad={cantidad} maximo={maxActual}
+      <PasoCantidadUnica producto={p} pres={pres} cantidad={cantidad} maximo={maxActual} previsto={previsto}
         autoEnfocar={p.presentaciones.length <= 1} onCambiar={(n) => { setError(null); setCantidad(n); }} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
       <PieAccion textoBoton={`Agregar ${etiqueta}`} nota={cantidad > 0 ? `Lleva ${etiqueta}` : 'Indique una cantidad mayor a 0'}

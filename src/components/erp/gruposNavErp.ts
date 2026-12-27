@@ -56,6 +56,7 @@ import {
   RUTA_PRODUCTOS,
   RUTA_PROVEEDORES,
   RUTA_REPORTES_ERP,
+  RUTA_UBICACIONES,
   RUTA_VENDER,
   RUTA_VENTAS,
 } from '@/lib/routes';
@@ -117,6 +118,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
       { href: RUTA_INVENTARIO, label: 'Existencias' },
       { href: RUTA_MOVIMIENTOS, label: 'Movimientos y ajustes' },
       { href: RUTA_INVENTARIO_INICIAL, label: 'Inventario inicial' },
+      { href: RUTA_UBICACIONES, label: 'Bodegas y tiendas' },
       { href: RUTA_LOTES_PENDIENTES, label: 'Lotes pendientes' },
     ],
   },
@@ -129,7 +131,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'reportes', label: 'Reportes', Icon: BarChart3, href: RUTA_REPORTES_ERP },
   { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
   { id: 'gerentes', label: 'Gerentes', Icon: ShieldCheck, href: RUTA_GERENTES },
-  { id: 'guia', label: 'Guía de inicio', Icon: BookOpen, href: RUTA_GUIA },
+  { id: 'guia', label: 'Guía y ayuda', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
 // Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.

@@ -60,10 +60,11 @@ Cada cliente crea su cuenta en `/registro`, confirma su correo y registra su emp
 2. Supabase → Authentication → SMTP Settings: configurar un correo propio. El de prueba de Supabase **solo envía a
    los miembros del proyecto** y unos 2 correos por hora: sin esto, un cliente real no puede registrarse.
 3. Supabase → Authentication → Emails → Confirm signup: pegar `docs/correos/confirmar-cuenta.html`, con el asunto
-   «Confirme su cuenta de EVI».
+   `{{ .Token }} es su código de EVI`. La plantilla envía un **código**, no un enlace.
+4. Supabase → Authentication → Sign In / Providers → Email: **Email OTP Length** en 6.
 
-El recorrido: `/registro` → «Revise su correo» (con reenviar) → enlace → `/auth/confirm` → `/cuenta-confirmada` →
-Ingresar. Si el enlace venció, la misma pantalla permite pedir otro.
+El recorrido: `/registro` → «Revise su correo» → escribir el código → entra a la app. El contador para pedir otro
+código no se reinicia al salir a leer el correo. Los correos anteriores con enlace siguen funcionando en `/auth/confirm`.
 
 El dueño general ve todas las empresas registradas; cada cliente, únicamente la suya.
 

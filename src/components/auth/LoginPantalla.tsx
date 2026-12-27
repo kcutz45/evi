@@ -46,7 +46,7 @@ function CrearCuenta() {
 function CuentaNueva({ hayConocidas, onVolver, onEntro }: { hayConocidas: boolean; onVolver: () => void; onEntro: AlEntrar }) {
   const [forma, setForma] = useState<Forma>('telefono');
   const [sinConfirmar, setSinConfirmar] = useState<string | null>(null);
-  if (sinConfirmar) return <RevisarCorreo correo={sinConfirmar} recienEnviado={false} onVolver={() => setSinConfirmar(null)} />;
+  if (sinConfirmar) return <RevisarCorreo correo={sinConfirmar} onVolver={() => setSinConfirmar(null)} />;
   return (
     <div className="flex flex-col gap-5">
       <AuthHeading title="Bienvenido a EVI" subtitle="Ingrese sus datos para acceder al sistema." />

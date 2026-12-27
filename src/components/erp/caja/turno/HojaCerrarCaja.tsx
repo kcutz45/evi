@@ -168,7 +168,7 @@ export function HojaCerrarCaja({ nombreCaja, cerrando, error, onCerrarCaja, onCe
   const enviar = () => { if (paso === 'confirmar') void confirmar(); else setPaso('confirmar'); };
   return (
     <Hoja tamano={paso === 'confirmar' ? 'normal' : 'medio'} titulo="Cerrar caja" onCerrar={onCerrar} onEnviar={enviar}
-      subtitulo={paso === 'confirmar' ? 'Revise el conteo antes de finalizar el turno.' : 'Arqueo a ciegas: ingrese la cantidad de billetes y monedas en caja (Tab avanza al siguiente campo).'}>
+      subtitulo={paso === 'confirmar' ? 'Revise el conteo antes de finalizar el turno.' : 'Cuente todo el efectivo que hay en la caja.'}>
       {paso === 'confirmar' ? <PasoConfirmar nombreCaja={nombreCaja} conteo={conteo} total={total} /> : <ContadorBilletes conteo={conteo} onPoner={poner} onSumar={sumar} />}
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <PieCierre paso={paso === 'confirmar' ? 'confirmar' : 'contar'} total={total} cerrando={cerrando} onVolver={() => setPaso('contar')} />

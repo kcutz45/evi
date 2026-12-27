@@ -38,9 +38,9 @@ export interface DocumentoPago {
 }
 
 export const OPCIONES_MODALIDAD: { valor: ModalidadPago; titulo: string; ayuda: string }[] = [
-  { valor: 'contado', titulo: 'Sí, todo', ayuda: 'Queda pagada por completo hoy.' },
-  { valor: 'parcial', titulo: 'Sí, una parte', ayuda: 'Paga una parte y el resto queda por pagar.' },
-  { valor: 'credito', titulo: 'No, quedó a crédito', ayuda: 'Se paga después, en Compras registradas.' },
+  { valor: 'contado', titulo: 'Pagado completamente', ayuda: 'No queda saldo pendiente.' },
+  { valor: 'parcial', titulo: 'Pago parcial', ayuda: 'Paga una parte hoy.' },
+  { valor: 'credito', titulo: 'Crédito', ayuda: 'Se paga después.' },
 ];
 
 // Lo de siempre con ese proveedor: su documento y, si da días, a crédito.
@@ -69,11 +69,17 @@ export function pagoDeHoy(d: DocumentoPago, total: number): number {
   return leerMonto(d.abono) ?? 0;
 }
 
+// La base deja pagar más de lo que hay: se avisa para que la cuenta no quede en negativo sin saberlo.
+export function avisoSaldo(cuenta: CuentaDinero | undefined, pago: number): string | null {
+  if (cuenta?.saldo === undefined || pago <= 0 || pago <= cuenta.saldo) return null;
+  return `«${cuenta.nombre}» tiene ${formatCurrency(cuenta.saldo)} registrados y quedará en negativo. Registre primero ese dinero, elija otra cuenta o seleccione «Crédito».`;
+}
+
 function faltaEnAbono(d: DocumentoPago, total: number): string | null {
   if (comaMalPuesta(d.abono)) return AVISO_COMA;
   const abono = leerMonto(d.abono);
   if (!abono) return 'Ingrese cuánto pagó hoy (solo números, ej. 1000.00).';
-  if (abono >= total) return `Si pagó ${formatCurrency(total)} o más, seleccione «Sí, todo».`;
+  if (abono >= total) return `Si pagó ${formatCurrency(total)} o más, seleccione «Pagado completamente».`;
   return null;
 }
 

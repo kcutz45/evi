@@ -28,7 +28,7 @@ import { cn } from '@/lib/cn';
 import { atajosPara } from '@/lib/atajosErp';
 import { PASOS_ARRANQUE } from '@/lib/pasosArranque';
 import { esCorreoDePersonal } from '@/lib/personal';
-import { RUTA_GUIA } from '@/lib/routes';
+import { RUTA_PRACTICA } from '@/lib/routes';
 import { Despedida } from '@/components/auth/Despedida';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
@@ -57,11 +57,12 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
   if (!activa && esDuenoGeneral) return <NuevaEmpresaForm onCrear={crear} primera />;
   if (!activa && usuario?.email && !esCorreoDePersonal(usuario.email)) {
     return <RegistrarEmpresa correo={usuario.email} onSalir={onSalir}
-      onRegistrar={async (nombre, rubro) => { await registrar(nombre, rubro); router.push(RUTA_GUIA); }} />;
+      onRegistrar={async (nombre, rubro) => { await registrar(nombre, rubro); router.push(RUTA_PRACTICA); }} />;
   }
   if (!activa) return <EstadoErp tipo="sin-empresa" />;
   // Los pasos de arranque son de quien configura la empresa, no del cajero.
-  const conPasos = (esDueno || activa.roles.includes('gerente')) && PASOS_ARRANQUE.some((p) => p.href === pathname);
+  const configura = esDueno || activa.roles.includes('gerente');
+  const conPasos = configura && PASOS_ARRANQUE.some((p) => p.href === pathname || p.otra?.href === pathname);
 
   return (
     <>
@@ -79,7 +80,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
       </div>
       {conPasos && <PasoEnPantalla key={pathname} companyId={activa.id} href={pathname} />}
       {children}
-      {usuario && <RecorridoErp userId={usuario.id} />}
+      {usuario && <RecorridoErp userId={usuario.id} ofrecer={!configura} />}
       <BuscadorErp companyId={activa.id} />
       {atajos.abierta && <HojaAtajos grupos={atajosPara(puedeEntrar)} onCerrar={atajos.cerrar} />}
     </>

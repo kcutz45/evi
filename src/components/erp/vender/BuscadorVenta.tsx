@@ -154,9 +154,20 @@ function useNavegacionLista(lista: ProductoMadre[], props: BuscadorVentaProps, c
   return { activo, setActivo, itemsRef, teclasCampo, teclasItem };
 }
 
+// Antes no salía nada y parecía trabado.
+function NoSeEncontro({ texto }: { texto: string }) {
+  return (
+    <div role="status" className="absolute inset-x-0 top-full z-20 mt-2 rounded-card bg-surface px-4 py-3 shadow-float ring-1 ring-line">
+      <p className="text-sm font-semibold text-dark">No se encontró «{texto.trim()}»</p>
+      <p className="text-sm text-muted">Pruebe con otra palabra o menos letras.</p>
+    </div>
+  );
+}
+
 export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(function BuscadorVenta(props, ref) {
   const placeholder = usePlaceholderVenta();
   const lista = props.resultado?.codigo ? [] : props.resultado?.productos ?? [];
+  const nada = props.resultado !== null && !props.resultado.codigo && !props.resultado.noVendible && lista.length === 0 && !props.buscando && !props.error && props.texto.trim() !== '';
   const campoLocal = useRef<HTMLInputElement | null>(null);
   const nav = useNavegacionLista(lista, props, campoLocal);
 
@@ -181,6 +192,7 @@ export const BuscadorVenta = forwardRef<HTMLInputElement, BuscadorVentaProps>(fu
         {props.buscando && <Loader2 size={17} className="animate-spin text-muted" aria-hidden />}
       </label>
       {props.error && <p role="alert" className="mt-2 rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{props.error}</p>}
+      {nada && <NoSeEncontro texto={props.texto} />}
       <ListaResultados lista={lista} cantidad={props.cantidad} activo={nav.activo} itemsRef={nav.itemsRef}
         onFoco={nav.setActivo} onTeclaItem={nav.teclasItem} onElegir={props.onElegir} onElegirPres={props.onElegirPresentacion} />
     </div>

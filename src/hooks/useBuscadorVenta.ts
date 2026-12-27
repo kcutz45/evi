@@ -9,7 +9,7 @@
  *            ignora (cada pedido lleva su número); así la lista nunca
  *            muestra lo de una búsqueda anterior.
  *
- * DEPENDE DE: services/erp/ventaService.ts, lib/constants.ts
+ * DEPENDE DE: services/erp/ventaService.ts, lib/busquedaTolerante.ts, lib/constants.ts
  * USADO EN:   hooks/useVender.ts
  * ---------------------------------------------------------------
  */
@@ -17,9 +17,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ESPERA_BUSQUEDA_VENTA_MS, MIN_LETRAS_BUSQUEDA_VENTA } from '@/lib/constants';
+import { parecidos } from '@/lib/busquedaTolerante';
 import { extraerCantidad } from '@/lib/entradaVenta';
 import type { BusquedaMadre } from '@/lib/madreSchemas';
-import { buscarMadre } from '@/services/erp/ventaService';
+import { buscarMadre, nombresParaVender, productosConLista } from '@/services/erp/ventaService';
 
 export interface LecturaBusqueda {
   r: BusquedaMadre;
@@ -27,14 +28,28 @@ export interface LecturaBusqueda {
   consulta: string;
 }
 
+const vacia = (r: BusquedaMadre) => !r.codigo && !r.noVendible && r.productos.length === 0;
+
+// Sin tilde o con una falta («asetaminofen»): se comparan los nombres del catálogo. Si algo falla, queda sin resultados.
+async function conParecidos(companyId: string, r: BusquedaMadre, consulta: string, listaId?: string): Promise<BusquedaMadre> {
+  if (!vacia(r) || !/[a-záéíóúñ]{3}/i.test(consulta)) return r;
+  try {
+    const ids = parecidos(await nombresParaVender(companyId), consulta);
+    return ids.length === 0 ? r : { ...r, productos: await productosConLista(companyId, ids, listaId ?? null) };
+  } catch {
+    return r;
+  }
+}
+
 // Busca usando la consulta sin prefijo («5 coca» → «coca»); si no halla nada, prueba el texto completo (ej. «7 up»).
 async function buscarConCantidad(companyId: string, cajaId: string, texto: string, listaId?: string): Promise<LecturaBusqueda> {
   const { cantidad, consulta } = extraerCantidad(texto);
   const r = await buscarMadre(companyId, cajaId, consulta, listaId);
-  if (cantidad > 1 && !r.codigo && !r.noVendible && r.productos.length === 0) {
-    return { r: await buscarMadre(companyId, cajaId, texto.trim(), listaId), cantidad: 1, consulta: texto.trim() };
+  if (cantidad > 1 && vacia(r)) {
+    const entero = await buscarMadre(companyId, cajaId, texto.trim(), listaId);
+    if (!vacia(entero)) return { r: entero, cantidad: 1, consulta: texto.trim() };
   }
-  return { r, cantidad, consulta };
+  return { r: await conParecidos(companyId, r, consulta, listaId), cantidad, consulta };
 }
 
 // Mientras se escribe, busca cuando se deja de teclear un momento.

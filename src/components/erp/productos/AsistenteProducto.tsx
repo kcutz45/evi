@@ -19,6 +19,7 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import type { useNuevoProducto } from '@/hooks/useNuevoProducto';
+import type { SugerenciasProducto } from '@/hooks/useSugerenciasProducto';
 import { nombreUnidad } from '@/lib/catalogo';
 import { nombreCategoria } from '@/lib/categorias';
 import { aNuevoProducto, costoEstimadoDe } from '@/lib/productoSchema';
@@ -29,7 +30,6 @@ import type { Categoria } from '@/types/categorias';
 import { BarraAccionesPaso } from '../BarraAccionesPaso';
 import { ENTRA_PASO } from '../movimiento';
 import { RielPasos } from '../RielPasos';
-import type { SugerenciasCategoria } from './CategoriasSugeridas';
 import { PasoPrecios } from './PasoPrecios';
 import { PasoPresentaciones } from './PasoPresentaciones';
 import { PasoQueEs } from './PasoQueEs';
@@ -42,7 +42,7 @@ interface AsistenteProductoProps {
   asistente: Asistente;
   unidades: UnitRow[];
   categorias: Categoria[];
-  sugeridas: SugerenciasCategoria;
+  sugeridas: SugerenciasProducto;
   // Cómo quedarán guardados el nombre, la marca y el código.
   vista: VistaPreviaProducto;
   conPrecios: boolean;

@@ -53,8 +53,8 @@ export function PerfilProducto({ ficha }: { ficha: FichaProducto }) {
   const Icon = ICONO_TIPO_PRODUCTO[p.tipo] ?? Package;
   const disponible = !p.archivado && p.presentaciones.some((x) => x.vendible);
   return (
-    <section aria-label="Datos del producto" className="grid gap-3.5 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line sm:grid-cols-2 sm:items-center lg:grid-cols-1">
-      <div className="flex min-w-0 items-center gap-3 lg:flex-col lg:items-start">
+    <section aria-label="Datos del producto" className="grid gap-4 rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line sm:grid-cols-2 sm:items-center lg:grid-cols-1">
+      <div className="flex min-w-0 items-center gap-4 lg:flex-col lg:items-start">
         <span aria-hidden className="grid size-14 flex-none place-items-center rounded-card bg-primary-soft text-primary dark:text-dark lg:h-28 lg:w-full">
           <Icon strokeWidth={1.5} className="size-7 lg:size-12" />
         </span>

@@ -37,7 +37,7 @@ interface CostoProductoProps {
   listas: ListaPrecios[];
   // null = no puede escribir el costo estimado (no maneja precios).
   onCostoEstimado: ((costo: number) => Promise<void>) | null;
-  // null = solo consulta; en modo edición cada precio se cambia en la tabla.
+  // null = no maneja precios.
   onGuardar: ((clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>) | null;
   // null = solo consulta o no maneja el catálogo.
   presentaciones: AccionesPresentacion | null;

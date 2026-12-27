@@ -28,6 +28,7 @@ import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
 import { NombreEnLinea } from '../NombreEnLinea';
 import { SelectorVista } from '../SelectorVista';
 import { enCascada } from '../movimiento';
+import { SugeridasCategorias } from './SugeridasCategorias';
 import { TarjetaCategoria } from './TarjetaCategoria';
 
 interface CategoriasProps {
@@ -39,21 +40,7 @@ interface CategoriasProps {
   vista: Vista;
   onVista: (v: Vista) => void;
   onGuardar: (cambio: CambioCategoria) => Promise<boolean>;
-  onSugeridas: () => void;
-}
-
-function Sugeridas({ sugeridas, giro, enviando, onSugeridas }: Pick<CategoriasProps, 'sugeridas' | 'giro' | 'enviando' | 'onSugeridas'>) {
-  if (sugeridas.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
-      <p className="flex items-center gap-2 text-sm font-semibold text-dark"><Layers size={15} strokeWidth={1.75} className="text-muted" aria-hidden /> Sugeridas para {giro}</p>
-      <p className="text-sm font-normal text-muted">{sugeridas.join(' · ')}</p>
-      <button type="button" disabled={enviando} onClick={onSugeridas}
-        className="min-h-11 w-fit rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink transition-colors hover:bg-fuerte-soft disabled:opacity-60 lg:h-9 lg:min-h-0">
-        Agregar {sugeridas.length === 1 ? 'esta' : `las ${sugeridas.length}`}
-      </button>
-    </div>
-  );
+  onSugeridas: (nombres: string[]) => void;
 }
 
 function Nueva({ enviando, onGuardar }: Pick<CategoriasProps, 'enviando' | 'onGuardar'>) {
@@ -83,7 +70,7 @@ function Arbol({ categorias, archivadas, editando, enviando, vista, onGuardar }:
     return (
       <VacioErp
         Icon={Layers}
-        mensaje={archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Cree una o agregue las sugeridas.' : 'Presione Editar para crear la primera.'}`}
+        mensaje={archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Cree una o agregue las sugeridas.' : 'Agregue una sugerida o presione Editar para crear otra.'}`}
       />
     );
   }
@@ -103,6 +90,7 @@ export function Categorias(props: CategoriasProps) {
         <PestanasProductos />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Categorías</h1>
+          <p className="order-last basis-full text-sm text-muted">Agrupan sus productos para encontrarlos más rápido. Ejemplo: Bebidas, y dentro, Gaseosas y Jugos.</p>
           <div className="flex items-center gap-2">
             <SelectorVista vista={props.vista} onCambiar={props.onVista} />
             <BotonEditar editando={editando} onCambiar={setEditando} />
@@ -115,7 +103,7 @@ export function Categorias(props: CategoriasProps) {
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="las categorías" />
       {editando && !archivadas && <Nueva enviando={props.enviando} onGuardar={props.onGuardar} />}
-      {editando && !archivadas && <Sugeridas {...props} />}
+      {!archivadas && !props.isLoading && <SugeridasCategorias sugeridas={props.sugeridas} giro={props.giro} enviando={props.enviando} onAgregar={props.onSugeridas} />}
       {props.isLoading ? <EsqueletoLista /> : <Arbol {...props} archivadas={archivadas} editando={editando} />}
     </div>
   );

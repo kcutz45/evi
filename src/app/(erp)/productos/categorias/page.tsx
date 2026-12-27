@@ -52,7 +52,7 @@ export default function CategoriasPage() {
     <>
       <Categorias categorias={categorias.data} sugeridas={sugeridas} giro={NOMBRE_RUBRO[activa.rubro]}
         isLoading={categorias.isLoading && categorias.data.length === 0} enviando={categorias.enviando} vista={vista} onVista={elegir} onGuardar={guardar}
-        onSugeridas={() => void categorias.crearVarias(sugeridas).then(() => setAviso('Categorías agregadas'))} />
+        onSugeridas={(nombres) => void categorias.crearVarias(nombres).then(() => setAviso('Categorías agregadas'))} />
       <AvisoErp texto={aviso} onCerrar={cerrarAviso} />
     </>
   );

@@ -18,12 +18,13 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
-  RUTA_COMPRA_DIRECTA, RUTA_INVENTARIO_INICIAL, RUTA_MOVIMIENTO, RUTA_NUEVA_FACTURA, RUTA_PEDIDO_NUEVO, RUTA_PRODUCTO_NUEVO, RUTA_RECIBIR, RUTA_VENDER,
+  RUTA_COMPRA_DIRECTA, RUTA_INVENTARIO_INICIAL, RUTA_MOVIMIENTO, RUTA_NUEVA_FACTURA, RUTA_PEDIDO_NUEVO, RUTA_PRODUCTO_NUEVO, RUTA_RECIBIR, RUTA_PRACTICA, RUTA_VENDER,
 } from '@/lib/routes';
 
 // Pantallas con sus propios botones fijos abajo: la barra flotante empieza escondida.
 const CON_BARRA_PROPIA = [
   RUTA_VENDER, RUTA_PRODUCTO_NUEVO, RUTA_PEDIDO_NUEVO, RUTA_RECIBIR, RUTA_NUEVA_FACTURA, RUTA_COMPRA_DIRECTA, RUTA_MOVIMIENTO, RUTA_INVENTARIO_INICIAL,
+  RUTA_PRACTICA,
 ];
 
 interface BarraState {

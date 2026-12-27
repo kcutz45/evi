@@ -16,7 +16,8 @@
 import { mensajeErp } from '@/lib/erpErrores';
 import { armarExistencias, lotesConExistencia } from '@/lib/inventario';
 import { supabaseErp } from '@/lib/supabaseErp';
-import type { DatosInventario } from '@/types/inventario';
+import { codigoUbicacion } from '@/lib/ubicaciones';
+import type { DatosInventario, Ubicacion } from '@/types/inventario';
 import type { Json } from '@/types/supabaseErp';
 import { listarProductos } from './productoService';
 
@@ -50,6 +51,28 @@ export async function ponerVendible(companyId: string, ubicacionId: string, vend
     .eq('company_id', companyId).eq('id', ubicacionId).select('id');
   if (error) falla(error, 'No fue posible cambiar la ubicación.');
   if (data.length === 0) throw new Error('Su rol no puede cambiar desde dónde se vende.');
+}
+
+export async function listarUbicaciones(companyId: string): Promise<Ubicacion[]> {
+  const { data, error } = await supabaseErp.from('locations').select('id, company_id, code, name, kind, is_sellable, archived')
+    .eq('company_id', companyId).eq('kind', 'interna').eq('archived', false).order('is_sellable', { ascending: false }).order('name');
+  if (error) falla(error, 'No fue posible cargar las bodegas y tiendas.');
+  return data.map((u) => ({ id: u.id, nombre: u.name, vendible: u.is_sellable }));
+}
+
+// La base solo lo permite al Dueño y al Gerente (config.editar).
+export async function crearUbicacion(companyId: string, nombre: string, vendible: boolean): Promise<void> {
+  const { error } = await supabaseErp.from('locations').insert({
+    company_id: companyId, code: codigoUbicacion(nombre), name: nombre, kind: 'interna', is_sellable: vendible,
+  });
+  if (error?.code === '23505') throw new Error('Ya existe una con ese nombre.', { cause: error });
+  if (error) falla(error, 'No fue posible crearla.');
+}
+
+export async function renombrarUbicacion(companyId: string, id: string, nombre: string): Promise<void> {
+  const { data, error } = await supabaseErp.from('locations').update({ name: nombre }).eq('company_id', companyId).eq('id', id).select('id');
+  if (error) falla(error, 'No fue posible cambiar el nombre.');
+  if (data.length === 0) throw new Error('Su rol no puede cambiar las bodegas y tiendas.');
 }
 
 // p_payload como lo espera 11_rpc_compras_inventario.sql. Devuelve el id.

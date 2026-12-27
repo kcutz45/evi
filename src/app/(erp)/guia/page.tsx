@@ -19,6 +19,7 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useFormatoDatos } from '@/hooks/useFormatoDatos';
 import { useGuiaInicio } from '@/hooks/useGuiaInicio';
+import { useGuiaVista } from '@/hooks/useGuiaPrimero';
 
 export default function GuiaPage() {
   const { activa, esDueno } = useEmpresaActual();
@@ -27,10 +28,13 @@ export default function GuiaPage() {
   const companyId = configura ? (activa?.id ?? null) : null;
   const guia = useGuiaInicio(companyId);
   const { formato } = useFormatoDatos(companyId);
+  useGuiaVista(companyId);
+  // Antes del primer producto, el formato de los nombres solo distrae.
+  const conProducto = guia.pasos?.find((p) => p.id === 'productos')?.hecho === true;
   const modulos = gruposVisibles(useAccesoErp());
   return (
     <>
-      <AvisoFormato formato={formato} />
+      {conProducto && <AvisoFormato formato={formato} />}
       <PantallaGuia pasos={guia.pasos} isLoading={guia.isLoading} error={guia.error} modulos={modulos} onReintentar={guia.recargar} />
     </>
   );

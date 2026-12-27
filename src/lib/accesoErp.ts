@@ -19,6 +19,7 @@
  */
 import {
   CARGAN_INVENTARIO,
+  CONFIGURAN_UBICACIONES,
   EDITAN_CATALOGO,
   EDITAN_CLIENTES,
   PAGAN_PROVEEDORES,
@@ -52,6 +53,7 @@ import {
   RUTA_QUE_COMPRAR,
   RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
+  RUTA_UBICACIONES,
   RUTA_VENDER,
   RUTA_VENTAS,
 } from './routes';
@@ -79,6 +81,7 @@ const REGLAS: Record<string, Regla> = {
   [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
   [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
   [RUTA_INVENTARIO_INICIAL]: conRol(CARGAN_INVENTARIO),
+  [RUTA_UBICACIONES]: conRol(CONFIGURAN_UBICACIONES),
   [RUTA_MOVIMIENTO]: (esDueno, roles) => tiposPermitidos(esDueno, roles).length > 0,
   [RUTA_PRODUCTO_NUEVO]: conRol(EDITAN_CATALOGO),
   [RUTA_CATEGORIAS]: conRol(EDITAN_CATALOGO),

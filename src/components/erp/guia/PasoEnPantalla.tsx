@@ -15,7 +15,7 @@ import { RUTA_GUIA } from '@/lib/routes';
 
 export function PasoEnPantalla({ companyId, href }: { companyId: string; href: string }) {
   const { pasos } = useGuiaInicio(companyId);
-  const indice = pasos?.findIndex((p) => p.href === href && !p.hecho) ?? -1;
+  const indice = pasos?.findIndex((p) => (p.href === href || p.otra?.href === href) && !p.hecho) ?? -1;
   const paso = pasos?.[indice];
   if (!pasos || !paso) return null;
   return (

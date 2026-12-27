@@ -19,6 +19,7 @@
 import { useRef, useState } from 'react';
 import { presentacionInicial } from '@/lib/catalogo';
 import { MAX_PRESENTACIONES } from '@/lib/constants';
+import { escribirCosto, repartirCosto } from '@/lib/costoPresentaciones';
 import type { FilaPresentacion, FormaProducto } from '@/lib/productoSchema';
 import type { TipoProducto } from '@/types/catalogo';
 
@@ -42,7 +43,7 @@ export function baseDe(forma: FormaProducto, filas: FilaPresentacion[]): BasePro
 }
 
 type CampoTexto = { [K in keyof FormaProducto]: FormaProducto[K] extends string ? K : never }[keyof FormaProducto];
-export type CampoFila = Exclude<keyof FilaPresentacion, 'clave'>;
+export type CampoFila = Exclude<keyof FilaPresentacion, 'clave' | 'costoCalculado'>;
 
 export function useFormaProducto(base?: BaseProducto) {
   const siguiente = useRef(1);
@@ -76,7 +77,11 @@ export function useFormaProducto(base?: BaseProducto) {
   };
 
   const cambiarFila = (clave: string, campo: CampoFila, valor: string) =>
-    setFilas((actuales) => actuales.map((f) => (f.clave === clave ? { ...f, [campo]: valor } : f)));
+    setFilas((actuales) => {
+      if (campo === 'costo') return escribirCosto(actuales, clave, valor);
+      const cambiadas = actuales.map((f) => (f.clave === clave ? { ...f, [campo]: valor } : f));
+      return campo === 'factor' ? repartirCosto(cambiadas) : cambiadas;
+    });
 
   const agregarFila = () => setFilas((actuales) => (
     actuales.length >= MAX_PRESENTACIONES ? actuales : [...actuales, nuevaFila()]

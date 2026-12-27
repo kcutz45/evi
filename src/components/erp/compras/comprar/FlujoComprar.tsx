@@ -1,7 +1,7 @@
 /**
  * FlujoComprar.tsx
  *
- * PROPÓSITO:  Los dos recorridos de Comprar: compra rápida (la mercadería ya está) y
+ * PROPÓSITO:  Los dos recorridos de Comprar: compra normal (la mercadería ya está) y
  *             compra por pedido (llegará después).
  * POR QUÉ EXISTE: Vivían en la página; al sumar la compra pendiente y las sugerencias
  *             pasaba de 200 líneas.

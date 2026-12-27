@@ -17,7 +17,7 @@
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { escribirMonto, leerMonto } from '@/lib/formatCurrency';
+import { formatCosto, leerCosto } from '@/lib/formatCurrency';
 
 interface CostoEstimadoProps {
   base: string;
@@ -26,12 +26,12 @@ interface CostoEstimadoProps {
 }
 
 export function CostoEstimado({ base, actual, onGuardar }: CostoEstimadoProps) {
-  const [texto, setTexto] = useState(actual > 0 ? actual.toFixed(2) : '');
+  const [texto, setTexto] = useState(actual > 0 ? formatCosto(actual).slice(1) : '');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    const costo = leerMonto(texto);
+    const costo = leerCosto(texto);
     if (costo === null) { setError('Ingrese un costo como 8.50.'); return; }
     setError(null);
     setEnviando(true);
@@ -41,7 +41,7 @@ export function CostoEstimado({ base, actual, onGuardar }: CostoEstimadoProps) {
     <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-2 rounded-tile bg-light p-3 ring-1 ring-line sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1">
         <Input label={`Costo estimado por ${base}`} inputMode="decimal" value={texto} error={error ?? undefined}
-          onChange={(e) => setTexto(escribirMonto(e.target.value, texto))} icon={<span className="text-sm font-medium text-muted">Q</span>}
+          onChange={(e) => setTexto(e.target.value)} icon={<span className="text-sm font-medium text-muted">Q</span>}
           hint="Todavía no hay existencia. La primera compra lo reemplaza por el costo real." />
       </div>
       <Button type="submit" variant="soft" disabled={enviando} className="sm:mb-6">{enviando ? 'Guardando…' : 'Guardar costo'}</Button>
