@@ -71,7 +71,7 @@ export function PantallaPorPagar({
         </div>
       )}
       {!isLoading && !error && deudas.length === 0 && (
-        <VacioErp Icon={HandCoins} mensaje="No le debe nada a ningún proveedor." />
+        <VacioErp Icon={HandCoins} gatita="feliz" mensaje="No le debe nada a ningún proveedor." />
       )}
       {!error && deudas.length > 0 && (
         <ListaPorPagar deudas={deudas} hoy={hoy} onAbrir={onAbrir} onPagar={setAPagar} />

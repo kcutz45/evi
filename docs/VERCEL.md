@@ -15,7 +15,7 @@ Correr en este orden, un archivo a la vez:
 
 ### Seguridad en Supabase (antes de publicar)
 
-- [ ] Authentication → Sign In / Providers → Email: **Confirm email** activado y contraseña mínima de 8.
+- [ ] Authentication → Sign In / Providers → Email: **Confirm email** activado. Contraseña mínima en **6** y sin exigir letras: el PIN del personal tiene 6 números.
 - [ ] Authentication → Rate Limits: dejar el límite de inicios de sesión en 30 cada 5 minutos o menos.
 - [ ] Advisors → Security Advisor: sin errores en rojo.
 - [ ] Cuenta de Supabase, Vercel y GitHub del dueño con verificación en dos pasos.
@@ -31,7 +31,6 @@ Correr en este orden, un archivo a la vez:
 | `NEXT_PUBLIC_SUPABASE_URL` | Dirección del proyecto de Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Llave pública |
 | `SUPABASE_SERVICE_ROLE_KEY` | Llave de servicio. Marcarla **Sensitive**. Sin ella no se pueden crear gerentes ni cambiar PIN |
-| `GEMINI_API_KEY` | Solo para categorizar gastos. Marcarla **Sensitive** |
 
 La llave de servicio **nunca** lleva `NEXT_PUBLIC_` en el nombre: con ese prefijo llegaría al navegador de cualquiera.
 

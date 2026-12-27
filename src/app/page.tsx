@@ -1,45 +1,44 @@
 /**
- * page.tsx (raíz) — Landing pública
+ * page.tsx (raíz): portada pública
  * ---------------------------------------------------------------
- * PROPÓSITO: Página de inicio de EVI (§3, pantalla 1): propuesta de
- *            valor, Sin EVI / Con EVI, beneficios, precios y lista de
- *            espera. Arriba, "Iniciar sesión" para quien ya tiene cuenta.
+ * PROPÓSITO: Presenta EVI a un cliente nuevo: titular, recorrido animado,
+ *            escaparate por rubro, módulos y acceso.
  *
- * POR QUÉ EXISTE: Es el smoke test: valida si la gente quiere EVI antes
- *            de terminarlo. Es estática (rápida y buena para buscadores);
- *            solo el formulario y la telemetría corren en el navegador.
- *            Quien ya tiene sesión no la ve: el middleware lo manda a
- *            /inicio (así también funciona el enlace de confirmar correo).
+ * POR QUÉ EXISTE: Reemplaza la página de la aplicación anterior (eventos y finanzas
+ *            personales), que ya no describía el producto (dueño, 26-dic-2026).
+ *            Quien ya tiene sesión no la ve: el middleware lo manda al panel.
  *
- * NOTA:      /demo sigue disponible escribiendo la ruta a mano.
+ * DEPENDE DE: components/landing/*
+ * USADO EN:   ruta /
  * ---------------------------------------------------------------
  */
+
 import type { Metadata } from 'next';
+import { Cierre } from '@/components/landing/Cierre';
+import { Degradados } from '@/components/landing/escena/Mercaderia';
 import { Hero } from '@/components/landing/Hero';
 import { LandingHeader } from '@/components/landing/LandingHeader';
-import { ListaEspera, PieLanding } from '@/components/landing/ListaEspera';
-import { Precios } from '@/components/landing/Precios';
-import { Beneficios, ProblemaSolucion } from '@/components/landing/ProblemaYBeneficios';
-import { TelemetriaLanding } from '@/components/landing/TelemetriaLanding';
+import { Modulos } from '@/components/landing/Modulos';
+import { Recorrido } from '@/components/landing/Recorrido';
+import { RubrosShowcase } from '@/components/landing/RubrosShowcase';
 
 export const metadata: Metadata = {
-  title: 'EVI — Tus eventos y tu dinero, en un solo lugar',
-  description: 'Organizá tus eventos y llevá tus quetzales al día desde la misma app. Gratis para empezar, hecho en Guatemala.',
+  title: 'EVI — Su negocio, bajo control',
+  description: 'Ventas, compras, inventario, caja y reportes en un solo lugar. Gestión comercial y punto de venta para Guatemala.',
 };
 
 export default function LandingPage() {
   return (
-    <div className="min-h-dvh bg-light">
+    <>
+      <Degradados />
       <LandingHeader />
       <main>
         <Hero />
-        <ProblemaSolucion />
-        <Beneficios />
-        <Precios />
-        <ListaEspera />
+        <Recorrido />
+        <RubrosShowcase />
+        <Modulos />
+        <Cierre />
       </main>
-      <PieLanding />
-      <TelemetriaLanding />
-    </div>
+    </>
   );
 }

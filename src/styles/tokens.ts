@@ -42,6 +42,9 @@ export const marca = {
   primaryDark: '#0A3C55',
   primaryDeep: '#0A3C55',
   cielo: '#1786B4',
+  cieloMedio: '#4FB3DA',
+  cieloClaro: '#98D5EE',
+  cieloPalido: '#E1F2FA',
   mint: '#2EE6A8',
   mintInk: '#08301F',
   gold: '#FFD166',
@@ -57,7 +60,7 @@ export const colors = {
   mint: { DEFAULT: marca.mint, dark: tema('mint-dark'), ink: marca.mintInk, soft: tema('mint-soft') },
   gold: { DEFAULT: marca.gold, dark: tema('gold-dark'), ink: tema('gold-ink'), soft: tema('gold-soft') },
   // Celeste vivo de la paleta: solo gráficas (con texto blanco no alcanza contraste).
-  cielo: marca.cielo,
+  cielo: { DEFAULT: marca.cielo, medio: marca.cieloMedio, claro: marca.cieloClaro, palido: marca.cieloPalido },
   // Texto principal ("tinta"): casi negro en claro, casi blanco en oscuro.
   dark: tema('ink'),
   // Fondo de la app.

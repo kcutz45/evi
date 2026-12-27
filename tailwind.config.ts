@@ -44,6 +44,9 @@ const config: Config = {
         // Acceso: azul de marca con un brillo menta arriba y uno cálido abajo.
         acceso: `radial-gradient(70% 55% at 0% 0%, ${colors.mint.DEFAULT}8C 0%, transparent 100%), radial-gradient(75% 60% at 100% 100%, ${colors.gold.DEFAULT}73 0%, transparent 100%), linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         hero: `linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
+        // Portada: halo claro arriba-centro y atmósfera oscura con profundidad.
+        'portada-clara': `radial-gradient(65% 55% at 50% 18%, ${colors.cielo.claro}4D 0%, ${colors.cielo.palido} 75%)`,
+        'portada-oscura': `radial-gradient(60% 45% at 50% 12%, ${colors.primary.DEFAULT}45 0%, transparent 72%), radial-gradient(50% 45% at 88% 85%, ${colors.mint.DEFAULT}1F 0%, transparent 70%), linear-gradient(180deg, ${colors.noche} 0%, ${colors.noche} 100%)`,
       },
       keyframes: {
         'sheet-in': {
@@ -73,6 +76,14 @@ const config: Config = {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-12px)' },
         },
+        'flota-lenta': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-9px)' },
+        },
+        'flota-inversa': {
+          '0%, 100%': { transform: 'translateY(-7px)' },
+          '50%': { transform: 'translateY(5px)' },
+        },
         // Cada paso del registro entra deslizándose desde la derecha.
         'step-in': {
           from: { transform: 'translateX(24px)', opacity: '0' },
@@ -100,6 +111,13 @@ const config: Config = {
           from: { transform: 'scale(0.96)', opacity: '0' },
           to: { transform: 'scale(1)', opacity: '1' },
         },
+        // Mascota flotante: respiración tranquila y leve balanceo sereno (ciclo lento de 4.6 s).
+        'mascota-calma': {
+          '0%, 100%': { transform: 'translateY(0px) scale(1, 1) rotate(0deg)' },
+          '25%': { transform: 'translateY(-2.5px) scale(1.014, 1.022) rotate(-1.1deg)' },
+          '50%': { transform: 'translateY(-4px) scale(1.02, 1.03) rotate(0deg)' },
+          '75%': { transform: 'translateY(-2px) scale(1.012, 1.018) rotate(1.1deg)' },
+        },
       },
       animation: {
         'sheet-in': 'sheet-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
@@ -110,6 +128,8 @@ const config: Config = {
         'step-in': 'step-in 0.28s cubic-bezier(0.22,1,0.36,1) both',
         recorre: 'recorre 0.8s ease-in-out infinite alternate',
         flota: 'flota 5s ease-in-out infinite',
+        'flota-lenta': 'flota-lenta 6.5s ease-in-out infinite',
+        'flota-inversa': 'flota-inversa 5.8s ease-in-out infinite',
         sube: 'sube 0.28s cubic-bezier(0.22,1,0.36,1) both',
         ondas: 'ondas 18s ease-in-out infinite',
         cola: 'cola 3.6s ease-in-out infinite',
@@ -119,6 +139,7 @@ const config: Config = {
         rebote: 'rebote 0.9s ease-in-out infinite',
         desliza: 'desliza 0.38s cubic-bezier(0.22,1,0.36,1) both',
         crece: 'crece 0.3s cubic-bezier(0.22,1,0.36,1) both',
+        'mascota-calma': 'mascota-calma 4.6s ease-in-out infinite',
       },
     },
   },

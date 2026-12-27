@@ -40,7 +40,7 @@ const mono = localFont({
 
 export const metadata: Metadata = {
   title: 'EVI — Gestión comercial y punto de venta',
-  description: 'Controlá catálogo, inventario, compras, caja y ventas en quetzales.',
+  description: 'Controle catálogo, inventario, compras, caja y ventas en quetzales.',
 };
 
 export const viewport: Viewport = {

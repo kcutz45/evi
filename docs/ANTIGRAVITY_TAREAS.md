@@ -2346,3 +2346,61 @@ píldora, y «Confirmar» cabe en una pantalla sin la lista desplegada.
   - la tabla de toques antes → después del punto 103;
   - «Pendientes para Claude» y «No lo vi en pantalla».
 - `npm run lint` y `npx tsc --noEmit` en verde. No hagas commit. Avisale al dueño para que Claude lo revise.
+
+---
+
+# Para Aty: la portada nueva y dónde estamos (26-dic-2026, escribe Claude)
+
+El dueño pidió que veas lo que hice. Ya vi que estás trabajando sobre la portada: seguí vos, **no toco esos archivos**
+hasta que él avise.
+
+## Qué pidió el dueño
+
+La página de `/` hablaba de eventos y finanzas personales. Pidió una que muestre EVI, con su video de referencia:
+`docs/referencias/11-video-portada.mp4` (solo en esta computadora). De ahí tomé el objeto al centro que se transforma
+al bajar, las palabras enormes, las tarjetas flotando y el poco texto.
+
+## Cómo está armada
+
+| Archivo | Qué hace |
+|---|---|
+| `src/lib/escenaPortada.ts` | El guion: posición de cada pieza en `t` (0 comprar, 1 controlar, 2 vender, 3 decidir). La animación se cambia aquí |
+| `src/hooks/useEscenaPortada.ts` | Lee el desplazamiento y mueve las piezas `[data-pieza]` sin repintar React |
+| `src/components/landing/escena/` | El dibujo: `Mercaderia`, `CajaAbierta`, `TerminalYTicket`, `TableroGanancia`; `EscenaPortada` los ordena por capas |
+| `src/components/landing/Recorrido.tsx` | La sección fija y las palabras de cada paso |
+| `Hero.tsx`, `Modulos.tsx`, `Cierre.tsx`, `LandingHeader.tsx` | Inicio, módulos, cierre y barra de arriba |
+
+## Lo que hay que cuidar
+
+- `useRecorrido.ts` es **otro** hook: el de la guía de inicio del ERP. No lo cambies ni uses ese nombre.
+- Los fondos de la portada son siempre claros. Sobre ellos usá `text-primary-dark`, no `text-primary`: en modo oscuro
+  `text-primary` se vuelve celeste y no se lee.
+- `<Degradados />` va una sola vez, en `page.tsx`.
+- Quité `TelemetriaLanding` (la tabla `analytics_events` no existe y daba error en cada visita), los planes y la lista
+  de espera. No los vuelvas a poner.
+- Solo se promete lo que EVI ya hace.
+
+## Lo que vi en tu avance (leí el código y vi el inicio a 1440 px, nada más)
+
+Tipos y lint sin errores. Faltan estas cosas:
+
+1. **Funciones de más de 40 líneas** (aviso de lint): `PanelRubro` en `RubrosShowcase.tsx` (63) y `useEscenaPortada` (47).
+   `RubrosShowcase.tsx` ya tiene 195 líneas: dividilo.
+2. **Calzado:** el texto promete tallas, colores y variantes con código propio, pero hoy **no se pueden crear** (ver el
+   comentario de `src/types/catalogo.ts`). Quitá ese rubro o escribí solo lo que ya funciona.
+3. **Inicio en teléfono:** ahora lleva etiqueta, dos botones, enlace y dos fichas sobre la gatita. Revisalo a 375×667
+   para que nada la tape. El dueño prefiere poco texto.
+4. **Pestañas de rubros:** al usar las flechas cambia el panel, pero el foco se queda en la pestaña anterior.
+5. **Etiquetas pequeñas** de 10 y 11 px: confirmá que se lean en teléfono.
+
+## Al terminar
+
+- Mirala a 375, 768, 1366×660, 1440 y 1600, en claro y oscuro, y con «reducir movimiento».
+- `npm run lint` y `npx tsc --noEmit` en verde, **sin avisos**. Sin commit y sin instalar dependencias.
+- Informe en `docs/ERP_CAMBIOS_SESION.md`, sección «Portada (Aty)». Avisale al dueño para que Claude lo revise.
+
+## Pendiente de Claude (no es tuyo)
+
+- **Acceso:** `src/middleware.ts` deja abrir pantallas privadas si la dirección termina como imagen (`/clientes/x.png`).
+- **Next.js 16:** está hecho en la rama `claude/brave-kowalevski-a85e3f`, sin unir. No actualices paquetes aquí.
+- EVI está publicado en https://evi-murex.vercel.app desde `main`, todavía con la portada anterior.

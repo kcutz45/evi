@@ -8,14 +8,15 @@
  *            entienda solo qué pertenece a cada módulo. El mapa sale del
  *            mismo menú (gruposNavErp.ts): nunca se desactualiza.
  *
- * DEPENDE DE: PasosArranque, gruposNavErp.ts, lib/pasosArranque.ts
+ * DEPENDE DE: PasosArranque, gruposNavErp.ts, components/mascota/Gatita.tsx, lib/pasosArranque.ts
  * USADO EN:   app/(erp)/guia/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { BookOpen, CheckCircle2, Route } from 'lucide-react';
+import { BookOpen, Route } from 'lucide-react';
 import Link from 'next/link';
+import { Gatita } from '@/components/mascota/Gatita';
 import { useRecorrido } from '@/hooks/useRecorrido';
 import { RESUMEN_MODULO, type PasoArranque } from '@/lib/pasosArranque';
 import { RUTA_INICIO } from '@/lib/routes';
@@ -67,7 +68,7 @@ export function PantallaGuia({ pasos, isLoading, error, modulos, onReintentar }:
         </p>
       )}
       {pasos && !completa && <PasosArranque pasos={pasos} />}
-      {completa && <p className="flex items-center gap-2.5 rounded-card bg-mint-soft px-4 py-3 text-sm font-semibold text-mint-dark"><CheckCircle2 size={19} aria-hidden /> Configuración completa.</p>}
+      {completa && <p className="flex items-center gap-3 rounded-card bg-mint-soft px-4 py-2 text-sm font-semibold text-mint-dark"><Gatita pose="feliz" className="h-14 w-auto" /> Configuración completa.</p>}
       <section aria-labelledby="mapa-modulos">
         <h2 id="mapa-modulos" className="mb-2.5 text-lg font-semibold tracking-tight">Módulos del sistema</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

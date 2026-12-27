@@ -31,6 +31,16 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+### Imágenes de la gatita y los productos en la app (26-dic-2026, sin commit)
+
+- Diseño aprobado por el dueño y aplicado en la portada (tarjetas, rubros, módulos, cierre), el acceso, la bienvenida y la despedida.
+- `components/mascota/Gatita.tsx` (una pose) y `components/landing/Recurso.tsx` (un producto) son la única forma de poner estos PNG.
+- `VacioErp` acepta `gatita`: `siesta` cuando la pantalla no tiene datos, `feliz` cuando todo está al día. Una búsqueda sin resultados o un error conservan su ícono. También en `/vender` con la caja cerrada y en `/guia` completa.
+- Se quitaron el borde y los puntos blancos de los 15 PNG. Los originales están en `docs/referencias/originales/` (solo local, fuera de git).
+- `auth/MascotaEvi.tsx`, `auth/mascota/` y `hooks/useMirada.ts` (gatita dibujada) ya no se usan; falta decidir si se borran.
+
+> **26-dic-2026 — Pendiente prioritario en móvil (iOS Safari):** el dueño reportó con grabación de pantalla (`ScreenRecording_12-26-2026_16-49-26_1.mov`) que en iPhone / Safari la app aplica auto-zoom y mueve toda la pantalla al interactuar con campos y hojas, sobre todo al vender en `/vender` (campos con `font-size < 16px`, `autoFocus` sin `tieneMouse()`, hojas `fixed inset-0` / `dvh` sin ajuste a `visualViewport` ni bloqueo del fondo, y `touch-action`). Diagnóstico en `docs/ERRORES_MOVIL_SAFARI.md` y lista ejecutable para Claude en `docs/CLAUDE_TAREAS_MOVIL.md`.
+
 > **26-dic-2026 — Paleta Cielo, jerarquía y menú (Claude, SIN commit):**
 > - SQL 49, 50, 51 y 52 (`52_guardar_presentacion.sql`): corridos en Supabase por el dueño el 26-dic-2026.
 > - Azul y celeste en vez de violeta (`tokens.ts`, `globals.css`); el celeste vivo `cielo` es solo para gráficas.
@@ -1008,8 +1018,20 @@ Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
 ## Revisión de seguridad antes de publicar (26-dic-2026)
 
 - `tests/seguridad.mjs` (17 pruebas): sin sesión, sin empresa o desde otra empresa no se lee, escribe ni usa nada ajeno.
-- **SQL 53 por correr:** cierra permisos sobrantes de `money_movements` y los combos. El RLS ya impedía usarlos.
+- **SQL 53, ya corrido por el dueño:** cierra permisos sobrantes de `money_movements` y los combos. El RLS ya impedía usarlos.
 - `middleware.ts` ahora protege **todo** menos una lista corta de rutas públicas; `next.config.mjs` manda encabezados
   de seguridad y apaga el optimizador de imágenes.
 - Pendiente: subir Next.js 14 a una versión con soporte (npm audit marca avisos críticos) y CAPTCHA en el acceso.
 - Riesgo aceptado por el dueño: el acceso dice si el teléfono existe (con tope por conexión).
+
+## Portada nueva (26-dic-2026)
+
+- `/` ya presenta el ERP: titular con la gatita, recorrido animado (compre, controle, venda, decida), módulos y cierre.
+- Se retiraron planes, lista de espera y textos de la aplicación anterior. `useListaEspera` y `waitlistService` quedan sin uso.
+- Sin registro de visitas: la tabla `analytics_events` no existe en esta base.
+- EVI publicado en https://evi-murex.vercel.app (rama `main`).
+
+## Celular y Safari de iPhone (26-dic-2026, sin commit)
+
+- Campos de 16 px, teclado que no se abre solo, hojas que se ajustan al teclado y fondo quieto. Detalle y lista de
+  pruebas en un iPhone real: última sección de `docs/ERP_CAMBIOS_SESION.md`.
