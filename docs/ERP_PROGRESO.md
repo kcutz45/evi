@@ -31,11 +31,12 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Imágenes de la gatita y los productos en la app (26-dic-2026, sin commit)
+### Imágenes de la gatita y los productos en la app (26-dic-2026, publicado en el PR 15)
 
 - Diseño aprobado por el dueño y aplicado en la portada (tarjetas, rubros, módulos, cierre), el acceso, la bienvenida y la despedida.
 - `components/mascota/Gatita.tsx` (una pose) y `components/landing/Recurso.tsx` (un producto) son la única forma de poner estos PNG.
 - `VacioErp` acepta `gatita`: `siesta` cuando la pantalla no tiene datos, `feliz` cuando todo está al día. Una búsqueda sin resultados o un error conservan su ícono. También en `/vender` con la caja cerrada y en `/guia` completa.
+- El dueño pidió quitar la mascota flotante con ayuda rápida: no se animaba de verdad y no se veía bien. No volver a ponerla; la gatita queda solo fija en portada, acceso y estados vacíos.
 - Se quitaron el borde y los puntos blancos de los 15 PNG. Los originales están en `docs/referencias/originales/` (solo local, fuera de git).
 - `auth/MascotaEvi.tsx`, `auth/mascota/` y `hooks/useMirada.ts` (gatita dibujada) ya no se usan; falta decidir si se borran.
 
