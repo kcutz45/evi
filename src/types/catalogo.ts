@@ -20,7 +20,7 @@ export type TipoProducto = (typeof TIPOS_PRODUCTO)[number];
 export type TipoProductoFila = TipoProducto | 'talla_color' | 'armado';
 
 export const NOMBRE_TIPO: Record<TipoProductoFila, string> = {
-  presentacion: 'Por unidad o caja',
+  presentacion: 'Por unidad',
   peso: 'Por peso',
   medicamento: 'Medicamento',
   servicio: 'Servicio',
@@ -29,10 +29,18 @@ export const NOMBRE_TIPO: Record<TipoProductoFila, string> = {
 };
 
 export const AYUDA_TIPO: Record<TipoProducto, string> = {
-  presentacion: 'Se vende suelto o en caja, fardo, docena…',
-  peso: 'Se vende por libra o gramo: granos, carnes, dulces.',
-  medicamento: 'Lleva lote, vencimiento y principio activo.',
-  servicio: 'No tiene existencia: recargas, envíos, reparaciones.',
+  presentacion: 'Suelto, por caja, fardo o docena.',
+  peso: 'Por libra, onza o quintal.',
+  medicamento: 'Tabletas, jarabes y similares.',
+  servicio: 'Envíos, recargas, reparaciones.',
+};
+
+// Lo que muestra el botón de ayuda de «¿Cómo se vende?».
+export const EXPLICA_TIPO: Record<TipoProducto, string> = {
+  presentacion: 'Para lo que se cuenta por piezas. Podrá venderlo suelto y también por caja o fardo; el inventario se descuenta solo.',
+  peso: 'Para lo que se pesa en una balanza, como granos, carnes o verduras. Al vender se indica el peso y se calcula el precio.',
+  medicamento: 'Para productos de farmacia. Se pide lote y vencimiento al recibirlos, y se vende primero lo que vence antes.',
+  servicio: 'Para lo que se cobra pero no se guarda en bodega. No lleva existencia.',
 };
 
 // ---------------------------------------------------------------- filas
@@ -68,6 +76,10 @@ export type ProductRow = {
   base_unit: string;
   controls_expiry: boolean;
   sale_condition: 'libre' | 'receta';
+  concentration?: string | null;
+  pharmaceutical_form?: string | null;
+  laboratory?: string | null;
+  sanitary_registry?: string | null;
   archived: boolean;
   created_at: string;
 };

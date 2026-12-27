@@ -17,6 +17,7 @@ import { armarProductos } from '@/lib/armarProductos';
 import { mensajeErp } from '@/lib/erpErrores';
 import { costoDeSabores } from '@/lib/sabores';
 import { supabaseErp } from '@/lib/supabaseErp';
+import type { ProductRow } from '@/types/catalogo';
 import type { LocationRow, StockLevelRow } from '@/types/inventario';
 import type { Escala, FichaProducto, ListaPrecios } from '@/types/precios';
 
@@ -47,6 +48,10 @@ function existenciaPorUbicacion(niveles: StockLevelRow[], ubicaciones: LocationR
     .filter((x) => x.cantidad > 0);
 }
 
+const sanitariosDe = (p: ProductRow): FichaProducto['sanitarios'] => ({
+  concentracion: p.concentration ?? null, forma: p.pharmaceutical_form ?? null, laboratorio: p.laboratory ?? null, registro: p.sanitary_registry ?? null,
+});
+
 // Dos vueltas: primero el producto y sus presentaciones; luego códigos y
 // precios solo de esas presentaciones (no de todo el catálogo).
 export async function obtenerFicha(companyId: string, productoId: string): Promise<FichaProducto | null> {
@@ -76,10 +81,9 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
 
   const vigentes = precios.data ?? [];
   const reales = (niveles.data ?? []).filter((n) => (ubicaciones.data ?? []).some((u) => u.id === n.location_id));
-  const unoPorUno = vigentes.filter((p) => Number(p.min_qty) === 1);
   const [armado] = armarProductos({
     productos: [producto.data], variantes: variantes.data ?? [], presentaciones: presentaciones.data ?? [],
-    codigos: codigos.data ?? [], precios: unoPorUno, listaPrincipal: principal.data?.id ?? null,
+    codigos: codigos.data ?? [], precios: vigentes.filter((p) => Number(p.min_qty) === 1), listaPrincipal: principal.data?.id ?? null,
   });
   if (!armado) return null;
   return {
@@ -90,6 +94,7 @@ export async function obtenerFicha(companyId: string, productoId: string): Promi
     existencia: existenciaPorUbicacion(niveles.data ?? [], ubicaciones.data ?? []),
     porSabor: reales.reduce<Record<string, number>>((t, n) => ({ ...t, [n.variant_id]: (t[n.variant_id] ?? 0) + Number(n.quantity) }), {}),
     listaPrincipal: principal.data?.id ?? null,
+    sanitarios: sanitariosDe(producto.data),
   };
 }
 

@@ -22,7 +22,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
+import { useBarraCompacta, useBarraFlotante } from '@/hooks/useBarraCompacta';
 import { useSalida } from '@/hooks/useSalida';
+import { cn } from '@/lib/cn';
 import { atajosPara } from '@/lib/atajosErp';
 import { PASOS_ARRANQUE } from '@/lib/pasosArranque';
 import { esCorreoDePersonal } from '@/lib/personal';
@@ -91,6 +93,14 @@ function rolVisible(esDueno: boolean, roles: string[] | undefined, correo: strin
   return correo ?? 'Equipo';
 }
 
+// El espacio de abajo: el que ocupa la barra flotante, o casi nada si está escondida.
+function usePieLibre(pathname: string): string {
+  const { oculta } = useBarraCompacta();
+  const { visible } = useBarraFlotante(pathname);
+  if (!visible) return 'pb-9';
+  return oculta ? 'pb-24 lg:pb-24' : 'pb-24';
+}
+
 function Marco({ children }: { children: ReactNode }) {
   const { empresas, activa, esDueno, elegir } = useEmpresaActual();
   const { usuario, perfil, cerrarSesion } = useAuth();
@@ -102,6 +112,7 @@ function Marco({ children }: { children: ReactNode }) {
   useEffect(() => {
     principal.current?.scrollTo({ top: 0 });
   }, [pathname]);
+  const pie = usePieLibre(pathname);
   const { despide, salir } = useSalida(cerrarSesion);
   const nombre = perfil?.fullName || usuario?.email?.split('@')[0] || 'Usuario';
   const detalle = rolVisible(esDueno, activa?.roles, usuario?.email);
@@ -110,7 +121,7 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
       <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir(perfil?.fullName ?? '')} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className="flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
+        <main ref={principal} className={cn('flex-1 overflow-y-auto overscroll-contain px-3 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0', pie)}>
           <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir(perfil?.fullName ?? '')}>{children}</Contenido>
           </div>

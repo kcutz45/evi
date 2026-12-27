@@ -1,9 +1,9 @@
 /**
  * FichaProducto.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La ficha única de un producto, por pestañas: Resumen,
- *            Precios, Estadísticas, Compras, Movimientos y Variantes y
- *            códigos. Al editar cambia el color y quedan solo las editables.
+ * PROPÓSITO: La ficha única de un producto: a la izquierda qué es y sus
+ *            secciones; a la derecha la sección elegida. Al editar cambia
+ *            el color y quedan solo las secciones que se pueden cambiar.
  *
  * POR QUÉ EXISTE: Fase 2b. Desde la lista de productos se entra aquí a
  *            revisar o cambiar precios sin volver a crear el producto.
@@ -35,7 +35,7 @@ import { EstadisticasFicha } from '../productos/ficha/EstadisticasFicha';
 import { HistorialPrecios } from '../productos/ficha/HistorialPrecios';
 import { ID_PANEL_FICHA, idTabFicha } from '../ficha/Pestanas';
 import { PerfilProducto } from '../productos/ficha/PerfilProducto';
-import { PestanasFicha, type PestanaFicha } from '../productos/ficha/PestanasFicha';
+import { PestanasFicha, SECCION, type PestanaFicha } from '../productos/ficha/PestanasFicha';
 import { ResumenFicha } from '../productos/ficha/ResumenFicha';
 import { VariantesProducto } from '../productos/variantes/VariantesProducto';
 import { PreciosProducto } from './PreciosProducto';
@@ -82,19 +82,37 @@ export function FichaProducto(props: FichaProductoProps) {
   const pestanas = pestanasDe(puede, editando);
   const activa = pestanas.includes(elegida) ? elegida : 'resumen';
   return (
-    <div className={cn('flex flex-col gap-4 lg:gap-5', editando && 'rounded-card bg-gold-soft/50 p-3 ring-2 ring-gold md:p-5')}>
+    <div className={cn('flex flex-col gap-4', editando && 'rounded-card bg-gold-soft/50 p-3 ring-2 ring-gold md:p-5')}>
       <Link href={RUTA_PRODUCTOS} className="-mb-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
         <ArrowLeft size={15} aria-hidden /> Productos
       </Link>
-      <PerfilProducto ficha={ficha} categoria={nombreCategoria(props.categorias, ficha.producto.categoriaId)}>
-        {!editando && acciones}
-        {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
-      </PerfilProducto>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
-      <PestanasFicha pestanas={pestanas} activa={activa} onElegir={setElegida} />
-      <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)}>
-        <Contenido {...props} pestana={activa} editando={editando} veCostos={puede} />
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+        {/* En PC, columna fija; en teléfono solo las secciones quedan pegadas arriba. */}
+        <div className="contents lg:sticky lg:top-0 lg:flex lg:flex-col lg:gap-4">
+          <PerfilProducto ficha={ficha} />
+          <div className="sticky top-0 z-20 lg:static"><PestanasFicha pestanas={pestanas} activa={activa} onElegir={setElegida} /></div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <EncabezadoSeccion titulo={SECCION[activa].texto}>
+            {!editando && acciones}
+            {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
+          </EncabezadoSeccion>
+          <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)}>
+            <Contenido {...props} pestana={activa} editando={editando} veCostos={puede} />
+          </div>
+        </div>
       </div>
+    </div>
+  );
+}
+
+// Dónde está y qué puede hacer.
+function EncabezadoSeccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p aria-hidden className="text-lg font-semibold tracking-tight text-dark">{titulo}</p>
+      <div className="flex w-full flex-wrap gap-2 empty:hidden sm:w-auto [&>*]:flex-1 [&>*]:justify-center [&>*]:whitespace-nowrap sm:[&>*]:flex-none">{children}</div>
     </div>
   );
 }
@@ -122,7 +140,7 @@ function Contenido({ pestana, editando, veCostos, ...p }: FichaProductoProps & {
     );
   }
   return (
-    <ResumenFicha ficha={ficha} veCostos={veCostos} puedeEditar={p.puedeEditarCatalogo} onVendible={p.onVendible} lotes={p.lotes}
+    <ResumenFicha ficha={ficha} veCostos={veCostos} puedeEditar={editaCat} nombreCategoria={nombreCategoria(p.categorias, ficha.producto.categoriaId)} onVendible={p.onVendible} lotes={p.lotes}
       categoria={<CategoriaFicha categoriaId={ficha.producto.categoriaId} categorias={p.categorias} puedeEditar={editaCat} onCambiar={p.onCategoria} />} />
   );
 }

@@ -1,79 +1,97 @@
 /**
  * HojaMasErp.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Hoja «Más» del celular y la tablet: lista de filas (ícono,
- *            nombre y flecha ›) agrupada por módulo según gruposNavErp.
+ * PROPÓSITO: Lo que se extiende al tocar «+»: todos los módulos en
+ *            cuadros con ícono; el que tiene pantallas adentro las abre
+ *            debajo, sin salir del menú.
  *
- * POR QUÉ EXISTE: Punto 87b de docs/ANTIGRAVITY_TAREAS.md (referencia
- *            referencia-menu-movil.webp): la píldora inferior deja solo
- *            lo diario y todo lo demás queda ordenado a un toque.
+ * POR QUÉ EXISTE: La lista completa era larga y todo iba junto (dueño,
+ *            27-dic-2026). Aquí se ve un módulo a la vez.
  *
- * DEPENDE DE: components/ui/MarcoHoja.tsx, components/erp/gruposNavErp.ts
+ * DEPENDE DE: components/ui/MarcoHoja.tsx, components/erp/gruposNavErp.ts,
+ *             hooks/useBarraCompacta.ts
  * USADO EN:   components/erp/NavInferiorErp.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { MarcoHoja } from '@/components/ui/MarcoHoja';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useBarraCompacta } from '@/hooks/useBarraCompacta';
 import { cn } from '@/lib/cn';
-import { gruposVisibles, type EntradaNav, type SubEntradaNav } from './gruposNavErp';
+import { grupoDeRuta, gruposVisibles, type EntradaNav } from './gruposNavErp';
 
 interface HojaMasErpProps {
   activo: string | undefined;
   onCerrar: () => void;
+  // Esconde la barra flotante para dejar la pantalla libre.
+  onEsconder?: () => void;
 }
 
-function EnlaceFila({ href, label, esActivo, onCerrar, Icon }: {
-  href: string; label: string; esActivo: boolean; onCerrar: () => void; Icon?: EntradaNav['Icon'];
-}) {
-  return (
-    <Link href={href} onClick={onCerrar} aria-current={esActivo ? 'page' : undefined}
-      className={cn(
-        'flex min-h-11 items-center gap-3 px-3.5 text-sm transition-colors duration-150',
-        esActivo ? 'bg-primary-soft font-semibold text-primary' : 'font-normal text-dark hover:bg-light',
-      )}>
-      {Icon && <Icon size={17} strokeWidth={esActivo ? 2.1 : 1.75} className={esActivo ? 'text-primary' : 'text-muted'} aria-hidden />}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <ChevronRight size={16} className={esActivo ? 'text-primary' : 'text-muted-soft'} aria-hidden />
-    </Link>
-  );
+const CUADRO = 'flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-card px-1 py-2 text-center text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const OPCION = 'min-h-11 items-center justify-center gap-2 rounded-tile text-sm font-medium text-primary ring-1 ring-line hover:bg-track dark:text-dark';
+const ELEGIDO = 'bg-primary-soft text-primary dark:text-dark';
+const NORMAL = 'bg-light text-dark ring-1 ring-line hover:bg-track';
+
+interface CuadroProps { e: EntradaNav; activo: string | undefined; abierto: boolean; onAbrir: () => void; onCerrar: () => void }
+
+function Cuadro({ e, activo, abierto, onAbrir, onCerrar }: CuadroProps) {
+  const dentro = <><e.Icon size={21} strokeWidth={1.75} aria-hidden /> {e.label}</>;
+  if (!e.hijos) {
+    const esActivo = activo === e.href;
+    return <Link href={e.href ?? ''} onClick={onCerrar} aria-current={esActivo ? 'page' : undefined} className={cn(CUADRO, esActivo ? ELEGIDO : NORMAL)}>{dentro}</Link>;
+  }
+  return <button type="button" onClick={onAbrir} aria-expanded={abierto} className={cn(CUADRO, abierto ? ELEGIDO : NORMAL)}>{dentro}</button>;
 }
 
-function BloqueGrupo({ grupo, activo, onCerrar }: { grupo: EntradaNav; activo: string | undefined; onCerrar: () => void }) {
-  const hijos: SubEntradaNav[] = grupo.hijos ?? [];
+function Pantallas({ grupo, activo, onCerrar }: { grupo: EntradaNav; activo: string | undefined; onCerrar: () => void }) {
   return (
-    <section aria-label={grupo.label} className="flex flex-col gap-1">
-      <p className="flex items-center gap-1.5 px-1 text-xs font-medium uppercase tracking-wide text-muted">
-        <grupo.Icon size={13} aria-hidden /> {grupo.label}
-      </p>
-      <div className="divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line">
-        {hijos.map((h) => <EnlaceFila key={h.href} href={h.href} label={h.label} esActivo={h.href === activo} onCerrar={onCerrar} />)}
+    <section aria-label={`Pantallas de ${grupo.label}`} className="rounded-card bg-primary-soft p-3 motion-safe:animate-sube">
+      <h3 className="mb-2 text-xs font-medium text-muted">{grupo.label}</h3>
+      <div className="flex flex-wrap gap-2">
+        {grupo.hijos?.map((h) => (
+          <Link key={h.href} href={h.href} onClick={onCerrar} aria-current={h.href === activo ? 'page' : undefined}
+            className={cn('inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors',
+              h.href === activo ? 'bg-primary text-white' : 'bg-surface text-dark ring-1 ring-line hover:bg-track')}>
+            {h.label}
+          </Link>
+        ))}
       </div>
     </section>
   );
 }
 
-export function HojaMasErp({ activo, onCerrar }: HojaMasErpProps) {
+export function HojaMasErp({ activo, onCerrar, onEsconder }: HojaMasErpProps) {
   const idTitulo = useId();
-  const visibles = gruposVisibles(useAccesoErp());
-  const directos = visibles.filter((e) => !e.hijos);
-  const grupos = visibles.filter((e) => e.hijos);
+  const { oculta, esconder } = useBarraCompacta();
+  const entradas = gruposVisibles(useAccesoErp());
+  const [abierto, setAbierto] = useState(() => (activo ? grupoDeRuta(activo) : undefined));
+  const grupo = entradas.find((e) => e.id === abierto && e.hijos);
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[85%] pb-24">
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} clasePanel="max-h-[85%]">
       <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-dark">Menú</h2>
-      <div className="mt-3 flex flex-col gap-3.5">
-        {directos.length > 0 && (
-          <div className="divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line">
-            {directos.map((d) => <EnlaceFila key={d.id} href={d.href ?? ''} label={d.label} Icon={d.Icon} esActivo={activo === d.href} onCerrar={onCerrar} />)}
-          </div>
-        )}
-        <div className={cn('grid gap-3.5', grupos.length > 1 && 'md:grid-cols-2')}>
-          {grupos.map((g) => <BloqueGrupo key={g.id} grupo={g} activo={activo} onCerrar={onCerrar} />)}
+      <div className="mt-3 flex flex-col gap-3">
+        {grupo && <Pantallas key={grupo.id} grupo={grupo} activo={activo} onCerrar={onCerrar} />}
+        <div className="grid grid-cols-4 gap-2">
+          {entradas.map((e) => (
+            <Cuadro key={e.id} e={e} activo={activo} abierto={abierto === e.id} onCerrar={onCerrar}
+              onAbrir={() => setAbierto((a) => (a === e.id ? undefined : e.id))} />
+          ))}
         </div>
+        {onEsconder && (
+          <button type="button" onClick={() => { onEsconder(); onCerrar(); }} className={cn(OPCION, 'flex')}>
+            <ChevronDown size={17} aria-hidden /> Esconder la barra de abajo
+          </button>
+        )}
+        {oculta && (
+          <button type="button" onClick={() => { esconder(false); onCerrar(); }}
+            className={cn(OPCION, 'hidden lg:flex')}>
+            <PanelLeftOpen size={17} aria-hidden /> Mostrar la barra lateral
+          </button>
+        )}
       </div>
     </MarcoHoja>
   );

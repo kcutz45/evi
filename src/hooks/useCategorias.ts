@@ -26,11 +26,11 @@ export function useCategorias(companyId: string | null) {
   );
   const [enviando, setEnviando] = useState(false);
 
-  const enviar = async (trabajo: (id: string) => Promise<unknown>) => {
-    if (!companyId) return;
+  const enviar = async <T,>(trabajo: (id: string) => Promise<T>): Promise<T | undefined> => {
+    if (!companyId) return undefined;
     setEnviando(true);
     try {
-      await trabajo(companyId);
+      return await trabajo(companyId);
     } finally {
       setEnviando(false);
       carga.recargar();

@@ -15,6 +15,7 @@
 'use client';
 
 import { AlertTriangle, BadgeDollarSign } from 'lucide-react';
+import { Ayuda } from '@/components/ui/Ayuda';
 import { Input } from '@/components/ui/Input';
 import type { CampoFila } from '@/hooks/useFormaProducto';
 import { cajasMasCaras, enPlural, precioPorUnidad } from '@/lib/catalogo';
@@ -30,6 +31,12 @@ interface PasoPreciosProps {
   conPrecios: boolean;
   onCambiar: (clave: string, campo: CampoFila, valor: string) => void;
 }
+
+const AYUDA = [
+  { titulo: 'Costo', texto: 'Lo que usted paga al proveedor. Con él se calcula cuánto gana; el cliente no lo ve.' },
+  { titulo: 'Precio de venta', texto: 'Lo que paga el cliente, con IVA incluido. Ingréselo por presentación: uno para la unidad y otro para la caja.' },
+  { titulo: 'Precios por cantidad', texto: 'Para cobrar menos al llevar más, agréguelos en la ficha del producto, sección Precios.' },
+];
 
 const leidas = (filas: FilaPresentacion[]) =>
   filas.map((f) => ({ ...f, factorN: Number(f.factor.replace(/,/g, '')), precioN: leerMonto(f.precio), costoN: leerMonto(f.costo) }));
@@ -73,6 +80,7 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
   return (
     <SeccionErp Icon={BadgeDollarSign} tono="mint" titulo="Costo y precio de venta"
       ayuda="Precio al público con IVA. El costo es opcional.">
+      {conPrecios && <Ayuda puntos={AYUDA} />}
       {!conPrecios ? <SinPermiso /> : (
         <ul className="flex flex-col gap-2">
           {datos.map((d) => <FilaPrecio key={d.clave} d={d} errores={errores} unidad={unidad} onCambiar={onCambiar} />)}

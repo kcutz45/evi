@@ -31,6 +31,7 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 | 11 Video «Pour / Play» | Portada pública (`/`) | Un objeto al centro que se transforma al bajar, palabras enormes detrás, tarjetas flotando, poco texto. El guion está en `lib/escenaPortada.ts` |
 | 10 Video | Compras (no Ventas) | Panel que entra desde la derecha, animación mientras se guarda y resumen final con check y dos botones |
 | 12 Calendario por semana | Dashboard, bloque «Calendario» (hecho 27-dic-2026) | Lo que hay que atender cada día, en bloques de color suave. Sin horas: los pendientes tienen día, no hora |
+| 14 y 15 Iconly «Video App» y «Email App» | Barra de abajo en teléfono (hecho 27-dic-2026) | Píldora clara: el elegido se abre con ícono y nombre; aparte, un botón redondo azul «+» que extiende el menú. Se puede esconder |
 | 13 Caliber «List View» | Por definir con el dueño | Lista agrupada por estado, con avance y menú en cada fila |
 
 ## Lo que dijo de cada módulo (26-dic-2026)

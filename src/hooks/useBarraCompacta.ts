@@ -1,14 +1,15 @@
 /**
  * useBarraCompacta.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Si la barra lateral del ERP va ancha (con nombres) o
- *            compacta (solo íconos), guardado en este navegador.
+ * PROPÓSITO: Cómo van las barras del ERP en este navegador: la lateral
+ *            ancha, compacta (solo íconos) o escondida, y la flotante de
+ *            abajo a la vista o escondida.
  *
- * POR QUÉ EXISTE: En PC las tablas (inventario, compras, Kardex) piden
- *            todo el ancho: achicar la barra deja ~190 px más. Se
- *            recuerda entre pantallas y al volver a entrar.
+ * POR QUÉ EXISTE: En PC las tablas piden todo el ancho, y en el teléfono la
+ *            barra de abajo tapaba la venta (dueño, 27-dic-2026). Se recuerda
+ *            entre pantallas; en Vender empieza escondida.
  *
- * USADO EN:   components/erp/BarraErp.tsx
+ * USADO EN:   components/erp/BarraErp.tsx, NavInferiorErp.tsx, MarcoErp.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -16,25 +17,63 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import {
+  RUTA_COMPRA_DIRECTA, RUTA_INVENTARIO_INICIAL, RUTA_MOVIMIENTO, RUTA_NUEVA_FACTURA, RUTA_PEDIDO_NUEVO, RUTA_PRODUCTO_NUEVO, RUTA_RECIBIR, RUTA_VENDER,
+} from '@/lib/routes';
+
+// Pantallas con sus propios botones fijos abajo: la barra flotante empieza escondida.
+const CON_BARRA_PROPIA = [
+  RUTA_VENDER, RUTA_PRODUCTO_NUEVO, RUTA_PEDIDO_NUEVO, RUTA_RECIBIR, RUTA_NUEVA_FACTURA, RUTA_COMPRA_DIRECTA, RUTA_MOVIMIENTO, RUTA_INVENTARIO_INICIAL,
+];
 
 interface BarraState {
   compacta: boolean;
+  oculta: boolean;
+  flotanteOculta: boolean;
+  // En Vender y en los asistentes se abre solo mientras se usa: no se recuerda.
+  flotanteEnTarea: boolean;
   alternar: () => void;
+  esconder: (oculta: boolean) => void;
+  ponerFlotante: (enTarea: boolean, visible: boolean) => void;
 }
 
 const useBarra = create<BarraState>()(
   persist(
-    (set) => ({ compacta: false, alternar: () => set((s) => ({ compacta: !s.compacta })) }),
-    { name: 'evi-barra', storage: createJSONStorage(() => localStorage) },
+    (set) => ({
+      compacta: false, oculta: false, flotanteOculta: false, flotanteEnTarea: false,
+      alternar: () => set((s) => ({ compacta: !s.compacta })),
+      esconder: (oculta) => set({ oculta }),
+      ponerFlotante: (enTarea, visible) => set(enTarea ? { flotanteEnTarea: visible } : { flotanteOculta: !visible }),
+    }),
+    {
+      name: 'evi-barra', storage: createJSONStorage(() => localStorage),
+      partialize: ({ compacta, oculta, flotanteOculta }) => ({ compacta, oculta, flotanteOculta }),
+    },
   ),
 );
 
-export function useBarraCompacta() {
-  const { compacta, alternar } = useBarra();
-  // Hasta montar se pinta ancha, igual que en el servidor (sin error de hidratación).
+// Hasta montar se pinta igual que en el servidor (sin error de hidratación).
+function useMontado() {
   const [montado, setMontado] = useState(false);
-  useEffect(() => {
-    setMontado(true);
-  }, []);
-  return { compacta: montado && compacta, alternar };
+  useEffect(() => setMontado(true), []);
+  return montado;
+}
+
+export function useBarraCompacta() {
+  const { compacta, oculta, alternar, esconder } = useBarra();
+  const montado = useMontado();
+  return { compacta: montado && compacta, oculta: montado && oculta, alternar, esconder };
+}
+
+export function useBarraFlotante(pathname: string) {
+  const { flotanteOculta, flotanteEnTarea, ponerFlotante } = useBarra();
+  const montado = useMontado();
+  const enTarea = CON_BARRA_PROPIA.includes(pathname);
+  // Al salir, la próxima vez vuelve a empezar con la pantalla libre.
+  useEffect(() => { if (!enTarea) ponerFlotante(true, false); }, [enTarea, ponerFlotante]);
+  return {
+    enTarea,
+    visible: enTarea ? flotanteEnTarea : !(montado && flotanteOculta),
+    poner: (visible: boolean) => ponerFlotante(enTarea, visible),
+  };
 }

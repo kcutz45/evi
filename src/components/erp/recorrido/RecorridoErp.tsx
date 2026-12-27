@@ -24,7 +24,7 @@ const MENU = 'nav[aria-label="Módulos"]';
 
 // Del más preciso al más general: el enlace, su grupo (barra achicada) o «Más módulos» (celular).
 function selectoresMenu(href: string, grupo?: string): string[] {
-  return [`${MENU} a[href="${href}"]`, ...(grupo ? [`${MENU} a[aria-label="${grupo}"]`] : []), `${MENU} button[aria-label="Más módulos"]`];
+  return [`${MENU} a[href="${href}"]`, ...(grupo ? [`${MENU} [aria-label="${grupo}"]`] : []), `${MENU} button[aria-label="Más módulos"]`];
 }
 
 export function RecorridoErp({ userId }: { userId: string }) {
