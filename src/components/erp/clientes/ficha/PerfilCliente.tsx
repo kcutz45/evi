@@ -8,7 +8,7 @@
  * DEPENDE DE: ficha/Avatar.tsx, EstadoCliente.tsx, lib/fiado.ts
  * USADO EN:   components/erp/clientes/PantallaCuentaCliente.tsx
  */
-import { CalendarClock, CreditCard, IdCard, MapPin, PencilLine, Phone } from 'lucide-react';
+import { CalendarClock, CreditCard, IdCard, MapPin, PencilLine, Phone, Tag } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -20,22 +20,23 @@ import { Avatar } from '../../ficha/Avatar';
 import { CabeceraFicha, SIN_DATO, type DatoFicha } from '../../ficha/CabeceraFicha';
 import { EstadoCliente } from '../EstadoCliente';
 
-interface PerfilClienteProps { c: DatosCliente; debe: number; vencido: number; saldo: ReactNode; onDatos: () => void; onCredito?: () => void }
+interface PerfilClienteProps { c: DatosCliente; debe: number; vencido: number; tipoPrecio: string; saldo: ReactNode; onDatos: () => void; onCredito?: () => void }
 
-function datosDe(c: DatosCliente): DatoFicha[] {
+function datosDe(c: DatosCliente, tipoPrecio: string): DatoFicha[] {
   const credito = c.bloqueado ? 'Bloqueado' : c.limite > 0 ? formatCurrency(c.limite) : 'Sin crédito';
   return [
     { Icon: Phone, texto: 'Teléfono', valor: c.telefono || SIN_DATO, href: c.telefono ? `tel:${c.telefono}` : undefined },
     { Icon: IdCard, texto: 'NIT', valor: esSinNit(c.nit) ? 'CF' : c.nit },
+    { Icon: Tag, texto: 'Tipo de precio', valor: tipoPrecio },
     { Icon: CreditCard, texto: 'Límite de crédito', valor: credito },
     { Icon: CalendarClock, texto: 'Plazo para pagar', valor: c.dias > 0 ? `${c.dias} ${enPlural(c.dias, 'día')}` : 'Sin plazo fijo' },
     { Icon: MapPin, texto: 'Dirección', valor: c.direccion || SIN_DATO },
   ];
 }
 
-export function PerfilCliente({ c, debe, vencido, saldo, onDatos, onCredito }: PerfilClienteProps) {
+export function PerfilCliente({ c, debe, vencido, tipoPrecio, saldo, onDatos, onCredito }: PerfilClienteProps) {
   return (
-    <CabeceraFicha etiqueta="Datos del cliente" imagen={<Avatar nombre={c.nombre} grande />} titulo={c.nombre} datos={datosDe(c)} resumen={saldo}
+    <CabeceraFicha etiqueta="Datos del cliente" imagen={<Avatar nombre={c.nombre} grande />} titulo={c.nombre} datos={datosDe(c, tipoPrecio)} resumen={saldo}
       insignias={(
         <>
           <EstadoCliente debe={debe} vencido={vencido} bloqueado={c.bloqueado} />

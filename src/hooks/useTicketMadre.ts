@@ -19,6 +19,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { puedeCobrarTicket, totalDe } from '@/lib/cobroTicket';
+import { conCantidad, conPrecios } from '@/lib/cantidadTicket';
 import type { Combo } from '@/lib/comboSchemas';
 import { madresDelTicket, lineasDe } from '@/lib/lineasMadre';
 import type { ProductoMadre, Ubicacion } from '@/lib/madreSchemas';
@@ -63,6 +64,8 @@ export function useTicketMadre() {
     if (r.pieza) poner(r.ticket);
     return r.pieza !== null;
   }, [poner]);
+  const ponerCantidad = useCallback((ids: number[], pId: string, pedido: Pedido) => aplicar(conCantidad(actual.current, ids, pId, pedido)), [aplicar]);
+  const ponerPrecios = useCallback((ps: ProductoMadre[]) => aplicar(conPrecios(actual.current, ps)), [aplicar]);
   const quitar = useCallback((piezaId: number) => poner(quitarPieza(actual.current, piezaId)), [poner]);
   const quitarPiezas = useCallback((ids: number[]) => poner(quitarPiezasPuras(actual.current, ids)), [poner]);
   const quitarUnCombo = useCallback((no: number) => poner(quitarCombo(actual.current, no)), [poner]);
@@ -74,7 +77,7 @@ export function useTicketMadre() {
   return {
     ticket, grupos, combos, articulos: contarArticulos(grupos, ticket), total: totalDe(ticket),
     puedeCobrar: puedeCobrarTicket(ticket), piezas: ticket.piezas.length, agregarLista, agregarCombo,
-    cambiar, cambiarTodas, quitar, quitarPiezas, sumarUno, quitarCombo: quitarUnCombo, vaciar, recordar, ubicar,
+    cambiar, cambiarTodas, quitar, quitarPiezas, sumarUno, ponerCantidad, ponerPrecios, quitarCombo: quitarUnCombo, vaciar, recordar, ubicar,
   };
 }
 

@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { estaVencida, formaDesdeCliente, formaDesdeCredito, sumarMontos, type FormaAbono, type FormaCredito } from '@/lib/fiado';
 import { RUTA_CLIENTES, rutaCliente } from '@/lib/routes';
+import type { TipoPrecio } from '@/hooks/useTipoPrecio';
 import type { EstadoCuenta, FormaCliente } from '@/types/clientes';
 import type { CuentaDinero } from '@/types/facturas';
 import { ID_PANEL_FICHA, idTabFicha, Pestanas } from '../ficha/Pestanas';
@@ -41,6 +42,7 @@ export interface PantallaCuentaClienteProps {
   errorCuentas: string | null;
   enviando: boolean;
   esDueno: boolean;
+  tipoPrecio: TipoPrecio;
   abrirAbono?: boolean;
   onAbonar: (f: FormaAbono) => Promise<string | null>;
   onGuardarDatos: (f: FormaCliente) => Promise<string | null>;
@@ -68,7 +70,8 @@ function Hojas({ p, hoja, cerrar }: { p: PantallaCuentaClienteProps; hoja: HojaA
       onAbonar={p.onAbonar} onCerrar={cerrar} />;
   }
   if (hoja === 'datos') {
-    return <HojaDatosCliente titulo="Datos del cliente" inicial={formaDesdeCliente(c)} enviando={p.enviando} onGuardar={p.onGuardarDatos} onCerrar={cerrar} />;
+    const inicial = { ...formaDesdeCliente(c), ...(p.tipoPrecio.opciones ? { listaPrecio: p.tipoPrecio.valor } : {}) };
+    return <HojaDatosCliente titulo="Datos del cliente" inicial={inicial} enviando={p.enviando} tiposPrecio={p.tipoPrecio.opciones} onGuardar={p.onGuardarDatos} onCerrar={cerrar} />;
   }
   if (hoja === 'credito' && p.esDueno) {
     return <HojaCredito nombre={c.nombre} inicial={formaDesdeCredito(c)} enviando={p.enviando} onGuardar={p.onCambiarCredito} onCerrar={cerrar} />;
@@ -92,7 +95,7 @@ export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
       <Link href={RUTA_CLIENTES} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-dark lg:min-h-0">
         <ArrowLeft size={15} aria-hidden /> Clientes
       </Link>
-      <PerfilCliente c={p.estado.cliente} debe={p.debe} vencido={vencido} onDatos={() => abrir('datos')} onCredito={p.esDueno ? () => abrir('credito') : undefined}
+      <PerfilCliente c={p.estado.cliente} debe={p.debe} vencido={vencido} tipoPrecio={p.tipoPrecio.nombre} onDatos={() => abrir('datos')} onCredito={p.esDueno ? () => abrir('credito') : undefined}
         saldo={<SaldoCliente estado={p.estado} debe={p.debe} vencido={vencido} onAbonar={() => abrir('abono')} />} />
       <Pestanas etiqueta="Secciones del cliente" activa={activa} onElegir={setActiva}
         pestanas={PESTANAS.filter((x) => x.valor !== 'compras' || p.estado.veMontos)} />

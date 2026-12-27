@@ -83,6 +83,8 @@ export interface ClienteVenta {
   nombre: string;
   telefono: string | null;
   listaPrecioId: string | null;
+  // «Mayorista»; null = Público.
+  listaPrecio: string | null;
 }
 
 export type CustomerRow = {
@@ -117,7 +119,11 @@ export type SaleRow = {
   total: number;
   amount_paid: number;
   payment_status: 'pendiente' | 'parcial' | 'pagada';
+  // Venta al crédito y su plazo (07_ventas.sql).
+  is_credit: boolean;
+  due_date: string | null;
   confirmed_at: string | null;
+  confirmed_by: string | null;
   created_at: string;
   voided_at: string | null;
   void_reason: string | null;

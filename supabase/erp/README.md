@@ -121,6 +121,13 @@ otro Gerente ni a sí mismo, ni dar lo que no tiene; `owner_managers()` para la 
 **`50_visitadores.sql`** (re-ejecutable): tabla `supplier_visitors`, varios visitadores por proveedor (`proveedores.editar`).
 **`51_quitar_presentacion.sql`** (re-ejecutable): `remove_presentation`, quita una presentación sin tocar existencia ni historial.
 
+**`55_formato_datos.sql`** (re-ejecutable): cada empresa elige cómo se escriben los nombres (`get_data_format`, `save_data_format`, `preview_data_format`,
+pide `config.editar`) y su código interno automático. Rehace `app.next_number` de 09. Prueba: `tests/formato_datos.mjs` (55).
+
+**`54_precio_por_cliente.sql`** (re-ejecutable): lista de precios por cliente (`save_customer` con `lista_precio`, solo quien edita precios),
+`confirm_sale` cobra con la lista del cliente y cuenta blísteres + unidades juntas para la escala, y `pos_products`. Reemplaza las versiones
+de 38: si se vuelve a correr 34 o 38, correr este otra vez. **Va junto con la app nueva.** Prueba: `tests/precio_cliente.mjs` (14).
+
 **`52_guardar_presentacion.sql`** (re-ejecutable): `save_presentation`, crea una presentación o corrige su nombre y contenido. Si cambia el contenido, cierra la anterior y crea otra: las ventas y compras pasadas no se alteran.
 Prueba de ambos: `tests/catalogo_proveedor.mjs`.
 

@@ -41,6 +41,7 @@ const MENSAJES: Record<string, string> = {
   CAJA_YA_ABIERTA: 'Esta caja ya tiene un turno abierto.',
   PRECIO_NO_DEFINIDO: 'Ese producto no tiene precio. Solicite al Gerente que lo ponga.',
   TOTAL_NO_COINCIDE: 'Los precios cambiaron. Revise el total y vuelva a confirmar.',
+  LISTA_NO_AUTORIZADA: 'Los precios de este cliente cambiaron. Selecciónelo de nuevo y revise el total.',
   PAGO_INCOMPLETO: 'Falta cobrar parte del total.',
   CREDITO_SIN_CLIENTE: 'Para dar crédito seleccione un cliente con NIT.',
   REQUIERE_AUTORIZACION: 'Esto pasa del límite de su rol. Por ahora lo tiene que hacer el Dueño (las autorizaciones llegan pronto).',

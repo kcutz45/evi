@@ -41,6 +41,8 @@ export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
 export const RUTA_LISTAS_PRECIOS = '/productos/listas';
 export const RUTA_CATEGORIAS = '/productos/categorias';
 export const RUTA_ETIQUETAS = '/productos/etiquetas';
+// Cómo se escriben los nombres y el código interno (55_formato_datos.sql).
+export const RUTA_FORMATO_DATOS = '/productos/formato';
 export const RUTA_COMBOS = '/productos/combos';
 export const rutaEtiquetasDe = (productoId: string) => `${RUTA_ETIQUETAS}?producto=${productoId}`;
 export const rutaProducto = (id: string) => `/productos/${id}`;
@@ -86,6 +88,7 @@ export const RUTA_PENDIENTES = '/pendientes';
 export const rutaCliente = (id: string) => `/clientes/${id}`;
 export const rutaAbonarCliente = (id: string) => `${rutaCliente(id)}?abonar=1`;
 export const RUTA_VENTAS = '/ventas';
+export const RUTA_REPORTE_VENTAS = '/ventas?vista=reporte';
 export const RUTA_REPORTES_ERP = '/reportes-erp';
 
 // Quien ya tiene sesión no necesita ver estas: se le manda a /inicio.

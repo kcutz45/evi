@@ -1,8 +1,8 @@
 /**
  * PanelInicio.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Panel principal del ERP con 6 bloques limpios: Avisos,
- *            Cifras de hoy, Ventas del mes, Lo más vendido hoy, Recibido
+ * PROPÓSITO: Panel principal del ERP con 6 bloques limpios: Cifras
+ *            de hoy, Calendario, Ventas del mes, Lo más vendido hoy, Recibido
  *            hoy y Dinero disponible, con modo «Ajustar» por persona.
  *
  * POR QUÉ EXISTE: Ronda 17 (puntos 89–91, docs/PANEL_INVESTIGACION.md):
@@ -17,6 +17,7 @@
 
 import { Check, Eye, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import type { CalendarioDia } from '@/hooks/useCalendarioDia';
 import { cn } from '@/lib/cn';
 import { fechaLarga, horaGT } from '@/lib/dates';
 import type { ClaveBloquePanel, PreferenciaPanel } from '@/lib/panelBloques';
@@ -27,6 +28,7 @@ import { BloqueDineroPanel } from './panel/BloqueDineroPanel';
 import { BloqueMasVendido } from './panel/BloqueMasVendido';
 import { BloqueRecibidoHoy } from './panel/BloqueRecibidoHoy';
 import { BloqueVentasMes } from './panel/BloqueVentasMes';
+import { BloqueCalendario } from './panel/calendario/BloqueCalendario';
 import { CampanaAvisos } from './panel/CampanaAvisos';
 import { CifrasPanel } from './panel/CifrasPanel';
 import { ErrorPanel, EsqueletoPanel } from './panel/EstadoPanel';
@@ -44,24 +46,27 @@ interface PanelInicioProps {
   esDueno: boolean;
   pendientes: number | null;
   resumen: EstadoResumen;
+  calendario?: CalendarioDia;
   onCambiarPreferencia?: (p: PreferenciaPanel) => void;
 }
 
 // Los que mandan ocupan todo el ancho; los demás van de dos en dos.
-const A_LO_ANCHO: readonly ClaveBloquePanel[] = ['cifras', 'ventas_mes'];
+const A_LO_ANCHO: readonly ClaveBloquePanel[] = ['cifras', 'hoy', 'ventas_mes'];
 
-function bloquesDisponibles(data: PanelHoy): ClaveBloquePanel[] {
+function bloquesDisponibles(data: PanelHoy, conCalendario: boolean): ClaveBloquePanel[] {
   const tieneCifras = Boolean(data.ventas || data.dinero || data.recibido || data.tareas.deuda_total !== undefined);
   const lista: ClaveBloquePanel[] = [];
   if (tieneCifras) lista.push('cifras');
+  if (conCalendario) lista.push('hoy');
   if (data.ventas) { lista.push('ventas_mes', 'mas_vendido'); }
   if (data.recibido) lista.push('recibido');
   if (data.dinero) lista.push('dinero');
   return lista;
 }
 
-function renderizarBloque(clave: ClaveBloquePanel, data: PanelHoy, ajuste: ControlesAjusteBloque): ReactNode {
+function renderizarBloque(clave: ClaveBloquePanel, data: PanelHoy, calendario: CalendarioDia | undefined, ajuste: ControlesAjusteBloque): ReactNode {
   if (clave === 'cifras') return <CifrasPanel data={data} ajuste={ajuste} />;
+  if (clave === 'hoy' && calendario) return <BloqueCalendario c={calendario} ajuste={ajuste} />;
   if (clave === 'ventas_mes' && data.ventas) return <BloqueVentasMes ventas={data.ventas} fecha={data.fecha} ajuste={ajuste} />;
   if (clave === 'mas_vendido' && data.ventas) return <BloqueMasVendido top={data.ventas.top} ajuste={ajuste} />;
   if (clave === 'recibido' && data.recibido) return <BloqueRecibidoHoy recibido={data.recibido} ajuste={ajuste} />;
@@ -110,15 +115,15 @@ function CabeceraPanel({ fecha, avisos, ajustando, onAjustar, mostrarAjustar }: 
   );
 }
 
-function CuadriculaBloques({ data, visibles, ajustando, pref, onActualizar }: {
-  data: PanelHoy; visibles: ClaveBloquePanel[]; ajustando: boolean;
+function CuadriculaBloques({ data, calendario, visibles, ajustando, pref, onActualizar }: {
+  data: PanelHoy; calendario?: CalendarioDia; visibles: ClaveBloquePanel[]; ajustando: boolean;
   pref: PreferenciaPanel; onActualizar: (p: PreferenciaPanel) => void;
 }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {visibles.map((clave, i) => (
         <div key={clave} className={cn('min-w-0', A_LO_ANCHO.includes(clave) && 'lg:col-span-2')}>
-          {renderizarBloque(clave, data, {
+          {renderizarBloque(clave, data, calendario, {
             ajustando,
             puedeSubir: i > 0,
             puedeBajar: i < visibles.length - 1,
@@ -132,14 +137,14 @@ function CuadriculaBloques({ data, visibles, ajustando, pref, onActualizar }: {
   );
 }
 
-export function PanelInicio({ pendientes, resumen, onCambiarPreferencia }: PanelInicioProps) {
+export function PanelInicio({ pendientes, resumen, calendario, onCambiarPreferencia }: PanelInicioProps) {
   const { data, isLoading, error, recargar } = resumen;
   const [ajustando, setAjustando] = useState(false);
   const [pref, setPref] = useState<PreferenciaPanel>(() => normalizarPreferencia(data?.preferencia));
   useEffect(() => { setPref(normalizarPreferencia(data?.preferencia)); }, [data?.preferencia]);
 
   const actualizar = (siguiente: PreferenciaPanel) => { setPref(siguiente); onCambiarPreferencia?.(siguiente); };
-  const disponibles = data ? bloquesDisponibles(data) : [];
+  const disponibles = data ? bloquesDisponibles(data, Boolean(calendario?.tipos.length)) : [];
   const visibles = pref.orden.filter((k) => disponibles.includes(k) && !pref.ocultos.includes(k));
   const ocultos = pref.orden.filter((k) => disponibles.includes(k) && pref.ocultos.includes(k));
 
@@ -151,7 +156,7 @@ export function PanelInicio({ pendientes, resumen, onCambiarPreferencia }: Panel
       {!error && data && (
         <>
           {ajustando && <BarraOcultos ocultos={ocultos} onMostrar={(k) => actualizar(alternarOculto(pref, k))} />}
-          <CuadriculaBloques data={data} visibles={visibles} ajustando={ajustando} pref={pref} onActualizar={actualizar} />
+          <CuadriculaBloques data={data} calendario={calendario} visibles={visibles} ajustando={ajustando} pref={pref} onActualizar={actualizar} />
         </>
       )}
     </div>

@@ -42,7 +42,7 @@ function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
           {it.detalles.length > 0 && (
             <ul className="mt-0.5 flex flex-col gap-0.5 pl-3">
               {it.detalles.map((d, i) => (
-                <li key={i} className="tabular truncate text-xs text-muted">{d}</li>
+                <li key={i} className="tabular text-xs text-muted">{d}</li>
               ))}
             </ul>
           )}

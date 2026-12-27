@@ -22,6 +22,7 @@ import type { useNuevoProducto } from '@/hooks/useNuevoProducto';
 import { nombreUnidad } from '@/lib/catalogo';
 import { nombreCategoria } from '@/lib/categorias';
 import { aNuevoProducto, costoEstimadoDe } from '@/lib/productoSchema';
+import type { VistaPreviaProducto } from '@/lib/formatoDatos';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { UnitRow } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
@@ -40,23 +41,25 @@ interface AsistenteProductoProps {
   asistente: Asistente;
   unidades: UnitRow[];
   categorias: Categoria[];
+  // Cómo quedarán guardados el nombre, la marca y el código.
+  vista: VistaPreviaProducto;
   conPrecios: boolean;
   onCreado: (id: string) => void;
   // «Guardar y crear otro»: el asistente vuelve a empezar con lo que se repite.
   onCreadoYOtro: (id: string) => void;
 }
 
-function PasoActual({ asistente: a, unidades, categorias, conPrecios }: Omit<AsistenteProductoProps, 'onCreado' | 'onCreadoYOtro'>) {
+function PasoActual({ asistente: a, unidades, categorias, vista, conPrecios }: Omit<AsistenteProductoProps, 'onCreado' | 'onCreadoYOtro'>) {
   const unidad = nombreUnidad(unidades, a.forma.unidad).toLowerCase();
   if (a.paso === 0) {
-    return <PasoQueEs forma={a.forma} errores={a.errores} unidades={unidades} categorias={categorias} onTipo={a.elegirTipo}
+    return <PasoQueEs forma={a.forma} errores={a.errores} unidades={unidades} categorias={categorias} vista={vista} onTipo={a.elegirTipo}
       onUnidad={(code) => a.elegirUnidad(code, nombreUnidad(unidades, code))} onCambiar={a.cambiar} onMarcar={a.marcar} />;
   }
   if (a.paso === 1) {
     return <PasoPresentaciones filas={a.filas} errores={a.errores} unidad={unidad} onCambiar={a.cambiarFila} onAgregar={a.agregarFila} onQuitar={a.quitarFila} />;
   }
   if (a.paso === 2) return <PasoPrecios filas={a.filas} errores={a.errores} unidad={unidad} conPrecios={conPrecios} onCambiar={a.cambiarFila} />;
-  return <PasoRevisar producto={aNuevoProducto(a.forma, a.filas, conPrecios)} unidad={nombreUnidad(unidades, a.forma.unidad)}
+  return <PasoRevisar vista={vista} producto={aNuevoProducto(a.forma, a.filas, conPrecios)} unidad={nombreUnidad(unidades, a.forma.unidad)}
     categoria={nombreCategoria(categorias, a.forma.categoria)} conPrecios={conPrecios} costo={costoEstimadoDe(a.filas)} errorServidor={a.errorServidor} />;
 }
 
@@ -69,7 +72,7 @@ function useArribaAlCambiar(valor: number) {
   return inicio;
 }
 
-export function AsistenteProducto({ asistente: a, unidades, categorias, conPrecios, onCreado, onCreadoYOtro }: AsistenteProductoProps) {
+export function AsistenteProducto({ asistente: a, unidades, categorias, vista, conPrecios, onCreado, onCreadoYOtro }: AsistenteProductoProps) {
   const ultimo = a.paso === PASOS_PRODUCTO.length - 1;
   const inicio = useArribaAlCambiar(a.paso);
   // Crea y avisa a quien corresponde: ir a la lista o empezar otro.
@@ -96,7 +99,7 @@ export function AsistenteProducto({ asistente: a, unidades, categorias, conPreci
         </aside>
         <div className="rounded-sheet bg-surface px-5 pt-5 shadow-card ring-1 ring-line md:px-6 md:pt-6">
           <div key={a.paso} className={ENTRA_PASO}>
-            <PasoActual asistente={a} unidades={unidades} categorias={categorias} conPrecios={conPrecios} />
+            <PasoActual asistente={a} unidades={unidades} categorias={categorias} vista={vista} conPrecios={conPrecios} />
           </div>
           <BarraAccionesPaso
             textoSeguir={ultimo ? 'Crear producto' : (PASOS_PRODUCTO[a.paso + 1]?.ir ?? 'Seguir')}

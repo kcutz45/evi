@@ -21,6 +21,8 @@ import { cn } from '@/lib/cn';
 import type { Errores, FormaProducto } from '@/lib/productoSchema';
 import { AYUDA_TIPO, NOMBRE_TIPO, TIPOS_PRODUCTO, type TipoProducto, type UnitRow } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
+import type { VistaPreviaProducto as VistaPrevia } from '@/lib/formatoDatos';
+import { VistaPreviaProducto } from '../formato/VistaPreviaProducto';
 import { SeccionErp } from '../SeccionErp';
 import { SelectorCategoria } from '../SelectorCategoria';
 import { CamposFarmacia } from './CamposFarmacia';
@@ -32,6 +34,7 @@ export interface PasoQueEsProps {
   errores: Errores;
   unidades: UnitRow[];
   categorias: Categoria[];
+  vista: VistaPrevia;
   onTipo: (tipo: TipoProducto) => void;
   onUnidad: (code: string) => void;
   onCambiar: (campo: 'nombre' | 'marca' | 'categoria' | 'sku' | 'minimo' | 'principioActivo' | 'concentracion' | 'forma' | 'laboratorio' | 'registro', valor: string) => void;
@@ -79,9 +82,10 @@ export function PasoQueEs(props: PasoQueEsProps) {
           <Input label="Marca (opcional)" placeholder="Pozuelo" {...campo('marca')} />
           <CampoSelect label="Unidad base" value={forma.unidad} opciones={opcionesUnidad(props.unidades, forma.tipo)}
             onChange={props.onUnidad} hint="La más pequeña que se cuenta o se pesa." />
-          <Input label="SKU (opcional)" placeholder="Se genera solo" hint="Si lo deja vacío: P-000001…" {...campo('sku')} />
+          <Input label="Código interno (opcional)" placeholder={props.vista.siguiente ?? 'Se asigna solo'} hint="Si lo deja vacío, se asigna solo." {...campo('sku')} />
           <Input label="Existencia mínima" inputMode="decimal" placeholder="0" hint="Se avisará cuando baje de esta cantidad." {...campo('minimo')} />
         </div>
+        <VistaPreviaProducto vista={props.vista} />
         {forma.tipo !== 'medicamento' && forma.tipo !== 'servicio' && (
           <label className="flex items-center gap-3 text-sm font-medium">
             <input type="checkbox" checked={forma.vence} onChange={(e) => props.onMarcar('vence', e.target.checked)} className="h-5 w-5 accent-fuerte" />

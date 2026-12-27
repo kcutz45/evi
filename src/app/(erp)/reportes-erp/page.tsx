@@ -23,7 +23,7 @@ import { BuscadorReportes } from '@/components/erp/reportes/BuscadorReportes';
 import { PestanasReportes, type VistaReporte } from '@/components/erp/reportes/PestanasReportes';
 import { ReporteContador } from '@/components/erp/reportes/ReporteContador';
 import { puedeEntrar } from '@/lib/accesoErp';
-import { RUTA_REPORTES_ERP, RUTA_VENTAS } from '@/lib/routes';
+import { RUTA_REPORTE_VENTAS, RUTA_REPORTES_ERP } from '@/lib/routes';
 
 function vistaDe(pedida: string | null, soloContador: boolean): VistaReporte {
   if (pedida === 'negocio' || pedida === 'contador') return pedida;
@@ -34,7 +34,7 @@ function Reportes() {
   const { activa, esDueno } = useEmpresaActual();
   const pedida = useSearchParams().get('vista');
   // Enlaces guardados de antes: ese reporte ahora es el módulo Ventas.
-  if (pedida === 'ventas') redirect(RUTA_VENTAS);
+  if (pedida === 'ventas') redirect(RUTA_REPORTE_VENTAS);
   if (!activa) return null;
   // La base pide reportes.ver; sin él, decirlo en vez de «No fue posible cargar».
   if (!puedeEntrar(RUTA_REPORTES_ERP, esDueno, activa.roles)) {

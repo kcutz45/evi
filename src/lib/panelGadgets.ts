@@ -18,7 +18,8 @@ import { BLOQUES_PANEL, type ClaveBloquePanel, type PreferenciaPanel } from '@/l
 
 export const NOMBRE_BLOQUE: Record<ClaveBloquePanel, string> = {
   cifras: 'Cifras de hoy',
-  hoy: 'Avisos',
+  // Clave heredada (SQL 46): los avisos pasaron a la campana y su lugar lo ocupa el calendario.
+  hoy: 'Calendario',
   ventas_mes: 'Ventas del mes',
   mas_vendido: 'Lo más vendido',
   recibido: 'Mercadería recibida',

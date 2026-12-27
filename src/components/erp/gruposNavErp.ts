@@ -40,6 +40,7 @@ import {
   RUTA_CUENTAS_DINERO,
   RUTA_EN_CAMINO,
   RUTA_ETIQUETAS,
+  RUTA_FORMATO_DATOS,
   RUTA_FACTURAS,
   RUTA_GERENTES,
   RUTA_GUIA,
@@ -82,6 +83,7 @@ export const PANTALLAS_PRODUCTOS: SubEntradaNav[] = [
   { href: RUTA_LISTAS_PRECIOS, label: 'Listas de precios' },
   { href: RUTA_CATEGORIAS, label: 'Categorías' },
   { href: RUTA_ETIQUETAS, label: 'Etiquetas' },
+  { href: RUTA_FORMATO_DATOS, label: 'Formato de datos' },
 ];
 
 export const GRUPOS_NAV: EntradaNav[] = [

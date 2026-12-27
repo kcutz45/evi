@@ -31,6 +31,27 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+### Estado al cerrar el chat (27-dic-2026)
+
+- **Publicado** en https://evi-murex.vercel.app hasta el PR 17 (commit `5442237`, merge `0bb5174`): portada nueva, arreglos de iPhone y app sin gatita. No hay SQL pendiente de esa entrega. Las notas de abajo que dicen «SIN commit» hasta el 26-dic ya están publicadas.
+- **Solo en esta computadora, sin commit:** `CLAUDE.md` (ya sin la gatita), `docs/CAMBIOS_PRUEBA_CLIENTE.md`, `src/app/(erp)/muestra-panel/`, `MuestraCompraRapida.tsx` y `MuestraEnRutaSeguimiento.tsx`. Salvo `CLAUDE.md`, son de otro chat o de Aty: preguntar antes de subirlos o borrarlos.
+- **Falta probar:** pantallas internas con una sesión iniciada; `/vender` y el cobro en un iPhone real.
+- **Falta confirmar con el dueño:** en Supabase, Site URL `https://evi-murex.vercel.app` y Redirect `https://evi-murex.vercel.app/**`; si el registro queda abierto; que el repositorio sea privado.
+- **Next.js 16:** está en otra copia, rama `claude/brave-kowalevski-a85e3f`, sin commit y sin probar con sesión. Pide Node 20.9 o más y `npm install`. No unir sin orden del dueño.
+- **Al revisar la portada:** probar también ventanas anchas y bajas (1917×915, 1366×680); ahí la gatita tapaba un botón y no se vio a 1440×900.
+- **Para publicar:** commit en `erp/punto-venta`, PR nuevo a `main`, esperar comprobaciones y unir con merge commit, solo si el dueño lo pide.
+
+### Etapa 1 «Destrabar la venta» (27-dic-2026) — SQL 54 corrido el 27-dic-2026
+
+- Pedido: `docs/CAMBIOS_PRUEBA_CLIENTE.md`. **SQL 54 y la app nueva se publican juntos**: con uno solo, la venta de blísteres + unidades con escala o a un cliente Mayorista falla.
+- **Escala:** la presentación de 1 cuenta todas las unidades del producto (3 blísteres + 5 u = 35). Regla repetida en `enEscala` (`lib/lineasMadre.ts`) y `app.sale_scale_qty`: cambiar las dos.
+- **Tipo de precio por cliente:** en crear o editar cliente (Dueño y Gerente). `confirm_sale` ya no acepta otra lista que la del cliente (`LISTA_NO_AUTORIZADA`). Al cambiar de cliente, el ticket se vuelve a preciar (`useClienteDeVenta`).
+- **Cantidad escrita** en el ticket (`CampoCantidad`, `lib/cantidadTicket.ts`).
+- **Vender desde Bodega:** «¿Desde dónde vende?» en Inventario (`DondeVende`).
+- **Comprobante agrupado** por producto al cobrar y al reimprimir (`lib/ticketAgrupado.ts`).
+- Probado: SQL en PGlite (todas las pruebas), cuentas del ticket y piezas con datos de ejemplo a 1600 y 375 px. **Falta:** probar con sesión y la base real.
+- **No hecho:** cambiar el precio al vender (1B, pide autorización), aviso «Hay 24 en Bodega» y trasladar desde Vender.
+
 ### Imágenes de productos, sin gatita (27-dic-2026)
 
 - **El dueño pidió quitar la gatita de toda la app**: portada, acceso, bienvenida, despedida, estados vacíos y mascota flotante. No volver a ponerla.
@@ -1035,3 +1056,48 @@ Detalle de cada idea en `docs/ALEGRA_ESTUDIO.md`.
 
 - Campos de 16 px, teclado que no se abre solo, hojas que se ajustan al teclado y fondo quieto. Detalle y lista de
   pruebas en un iPhone real: última sección de `docs/ERP_CAMBIOS_SESION.md`.
+
+## Calendario del Dashboard (27-dic-2026)
+
+- Bloque «Calendario» en `/panel`: siete días desde hoy, con entregas, pedidos por hacer (días del proveedor y de
+  sus visitadores), pagos, cobros y vencimientos. En PC, siete columnas; en teléfono, tira de días y lista.
+- Al abrir un día, cada pendiente trae su botón: Recibir, Hacer pedido, Pagar, Cobrar o Ver producto.
+- Lo atrasado se muestra en hoy con «Desde …». Un pedido por hacer sale «Listo» si ese día ya se hizo.
+- **No necesita SQL.** Usa la clave de bloque `hoy` (antes «Avisos», que pasó a la campana), así se puede mover y
+  ocultar en «Ajustar». Cada rol ve solo sus tipos (`tiposPermitidos`); los cobros, solo Dueño y Gerente.
+- Archivos: `lib/calendarioDia.ts`, `services/erp/calendarioService.ts`, `hooks/useCalendarioDia.ts`,
+  `components/erp/panel/calendario/*`. Colores nuevos `lila` y `coral` en `tokens.ts` y `globals.css`.
+- Revisado con datos de ejemplo a 1600, 1440 (oscuro) y 375 px. **Falta** probarlo con sesión y la base real.
+- No tiene recordatorios escritos a mano: necesitarían una tabla nueva.
+
+### Pendiente de decidir: Recibir y En ruta
+
+El mismo pedido abierto sale en dos pantallas con nombres distintos («Pedidos abiertos» en Pedidos y «En ruta»), y
+la línea de avance muestra «Entrega parcial» como si todo pedido pasara por ahí. Propuesta: una sola lista «Por
+recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca con «Pedidos y En ruta van separados»
+(REFERENCIAS_DISENO.md): lo decide el dueño.
+
+## Registro de ventas (27-dic-2026)
+
+- `/ventas` abre en «Registro»: un día a la vez (flechas o fecha), con total vendido, efectivo, tarjeta y otros, y
+  por cobrar. Debajo, cada venta; al tocarla, su detalle y el comprobante para reimprimir.
+- El reporte anterior quedó en la pestaña «Reporte» (`?vista=reporte`); los enlaces con período van ahí.
+- **No necesita SQL.** Lo ven Dueño, Gerente y Contador. La columna «Vendió» solo la ve el Dueño (la base solo le da
+  a él los nombres del equipo). Anular sigue en Caja.
+- «En efectivo» es lo cobrado de las ventas de ese día, incluso si el abono llegó después; no es el cuadre de caja.
+- Archivos: `lib/registroVentas.ts`, `services/erp/registroVentasService.ts`, `hooks/useRegistroVentas.ts`,
+  `components/erp/ventas/*`. Revisado con datos de ejemplo a 1600 y 375 px. **Falta** probarlo con la base real.
+
+## Formato de datos (27-dic-2026)
+
+- Productos → «Formato de datos» (`/productos/formato`, Dueño y Gerente): cómo se escriben los nombres (primera letra
+  mayúscula, todo mayúsculas, todo minúsculas o como se escriba) y el código interno (letras al inicio y dígitos).
+- `supabase/erp/55_formato_datos.sql` **ya se corrió** (27-dic-2026), después del 54.
+- La regla está en la base (disparadores): vale para productos, variantes, marcas, laboratorios, categorías, clientes y
+  proveedores, sin importar la pantalla. No toca las presentaciones ni lo ya guardado.
+- Tomado de Alegra (pedido del dueño): «Siguiente número» para empezar donde venía otro sistema, y la franja «Así se
+  guardará» en Nuevo producto y en Revisar. El texto lo da la base (`preview_data_format`), no se repite la regla en la app.
+- Mientras la empresa no elige, «Guía de inicio» y «Nuevo producto» muestran un aviso; todo sigue como antes.
+- «SKU» ahora se llama «Código interno» en toda la app. `CampoSelect` tiene otra vez el aspecto de `Input`.
+- Pruebas de la base: las nueve suites en verde. **Falta** probar con sesión, y decidir si se corrigen los nombres ya
+  guardados y si clientes y proveedores también llevan código.

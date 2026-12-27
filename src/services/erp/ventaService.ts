@@ -18,7 +18,7 @@
 import { MIN_LETRAS_BUSQUEDA_VENTA } from '@/lib/constants';
 import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
-import { busquedaMadreSchema, type BusquedaMadre } from '@/lib/madreSchemas';
+import { busquedaMadreSchema, productoMadreSchema, type BusquedaMadre, type ProductoMadre } from '@/lib/madreSchemas';
 import type { VentaPayload } from '@/types/ventas';
 
 function falla(error: unknown, texto: string): never {
@@ -36,6 +36,17 @@ export async function buscarMadre(companyId: string, cajaId: string, texto: stri
   if (error) falla(error, 'No fue posible buscar el producto.');
   const r = busquedaMadreSchema.safeParse(data);
   if (!r.success) throw new Error('La búsqueda llegó incompleta. Vuelva a intentar.', { cause: r.error });
+  return r.data;
+}
+
+// Los productos del ticket con los precios de otra lista (54). null = Público.
+export async function productosConLista(companyId: string, ids: string[], listaId: string | null): Promise<ProductoMadre[]> {
+  const { data, error } = await supabaseErp.rpc('pos_products', {
+    p_company: companyId, p_products: ids, ...(listaId ? { p_price_list: listaId } : {}),
+  });
+  if (error) falla(error, 'No fue posible leer los precios de este cliente.');
+  const r = productoMadreSchema.array().safeParse(data);
+  if (!r.success) throw new Error('Los precios llegaron incompletos. Vuelva a intentar.', { cause: r.error });
   return r.data;
 }
 

@@ -51,7 +51,7 @@ export function CampoSelect({ label, value, opciones, onChange, hint, error, dis
   const mensaje = error ?? hint;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-muted">{label}</label>
+      <label htmlFor={id} className="text-xs font-medium text-dark">{label}</label>
       <select
         id={id}
         value={value}
@@ -59,14 +59,14 @@ export function CampoSelect({ label, value, opciones, onChange, hint, error, dis
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
         className={cn(
-          'rounded-tile bg-surface px-3.5 py-3 text-base lg:text-sm font-bold text-dark ring-1 ring-line outline-none',
-          'focus:ring-primary disabled:opacity-60',
-          error && 'ring-gold',
+          'h-11 rounded-tile bg-surface px-3.5 text-base font-normal text-dark ring-1 ring-line outline-none lg:h-10 lg:text-sm',
+          'focus:ring-2 focus:ring-fuerte disabled:opacity-60',
+          error && 'ring-gold-dark',
         )}
       >
         <Opciones opciones={opciones} />
       </select>
-      {mensaje && <span className={cn('text-xs font-bold', error ? 'text-gold-dark' : 'text-muted-soft')}>{mensaje}</span>}
+      {mensaje && <span className={cn('text-xs font-medium', error ? 'text-gold-dark' : 'text-muted')}>{mensaje}</span>}
     </div>
   );
 }

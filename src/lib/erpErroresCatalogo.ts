@@ -15,5 +15,6 @@ export const MENSAJES_CATALOGO: Record<string, string> = {
   PRESENTACION_EN_PEDIDO: 'Está en el pedido {detalle}. Recíbalo o ciérrelo primero.',
   PRESENTACION_REPETIDA: 'Ya hay una presentación «{detalle}» en este producto.',
   PRESENTACION_BASE_CONTENIDO: 'Es la unidad base del producto: siempre contiene 1.',
+  FORMATO_INVALIDO: 'Revise el formato: hasta 6 letras o números y de 3 a 8 dígitos.',
   CONTENIDO_INVALIDO: 'Ingrese cuántas unidades contiene, mayor que 0.',
 };

@@ -58,7 +58,7 @@ export function FiltrosProductos({ filtro, categorias, acciones, onCambiar }: Fi
   return (
     <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
       <div className="min-w-0 flex-1">
-        <BuscadorConFiltro etiqueta="Buscar producto" placeholder="Nombre, marca, SKU o código" autoFocus
+        <BuscadorConFiltro etiqueta="Buscar producto" placeholder="Nombre, marca o código" autoFocus
           texto={filtro.texto} onTexto={(texto) => onCambiar({ texto })}
           filtro={filtro.archivados ? 'archivados' : filtro.tipo} opciones={OPCIONES}
           onFiltro={(f) => onCambiar(f === 'archivados' ? { archivados: true, tipo: 'todos' } : { archivados: false, tipo: f })} />

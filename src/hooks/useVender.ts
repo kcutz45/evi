@@ -23,6 +23,7 @@ import { useCaja } from '@/hooks/useCaja';
 import { useCobroVenta, type ResultadoFiado } from '@/hooks/useCobroVenta';
 import type { DatosFiado } from '@/lib/fiadoVenta';
 import type { Ticket } from '@/lib/ticketMadre';
+import { useClienteDeVenta } from '@/hooks/useClienteDeVenta';
 import { useCombosVenta } from '@/hooks/useCombosVenta';
 import { useTicketMadre } from '@/hooks/useTicketMadre';
 import { useVentanaProducto } from '@/hooks/useVentanaProducto';
@@ -60,11 +61,6 @@ async function resolverEnter(
   ventana.abrir({ ...que, cantidadInicial: res.cantidad > 1 ? res.cantidad : undefined }, res.r.ubicaciones);
 }
 
-// confirm_sale cobra con la lista del cliente: si cambia con productos en el ticket, los
-// precios de la pantalla serían los de otra lista y el total no cuadraría al cobrar.
-const otraLista = (lista: string | null, c: ClienteVenta | null) => (c?.listaPrecioId ?? null) !== lista;
-const AVISO_OTRA_LISTA = 'Este cliente tiene otros precios. Vacíe el ticket, seleccione primero al cliente y vuelva a agregar los productos.';
-
 // Al fiado (38): hace falta turno abierto y un cliente elegido.
 const fiarCon = (fiar: (d: DatosFiado) => Promise<ResultadoFiado | null>, turnoId: string | undefined, t: Ticket,
   clienteId: string | undefined, lista: string | null) => (inicial: number) =>
@@ -74,22 +70,15 @@ export function useVender(companyId: string) {
   const caja = useCaja(companyId);
   const { caja: datosCaja, turno } = caja.data;
   const ticket = useTicketMadre();
-  const [cliente, setCliente] = useState<ClienteVenta | null>(null);
-  const lista = cliente?.listaPrecioId ?? null;
+  const [aviso, setAviso] = useState<string | null>(null);
+  const deVenta = useClienteDeVenta(companyId, ticket, setAviso);
+  const { cliente, lista } = deVenta;
   const buscador = useBuscadorVenta(companyId, datosCaja?.id ?? null, lista);
   const cobro = useCobroVenta(companyId, ticket.piezas === 0);
   const ventana = useVentanaProducto(ticket);
   const combos = useCombosVenta(companyId, datosCaja?.id ?? null, ticket, lista);
   const bancos = useBancosVenta(companyId);
-  const [clienteConfirmado, setClienteConfirmado] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
-
-  const seleccionarCliente = (c: ClienteVenta | null) => {
-    if (otraLista(lista, c) && ticket.piezas > 0) return setAviso(AVISO_OTRA_LISTA);
-    if (otraLista(lista, c)) buscador.limpiar();
-    setCliente(c);
-    setClienteConfirmado(true);
-  };
+  const seleccionarCliente = (c: ClienteVenta | null) => { void deVenta.seleccionar(c, buscador.limpiar); };
   const alEnter = () => resolverEnter(buscador, ticket, ventana, setAviso);
   const elegirPresentacion = (p: ProductoMadre, pId: string) => {
     const ubs = buscador.resultado?.ubicaciones ?? [];
@@ -104,10 +93,10 @@ export function useVender(companyId: string) {
     buscador.limpiar();
   };
   return {
-    companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, clienteConfirmado,
+    companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, clienteConfirmado: deVenta.confirmado, cambiandoPrecios: deVenta.cambiando,
     seleccionarCliente, alEnter, elegir, elegirPresentacion, fiar: fiarCon(cobro.fiar, turno?.id, ticket.ticket, cliente?.id, lista),
     aviso, cerrarAviso: () => setAviso(null), abierta: ventana.abierta, cerrarVentana: ventana.cerrar, agregarDesdeVentana: ventana.agregar,
     cobrar: (pagos: PagoVentaPayload[]) => (turno ? cobro.cobrar(turno.id, ticket.ticket, pagos, cliente?.id, lista) : Promise.resolve(null)),
-    terminarVenta: () => { ticket.vaciar(); setCliente(null); setClienteConfirmado(false); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); },
+    terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); },
   };
 }

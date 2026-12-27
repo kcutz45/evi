@@ -103,13 +103,13 @@ function GridVenta({
           <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos} onAlternarPromos={onAlternarPromos} onCerrarPromos={onCerrarPromos} />
           <TicketVenta grupos={ticket.grupos} combos={ticket.combos} promosCount={v.combos.lista.length}
             onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar} onQuitarTodas={ticket.quitarPiezas}
-            onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas}
+            onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} onPonerCantidad={ticket.ponerCantidad}
             onEnfocarBuscador={() => { campo.current?.focus(); campo.current?.select(); }}
             onAbrirPromos={() => { if (v.combos.lista.length > 0 || v.combos.error) onAlternarPromos(); }}
             onElegirCliente={() => onAbrirCliente(false)} onNuevoCliente={() => onAbrirCliente(true)} />
         </div>
         <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
-          <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar} hayLineas={ticket.piezas > 0}
+          <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar && !v.cambiandoPrecios} hayLineas={ticket.piezas > 0}
             clienteSlot={bloqueCliente(true)} onCobrar={onAbrirCobro} onAbrirResumen={onAbrirResumen}
             onVaciar={() => { v.terminarVenta(); onEnfocar(); }} />
         </div>
@@ -127,7 +127,7 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
   const enfocar = () => { if (tieneMouse()) campo.current?.focus(); };
   useEffect(() => { enfocar(); }, []);
   usePedirClienteInicial(v, modal, () => { setViendoPromos(false); setModal('cliente-auto'); });
-  const abrirCobro = () => { if (!ticket.puedeCobrar) return; setViendoPromos(false); v.buscador.limpiar(); v.cobro.cerrarError(); setModal('cobro'); };
+  const abrirCobro = () => { if (!ticket.puedeCobrar || v.cambiandoPrecios) return; setViendoPromos(false); v.buscador.limpiar(); v.cobro.cerrarError(); setModal('cobro'); };
   const abrirResumen = () => { if (resumen.items.length === 0) return; setViendoPromos(false); setModal('resumen'); };
   const abrirCliente = (nuevo = false) => { setViendoPromos(false); setModal(nuevo ? 'cliente-nuevo' : 'cliente'); };
   const cerrar = () => { setModal(null); v.cobro.cerrarError(); window.setTimeout(enfocar); };

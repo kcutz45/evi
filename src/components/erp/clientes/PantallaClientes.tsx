@@ -21,6 +21,7 @@ import { sumarMontos } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { filtrarClientes, opcionesFiltro, type FiltroClientes } from '@/lib/listaClientes';
 import { RUTA_INICIO } from '@/lib/routes';
+import type { OpcionSelect } from '@/components/ui/CampoSelect';
 import type { CuentaCliente, FormaCliente } from '@/types/clientes';
 import { BuscadorConFiltro } from '../BuscadorConFiltro';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
@@ -36,6 +37,7 @@ interface PantallaClientesProps {
   texto: string;
   buscando: boolean;
   guardando: boolean;
+  tiposPrecio: OpcionSelect[] | null;
   onBuscar: (texto: string) => void;
   onReintentar: () => void;
   onCrear: (f: FormaCliente) => Promise<string | null>;
@@ -103,7 +105,7 @@ export function PantallaClientes(p: PantallaClientesProps) {
         ayuda={p.buscando || (p.isLoading && p.clientes.length > 0) ? 'Buscando…' : undefined}
         filtro={p.filtro} opciones={p.error || p.clientes.length === 0 ? [] : opcionesFiltro(p.clientes)} onFiltro={p.onFiltro} />
       <Contenido p={p} />
-      {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando}
+      {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando} tiposPrecio={p.tiposPrecio}
         onGuardar={p.onCrear} onCerrar={() => p.onCreando(false)} />}
     </div>
   );

@@ -32,7 +32,7 @@ export const PARADAS: readonly ParadaRecorrido[] = [
   { href: RUTA_EN_CAMINO, titulo: 'En ruta', texto: 'Pedidos por recibir. Registre aquí la mercadería cuando llegue.', objetivo: 'main header' },
   { href: RUTA_PROVEEDORES, titulo: 'Lista de proveedores', texto: 'Datos, compras, precios y saldo de cada proveedor.', objetivo: 'main input[type="search"]' },
   { href: RUTA_CLIENTES, titulo: 'Clientes', texto: 'Datos, crédito y abonos de cada cliente.', objetivo: 'main input[type="search"]' },
-  { href: RUTA_VENTAS, titulo: 'Ventas', texto: 'Total vendido, ganancia y productos vendidos por día o por mes.' },
+  { href: RUTA_VENTAS, titulo: 'Ventas', texto: 'Cada venta del día con su total, y el reporte por día o por mes.' },
   { href: RUTA_REPORTES_ERP, titulo: 'Reportes', texto: 'Análisis del negocio y reporte para el contador.' },
   { href: RUTA_MIEMBROS, titulo: 'Miembros', texto: 'Agregue a su personal y defina qué puede hacer cada persona.', objetivo: 'main header button' },
   { href: RUTA_GUIA, titulo: 'Guía de inicio', texto: 'Puede repetir este recorrido desde aquí cuando lo necesite.' },

@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------
  */
 
-import { precioDe } from '@/lib/lineasMadre';
+import { enEscala, precioDe } from '@/lib/lineasMadre';
 import type { Presentacion, ProductoMadre, Variante } from '@/lib/madreSchemas';
 import type { Pedido } from '@/lib/ticketMadre';
 
@@ -51,12 +51,14 @@ export function unidadesEnOtrasPres(
 
 export function itemsDeBandeja(producto: ProductoMadre, bandeja: MapaBandeja): ItemBandeja[] {
   const items: ItemBandeja[] = [];
+  const dePres = (id: string) => producto.variantes.reduce((a, v) => a + (bandeja[claveBandeja(id, v.id)] ?? 0), 0);
+  const unidades = producto.presentaciones.reduce((a, x) => a + dePres(x.id) * x.factor, 0);
   for (const pres of producto.presentaciones) {
     for (const v of producto.variantes) {
       const clave = claveBandeja(pres.id, v.id);
       const cantidad = bandeja[clave] ?? 0;
       if (cantidad <= 0) continue;
-      const precio = precioDe(producto, pres, v.id, cantidad);
+      const precio = precioDe(producto, pres, v.id, enEscala(pres, dePres(pres.id), unidades));
       items.push({
         clave,
         variante: v,

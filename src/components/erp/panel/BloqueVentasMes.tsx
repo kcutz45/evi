@@ -16,7 +16,7 @@ import { cn } from '@/lib/cn';
 import { nombreDelMes } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { VentasHoy } from '@/lib/panelHoy';
-import { RUTA_VENTAS } from '@/lib/routes';
+import { RUTA_REPORTE_VENTAS } from '@/lib/routes';
 import { GraficaDias } from '../graficas/GraficaDias';
 import { Medidor } from '../graficas/Medidor';
 import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
@@ -52,7 +52,7 @@ export function BloqueVentasMes({ ventas, fecha, ajuste }: { ventas: VentasHoy; 
   const dias = semana ? ventas.dias.slice(-DIAS_SEMANA) : ventas.dias;
   const promedio = ventas.dias.length > 0 ? ventas.mes / ventas.dias.length : 0;
   return (
-    <MarcoBloquePanel titulo={`Ventas de ${mes}`} detalle="Total vendido cada día" nombreAccesible="Ventas del mes" enlace={{ href: RUTA_VENTAS }} ajuste={ajuste} forma={forma}>
+    <MarcoBloquePanel titulo={`Ventas de ${mes}`} detalle="Total vendido cada día" nombreAccesible="Ventas del mes" enlace={{ href: RUTA_REPORTE_VENTAS }} ajuste={ajuste} forma={forma}>
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">

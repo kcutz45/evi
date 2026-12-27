@@ -59,6 +59,9 @@ export const colors = {
   primary: { DEFAULT: marca.primary, dark: marca.primaryDark, deep: marca.primaryDeep, soft: tema('primary-soft') },
   mint: { DEFAULT: marca.mint, dark: tema('mint-dark'), ink: marca.mintInk, soft: tema('mint-soft') },
   gold: { DEFAULT: marca.gold, dark: tema('gold-dark'), ink: tema('gold-ink'), soft: tema('gold-soft') },
+  // Calendario del Dashboard: cobros (lila) y vencimientos (coral).
+  lila: { soft: tema('lila-soft'), ink: tema('lila-ink') },
+  coral: { soft: tema('coral-soft'), ink: tema('coral-ink') },
   // Celeste vivo de la paleta: solo gráficas (con texto blanco no alcanza contraste).
   cielo: { DEFAULT: marca.cielo, medio: marca.cieloMedio, claro: marca.cieloClaro, palido: marca.cieloPalido },
   // Texto principal ("tinta"): casi negro en claro, casi blanco en oscuro.

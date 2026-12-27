@@ -18,7 +18,7 @@
 import { useMemo, useState } from 'react';
 import { filtrarProductos } from '@/lib/catalogo';
 import { idsConHijas } from '@/lib/categorias';
-import { cargarInventario } from '@/services/erp/inventarioService';
+import { cargarInventario, ponerVendible } from '@/services/erp/inventarioService';
 import type { Categoria } from '@/types/categorias';
 import type { DatosInventario, Existencia } from '@/types/inventario';
 import { useAsyncData } from './useAsyncData';
@@ -67,7 +67,17 @@ export function useInventario(companyId: string | null, categorias: Categoria[] 
   }, [carga.data]);
 
   const cambiarFiltro = (cambio: Partial<FiltroInventario>) => setFiltro((f) => ({ ...f, ...cambio }));
-  return { ...carga, filtradas, filtro, cambiarFiltro, resumen };
+  const cambiarVendible = async (ubicacionId: string, vendible: boolean): Promise<string | null> => {
+    if (!companyId) return null;
+    try {
+      await ponerVendible(companyId, ubicacionId, vendible);
+      carga.recargar();
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : 'No fue posible cambiar la ubicación.';
+    }
+  };
+  return { ...carga, filtradas, filtro, cambiarFiltro, cambiarVendible, resumen };
 }
 
 // Productos: cuánto hay de cada uno (pedido del cliente, 17-dic-2026: «qué es lo que tengo»). null mientras carga.

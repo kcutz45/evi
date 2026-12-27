@@ -13,16 +13,25 @@
 'use client';
 
 import { gruposVisibles } from '@/components/erp/gruposNavErp';
+import { AvisoFormato } from '@/components/erp/formato/AvisoFormato';
 import { PantallaGuia } from '@/components/erp/guia/PantallaGuia';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useFormatoDatos } from '@/hooks/useFormatoDatos';
 import { useGuiaInicio } from '@/hooks/useGuiaInicio';
 
 export default function GuiaPage() {
   const { activa, esDueno } = useEmpresaActual();
   // Los pasos de arranque son de quien configura la empresa; el recorrido y el mapa, de todos.
   const configura = esDueno || Boolean(activa?.roles.includes('gerente'));
-  const guia = useGuiaInicio(configura ? (activa?.id ?? null) : null);
+  const companyId = configura ? (activa?.id ?? null) : null;
+  const guia = useGuiaInicio(companyId);
+  const { formato } = useFormatoDatos(companyId);
   const modulos = gruposVisibles(useAccesoErp());
-  return <PantallaGuia pasos={guia.pasos} isLoading={guia.isLoading} error={guia.error} modulos={modulos} onReintentar={guia.recargar} />;
+  return (
+    <>
+      <AvisoFormato formato={formato} />
+      <PantallaGuia pasos={guia.pasos} isLoading={guia.isLoading} error={guia.error} modulos={modulos} onReintentar={guia.recargar} />
+    </>
+  );
 }
