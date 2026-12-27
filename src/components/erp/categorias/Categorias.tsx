@@ -16,6 +16,7 @@
 
 import { FolderPlus, Layers } from 'lucide-react';
 import { useState } from 'react';
+import { useEjemplos } from '@/hooks/useEjemplos';
 import type { Vista } from '@/hooks/useVista';
 import { cn } from '@/lib/cn';
 import { armarArbol } from '@/lib/categorias';
@@ -56,6 +57,7 @@ function Sugeridas({ sugeridas, giro, enviando, onSugeridas }: Pick<CategoriasPr
 }
 
 function Nueva({ enviando, onGuardar }: Pick<CategoriasProps, 'enviando' | 'onGuardar'>) {
+  const { categoria } = useEjemplos();
   const [abierta, setAbierta] = useState(false);
   if (!abierta) {
     return (
@@ -67,7 +69,7 @@ function Nueva({ enviando, onGuardar }: Pick<CategoriasProps, 'enviando' | 'onGu
   }
   return (
     <div className="rounded-sheet bg-surface p-3 shadow-card ring-1 ring-line">
-      <NombreEnLinea etiqueta="Nombre de la categoría" placeholder="Bebidas" enviando={enviando}
+      <NombreEnLinea etiqueta="Nombre de la categoría" placeholder={`Ej. ${categoria}`} enviando={enviando}
         onGuardar={(nombre) => onGuardar({ nombre })} onCerrar={() => setAbierta(false)} />
     </div>
   );

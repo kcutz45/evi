@@ -97,10 +97,10 @@ export function EntradaBarraErp({ entrada, activo, compacta, abierto, contadores
   const contieneActivo = hijos.some((h) => h.href === activo);
   if (compacta) {
     return (
-      <Link href={hijos[0]?.href ?? ''} aria-label={label} title={label}
-        className={cn(BASE, 'justify-center', contieneActivo ? PILDORA_ACTIVA : NORMAL)}>
+      <button type="button" onClick={onAlternar} aria-label={label} title={label} aria-expanded={abierto}
+        className={cn(BASE, 'justify-center', contieneActivo || abierto ? PILDORA_ACTIVA : NORMAL)}>
         <Icon size={17} strokeWidth={contieneActivo ? 2.1 : 1.7} aria-hidden />
-      </Link>
+      </button>
     );
   }
   const idLista = `submenu-${id}`;

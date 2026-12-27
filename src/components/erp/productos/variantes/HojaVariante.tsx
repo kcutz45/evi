@@ -15,6 +15,7 @@
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
+import { useEjemplos } from '@/hooks/useEjemplos';
 import type { useVarianteProducto } from '@/hooks/useVarianteProducto';
 import { escribirMonto, formatCurrency } from '@/lib/formatCurrency';
 import { pideNombrePrincipal } from '@/lib/variantes';
@@ -43,6 +44,7 @@ function Presentacion({ h, x }: { h: Hoja; x: Producto['presentaciones'][number]
 }
 
 export function HojaVariante({ h, producto }: { h: Hoja; producto: Producto }) {
+  const { variante } = useEjemplos();
   const nueva = h.varianteId === null;
   const principal = pideNombrePrincipal(producto, h.varianteId);
   return (
@@ -53,7 +55,7 @@ export function HojaVariante({ h, producto }: { h: Hoja; producto: Producto }) {
           hint="Conserva su existencia y sus códigos." />
       )}
       <Input label={nueva ? 'Nombre de la variante nueva' : 'Nombre'} value={h.forma.nombre} autoFocus={!principal} autoComplete="off"
-        onChange={(e) => h.cambiar({ nombre: e.target.value })} error={h.intento ? h.faltas.nombre : undefined} placeholder="Ej.: Chile limón" />
+        onChange={(e) => h.cambiar({ nombre: e.target.value })} error={h.intento ? h.faltas.nombre : undefined} placeholder={`Ej. ${variante}`} />
       {producto.presentaciones.map((x) => <Presentacion key={x.id} h={h} x={x} />)}
       {!nueva && <p className="text-xs font-normal text-muted">Los códigos que ingrese se agregan a los que ya tiene. Para quitar uno, utilice «Códigos de barras» más abajo en la ficha.</p>}
       {h.error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{h.error}</p>}

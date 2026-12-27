@@ -48,8 +48,10 @@ async function resolverEnter(
   ticket: ReturnType<typeof useTicketMadre>,
   ventana: ReturnType<typeof useVentanaProducto>,
   setAviso: (a: string | null) => void,
+  // Lo que leyó la cámara; sin él, lo escrito en el buscador.
+  leido?: string,
 ) {
-  const q = buscador.texto.trim();
+  const q = (leido ?? buscador.texto).trim();
   if (!q) return;
   buscador.limpiar();
   const res = await buscador.leer(q);
@@ -79,7 +81,7 @@ export function useVender(companyId: string) {
   const combos = useCombosVenta(companyId, datosCaja?.id ?? null, ticket, lista);
   const bancos = useBancosVenta(companyId);
   const seleccionarCliente = (c: ClienteVenta | null) => { void deVenta.seleccionar(c, buscador.limpiar); };
-  const alEnter = () => resolverEnter(buscador, ticket, ventana, setAviso);
+  const alEnter = (leido?: string) => resolverEnter(buscador, ticket, ventana, setAviso, leido);
   const elegirPresentacion = (p: ProductoMadre, pId: string) => {
     const ubs = buscador.resultado?.ubicaciones ?? [];
     if (p.variantes.length === 1 && p.variantes[0]) sumarPiezas(ticket, setAviso, p, p.variantes[0].id, pId, buscador.cantidad, null, ubs);

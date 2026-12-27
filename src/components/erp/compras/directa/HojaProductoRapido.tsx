@@ -22,6 +22,7 @@ import { Segmentado } from '@/components/erp/Segmentado';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
+import { useEjemplos } from '@/hooks/useEjemplos';
 import type { useProductoRapido } from '@/hooks/useProductoRapido';
 import { escribirMonto, formatCurrency, leerMonto, leerNumero } from '@/lib/formatCurrency';
 
@@ -61,6 +62,7 @@ function Cuentas({ forma }: { forma: Forma }) {
 
 export function HojaProductoRapido({ r }: { r: Rapido }) {
   const { forma, cambiar } = r;
+  const ejemplo = useEjemplos().producto;
   const [modo, setModo] = useState<ModoCompra>(() => (forma.presentacion.trim() ? 'caja' : 'unidad'));
   const falta = (c: keyof Forma) => (r.intento ? r.faltas[c] : undefined);
   const elegirModo = (m: ModoCompra) => {
@@ -71,7 +73,7 @@ export function HojaProductoRapido({ r }: { r: Rapido }) {
   return (
     <Hoja lateral titulo="Producto nuevo" onCerrar={r.cerrar} onEnviar={r.guardar}>
       <Input label="Nombre" value={forma.nombre} onChange={(e) => cambiar({ nombre: e.target.value })}
-        error={falta('nombre')} placeholder="Ej. Galleta Chiky 8 pack" autoFocus autoComplete="off" />
+        error={falta('nombre')} placeholder={`Ej. ${ejemplo.nombre}`} autoFocus autoComplete="off" />
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-dark">Se compra por</span>
         <Segmentado etiqueta="Se compra por" valor={modo} onCambiar={elegirModo} opciones={[

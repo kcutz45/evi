@@ -16,14 +16,16 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { EyeOff, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBarraCompacta } from '@/hooks/useBarraCompacta';
+import { useCerrarAfuera } from '@/hooks/useCerrarAfuera';
 import { cn } from '@/lib/cn';
 import type { Empresa } from '@/types/erp';
 import { AccionesBarraErp } from './AccionesBarraErp';
 import { EntradaBarraErp } from './EntradaBarraErp';
 import { grupoDeRuta, gruposVisibles, hrefActivo } from './gruposNavErp';
+import { PanelGrupoErp } from './PanelGrupoErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
@@ -63,28 +65,42 @@ function FichaUsuario({ nombre, detalle, compacta }: { nombre: string; detalle: 
   );
 }
 
+const BOTON = 'grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+// Achicar deja los íconos; esconder la quita del todo y pasa a la barra flotante.
+function Encabezado({ compacta, onAlternar, onEsconder }: { compacta: boolean; onAlternar: () => void; onEsconder: () => void }) {
+  const texto = compacta ? 'Agrandar la barra' : 'Achicar la barra';
+  const Icono = compacta ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <div className={cn('mb-3 flex flex-none items-center', compacta ? 'flex-col gap-1' : 'justify-between pl-2')}>
+      {!compacta && <p className="mr-auto text-base font-semibold tracking-tight text-dark">EVI <span className="font-normal text-muted">ERP</span></p>}
+      <button type="button" onClick={onAlternar} aria-label={texto} title={texto} className={BOTON}><Icono size={17} strokeWidth={1.75} aria-hidden /></button>
+      <button type="button" onClick={onEsconder} aria-label="Esconder la barra" title="Esconder la barra" className={BOTON}><EyeOff size={17} strokeWidth={1.75} aria-hidden /></button>
+    </div>
+  );
+}
+
 export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, contadores, onElegir, onSalir }: BarraErpProps) {
   const pathname = usePathname();
-  const { compacta, alternar } = useBarraCompacta();
+  const { compacta, oculta, alternar, esconder } = useBarraCompacta();
+  // Achicada: el módulo abierto en la segunda barra.
+  const [flotante, setFlotante] = useState<string | null>(null);
+  const zona = useCerrarAfuera(flotante !== null, () => setFlotante(null));
   const [abierto, setAbierto] = useGrupoAbierto(pathname);
   const activo = hrefActivo(pathname);
   const grupos = gruposVisibles(useAccesoErp());
+  const enPanel = compacta ? grupos.find((g) => g.id === flotante) : undefined;
+  if (oculta) return null;
   return (
-    <aside className={cn('hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
+    <aside ref={zona} className={cn('relative hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
       <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-line bg-light text-dark', compacta ? 'p-3' : 'p-3.5')}>
-        <div className={cn('mb-3 flex flex-none items-center', compacta ? 'justify-center' : 'justify-between pl-2')}>
-          {!compacta && <p className="text-base font-semibold tracking-tight text-dark">EVI <span className="font-normal text-muted">ERP</span></p>}
-          <button type="button" onClick={alternar} aria-label={compacta ? 'Agrandar la barra' : 'Achicar la barra'} title={compacta ? 'Agrandar la barra' : 'Achicar la barra'}
-            className="grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            {compacta ? <PanelLeftOpen size={17} strokeWidth={1.75} aria-hidden /> : <PanelLeftClose size={17} strokeWidth={1.75} aria-hidden />}
-          </button>
-        </div>
+        <Encabezado compacta={compacta} onAlternar={() => { setFlotante(null); alternar(); }} onEsconder={() => esconder(true)} />
         {!compacta && <div className="mb-3 flex-none"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div>}
         <AccionesBarraErp compacta={compacta} />
         <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
           {grupos.map((entrada) => (
-            <EntradaBarraErp key={entrada.id} entrada={entrada} activo={activo} compacta={compacta} abierto={abierto === entrada.id}
-              contadores={contadores} onAlternar={() => setAbierto((actual) => (actual === entrada.id ? undefined : entrada.id))} />
+            <EntradaBarraErp key={entrada.id} entrada={entrada} activo={activo} compacta={compacta} abierto={(compacta ? flotante : abierto) === entrada.id}
+              contadores={contadores} onAlternar={() => (compacta ? setFlotante((x) => (x === entrada.id ? null : entrada.id)) : setAbierto((x) => (x === entrada.id ? undefined : entrada.id)))} />
           ))}
         </div>
         <div className="mt-2 flex flex-none flex-col gap-1 border-t border-line pt-2">
@@ -96,6 +112,7 @@ export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, cont
           </button>
         </div>
       </nav>
+      {enPanel && <PanelGrupoErp grupo={enPanel} activo={activo} onCerrar={() => setFlotante(null)} />}
     </aside>
   );
 }

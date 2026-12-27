@@ -18,6 +18,7 @@ import { AvisoErp } from '@/components/erp/AvisoErp';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { AvisoFormato } from '@/components/erp/formato/AvisoFormato';
 import { AsistenteProducto } from '@/components/erp/productos/AsistenteProducto';
+import type { SugerenciasCategoria } from '@/components/erp/productos/CategoriasSugeridas';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
 import { baseDe, type BaseProducto } from '@/hooks/useFormaProducto';
@@ -25,6 +26,7 @@ import { useFormatoDatos } from '@/hooks/useFormatoDatos';
 import { useNuevoProducto } from '@/hooks/useNuevoProducto';
 import { useUnidades } from '@/hooks/useUnidades';
 import { useVistaPreviaProducto } from '@/hooks/useVistaPreviaProducto';
+import { sugeridasFaltantes } from '@/lib/categorias';
 import { EDITAN_CATALOGO } from '@/lib/constants';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { Empresa } from '@/types/erp';
@@ -37,6 +39,27 @@ interface AsistenteProps {
   onOtro: (base: BaseProducto, nombre: string) => void;
 }
 
+// Con categorías propias bastan unas pocas sugerencias.
+const SUGERIDAS_SI_YA_TIENE = 3;
+
+function useSugeridas(empresa: Empresa, categorias: ReturnType<typeof useCategorias>, onCreada: (id: string) => void): SugerenciasCategoria {
+  const [error, setError] = useState<string | null>(null);
+  const faltantes = categorias.isLoading || categorias.error ? [] : sugeridasFaltantes(empresa.rubro, categorias.data);
+  const crear = async (nombre: string) => {
+    setError(null);
+    try {
+      const id = await categorias.guardar({ nombre });
+      if (id) onCreada(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No fue posible crear la categoría.');
+    }
+  };
+  return {
+    nombres: categorias.data.length > 0 ? faltantes.slice(0, SUGERIDAS_SI_YA_TIENE) : faltantes,
+    enviando: categorias.enviando, error, onElegir: (n) => void crear(n),
+  };
+}
+
 function Asistente({ empresa, conPrecios, base, onOtro }: AsistenteProps) {
   const router = useRouter();
   const asistente = useNuevoProducto(empresa.id, conPrecios, base);
@@ -46,12 +69,13 @@ function Asistente({ empresa, conPrecios, base, onOtro }: AsistenteProps) {
   // También se crea sin conocer el próximo código: lo asigna la base.
   const { formato } = useFormatoDatos(empresa.id);
   const vista = useVistaPreviaProducto(empresa.id, formato, asistente.forma);
+  const sugeridas = useSugeridas(empresa, categorias, (id) => asistente.cambiar('categoria', id));
   if (unidades.isLoading) return <EstadoErp tipo="cargando" />;
   if (unidades.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las unidades" mensaje={unidades.error} />;
   return (
     <>
       {conPrecios && <AvisoFormato formato={formato} />}
-      <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} vista={vista} conPrecios={conPrecios}
+      <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} sugeridas={sugeridas} vista={vista} conPrecios={conPrecios}
         onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)}
         onCreadoYOtro={() => onOtro(baseDe(asistente.forma, asistente.filas), asistente.forma.nombre.trim())} />
     </>

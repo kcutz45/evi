@@ -1,23 +1,22 @@
 /**
  * PerfilProducto.tsx
  *
- * PROPÓSITO:  Encabezado de la ficha: a la izquierda qué producto es (imagen, nombre,
- *             estado y datos) y a la derecha cuánto hay y a qué precio se vende.
- * POR QUÉ EXISTE: El dueño no lograba entender la ficha (26-dic-2026); lo esencial
- *             queda junto y a la vista en todas las pestañas. El recuadro de la imagen
- *             muestra un ícono hasta que se puedan subir fotografías.
+ * PROPÓSITO:  Tarjeta que identifica el producto en su ficha: imagen, nombre,
+ *             estado y cuánto hay. En PC encabeza la columna de la izquierda.
+ * POR QUÉ EXISTE: Referencia 04 (Circlue): a la izquierda qué es, a la derecha
+ *             lo que se consulta. Queda a la vista en todas las secciones. El
+ *             recuadro muestra un ícono hasta que se puedan subir fotografías.
  * DEPENDE DE: lib/inventario.ts, lib/listaProductosVisual.ts, lista/ComunProductos.tsx
  * USADO EN:   components/erp/precios/FichaProducto.tsx
  */
-import { Barcode, FolderTree, Package, Shapes, Tag } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Package } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentaciones, llevaExistencia, textoExistencia } from '@/lib/inventario';
 import { normalizarNombrePresentacion, resumenPrecios } from '@/lib/listaProductosVisual';
-import { NOMBRE_TIPO, type Producto } from '@/types/catalogo';
+import type { Producto } from '@/types/catalogo';
 import type { FichaProducto } from '@/types/precios';
-import { BarraFicha, CabeceraFicha, ResumenCeleste } from '../../ficha/CabeceraFicha';
+import { BarraFicha, ResumenCeleste } from '../../ficha/CabeceraFicha';
 import { AvisosProducto, ICONO_TIPO_PRODUCTO } from '../lista/ComunProductos';
 
 const CIEN = 100;
@@ -49,19 +48,22 @@ function Existencia({ ficha }: { ficha: FichaProducto }) {
   );
 }
 
-export function PerfilProducto({ ficha, categoria, children }: { ficha: FichaProducto; categoria: string | null; children: ReactNode }) {
+export function PerfilProducto({ ficha }: { ficha: FichaProducto }) {
   const p = ficha.producto;
   const Icon = ICONO_TIPO_PRODUCTO[p.tipo] ?? Package;
   const disponible = !p.archivado && p.presentaciones.some((x) => x.vendible);
   return (
-    <CabeceraFicha etiqueta="Datos del producto" titulo={p.nombre} acciones={children} resumen={<Existencia ficha={ficha} />}
-      imagen={<span aria-hidden className="grid size-12 flex-none place-items-center rounded-card bg-primary-soft text-primary dark:text-dark md:size-14"><Icon size={26} strokeWidth={1.6} /></span>}
-      insignias={<>{disponible && <Badge tone="mint">Disponible para la venta</Badge>}<AvisosProducto producto={p} /></>}
-      datos={[
-        { Icon: FolderTree, texto: 'Categoría', valor: categoria ?? 'Sin categoría' },
-        { Icon: Tag, texto: 'Marca', valor: p.marca ?? 'Sin marca' },
-        { Icon: Barcode, texto: 'Código interno', valor: p.sku },
-        { Icon: Shapes, texto: 'Tipo', valor: NOMBRE_TIPO[p.tipo] },
-      ]} />
+    <section aria-label="Datos del producto" className="grid gap-3.5 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line sm:grid-cols-2 sm:items-center lg:grid-cols-1">
+      <div className="flex min-w-0 items-center gap-3 lg:flex-col lg:items-start">
+        <span aria-hidden className="grid size-14 flex-none place-items-center rounded-card bg-primary-soft text-primary dark:text-dark lg:h-28 lg:w-full">
+          <Icon strokeWidth={1.5} className="size-7 lg:size-12" />
+        </span>
+        <div className="flex min-w-0 flex-col items-start gap-1.5">
+          <h1 className="max-w-full break-words text-xl font-semibold leading-tight tracking-tight text-dark">{p.nombre}</h1>
+          <div className="flex flex-wrap gap-1.5">{disponible && <Badge tone="mint">Disponible para la venta</Badge>}<AvisosProducto producto={p} /></div>
+        </div>
+      </div>
+      <Existencia ficha={ficha} />
+    </section>
   );
 }

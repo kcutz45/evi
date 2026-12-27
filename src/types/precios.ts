@@ -44,6 +44,8 @@ export interface FichaProducto {
   porSabor: Record<string, number>;
   // Lista principal: el precio propio de una variante se guarda en esta.
   listaPrincipal: string | null;
+  // Solo los medicamentos los llevan.
+  sanitarios: { concentracion: string | null; forma: string | null; laboratorio: string | null; registro: string | null };
 }
 
 // Lo que el usuario escribe en el editor de escalas (texto crudo).

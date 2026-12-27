@@ -33,6 +33,7 @@ import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import { BarraClienteVenta } from './BarraClienteVenta';
 import { BuscadorVenta } from './BuscadorVenta';
 import { CombosDisponibles } from './CombosDisponibles';
+import { EscanearCamara } from './HojaCamara';
 import { PanelTotal } from './PanelTotal';
 import { TicketVenta } from './TicketVenta';
 import { VentanasVenta, type ModalVenta } from './VentanasVenta';
@@ -69,6 +70,7 @@ function BarraBusqueda({ v, campo, viendoPromos, onAlternarPromos, onCerrarPromo
         enTicket={(c) => combosEnTicket(ticket.ticket, c)} maxVeces={(c) => maxVecesCombo(ticket.ticket, c)}
         error={v.combos.error} onAlternar={onAlternarPromos} onCerrar={onCerrarPromos}
         onAbrir={v.combos.abrir} onReintentar={v.combos.recargar} />
+      <EscanearCamara onCodigo={(c) => void v.alEnter(c)} />
       <BotonAtajos />
     </div>
   );
@@ -138,7 +140,7 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
     onResumen: abrirResumen, onCliente: () => abrirCliente(false), onCobrar: abrirCobro,
   });
   return (
-    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col gap-3 lg:h-[calc(100dvh-4.5rem)] lg:min-h-0 [@media(max-height:580px)]:min-h-0 [@media(max-height:480px)]:gap-2">
+    <div className="flex min-h-[calc(100dvh-6.75rem)] flex-col gap-3 lg:h-[calc(100dvh-4.5rem)] lg:min-h-0 [@media(max-height:580px)]:min-h-0 [@media(max-height:480px)]:gap-2">
       <GridVenta v={v} campo={campo} viendoPromos={viendoPromos} resumen={resumen}
         onAlternarPromos={() => setViendoPromos((x) => !x)}
         onCerrarPromos={() => { setViendoPromos(false); window.setTimeout(enfocar); }}

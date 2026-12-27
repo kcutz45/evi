@@ -16,14 +16,18 @@
 
 import { Barcode, Plus, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
+import { Ayuda } from '@/components/ui/Ayuda';
+import { useEjemplos } from '@/hooks/useEjemplos';
 import type { CampoFila } from '@/hooks/useFormaProducto';
 import { enPlural } from '@/lib/catalogo';
 import { MAX_PRESENTACIONES } from '@/lib/constants';
+import type { TipoProducto } from '@/types/catalogo';
 import type { Errores, FilaPresentacion } from '@/lib/productoSchema';
 import { SeccionErp } from '../SeccionErp';
 import { enCascada } from '../movimiento';
 
 interface PasoPresentacionesProps {
+  tipo: TipoProducto | '' | null;
   filas: FilaPresentacion[];
   errores: Errores;
   unidad: string;
@@ -32,20 +36,27 @@ interface PasoPresentacionesProps {
   onQuitar: (clave: string) => void;
 }
 
+const AYUDA = [
+  { titulo: 'Presentación', texto: 'Cada forma en que vende o compra el producto: unidad, caja, fardo, docena.' },
+  { titulo: 'Trae', texto: 'Cuántas unidades contiene. Una caja con 12 frascos trae 12; la unidad suelta trae 1.' },
+  { titulo: 'Código de barras', texto: 'Escanéelo del empaque. Si no tiene, puede dejarlo vacío y agregarlo después.' },
+];
+
 function ayudaFactor(fila: FilaPresentacion, unidad: string): string {
   const n = Number(fila.factor.replace(/,/g, ''));
   if (!(n > 0) || !fila.nombre.trim()) return '';
   return `1 ${fila.nombre.trim()} = ${n} ${enPlural(n, unidad)}`;
 }
 
-function Fila({ fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<PasoPresentacionesProps, 'filas' | 'onAgregar'>
+function Fila({ tipo, fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<PasoPresentacionesProps, 'filas' | 'onAgregar'>
   & { fila: FilaPresentacion; puedeQuitar: boolean; indice: number }) {
+  const ejemplo = useEjemplos(tipo).producto;
   const e = (c: string) => errores[`${fila.clave}.${c}`];
   return (
     <li className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 rounded-tile bg-light p-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1.6fr)_auto] ${enCascada(indice)}`}>
-      <Input label="Presentación" placeholder="Caja 24" maxLength={40} value={fila.nombre} error={e('nombre')}
+      <Input label="Presentación" placeholder={`Ej. ${ejemplo.presentacion}`} maxLength={40} value={fila.nombre} error={e('nombre')}
         onChange={(ev) => acciones.onCambiar(fila.clave, 'nombre', ev.target.value)} />
-      <Input label="Trae" inputMode="decimal" placeholder="24" value={fila.factor} error={e('factor')}
+      <Input label="Trae" inputMode="decimal" placeholder={`Ej. ${ejemplo.trae}`} value={fila.factor} error={e('factor')}
         hint={ayudaFactor(fila, unidad)} onChange={(ev) => acciones.onCambiar(fila.clave, 'factor', ev.target.value)} />
       <div className="col-span-2 md:col-span-1">
         <Input label="Código de barras" placeholder="Escanee o ingrese" icon={<Barcode size={16} aria-hidden />}
@@ -60,13 +71,14 @@ function Fila({ fila, errores, unidad, puedeQuitar, indice, ...acciones }: Omit<
   );
 }
 
-export function PasoPresentaciones({ filas, errores, unidad, onCambiar, onAgregar, onQuitar }: PasoPresentacionesProps) {
+export function PasoPresentaciones({ tipo, filas, errores, unidad, onCambiar, onAgregar, onQuitar }: PasoPresentacionesProps) {
   return (
     <SeccionErp Icon={Barcode} titulo="Presentaciones y códigos"
       ayuda={`El inventario se cuenta en ${enPlural(2, unidad)}. Cada presentación dice cuántas trae.`}>
+      <Ayuda puntos={AYUDA} />
       <ul className="flex flex-col gap-2">
         {filas.map((f, i) => (
-          <Fila key={f.clave} fila={f} indice={i} errores={errores} unidad={unidad} puedeQuitar={filas.length > 1}
+          <Fila key={f.clave} tipo={tipo} fila={f} indice={i} errores={errores} unidad={unidad} puedeQuitar={filas.length > 1}
             onCambiar={onCambiar} onQuitar={onQuitar} />
         ))}
       </ul>
