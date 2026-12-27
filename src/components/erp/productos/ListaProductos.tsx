@@ -63,7 +63,6 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
   return (
     <VacioErp
       Icon={hayProductos ? Search : PackagePlus}
-      gatita={hayProductos ? undefined : 'siesta'}
       titulo={hayProductos ? 'Nada coincide con su búsqueda' : 'Todavía no hay productos'}
       mensaje={hayProductos ? 'Intente con otra palabra o quite los filtros.' : 'Cree el primero: en 4 pasos queda listo para vender.'}
       accion={!hayProductos && puedeEditar ? (

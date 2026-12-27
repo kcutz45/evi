@@ -111,13 +111,6 @@ const config: Config = {
           from: { transform: 'scale(0.96)', opacity: '0' },
           to: { transform: 'scale(1)', opacity: '1' },
         },
-        // Mascota flotante: respiración tranquila y leve balanceo sereno (ciclo lento de 4.6 s).
-        'mascota-calma': {
-          '0%, 100%': { transform: 'translateY(0px) scale(1, 1) rotate(0deg)' },
-          '25%': { transform: 'translateY(-2.5px) scale(1.014, 1.022) rotate(-1.1deg)' },
-          '50%': { transform: 'translateY(-4px) scale(1.02, 1.03) rotate(0deg)' },
-          '75%': { transform: 'translateY(-2px) scale(1.012, 1.018) rotate(1.1deg)' },
-        },
       },
       animation: {
         'sheet-in': 'sheet-in 0.45s cubic-bezier(0.22,1,0.36,1) both',
@@ -139,7 +132,6 @@ const config: Config = {
         rebote: 'rebote 0.9s ease-in-out infinite',
         desliza: 'desliza 0.38s cubic-bezier(0.22,1,0.36,1) both',
         crece: 'crece 0.3s cubic-bezier(0.22,1,0.36,1) both',
-        'mascota-calma': 'mascota-calma 4.6s ease-in-out infinite',
       },
     },
   },

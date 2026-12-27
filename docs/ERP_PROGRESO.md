@@ -31,14 +31,13 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Imágenes de la gatita y los productos en la app (26-dic-2026, publicado en el PR 15)
+### Imágenes de productos, sin gatita (27-dic-2026)
 
-- Diseño aprobado por el dueño y aplicado en la portada (tarjetas, rubros, módulos, cierre), el acceso, la bienvenida y la despedida.
-- `components/mascota/Gatita.tsx` (una pose) y `components/landing/Recurso.tsx` (un producto) son la única forma de poner estos PNG.
-- `VacioErp` acepta `gatita`: `siesta` cuando la pantalla no tiene datos, `feliz` cuando todo está al día. Una búsqueda sin resultados o un error conservan su ícono. También en `/vender` con la caja cerrada y en `/guia` completa.
-- El dueño pidió quitar la mascota flotante con ayuda rápida: no se animaba de verdad y no se veía bien. No volver a ponerla; la gatita queda solo fija en portada, acceso y estados vacíos.
+- **El dueño pidió quitar la gatita de toda la app**: portada, acceso, bienvenida, despedida, estados vacíos y mascota flotante. No volver a ponerla.
+- La bienvenida y la despedida usan el logo (`auth/PantallaSaludo.tsx`). Los vacíos volvieron a su ícono.
+- `components/landing/Recurso.tsx` es la única forma de poner los PNG de productos.
 - Se quitaron el borde y los puntos blancos de los 15 PNG. Los originales están en `docs/referencias/originales/` (solo local, fuera de git).
-- `auth/MascotaEvi.tsx`, `auth/mascota/` y `hooks/useMirada.ts` (gatita dibujada) ya no se usan; falta decidir si se borran.
+- Los PNG de la gatita siguen en `public/assets/mascota/`, sin uso.
 
 > **26-dic-2026 — Pendiente prioritario en móvil (iOS Safari):** el dueño reportó con grabación de pantalla (`ScreenRecording_12-26-2026_16-49-26_1.mov`) que en iPhone / Safari la app aplica auto-zoom y mueve toda la pantalla al interactuar con campos y hojas, sobre todo al vender en `/vender` (campos con `font-size < 16px`, `autoFocus` sin `tieneMouse()`, hojas `fixed inset-0` / `dvh` sin ajuste a `visualViewport` ni bloqueo del fondo, y `touch-action`). Diagnóstico en `docs/ERRORES_MOVIL_SAFARI.md` y lista ejecutable para Claude en `docs/CLAUDE_TAREAS_MOVIL.md`.
 

@@ -6,16 +6,16 @@
  * POR QUÉ EXISTE: Pedido del dueño (26-dic-2026): entre el acceso correcto
  *            y el Panel hay un momento en que parecía que nada pasaba.
  *
- * DEPENDE DE: PantallaMascota
+ * DEPENDE DE: PantallaSaludo
  * USADO EN:   components/auth/LoginPantalla.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { primerNombre } from '@/lib/primerNombre';
-import { PantallaMascota } from './PantallaMascota';
+import { PantallaSaludo } from './PantallaSaludo';
 
 export function EntradaExitosa({ nombre }: { nombre: string }) {
   const primero = primerNombre(nombre);
-  return <PantallaMascota titulo={`Le damos la bienvenida${primero && `, ${primero}`}`} detalle="Preparando su información…" />;
+  return <PantallaSaludo titulo={`Le damos la bienvenida${primero && `, ${primero}`}`} detalle="Preparando su información…" />;
 }
