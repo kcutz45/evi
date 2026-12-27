@@ -28,6 +28,7 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 | 06 Orbix «My Shipping» | En ruta | Tarjetas pequeñas con línea punteada, puntos con check y camión |
 | 07 Panel de logística | En ruta, Resumen de compras | Al elegir un pedido, su vista general al lado |
 | 08 Workly, 09 ShipNow | Reportes | Horarios de mayor venta en mapa de calor, reparto, tablas con avance |
+| 11 Video «Pour / Play» | Portada pública (`/`) | Un objeto al centro que se transforma al bajar, palabras enormes detrás, tarjetas flotando, poco texto. El guion está en `lib/escenaPortada.ts` |
 | 10 Video | Compras (no Ventas) | Panel que entra desde la derecha, animación mientras se guarda y resumen final con check y dos botones |
 
 ## Lo que dijo de cada módulo (26-dic-2026)
@@ -42,3 +43,39 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 - **Todas las pantallas** siguen este mismo estilo.
 
 - **Paso respondido, paso cerrado** (dueño, 26-dic-2026): al elegir una opción, el paso queda en una línea con «Cambiar».
+
+## Mascota y recursos visuales (imágenes reales)
+
+Los gráficos oficiales viven en `public/assets/` como PNG con fondo transparente y estilo coherente con la paleta «Cielo». **Use siempre `next/image` y estilos/animaciones con Tailwind (sin `style` inline ni reemplazarlos por SVGs nuevos).**
+
+### Mascota (`public/assets/mascota/`)
+La hoja original de 6 poses se conserva solo en esta computadora en `docs/referencias/mascota-hoja-original.jpg`.
+
+| Archivo | Pose | Uso |
+|---|---|---|
+| `gatita-reposo.png` | Sentada tranquila | Estado normal de `MascotaFlotante` |
+| `gatita-saludo.png` | Saludando con la pata arriba | Estado hover / foco |
+| `gatita-guia.png` | Señalando / guiando | Panel de ayuda abierto |
+| `gatita-siesta.png` | Dormida acurrucada | Estados vacíos, caja cerrada |
+| `gatita-atenta.png` | Acostada alerta | Portada pública (`Hero`), acceso |
+| `gatita-feliz.png` | Acostada sonriendo | Éxito, confirmación, todo completado |
+
+### Recursos de productos y operación (`public/assets/recursos/`)
+Todos son PNG transparentes de `512×512` px en estilo render de estudio 3D suave sin texto legible ni marcas:
+
+| Archivo | Contenido | Uso |
+|---|---|---|
+| `jarabe.png` | Frasco farmacéutico azul cielo | Portada, Farmacia, inventario |
+| `tabletas.png` | Caja farmacéutica con blíster | Portada, lotes y vencimientos |
+| `cafe.png` | Lata crema/dorada de café molido | Portada, alertas de stock, abarrotería |
+| `bebida.png` | Botella de vidrio verde menta | Portada, ventas diarias |
+| `caja-bodega.png` | Caja kraft abierta con cinta menta | Compras, recepción en bodega |
+| `ticket-pos.png` | Terminal POS con check y ticket | Punto de venta (`/vender`), portada |
+| `saco-granos.png` | Saco de tela crema con frijol negro | Granos básicos, quintales |
+| `calzado.png` | Tenis urbano blanco minimalista | Calzado, variantes y catálogo |
+| `frasco-cafe.png` | Frasco de vidrio con granos de café, tapa azul y banda menta | Abarrotería, café en grano |
+
+Reglas para aplicar estilos en imágenes:
+- Usar `<Image src="/assets/..." />` (`next/image` con `images: { unoptimized: true }`).
+- Aplicar sombras, bordes, escala, opacidad, rotación y modo oscuro solo con clases Tailwind (`drop-shadow-*`, `object-contain`, `transition-all`, `motion-safe:animate-*`, `dark:*`).
+- Mantener los PNG con fondo transparente y no agregar recuadros blancos rígidos sobre fondos celestes u oscuros.

@@ -66,7 +66,7 @@ export function LotesPendientes({ lotes, onCompletar }: LotesPendientesProps) {
         <p className="text-xs font-normal text-muted md:text-sm">Complete lote y vencimiento de lo recibido.</p>
       </header>
       {lotes.length === 0 ? (
-        <VacioErp Icon={CheckCircle2} mensaje="No hay lotes pendientes. Todo está al día." />
+        <VacioErp Icon={CheckCircle2} gatita="feliz" mensaje="No hay lotes pendientes. Todo está al día." />
       ) : (
         <ul className="flex flex-col gap-2">{lotes.map((l) => <Fila key={`${l.id}-${l.ubicacion}`} lote={l} onCompletar={onCompletar} />)}</ul>
       )}

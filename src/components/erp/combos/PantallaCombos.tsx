@@ -28,6 +28,7 @@ function SinCombos({ onNuevo }: { onNuevo: () => void }) {
   return (
     <VacioErp
       Icon={Gift}
+      gatita="siesta"
       titulo="Todavía no hay combos"
       mensaje="Por ejemplo: «Combo Tortrix», pague 6 docenas y lleve 1 de regalo; o «3 por Q25» para sacar lo que está por vencer."
       accion={(

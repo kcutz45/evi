@@ -9,14 +9,14 @@
  *            sus referencias. La hoja crece con su contenido, así el
  *            formulario se puede desplazar en pantallas bajas.
  *
- * DEPENDE DE: components/auth/{OndasAcceso,PortadaAcceso,MascotaEvi}.tsx
+ * DEPENDE DE: components/auth/{OndasAcceso,PortadaAcceso}.tsx, components/mascota/Gatita.tsx
  * ---------------------------------------------------------------
  */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { MascotaEvi } from '@/components/auth/MascotaEvi';
 import { OndasAcceso } from '@/components/auth/OndasAcceso';
 import { PortadaAcceso } from '@/components/auth/PortadaAcceso';
+import { Gatita } from '@/components/mascota/Gatita';
 import { LogoEvi } from '@/components/ui/Logo';
 import { RUTA_LANDING } from '@/lib/routes';
 
@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <PortadaAcceso />
       <header className="flex flex-col items-center gap-5 px-6 pt-8 lg:hidden">
         <Link href={RUTA_LANDING} aria-label="EVI, volver a la página de inicio"><LogoEvi variante="blanco" className="w-16" /></Link>
-        <MascotaEvi className="w-44" />
+        <Gatita pose="atenta" prioridad className="-mb-7 -mt-8 h-auto w-60" />
       </header>
       <div className="relative flex flex-1 flex-col gap-8 rounded-t-[36px] bg-surface px-6 pb-6 pt-9 motion-safe:animate-asoma lg:animate-none lg:rounded-none lg:pt-10">
         <Curva />

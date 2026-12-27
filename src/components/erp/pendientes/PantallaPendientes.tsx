@@ -58,7 +58,7 @@ function Contenido({ p }: { p: PantallaPendientesProps }) {
     );
   }
   if (lista.length === 0) {
-    return <VacioErp Icon={ClipboardCheck} mensaje="No hay nada pendiente. Todo al día." />;
+    return <VacioErp Icon={ClipboardCheck} gatita="feliz" mensaje="No hay nada pendiente. Todo al día." />;
   }
   return (
     <>

@@ -94,7 +94,7 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePe
   const elegida = visibles.find((c) => c.id === elegidaId) ?? visibles[0];
   const elegir = (id: string) => { setElegidaId(id); setEnHoja(!window.matchMedia(PC).matches); };
   if (compras.length === 0) {
-    return <VacioErp Icon={CalendarClock} titulo="No hay pedidos en ruta" mensaje="Los pedidos pendientes aparecerán aquí con su fecha de entrega." accion={puedePedir && enlaceVacio} />;
+    return <VacioErp Icon={CalendarClock} gatita="siesta" titulo="No hay pedidos en ruta" mensaje="Los pedidos pendientes aparecerán aquí con su fecha de entrega." accion={puedePedir && enlaceVacio} />;
   }
   return (
     <>
