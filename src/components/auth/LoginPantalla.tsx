@@ -29,6 +29,7 @@ import { EntrarConPin } from './EntrarConPin';
 import { LoginForm } from './LoginForm';
 import { LoginPersonalForm } from './LoginPersonalForm';
 import type { AlEntrar } from './MarcoCuenta';
+import { RevisarCorreo } from './RevisarCorreo';
 
 type Forma = 'telefono' | 'correo';
 const FORMAS: { id: Forma; texto: string }[] = [{ id: 'telefono', texto: 'Teléfono y PIN' }, { id: 'correo', texto: 'Correo electrónico' }];
@@ -44,6 +45,8 @@ function CrearCuenta() {
 
 function CuentaNueva({ hayConocidas, onVolver, onEntro }: { hayConocidas: boolean; onVolver: () => void; onEntro: AlEntrar }) {
   const [forma, setForma] = useState<Forma>('telefono');
+  const [sinConfirmar, setSinConfirmar] = useState<string | null>(null);
+  if (sinConfirmar) return <RevisarCorreo correo={sinConfirmar} recienEnviado={false} onVolver={() => setSinConfirmar(null)} />;
   return (
     <div className="flex flex-col gap-5">
       <AuthHeading title="Bienvenido a EVI" subtitle="Ingrese sus datos para acceder al sistema." />
@@ -55,7 +58,7 @@ function CuentaNueva({ hayConocidas, onVolver, onEntro }: { hayConocidas: boolea
           </button>
         ))}
       </div>
-      <div key={forma} className="motion-safe:animate-sube">{forma === 'telefono' ? <LoginPersonalForm onEntro={onEntro} /> : <LoginForm onEntro={onEntro} />}</div>
+      <div key={forma} className="motion-safe:animate-sube">{forma === 'telefono' ? <LoginPersonalForm onEntro={onEntro} /> : <LoginForm onEntro={onEntro} onSinConfirmar={setSinConfirmar} />}</div>
       <CrearCuenta />
       {hayConocidas && (
         <button type="button" onClick={onVolver} className="min-h-11 text-sm font-semibold text-muted hover:text-dark">Ver cuentas de este dispositivo</button>

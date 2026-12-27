@@ -18,10 +18,10 @@
  *            la telemetría.
  *
  * DEPENDE DE: lib/supabase.ts, lib/supabaseErp.ts, services/authErrors.ts, types/user.ts
- * USADO EN:   hooks/useAuth.ts, hooks/useEntrar.ts
+ * USADO EN:   hooks/useAuth.ts, hooks/useEntrar.ts, hooks/useReenvioCorreo.ts
  * ---------------------------------------------------------------
  */
-import type { User } from '@supabase/supabase-js';
+import { AuthApiError, type User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { AuthUser, Profile } from '@/types/user';
@@ -46,18 +46,26 @@ export async function registrarse(
   nombre: string,
   correo: string,
   contrasena: string,
+  volverA: string,
 ): Promise<RegistroRespuesta> {
   const { data, error } = await supabase.auth.signUp({
     email: correo,
     password: contrasena,
     // La clave se llama full_name porque así la lee el trigger.
-    options: { data: { full_name: nombre } },
+    options: { data: { full_name: nombre }, emailRedirectTo: volverA },
   });
   if (error) fallar(error);
+  // Con un correo ya confirmado, Supabase responde bien pero no envía nada: viene sin identidades.
+  if (data.user?.identities?.length === 0) fallar(new AuthApiError('User already registered', 422, 'user_already_exists'));
   return {
     usuario: data.user ? toAuthUser(data.user) : null,
     tieneSesion: data.session !== null,
   };
+}
+
+export async function reenviarConfirmacion(correo: string, volverA: string): Promise<void> {
+  const { error } = await supabase.auth.resend({ type: 'signup', email: correo, options: { emailRedirectTo: volverA } });
+  if (error) fallar(error);
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<AuthUser> {

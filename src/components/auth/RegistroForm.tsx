@@ -9,7 +9,7 @@
  *            lo hacen authService y el trigger handle_new_user.
  *
  * FLUJO:     registrarse → si hay sesión, /inicio. Si el proyecto de
- *            Supabase exige confirmar el correo, se avisa y se queda.
+ *            Supabase exige confirmar el correo, se muestra «Revise su correo».
  *
  * DEPENDE DE: hooks/useAuth.ts, hooks/useZodForm.ts, hooks/useSignupTracking.ts
  * USADO EN:   app/(auth)/registro/page.tsx
@@ -29,28 +29,30 @@ import { PASSWORD_MIN_LENGTH, registroSchema } from '@/types/auth';
 import { AuthHeading, FormAlert } from './AuthHeading';
 import { BotonAcceso } from './BotonAcceso';
 import { PasswordInput } from './PasswordInput';
-
-const CONFIRMACION = 'Le enviamos un correo para confirmar su cuenta. Confírmela y luego inicie sesión.';
+import { RevisarCorreo } from './RevisarCorreo';
 
 export function RegistroForm() {
   const { registrarse } = useAuth();
   const segundosTranscurridos = useSignupTracking('registro');
   const form = useZodForm(registroSchema, { nombre: '', correo: '', contrasena: '' });
   const [aviso, setAviso] = useState<string | null>(null);
+  const [enviadoA, setEnviadoA] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const datos = form.enviar();
     if (!datos) return;
+    setAviso(null);
     setIsSending(true);
     const resultado = await registrarse(datos, segundosTranscurridos());
     setIsSending(false);
     if (!resultado.ok) return setAviso(resultado.error);
-    if (resultado.requiereConfirmacion) return setAviso(CONFIRMACION);
+    if (resultado.requiereConfirmacion) return setEnviadoA(datos.correo);
     navegarConRecarga(RUTA_INICIO);
   };
 
+  if (enviadoA) return <RevisarCorreo correo={enviadoA} recienEnviado onVolver={() => setEnviadoA(null)} />;
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <AuthHeading title="Crear cuenta" subtitle="Paso 1 de 2. Luego registrará su empresa." />
@@ -65,9 +67,7 @@ export function RegistroForm() {
         hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres`} error={form.errores.contrasena}
         onChange={(e) => form.cambiar('contrasena', e.target.value)} onBlur={() => form.salir('contrasena')} />
       <FormAlert message={aviso} />
-      <BotonAcceso enviando={isSending}>
-        {isSending ? 'Creando cuenta…' : 'Crear cuenta'}
-      </BotonAcceso>
+      <BotonAcceso enviando={isSending}>{isSending ? 'Creando cuenta…' : 'Crear cuenta'}</BotonAcceso>
       <RegistroFooter />
     </form>
   );

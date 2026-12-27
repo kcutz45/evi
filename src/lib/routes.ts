@@ -21,6 +21,11 @@ export const RUTA_INICIO_PERSONAL = '/inicio';
 export const RUTA_LOGIN = '/login';
 export const RUTA_REGISTRO = '/registro';
 export const RUTA_RECUPERAR = '/recuperar';
+// A donde llega quien confirmó su correo. Se ve con sesión o sin ella.
+export const RUTA_CUENTA_CONFIRMADA = '/cuenta-confirmada';
+const RUTA_ENLACE_CORREO = '/auth/confirm';
+// El enlace que va en los correos: vuelve al mismo sitio desde donde se pidió.
+export const enlaceDeCorreo = (destino: string) => `${window.location.origin}${RUTA_ENLACE_CORREO}?next=${destino}`;
 // Fuera de las dos listas: se llega CON la sesión que abre el enlace del correo.
 export const RUTA_NUEVA_CONTRASENA = '/nueva-contrasena';
 export const RUTA_LANDING = '/';
@@ -96,7 +101,7 @@ export const RUTAS_DE_AUTH = [RUTA_LOGIN, RUTA_REGISTRO, RUTA_RECUPERAR];
 
 // Lo único que se abre sin sesión. /auth/confirm recibe el enlace del correo; /demo
 // usa datos inventados; /api responde por su cuenta y revisa la sesión en cada pedido.
-const RUTAS_PUBLICAS = [...RUTAS_DE_AUTH, RUTA_NUEVA_CONTRASENA, '/auth/confirm', '/demo', '/api'];
+const RUTAS_PUBLICAS = [...RUTAS_DE_AUTH, RUTA_NUEVA_CONTRASENA, RUTA_CUENTA_CONFIRMADA, RUTA_ENLACE_CORREO, '/demo', '/api'];
 export const esPublica = (pathname: string) => pathname === RUTA_LANDING || coincideCon(pathname, RUTAS_PUBLICAS);
 
 // Navegación COMPLETA (recarga la página) para los cambios de sesión:
