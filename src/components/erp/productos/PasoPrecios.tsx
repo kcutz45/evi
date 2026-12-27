@@ -19,7 +19,7 @@ import { Ayuda } from '@/components/ui/Ayuda';
 import { Input } from '@/components/ui/Input';
 import type { CampoFila } from '@/hooks/useFormaProducto';
 import { cajasMasCaras, enPlural, precioPorUnidad } from '@/lib/catalogo';
-import { formatCurrency, leerMonto } from '@/lib/formatCurrency';
+import { formatCurrency, leerCosto, leerMonto } from '@/lib/formatCurrency';
 import { margenDe } from '@/lib/margen';
 import type { Errores, FilaPresentacion } from '@/lib/productoSchema';
 import { SeccionErp } from '../SeccionErp';
@@ -33,13 +33,13 @@ interface PasoPreciosProps {
 }
 
 const AYUDA = [
-  { titulo: 'Costo', texto: 'Lo que usted paga al proveedor. Con él se calcula cuánto gana; el cliente no lo ve.' },
+  { titulo: 'Costo', texto: 'Lo que usted paga al proveedor. Ingrese el de la caja o el de la unidad: el otro se calcula. Con él se calcula cuánto gana; el cliente no lo ve.' },
   { titulo: 'Precio de venta', texto: 'Lo que paga el cliente, con IVA incluido. Ingréselo por presentación: uno para la unidad y otro para la caja.' },
   { titulo: 'Precios por cantidad', texto: 'Para cobrar menos al llevar más, agréguelos en la ficha del producto, sección Precios.' },
 ];
 
 const leidas = (filas: FilaPresentacion[]) =>
-  filas.map((f) => ({ ...f, factorN: Number(f.factor.replace(/,/g, '')), precioN: leerMonto(f.precio), costoN: leerMonto(f.costo) }));
+  filas.map((f) => ({ ...f, factorN: Number(f.factor.replace(/,/g, '')), precioN: leerMonto(f.precio), costoN: leerCosto(f.costo) }));
 type Leida = ReturnType<typeof leidas>[number];
 
 // «Ganás Q2.50 (25 %)» debajo del precio cuando hay costo y precio.
@@ -58,7 +58,8 @@ function FilaPrecio({ d, errores, unidad, onCambiar }: { d: Leida; errores: Erro
         <span className="block text-xs font-normal text-muted">{d.factorN} {enPlural(d.factorN, unidad)}</span>
       </p>
       <Input label="Costo (opcional)" inputMode="decimal" placeholder="0.00" icon={<span className="text-sm font-semibold">Q</span>}
-        value={d.costo} error={errores[`${d.clave}.costo`]} onChange={(e) => onCambiar(d.clave, 'costo', e.target.value)} />
+        value={d.costo} error={errores[`${d.clave}.costo`]} hint={d.costoCalculado ? 'Calculado. Puede cambiarlo.' : undefined}
+        onChange={(e) => onCambiar(d.clave, 'costo', e.target.value)} />
       <Input label="Precio de venta" inputMode="decimal" placeholder="0.00" icon={<span className="text-sm font-semibold">Q</span>}
         value={d.precio} error={errores[`${d.clave}.precio`]} hint={ayudaPrecio(d, unidad)}
         onChange={(e) => onCambiar(d.clave, 'precio', e.target.value)} />
@@ -79,7 +80,7 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
   const caras = cajasMasCaras(datos.map((d) => ({ nombre: d.nombre, factor: d.factorN, precio: d.precioN })));
   return (
     <SeccionErp Icon={BadgeDollarSign} tono="mint" titulo="Costo y precio de venta"
-      ayuda="Precio al público con IVA. El costo es opcional.">
+      ayuda="Precio al público con IVA. Con un costo se calculan los demás.">
       {conPrecios && <Ayuda puntos={AYUDA} />}
       {!conPrecios ? <SinPermiso /> : (
         <ul className="flex flex-col gap-2">

@@ -33,6 +33,8 @@ export function tiposPermitidos(esDueno: boolean, roles: string[]): TipoMovimien
 }
 
 export const NOMBRE_MOVIMIENTO: Record<TipoMovimiento, string> = { ajuste: 'Ajuste', merma: 'Merma', traslado: 'Traslado' };
+// Qué hace cada uno, para quien no conoce la palabra.
+export const EXPLICA_MOVIMIENTO: Record<TipoMovimiento, string> = { ajuste: 'Corregir la cantidad', merma: 'Dañado o perdido', traslado: 'Mover a otro lugar' };
 
 // "Vencido" o "Otro: se mojó en la bodega". "Otro" pide detalle.
 export function motivoCompleto(motivo: string, detalle: string): string | null {

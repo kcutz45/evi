@@ -15,6 +15,7 @@
  * USADO EN:   hooks/useBuscadorVenta.ts, hooks/useCobroVenta.ts
  * ---------------------------------------------------------------
  */
+import type { NombreProducto } from '@/lib/busquedaTolerante';
 import { MIN_LETRAS_BUSQUEDA_VENTA } from '@/lib/constants';
 import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
@@ -48,6 +49,13 @@ export async function productosConLista(companyId: string, ids: string[], listaI
   const r = productoMadreSchema.array().safeParse(data);
   if (!r.success) throw new Error('Los precios llegaron incompletos. Vuelva a intentar.', { cause: r.error });
   return r.data;
+}
+
+// Solo nombres, para buscar parecidos cuando pos_search no halla nada.
+export async function nombresParaVender(companyId: string): Promise<NombreProducto[]> {
+  const { data, error } = await supabaseErp.from('products').select('id, name, brand').eq('company_id', companyId).eq('archived', false).order('name');
+  if (error) falla(error, 'No fue posible buscar el producto.');
+  return data.map((p) => ({ id: p.id, nombre: p.name, marca: p.brand }));
 }
 
 // clave: la misma en cada reintento, para que un doble toque no cobre dos veces.

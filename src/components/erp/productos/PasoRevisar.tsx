@@ -17,7 +17,7 @@
 
 import { CheckCircle2, ClipboardList, TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { formatCurrency } from '@/lib/formatCurrency';
+import { formatCosto, formatCurrency } from '@/lib/formatCurrency';
 import type { VistaPreviaProducto } from '@/lib/formatoDatos';
 import { NOMBRE_TIPO, type NuevoProducto } from '@/types/catalogo';
 import { SeccionErp } from '../SeccionErp';
@@ -83,7 +83,7 @@ export function PasoRevisar({ producto, vista, unidad, categoria, conPrecios, co
         <Dato titulo="Categoría" valor={categoria ?? 'Sin categoría'} />
         <Dato titulo="Código interno" valor={vista.codigo ?? 'Automático'} />
         <Dato titulo="Vencimiento" valor={producto.controlaVencimiento ? 'Lleva lote y fecha' : 'No controla'} />
-        {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo todavía' : `${formatCurrency(costo)} por ${unidad.toLowerCase()}`} />}
+        {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo todavía' : `${formatCosto(costo)} por ${unidad.toLowerCase()}`} />}
       </dl>
       <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
         {producto.presentaciones.map((p) => (

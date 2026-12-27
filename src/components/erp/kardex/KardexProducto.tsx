@@ -24,7 +24,7 @@ import { hoyGT } from '@/lib/dates';
 import { coincide } from '@/lib/historialProducto';
 import { nombreBase } from '@/lib/inventario';
 import { agruparLotes } from '@/lib/lotes';
-import { NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
+import { EXPLICA_MOVIMIENTO, NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
 import { rutaMovimiento } from '@/lib/routes';
 import type { useKardex } from '@/hooks/useKardex';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
@@ -32,14 +32,25 @@ import type { TipoMovimiento } from '@/types/inventario';
 import type { DatosKardex } from '@/types/kardex';
 import { HojaTicketVenta } from '../caja/turno/HojaTicketVenta';
 import { EstadoErp } from '../EstadoErp';
+import { ICONO_MOVIMIENTO } from '../inventario/iconosMovimiento';
 import { SeccionErp } from '../SeccionErp';
 import { VacioErp } from '../VacioErp';
 import { EncabezadoKardex, FilaKardex } from './FilaKardex';
 
 export function AccionesInventario({ productoId, tipos }: { productoId: string; tipos: TipoMovimiento[] }) {
-  const boton = 'inline-flex min-h-11 items-center rounded-tile bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-primary lg:h-10 lg:min-h-0';
+  const boton = 'inline-flex min-h-12 items-center gap-2.5 rounded-tile bg-surface px-3.5 py-1.5 ring-1 ring-line hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
   return (
-    <>{tipos.map((t) => <Link key={t} href={rutaMovimiento(t, productoId)} className={boton}>{NOMBRE_MOVIMIENTO[t]}</Link>)}</>
+    <>
+      {tipos.map((t) => {
+        const Icono = ICONO_MOVIMIENTO[t];
+        return (
+          <Link key={t} href={rutaMovimiento(t, productoId)} className={boton}>
+            <Icono size={18} className="flex-none text-primary dark:text-dark" aria-hidden />
+            <span className="text-left leading-tight"><span className="block text-sm font-semibold">{NOMBRE_MOVIMIENTO[t]}</span><span className="block text-xs text-muted">{EXPLICA_MOVIMIENTO[t]}</span></span>
+          </Link>
+        );
+      })}
+    </>
   );
 }
 

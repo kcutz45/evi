@@ -6,7 +6,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 - Empresa de prueba: **Deposito Kandy** (abarrotería, régimen general). Proveedor de prueba:
   **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
   hasta que el usuario lo corrija).
-- **Rama de trabajo: `erp/punto-venta`** (salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- **Rama de trabajo: `erp/codigo-y-guia`** (ver §0; antes `erp/punto-venta`, que salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
 - **Estudio de Alegra (11-dic-2026):** `docs/ALEGRA_ESTUDIO.md` — orden de la barra lateral, buscador, «+»,
   IA, ítems, ventas, POS y nómina, con propuesta de barra con submenús para el ERP (§13.1).
   **Aplicada la barra con submenús (11-dic-2026):** `gruposNavErp.ts` (grupos y ruta activa),
@@ -30,6 +30,29 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 ---
 
 ## 0. Dónde quedamos (leer primero)
+
+### Primera prueba con cliente (27-dic-2026, rama `erp/codigo-y-guia`)
+
+**Hecho y probado en la muestra (Farmacia San Rafael):**
+- **Registro con código** (`RevisarCorreo.tsx`, `useConfirmacion.ts`, `confirmacionPendiente.ts`): el contador no se reinicia al recargar. Probado con respuestas de Supabase simuladas.
+- **Guía de primero y práctica temporal** (`guia/practica/`): comprar, precio, vender y resultado; nada se guarda.
+- **Precios guiados** (`precios/guiado/`, `lib/preciosGuiados.ts`): «Cambiar precio» → un solo precio / más barato por cantidad / según el cliente, con ganancia y ejemplo. No hace falta entrar a «Editar».
+- **Venta:** el buscador perdona tildes y errores (`busquedaTolerante.ts`) y avisa si no hay resultados; la ventana muestra los precios por cantidad y el total que cobrará el ticket (`cobroPrevisto.ts`).
+- **Compra:** costo editable en el renglón, «Agregar bonificación» visible (empieza en 1), «Pagado completamente / Pago parcial / Crédito» y aviso si la cuenta queda en negativo. «Compra rápida» ahora es «Compra normal».
+- **Abrir y cerrar caja:** conteo en tabla (`FilaDenominacion.tsx`); sin efectivo contado, el botón deja de ser el principal.
+- Bodegas y tiendas (`/inventario/ubicaciones`), categorías sugeridas con casillas, clic en la lista abre la ficha, ajustes con ícono, costo por caja o por unidad a 4 decimales.
+
+**Sin probar:** la ventana «Abrir caja» en pantalla (se vio «Cerrar caja», que usa el mismo conteo), guardar una compra o una venta reales con estos cambios, un registro real.
+
+**Sigue, en este orden sugerido:**
+1. Vender: la ventana «¿A nombre de quién va esta venta?» interrumpe al agregar el primer producto; «+ NIT» no se entiende; sin lector no hay productos a la vista.
+2. Ficha en edición: ordenar variantes y códigos.
+3. Clientes: «Consumidor final / Ingresar NIT», crear tipo de precio ahí mismo, fotografía, lateral derecho con historiales y créditos.
+4. Miembros: activar y desactivar, PIN nuevo, roles explicados, permisos por módulo, gerente con accesos limitados, cuenta máster + PIN + bloqueo arriba.
+5. Compras y pedidos: número de factura en la lista, cómo recibir, quitar la duplicidad Pedidos / En ruta, proveedor con lateral derecho.
+6. Caja y dinero: lateral con cobro, abono, ingreso, egreso, retiro y gastos; guiar la creación y el control de cuentas de banco; ampliar movimientos.
+7. Panel editable: mover y cambiar el tamaño de las tarjetas; calendario más pequeño.
+8. Combos más claros; varios puntos de venta (pide SQL: `cash_session_summary` toma solo la primera caja); Formato de datos en una sola pantalla (aclarar con el dueño).
 
 ### Correo de registro (27-dic-2026, rama `erp/registro-correo`)
 

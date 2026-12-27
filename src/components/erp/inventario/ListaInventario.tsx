@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { ArrowLeftRight, Boxes, PackageOpen, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Boxes, PackageOpen, Search, } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -21,6 +21,7 @@ import type { FiltroInventario } from '@/hooks/useInventario';
 import type { Vista } from '@/hooks/useVista';
 import { agruparPorCategoria } from '@/lib/categorias';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { ICONO_MOVIMIENTO } from './iconosMovimiento';
 import { NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
 import { RUTA_INVENTARIO_INICIAL, RUTA_LOTES_PENDIENTES, rutaMovimiento } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
@@ -60,14 +61,12 @@ interface ListaInventarioProps {
   dondeVende?: ReactNode;
 }
 
-const ICONO: Record<TipoMovimiento, typeof Boxes> = { ajuste: SlidersHorizontal, merma: Trash2, traslado: ArrowLeftRight };
-
 function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCargar' | 'tipos'>) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
       <div className="sin-barra flex snap-x flex-nowrap gap-2 overflow-x-auto py-0.5 [&_a]:shrink-0 [&_a]:snap-start [&_a]:whitespace-nowrap">
         {tipos.map((t) => {
-          const Icono = ICONO[t];
+          const Icono = ICONO_MOVIMIENTO[t];
           return (
             <Link key={t} href={rutaMovimiento(t)} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-surface px-3.5 text-sm font-semibold ring-1 ring-line hover:ring-primary lg:h-10 lg:min-h-0">
               <Icono size={17} aria-hidden /> {NOMBRE_MOVIMIENTO[t]}

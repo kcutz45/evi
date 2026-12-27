@@ -18,6 +18,7 @@ import type { UltimaCompra } from '@/services/erp/costoPapelService';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
 import { FilaRecepcion } from '../recepcion/FilaRecepcion';
+import { BonificacionCarrito } from './BonificacionCarrito';
 import { FilaCarrito } from './FilaCarrito';
 
 interface GrupoCarritoProps {
@@ -34,7 +35,8 @@ function Renglon({ l, seguido, otras, producto, productos, forma, precios }: Omi
   if (forma.abierta !== l.clave) {
     return (
       <FilaCarrito linea={l} producto={producto} seguido={seguido} otras={otras} proveedorId={forma.proveedorId} precios={precios} falta={falta} hayAviso={avisos.length > 0}
-        onAbrir={() => forma.abrir(l.clave)} onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} onQuitar={() => forma.quitar(l.clave)} />
+        onAbrir={() => forma.abrir(l.clave)} onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} onQuitar={() => forma.quitar(l.clave)}
+        onCosto={(costo) => forma.cambiar(l.clave, { costo })} bonificacion={<BonificacionCarrito linea={l} producto={producto} productos={productos} forma={forma} />} />
     );
   }
   return (

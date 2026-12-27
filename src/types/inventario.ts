@@ -19,6 +19,7 @@ import type { Producto } from './catalogo';
 export type LocationRow = {
   id: string; company_id: string; code: string; name: string; kind: string; is_sellable: boolean; archived: boolean;
 };
+export type LocationInsert = { company_id: string; code: string; name: string; kind: 'interna'; is_sellable: boolean };
 export type StockLevelRow = { company_id: string; variant_id: string; location_id: string; lot_id: string | null; quantity: number };
 export type VariantCostRow = { company_id: string; variant_id: string; avg_cost: number; last_cost: number };
 export type LotRow = { id: string; company_id: string; variant_id: string; code: string; expiry_date: string | null; blocked: boolean };

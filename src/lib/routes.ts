@@ -40,6 +40,7 @@ export const RUTA_MIEMBROS = '/miembros';
 // Solo el dueño general: los gerentes de todas las empresas (47_gerentes.sql).
 export const RUTA_GERENTES = '/gerentes';
 export const RUTA_GUIA = '/guia';
+export const RUTA_PRACTICA = '/guia/practica';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
@@ -52,6 +53,8 @@ export const RUTA_COMBOS = '/productos/combos';
 export const rutaEtiquetasDe = (productoId: string) => `${RUTA_ETIQUETAS}?producto=${productoId}`;
 export const rutaProducto = (id: string) => `/productos/${id}`;
 export const RUTA_INVENTARIO = '/inventario';
+// Bodegas y tiendas: crearlas y decir desde cuáles se vende.
+export const RUTA_UBICACIONES = '/inventario/ubicaciones';
 export const RUTA_INVENTARIO_INICIAL = '/inventario/inicial';
 export const RUTA_MOVIMIENTO = '/inventario/movimiento';
 // Historial: ver todos los movimientos (y desde ahí hacer uno).

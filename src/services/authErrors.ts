@@ -28,7 +28,8 @@ const MENSAJES: Record<string, string> = {
   signup_disabled: 'El registro de cuentas no está disponible en este momento.',
   same_password: 'La contraseña nueva debe ser distinta de la anterior.',
   session_not_found: 'El enlace venció. Solicite uno nuevo.',
-  otp_expired: 'El enlace venció. Solicite uno nuevo.',
+  // Supabase usa el mismo aviso para un código equivocado y uno vencido.
+  otp_expired: 'El código no es correcto o ya venció. Verifíquelo o solicite otro.',
 };
 
 const MENSAJE_GENERICO = 'No fue posible completar la acción. Intente nuevamente.';

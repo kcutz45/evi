@@ -1,20 +1,20 @@
 /**
  * ContadorBilletes.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: El conteo completo de la caja en cuadrícula: billetes
- *            arriba y monedas abajo, cada uno como tarjeta.
+ * PROPÓSITO: El conteo completo de la caja como tabla: billetes a la
+ *            izquierda y monedas a la derecha; en teléfono, una tras otra.
  *
  * POR QUÉ EXISTE: Abrir y cerrar caja cuentan igual; la ventana que lo
  *            usa decide qué hacer con el total. En PC todo cabe sin
  *            desplazarse. Solo pinta.
  *
- * DEPENDE DE: lib/conteoCaja.ts, TarjetaDenominacion.tsx
+ * DEPENDE DE: lib/conteoCaja.ts, FilaDenominacion.tsx
  * USADO EN:   components/erp/caja/turno/HojaAbrirCaja.tsx
  * ---------------------------------------------------------------
  */
 import { BILLETES, MONEDAS, subtotalConteo } from '@/lib/conteoCaja';
 import type { Conteo, Denominacion } from '@/types/ventas';
-import { TarjetaDenominacion } from './TarjetaDenominacion';
+import { FilaDenominacion } from './FilaDenominacion';
 
 interface ContadorBilletesProps {
   conteo: Conteo;
@@ -24,11 +24,15 @@ interface ContadorBilletesProps {
 
 function Grupo({ titulo, lista, ...props }: ContadorBilletesProps & { titulo: string; lista: Denominacion[] }) {
   return (
-    <section aria-label={titulo}>
-      <h3 className="text-xs font-medium uppercase tracking-wide text-muted">{titulo}</h3>
-      <ul className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <section aria-label={titulo} className="min-w-0">
+      <div className="grid grid-cols-[3.5rem_auto_minmax(0,1fr)] items-end gap-2 border-b border-line pb-1.5 text-xs text-muted">
+        <h3 className="text-sm font-semibold text-dark">{titulo}</h3>
+        <span className="w-[9.25rem] text-center lg:w-[8.25rem]">Cuántos hay</span>
+        <span className="text-right">Suman</span>
+      </div>
+      <ul className="divide-y divide-line/60">
         {lista.map((d) => (
-          <TarjetaDenominacion key={d} d={d} piezas={props.conteo[d] ?? 0} subtotal={subtotalConteo(props.conteo, d)}
+          <FilaDenominacion key={d} d={d} piezas={props.conteo[d] ?? 0} subtotal={subtotalConteo(props.conteo, d)}
             onPoner={props.onPoner} onSumar={props.onSumar} />
         ))}
       </ul>
@@ -38,7 +42,7 @@ function Grupo({ titulo, lista, ...props }: ContadorBilletesProps & { titulo: st
 
 export function ContadorBilletes(props: ContadorBilletesProps) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
       <Grupo {...props} titulo="Billetes" lista={BILLETES} />
       <Grupo {...props} titulo="Monedas" lista={MONEDAS} />
     </div>

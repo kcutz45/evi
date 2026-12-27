@@ -23,7 +23,7 @@ import type {
   PurchaseReceiptLineRow, PurchaseReceiptRow, SupplierInsert, SupplierInvoiceReceiptRow, SupplierRow, SupplierUpdate,
 } from './compras';
 import type { MoneyAccountRow, MoneyAccountUpdate, MoneyMovementRow, SupplierInvoiceRow } from './facturas';
-import type { LocationRow, LotRow, StockLevelRow, VariantCostRow } from './inventario';
+import type { LocationInsert, LocationRow, LotRow, StockLevelRow, VariantCostRow } from './inventario';
 import type { InventoryDocumentRow, StockMoveRow } from './kardex';
 import type { PurchaseOrderLineRow, PurchaseOrderRow } from './pedidos';
 import type { PriceListRow } from './precios';
@@ -71,7 +71,7 @@ export type ErpDatabase = {
       categories: SoloLectura<CategoryRow>;
       // Inventario (fase 3): solo se escribe por confirm_inventory_document.
       // locations: si se vende desde ahí (12_seguridad.sql, config.editar).
-      locations: { Row: LocationRow; Insert: never; Update: { is_sellable?: boolean }; Relationships: [] };
+      locations: { Row: LocationRow; Insert: LocationInsert; Update: { is_sellable?: boolean; name?: string; archived?: boolean }; Relationships: [] };
       stock_levels: SoloLectura<StockLevelRow>;
       variant_costs: SoloLectura<VariantCostRow>;
       lots: SoloLectura<LotRow>;

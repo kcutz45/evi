@@ -22,7 +22,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 
 export function ElegirModalidad({ valor, onElegir }: { valor: ModalidadPago; onElegir: (m: ModalidadPago) => void }) {
   return (
-    <div role="radiogroup" aria-label="¿Pagó esta compra ahora?" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="Forma de pago" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {OPCIONES_MODALIDAD.map((op) => {
         const activa = valor === op.valor;
         return (

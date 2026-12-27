@@ -16,11 +16,10 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useGuiaInicio } from '@/hooks/useGuiaInicio';
+import type { PasoArranque } from '@/lib/pasosArranque';
 import { RUTA_GUIA } from '@/lib/routes';
 
-export function AvisoGuia({ companyId }: { companyId: string | null }) {
-  const { pasos } = useGuiaInicio(companyId);
+export function AvisoGuia({ pasos }: { pasos: PasoArranque[] | null }) {
   const siguiente = pasos?.find((p) => !p.hecho);
   if (!pasos || !siguiente) return null;
   const hechos = pasos.filter((p) => p.hecho).length;

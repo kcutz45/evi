@@ -2,18 +2,17 @@
  * PropuestaCompacta.tsx
  *
  * PROPÓSITO:  Encabezado con orden y fila de la lista de Productos: producto,
- *             categoría, existencia, estado y precio. Toda la fila se despliega;
- *             el nombre abre la ficha.
+ *             categoría, existencia, estado y precio. Tocar la fila abre
+ *             la ficha.
  * POR QUÉ EXISTE: Una tabla se compara de un vistazo; el estado va en una
- *             pastilla de color y el detalle queda a un toque.
- * DEPENDE DE: ComunProductos.tsx, DetalleProducto.tsx, lib/listaProductosVisual.ts
+ *             pastilla de color y el detalle está en la ficha.
+ * DEPENDE DE: ComunProductos.tsx, lib/listaProductosVisual.ts
  * USADO EN:   components/erp/productos/FilaProducto.tsx, ListaProductos.tsx
  */
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import { AGOTADO, type TextoExistencia } from '@/lib/inventario';
@@ -22,7 +21,6 @@ import { resumenPrecios } from '@/lib/listaProductosVisual';
 import { rutaProducto } from '@/lib/routes';
 import { NOMBRE_TIPO, type Producto } from '@/types/catalogo';
 import { AvisosProducto, BotonArchivarProducto, IconoProducto } from './ComunProductos';
-import { DetalleProducto } from './DetalleProducto';
 
 export interface PropuestaProductoProps {
   producto: Producto;
@@ -87,8 +85,7 @@ function Celdas({ producto, categoria, hay }: Pick<PropuestaProductoProps, 'prod
       <div className="flex min-w-0 items-center gap-3">
         <IconoProducto tipo={producto.tipo} />
         <div className="min-w-0 flex-1">
-          {/* Por encima del botón que cubre la fila: el nombre lleva a la ficha. */}
-          <Link href={rutaProducto(producto.id)} className="relative z-10 line-clamp-2 text-sm font-semibold leading-snug text-dark hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{producto.nombre}</Link>
+          <p className="line-clamp-2 text-sm font-semibold leading-snug text-dark">{producto.nombre}</p>
           <p className="truncate text-xs text-muted">{producto.marca ?? NOMBRE_TIPO[producto.tipo]} · <span className="font-mono">{producto.sku}</span></p>
         </div>
         <div className="flex-none lg:hidden"><Precio producto={producto} /></div>
@@ -105,20 +102,17 @@ function Celdas({ producto, categoria, hay }: Pick<PropuestaProductoProps, 'prod
 }
 
 export function FilaCompacta({ producto, categoria, hay, nuevo = false, puedeEditar = false, className, onArchivar }: PropuestaProductoProps) {
-  const [abierta, setAbierta] = useState(false);
-  const idDetalle = `detalle-producto-${producto.id}`;
   return (
     <li className={cn('min-w-0', nuevo && 'bg-mint-soft/50', className)}>
-      <div className={cn('relative flex items-center gap-2 px-3 py-3 transition-colors hover:bg-light md:px-4', abierta && 'bg-light')}>
+      <div className="relative flex items-center gap-2 px-4 py-4 transition-colors hover:bg-light">
         <Celdas producto={producto} categoria={categoria} hay={hay} />
-        <button type="button" aria-expanded={abierta} aria-controls={idDetalle} onClick={() => setAbierta((v) => !v)}
-          aria-label={`${abierta ? 'Ocultar' : 'Ver'} detalle de ${producto.nombre}`}
+        {/* Cubre la fila: tocar en cualquier parte abre la ficha. */}
+        <Link href={rutaProducto(producto.id)} aria-label={`Abrir ficha de ${producto.nombre}`}
           className="grid size-10 flex-none place-items-center rounded-full text-muted outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
-          <ChevronDown size={18} className={cn('transition-transform duration-200', abierta && 'rotate-180')} aria-hidden />
-        </button>
+          <ChevronRight size={18} aria-hidden />
+        </Link>
         {puedeEditar && onArchivar && <div className="relative z-10"><BotonArchivarProducto producto={producto} onArchivar={onArchivar} /></div>}
       </div>
-      {abierta && <div id={idDetalle}><DetalleProducto producto={producto} categoria={categoria} hay={hay} /></div>}
     </li>
   );
 }

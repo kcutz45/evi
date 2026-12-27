@@ -20,6 +20,7 @@ import { ChevronDown, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
+import { textoAgrupado } from '@/lib/cobroPrevisto';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentacion, nombreSabor, porPresentacion, totalDeLineas, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
@@ -123,6 +124,7 @@ function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, o
 export function LineaMadre({ producto: p, lineas, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: LineaMadreProps) {
   const todasIds = lineas.flatMap((l) => l.piezas.map((x) => x.id));
   const filas = porPresentacion(lineas);
+  const agrupado = textoAgrupado(filas);
   const simple = filas.length === 1 && p.variantes.length === 1;
   return (
     <li className="rounded-sheet bg-surface px-3.5 py-2.5 shadow-card ring-1 ring-line">
@@ -134,6 +136,7 @@ export function LineaMadre({ producto: p, lineas, onQuitar, onQuitarTodas, onSum
           <Trash2 size={14} aria-hidden />
         </button>
       </div>
+      {agrupado && <p className="pt-2 text-xs font-medium text-mint-dark">{agrupado}</p>}
       <ul className="divide-y divide-line/70">
         {filas.map((l, i) => (
           <Fila key={`${l.presentacion.id}:${l.precio ?? 'x'}:${i}`} p={p} linea={l} simple={simple}

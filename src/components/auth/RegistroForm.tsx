@@ -18,12 +18,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, User } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/hooks/useAuth';
 import { useSignupTracking } from '@/hooks/useSignupTracking';
 import { useZodForm } from '@/hooks/useZodForm';
+import { borrarPendiente, guardarPendiente, leerPendiente } from '@/lib/confirmacionPendiente';
 import { RUTA_INICIO, RUTA_LOGIN, navegarConRecarga } from '@/lib/routes';
 import { PASSWORD_MIN_LENGTH, registroSchema } from '@/types/auth';
 import { AuthHeading, FormAlert } from './AuthHeading';
@@ -31,12 +32,23 @@ import { BotonAcceso } from './BotonAcceso';
 import { PasswordInput } from './PasswordInput';
 import { RevisarCorreo } from './RevisarCorreo';
 
+// Si la página se recargó mientras se leía el correo, vuelve a la pantalla del código.
+function useEnvioRecordado() {
+  const [enviadoA, setEnviadoA] = useState<string | null>(null);
+  useEffect(() => setEnviadoA(leerPendiente()?.correo ?? null), []);
+  return {
+    enviadoA,
+    recordarEnvio: (correo: string) => { guardarPendiente(correo); setEnviadoA(correo); },
+    olvidarEnvio: () => { borrarPendiente(); setEnviadoA(null); },
+  };
+}
+
 export function RegistroForm() {
   const { registrarse } = useAuth();
   const segundosTranscurridos = useSignupTracking('registro');
   const form = useZodForm(registroSchema, { nombre: '', correo: '', contrasena: '' });
   const [aviso, setAviso] = useState<string | null>(null);
-  const [enviadoA, setEnviadoA] = useState<string | null>(null);
+  const { enviadoA, recordarEnvio, olvidarEnvio } = useEnvioRecordado();
   const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = async (event: FormEvent) => {
@@ -48,11 +60,11 @@ export function RegistroForm() {
     const resultado = await registrarse(datos, segundosTranscurridos());
     setIsSending(false);
     if (!resultado.ok) return setAviso(resultado.error);
-    if (resultado.requiereConfirmacion) return setEnviadoA(datos.correo);
+    if (resultado.requiereConfirmacion) return recordarEnvio(datos.correo);
     navegarConRecarga(RUTA_INICIO);
   };
 
-  if (enviadoA) return <RevisarCorreo correo={enviadoA} recienEnviado onVolver={() => setEnviadoA(null)} />;
+  if (enviadoA) return <RevisarCorreo correo={enviadoA} onVolver={olvidarEnvio} />;
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <AuthHeading title="Crear cuenta" subtitle="Paso 1 de 2. Luego registrará su empresa." />

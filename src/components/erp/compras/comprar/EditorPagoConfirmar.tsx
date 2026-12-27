@@ -17,7 +17,8 @@
  */
 'use client';
 
-import { Store, Warehouse } from 'lucide-react';
+import { Plus, Store, Warehouse } from 'lucide-react';
+import Link from 'next/link';
 import { Input } from '@/components/ui/Input';
 import type { FormaCompraDirecta } from '@/hooks/useCompraDirecta';
 import { sumarDias, textoDia } from '@/lib/calendarioPedidos';
@@ -27,6 +28,7 @@ import { hoyGT } from '@/lib/dates';
 import { TEXTO_TIPO } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { llegadaSugerida } from '@/lib/pedidos';
+import { RUTA_UBICACIONES } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 import type { TipoDocumento } from '@/types/facturas';
 import type { Ubicacion } from '@/types/inventario';
@@ -50,6 +52,9 @@ export function EditorUbicacion({ ubicaciones, valor, onElegir }: { ubicaciones:
           </button>
         );
       })}
+      <Link href={RUTA_UBICACIONES} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary hover:bg-track dark:text-dark">
+        <Plus size={16} aria-hidden /> Agregar bodega o tienda
+      </Link>
     </div>
   );
 }

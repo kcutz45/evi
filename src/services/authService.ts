@@ -18,7 +18,7 @@
  *            la telemetría.
  *
  * DEPENDE DE: lib/supabase.ts, lib/supabaseErp.ts, services/authErrors.ts, types/user.ts
- * USADO EN:   hooks/useAuth.ts, hooks/useEntrar.ts, hooks/useReenvioCorreo.ts
+ * USADO EN:   hooks/useAuth.ts, hooks/useEntrar.ts, hooks/useConfirmacion.ts
  * ---------------------------------------------------------------
  */
 import { AuthApiError, type User } from '@supabase/supabase-js';
@@ -65,6 +65,12 @@ export async function registrarse(
 
 export async function reenviarConfirmacion(correo: string, volverA: string): Promise<void> {
   const { error } = await supabase.auth.resend({ type: 'signup', email: correo, options: { emailRedirectTo: volverA } });
+  if (error) fallar(error);
+}
+
+// Confirma el correo y deja la sesión abierta en este navegador.
+export async function confirmarConCodigo(correo: string, codigo: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({ email: correo, token: codigo, type: 'email' });
   if (error) fallar(error);
 }
 

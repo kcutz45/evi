@@ -18,6 +18,7 @@
  * USADO EN:   hooks/useRecepcion.ts, components/erp/compras/recepcion/*
  * ---------------------------------------------------------------
  */
+import { nombrePresentable } from '@/lib/catalogo';
 import { CAMBIO_COSTO_AVISO, TASA_IVA } from '@/lib/constants';
 import { hoyGT } from '@/lib/dates';
 import { AVISO_COMA, comaMalPuesta, formatCurrency, leerMonto, leerNumero } from '@/lib/formatCurrency';
@@ -79,7 +80,7 @@ export function lineaRecepcion(p: Producto, existencia: Existencia | undefined, 
 
 // «Lo mismo» trae el sabor de la línea pagada (la bonificación suele ser del mismo).
 export const bonificacionNueva = (p: Producto, presentacionId?: string, varianteId?: string): Bonificacion =>
-  ({ clave: nuevoUuid(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), varianteId, cantidad: '', lote: '', vence: '' });
+  ({ clave: nuevoUuid(), productoId: p.id, presentacionId: presentacionId ?? masGrande(p), varianteId, cantidad: '1', lote: '', vence: '' });
 
 export const subtotalRecepcion = (l: LineaRecepcion) => Math.round((leer(l.cantidad) ?? 0) * (leerMonto(l.costo) ?? 0) * 100) / 100;
 export const lotePendiente = (l: ConLote, p: Producto) => p.vence && !l.lote.trim() && !l.vence;
@@ -122,7 +123,7 @@ export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existenci
   const avisos: string[] = [];
   const antes = costoBase(existencia, papel) * pres.factor;
   if (antes > 0 && Math.abs(costo - antes) / antes > CAMBIO_COSTO_AVISO) {
-    avisos.push(`Antes el ${pres.nombre.toLowerCase()} costaba ${formatCurrency(antes)} y ahora ${formatCurrency(costo)}. ¿Está bien?`);
+    avisos.push(`Antes costaba ${formatCurrency(antes)} por ${nombrePresentable(pres.nombre).toLowerCase()} y ahora ${formatCurrency(costo)}. ¿Está bien?`);
   }
   if (pres.precio && costo >= pres.precio) avisos.push(`Le cuesta ${formatCurrency(costo)} y lo vende en ${formatCurrency(pres.precio)}: no genera ganancia.`);
   return avisos;

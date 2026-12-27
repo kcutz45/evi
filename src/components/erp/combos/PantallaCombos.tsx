@@ -29,7 +29,7 @@ function SinCombos({ onNuevo }: { onNuevo: () => void }) {
     <VacioErp
       Icon={Gift}
       titulo="Todavía no hay combos"
-      mensaje="Por ejemplo: «Combo Tortrix», pague 6 docenas y lleve 1 de regalo; o «3 por Q25» para sacar lo que está por vencer."
+      mensaje="Un combo es una promoción que se aplica sola al vender. Hay dos tipos: con regalo (paga 6 y lleva 1 gratis) y con precio especial (3 por Q25.00)."
       accion={(
         <button type="button" onClick={onNuevo} className="inline-flex h-12 items-center gap-2 rounded-tile bg-primary px-5 font-semibold text-white hover:bg-primary-dark">
           <PackagePlus size={18} aria-hidden /> Crear el primero

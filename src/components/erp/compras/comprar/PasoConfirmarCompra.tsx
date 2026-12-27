@@ -19,14 +19,16 @@
 'use client';
 
 import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import type { FormaCompraDirecta } from '@/hooks/useCompraDirecta';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
 import { textoDia } from '@/lib/calendarioPedidos';
-import { pagoDeHoy } from '@/lib/compraDirecta';
+import { avisoSaldo, pagoDeHoy } from '@/lib/compraDirecta';
 import { TEXTO_TIPO } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import { EditorDocumento, EditorFechaPedido, EditorPago, EditorUbicacion } from './EditorPagoConfirmar';
@@ -65,13 +67,23 @@ function resumenPago(c: FormaCompraDirecta, proveedor: Proveedor | undefined): s
   const cuenta = c.cuentas.data.find((x) => x.id === c.pago.cuentaId)?.nombre;
   if (c.doc.modalidad === 'credito') {
     const dias = proveedor?.diasCredito ?? 0;
-    return dias > 0 ? `A crédito, ${dias} días` : 'A crédito';
+    return dias > 0 ? `Crédito, ${dias} días` : 'Crédito';
   }
   if (c.doc.modalidad === 'parcial') {
     const hoy = pagoDeHoy(c.doc, c.montos.total);
-    return `Abono ${formatCurrency(hoy)}${cuenta ? ` · ${cuenta}` : ''}`;
+    return `Parcial, ${formatCurrency(hoy)}${cuenta ? ` · ${cuenta}` : ''}`;
   }
-  return `De contado${cuenta ? ` · ${cuenta}` : ''}`;
+  return `Pagado completamente${cuenta ? ` · ${cuenta}` : ''}`;
+}
+
+function AvisoSaldo({ c }: { c: FormaCompraDirecta }) {
+  const aviso = avisoSaldo(c.cuentas.data.find((x) => x.id === c.pago.cuentaId), pagoDeHoy(c.doc, c.montos.total));
+  if (!aviso) return null;
+  return (
+    <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">
+      {aviso} <Link href={RUTA_CUENTAS_DINERO} target="_blank" className="font-semibold underline">Ver cuentas</Link>
+    </p>
+  );
 }
 
 function RenglonesResumen({ props, abierto, alternar }: {
@@ -79,7 +91,7 @@ function RenglonesResumen({ props, abierto, alternar }: {
   abierto: EditorAbierto;
   alternar: (clave: Exclude<EditorAbierto, null>) => void;
 }) {
-  const ubicacion = props.datos.ubicaciones.find((u) => u.id === props.ubicacionId)?.nombre ?? 'Elegir';
+  const ubicacion = props.datos.ubicaciones.find((u) => u.id === props.ubicacionId)?.nombre ?? 'Elija dónde se guarda';
   return (
     <div className="flex flex-col gap-2">
       {props.pedido && (
@@ -101,6 +113,7 @@ function RenglonesResumen({ props, abierto, alternar }: {
           <RenglonConfirmar etiqueta="Pago" valor={resumenPago(props.compra, props.proveedor)} abierto={abierto === 'pago'} onAlternar={() => alternar('pago')}>
             <EditorPago c={props.compra} />
           </RenglonConfirmar>
+          <AvisoSaldo c={props.compra} />
           <RenglonConfirmar etiqueta="Documento" valor={TEXTO_TIPO[props.compra.doc.tipo]} abierto={abierto === 'documento'} onAlternar={() => alternar('documento')}>
             <EditorDocumento c={props.compra} />
           </RenglonConfirmar>
@@ -137,7 +150,7 @@ function PieConfirmar({ total, textoGuardar, enviando, onGuardar, onAtras }: {
 
 export function PasoConfirmarCompra(props: PasoConfirmarCompraProps) {
   const { forma, compra } = props;
-  const [abierto, setAbierto] = useState<EditorAbierto>(null);
+  const [abierto, setAbierto] = useState<EditorAbierto>(props.onUbicacion && !props.ubicacionId ? 'ubicacion' : null);
   const alternar = (k: Exclude<EditorAbierto, null>) => setAbierto((a) => (a === k ? null : k));
   const porId = new Map(props.datos.productos.map((p) => [p.id, p]));
   const total = compra ? compra.montos.total : forma.total;

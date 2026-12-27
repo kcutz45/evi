@@ -63,6 +63,17 @@ export function leerMonto(texto: string): number | null {
   return Math.round(Number(limpio) * 100) / 100;
 }
 
+// Un costo por unidad: hasta 4 decimales (Q200 ÷ 12 = 16.6667).
+const DECIMALES_COSTO = 4;
+export function leerCosto(texto: string): number | null {
+  if (comaMalPuesta(texto)) return null;
+  const limpio = sinQ(texto).replace(/,/g, '');
+  return /^\d+(\.\d{0,4})?$/.test(limpio) ? Number(limpio) : null;
+}
+
+const formatoCosto = new Intl.NumberFormat('en-US', { minimumFractionDigits: AMOUNT_DECIMALS, maximumFractionDigits: DECIMALES_COSTO });
+export const formatCosto = (costo: number) => `Q${formatoCosto.format(costo)}`;
+
 const contarComas = (texto: string) => (texto.match(/,/g) ?? []).length;
 
 // Mientras se escribe: deja solo números y un punto, máximo 2 decimales, y

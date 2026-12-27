@@ -59,7 +59,7 @@ export function idsConHijas(categorias: Categoria[], id: string): Set<string> {
   return new Set([id, ...categorias.filter((c) => c.padreId === id).map((c) => c.id)]);
 }
 
-const SUGERIDAS: Record<Rubro, string[]> = {
+export const SUGERIDAS: Record<Rubro, string[]> = {
   abarroteria: ['Abarrotes', 'Bebidas', 'Boquitas y dulces', 'Lácteos y huevos', 'Limpieza', 'Higiene personal', 'Embutidos', 'Pan y galletas'],
   granos: ['Frijol', 'Maíz', 'Arroz', 'Azúcar', 'Harinas', 'Especias', 'Concentrados'],
   calzado: ['Dama', 'Caballero', 'Niño', 'Deportivo', 'Sandalias', 'Accesorios'],

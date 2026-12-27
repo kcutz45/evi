@@ -7,21 +7,21 @@
  *
  * POR QUÉ EXISTE: El cliente pidió (17-dic-2026) ver los precios de
  *            público y mayorista juntos, sin cambiar de pestaña. Para
- *            Al editar, cada precio se cambia en la misma tabla.
+ *            cambiarlos se abre el panel guiado de cada presentación.
  *
  * DEPENDE DE: lib/fichaCosto.ts, lib/precios.ts, lib/formatCurrency.ts
  * USADO EN:   components/erp/productos/CostoProducto.tsx
  * ---------------------------------------------------------------
  */
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
-import { Pencil, Settings2, Trash2 } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Pencil, Tag, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { sePuedeEliminar, type FilaPresentacion } from '@/lib/fichaCosto';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { escalasDe } from '@/lib/precios';
 import type { Escala, ListaPrecios, PrecioVigente } from '@/types/precios';
-import { EditorEscalas } from '../../precios/EditorEscalas';
+import { HojaPrecio } from '../../precios/guiado/HojaPrecio';
 import { GananciaPresentacion } from './GananciaPresentacion';
 
 interface TablaPreciosProps {
@@ -29,14 +29,13 @@ interface TablaPreciosProps {
   listas: ListaPrecios[];
   precios: PrecioVigente[];
   base: string;
-  // null = solo consulta; si no, cada precio tiene su lápiz.
+  // null = solo consulta; si no, cada presentación tiene «Cambiar precio».
   onGuardar: ((clave: string, listaId: string, presentacionId: string, escalas: Escala[]) => Promise<void>) | null;
   // null = no se pueden cambiar las presentaciones.
   acciones: { onEditar: (f: FilaPresentacion) => void; onEliminar: (f: FilaPresentacion) => void } | null;
 }
 
-type Celda = { listaId: string; presId: string } | null;
-interface Interno extends TablaPreciosProps { abierta: Celda; onAbrir: (c: Celda) => void }
+interface Interno extends TablaPreciosProps { conAcciones: boolean; onPrecio: (f: FilaPresentacion) => void }
 
 // «Q10.00» y debajo «12+ Q9.50» por cada escala.
 function Precio({ escalas, fuerte }: { escalas: Escala[]; fuerte?: boolean }) {
@@ -50,50 +49,23 @@ function Precio({ escalas, fuerte }: { escalas: Escala[]; fuerte?: boolean }) {
   );
 }
 
-// El precio de una lista y, si se puede editar, su lápiz.
-function CeldaPrecio({ p, lista, f }: { p: Interno; lista: ListaPrecios; f: FilaPresentacion }) {
-  const abierta = p.abierta?.listaId === lista.id && p.abierta.presId === f.id;
+const BOTON = 'inline-flex size-11 flex-none items-center justify-center rounded-tile text-muted ring-1 ring-line hover:text-dark lg:size-9';
+
+// «Cambiar precio» lleva texto: con solo el lápiz no se encontraba. La unidad base no tiene basurero: no se puede eliminar.
+function Acciones({ p, f }: { p: Interno; f: FilaPresentacion }) {
   return (
-    <span className="flex items-start justify-end gap-1.5">
-      <Precio escalas={escalasDe(p.precios, lista.id, f.id)} fuerte={lista.principal} />
+    <span className="flex items-center gap-1.5 md:justify-end">
       {p.onGuardar && (
-        <button type="button" onClick={() => p.onAbrir(abierta ? null : { listaId: lista.id, presId: f.id })} aria-expanded={abierta}
-          aria-label={`Cambiar precio ${lista.nombre} de ${f.nombre}`}
-          className={cn('inline-flex size-11 flex-none items-center justify-center rounded-tile ring-1 ring-line hover:text-dark lg:size-8', abierta ? 'bg-primary-soft text-primary' : 'text-muted')}>
-          <Pencil size={14} aria-hidden />
+        <button type="button" onClick={() => p.onPrecio(f)} aria-label={`Cambiar precio de ${f.nombre}`}
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-tile bg-primary-soft px-3 text-sm font-semibold text-primary hover:ring-1 hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark md:flex-none lg:min-h-9">
+          <Tag size={15} aria-hidden /> {f.precio === null ? 'Poner precio' : 'Cambiar precio'}
         </button>
       )}
-    </span>
-  );
-}
-
-const BOTON = 'inline-flex size-11 flex-none items-center justify-center rounded-tile text-muted ring-1 ring-line hover:text-dark lg:size-8';
-
-// La unidad base no tiene basurero: no se puede eliminar.
-function Acciones({ p, f }: { p: Interno; f: FilaPresentacion }) {
-  if (!p.acciones) return null;
-  const { onEditar, onEliminar } = p.acciones;
-  return (
-    <span className="flex justify-end gap-1.5">
-      <button type="button" onClick={() => onEditar(f)} aria-label={`Editar ${f.nombre}`} className={BOTON}><Settings2 size={14} aria-hidden /></button>
-      {sePuedeEliminar(p.filas, f) && (
-        <button type="button" onClick={() => onEliminar(f)} aria-label={`Eliminar ${f.nombre}`} className={BOTON}><Trash2 size={14} aria-hidden /></button>
+      {p.acciones && <button type="button" onClick={() => p.acciones?.onEditar(f)} aria-label={`Editar ${f.nombre}`} title="Editar presentación" className={BOTON}><Pencil size={15} aria-hidden /></button>}
+      {p.acciones && sePuedeEliminar(p.filas, f) && (
+        <button type="button" onClick={() => p.acciones?.onEliminar(f)} aria-label={`Eliminar ${f.nombre}`} title="Eliminar presentación" className={BOTON}><Trash2 size={15} aria-hidden /></button>
       )}
     </span>
-  );
-}
-
-// El editor de escalas de la celda abierta, debajo de su presentación.
-function Editor({ p, f }: { p: Interno; f: FilaPresentacion }) {
-  const lista = p.listas.find((l) => l.id === p.abierta?.listaId);
-  if (!p.onGuardar || !lista || p.abierta?.presId !== f.id) return null;
-  const guardar = p.onGuardar;
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-semibold">Precio {lista.nombre} · {f.nombre}</p>
-      <EditorEscalas presentacion={f.nombre} inicial={escalasDe(p.precios, lista.id, f.id)} principal={lista.principal}
-        onGuardar={(clave, e) => guardar(clave, lista.id, f.id, e)} onCerrar={() => p.onAbrir(null)} />
-    </div>
   );
 }
 
@@ -108,22 +80,19 @@ function Tabla(p: Interno) {
           <th scope="col" className={cn(th, 'text-right')}>Costo</th>
           {p.listas.map((l) => <th key={l.id} scope="col" className={cn(th, 'text-right')}>{l.nombre}</th>)}
           <th scope="col" className={cn(th, 'text-right')}>Ganancia</th>
-          {p.acciones && <th scope="col" className={th}><span className="sr-only">Acciones</span></th>}
+          {p.conAcciones && <th scope="col" className={th}><span className="sr-only">Acciones</span></th>}
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
         {p.filas.map((f) => (
-          <Fragment key={f.id}>
-            <tr>
+            <tr key={f.id}>
               <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{nombrePresentable(f.nombre)}</th>
               <td className="tabular whitespace-nowrap px-3 py-2.5 text-sm">{f.factor} {enPlural(f.factor, p.base)}</td>
               <td className="tabular px-3 py-2.5 text-right text-sm">{f.costo > 0 ? formatCurrency(f.costo) : '—'}</td>
-              {p.listas.map((l) => <td key={l.id} className="px-3 py-2.5 align-top"><CeldaPrecio p={p} lista={l} f={f} /></td>)}
+              {p.listas.map((l) => <td key={l.id} className="px-3 py-2.5 align-top"><Precio escalas={escalasDe(p.precios, l.id, f.id)} fuerte={l.principal} /></td>)}
               <td className="px-3 py-2.5 text-right"><GananciaPresentacion f={f} /></td>
-              {p.acciones && <td className="px-3 py-2.5"><Acciones p={p} f={f} /></td>}
+              {p.conAcciones && <td className="px-3 py-2.5"><Acciones p={p} f={f} /></td>}
             </tr>
-            {p.abierta?.presId === f.id && <tr><td colSpan={p.listas.length + (p.acciones ? 5 : 4)} className="px-3 pb-3"><Editor p={p} f={f} /></td></tr>}
-          </Fragment>
         ))}
       </tbody>
     </table>
@@ -136,18 +105,15 @@ function Tarjetas(p: Interno) {
     <ul className="flex flex-col gap-2 md:hidden">
       {p.filas.map((f) => (
         <li key={f.id} className="flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold">{nombrePresentable(f.nombre)}<span className="block text-xs font-normal text-muted">Contiene {f.factor} {enPlural(f.factor, p.base)} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
-            <Acciones p={p} f={f} />
-          </div>
+          <p className="text-sm font-semibold">{nombrePresentable(f.nombre)}<span className="block text-xs font-normal text-muted">Contiene {f.factor} {enPlural(f.factor, p.base)} · costo {f.costo > 0 ? formatCurrency(f.costo) : '—'}</span></p>
           {p.listas.map((l) => (
             <div key={l.id} className="flex items-start justify-between gap-3">
               <span className="text-sm text-muted">{l.nombre}</span>
-              <CeldaPrecio p={p} lista={l} f={f} />
+              <Precio escalas={escalasDe(p.precios, l.id, f.id)} fuerte={l.principal} />
             </div>
           ))}
-          <Editor p={p} f={f} />
           <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted">Ganancia</span><GananciaPresentacion f={f} /></div>
+          {p.conAcciones && <Acciones p={p} f={f} />}
         </li>
       ))}
     </ul>
@@ -155,13 +121,14 @@ function Tarjetas(p: Interno) {
 }
 
 export function TablaPrecios(props: TablaPreciosProps) {
-  const [abierta, setAbierta] = useState<Celda>(null);
+  const [precioDe, setPrecioDe] = useState<FilaPresentacion | null>(null);
   const listas = props.listas.filter((l) => !l.archivada).sort((a, b) => Number(b.principal) - Number(a.principal));
-  const p: Interno = { ...props, listas, abierta: props.onGuardar ? abierta : null, onAbrir: setAbierta };
+  const p: Interno = { ...props, listas, conAcciones: props.onGuardar !== null || props.acciones !== null, onPrecio: setPrecioDe };
   return (
     <div className="md:overflow-hidden md:rounded-tile md:ring-1 md:ring-line">
       <Tabla {...p} />
       <Tarjetas {...p} />
+      {props.onGuardar && precioDe && <HojaPrecio f={precioDe} listas={listas} precios={props.precios} onGuardar={props.onGuardar} onCerrar={() => setPrecioDe(null)} />}
     </div>
   );
 }
