@@ -23,7 +23,7 @@
 const tema = (variable: string) => `rgb(var(--c-${variable}) / <alpha-value>)`;
 
 // Colores de marca en hex: iguales en claro y oscuro.
-// La gatita del dueño, mascota del acceso (components/auth/mascota/): sus colores reales.
+// Tonos cálidos de las escenas de la portada (nombre heredado de la gatita, que ya no se muestra).
 export const gata = {
   pelo: '#A1886B',
   peloClaro: '#C6AF92',

@@ -1,14 +1,13 @@
 /**
  * Cierre.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Final de la portada: titular de cierre, accesos, la gatita
- *            descansando y el pie de página con enlaces rápidos.
+ * PROPÓSITO: Final de la portada: titular de cierre, accesos y el pie de página con enlaces rápidos.
  *
  * POR QUÉ EXISTE: Quien llegó hasta abajo solo necesita un botón claro
  *            para registrar su empresa o iniciar sesión, o volver a una
  *            sección anterior.
  *
- * DEPENDE DE: components/mascota/Gatita.tsx, components/auth/OndasAcceso.tsx,
+ * DEPENDE DE: components/auth/OndasAcceso.tsx,
  *             lib/routes.ts
  * USADO EN:   app/page.tsx
  * ---------------------------------------------------------------
@@ -16,7 +15,6 @@
 
 import Link from 'next/link';
 import { OndasAcceso } from '@/components/auth/OndasAcceso';
-import { Gatita } from '@/components/mascota/Gatita';
 import { RUTA_LOGIN, RUTA_REGISTRO } from '@/lib/routes';
 
 const ENLACES_PIE = [
@@ -28,7 +26,7 @@ const ENLACES_PIE = [
 
 function PiePagina() {
   return (
-    <footer className="relative -mx-5 border-t border-white/10 bg-noche px-5 py-6 text-sm text-white/80 sm:-mx-10 sm:px-10 lg:-mx-16 lg:px-16">
+    <footer className="relative mt-20 lg:mt-28 -mx-5 border-t border-white/10 bg-noche px-5 py-6 text-sm text-white/80 sm:-mx-10 sm:px-10 lg:-mx-16 lg:px-16">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
         <p>© EVI · Gestión comercial y punto de venta · Guatemala</p>
         <nav aria-label="Pie de página" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -67,8 +65,6 @@ export function Cierre() {
           Iniciar sesión
         </Link>
       </div>
-      {/* El pie va después y tapa el borde de las patas. */}
-      <Gatita pose="feliz" className="relative mx-auto -mb-10 mt-6 h-auto w-[88%] max-w-md sm:-mb-12" />
       <PiePagina />
     </section>
   );

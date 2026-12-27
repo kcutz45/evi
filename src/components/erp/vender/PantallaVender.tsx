@@ -11,7 +11,7 @@
  *
  * DEPENDE DE: BarraClienteVenta, BuscadorVenta, CombosDisponibles,
  *             TicketVenta, PanelTotal, HojaProducto, HojaVenderCombo,
- *             HojaResumenVenta, HojaClienteVenta, HojaCobro, Gatita
+ *             HojaResumenVenta, HojaClienteVenta, HojaCobro
  * USADO EN:   app/(erp)/vender/page.tsx
  * ---------------------------------------------------------------
  */
@@ -20,7 +20,6 @@
 import { LockOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Gatita } from '@/components/mascota/Gatita';
 import { BotonAtajos } from '@/components/erp/BotonAtajos';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +42,7 @@ type Venta = ReturnType<typeof useVender>;
 function SinTurno() {
   return (
     <div className="flex flex-col items-center gap-3.5 rounded-sheet bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line">
-      <Gatita pose="siesta" className="h-24 w-auto" />
+      <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-dark">Abra la caja para vender</h1>
         <p className="mt-1 max-w-md text-sm font-normal text-muted">Cada venta queda en el turno de la caja, para que al cerrar se pueda cuadrar.</p>

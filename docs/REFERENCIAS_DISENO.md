@@ -49,16 +49,16 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 Los gráficos oficiales viven en `public/assets/` como PNG con fondo transparente y estilo coherente con la paleta «Cielo». **Use siempre `next/image` y estilos/animaciones con Tailwind (sin `style` inline ni reemplazarlos por SVGs nuevos).**
 
 ### Mascota (`public/assets/mascota/`)
-La hoja original de 6 poses se conserva solo en esta computadora en `docs/referencias/mascota-hoja-original.jpg`.
+**El dueño pidió quitar la gatita de toda la app (27-dic-2026). No volver a ponerla.** La hoja original de 6 poses se conserva solo en esta computadora en `docs/referencias/mascota-hoja-original.jpg`.
 
 | Archivo | Pose | Uso |
 |---|---|---|
-| `gatita-reposo.png` | Sentada tranquila | Disponible, sin uso por ahora |
-| `gatita-saludo.png` | Saludando con la pata arriba | Estado hover / foco |
-| `gatita-guia.png` | Señalando / guiando | Disponible, sin uso por ahora |
-| `gatita-siesta.png` | Dormida acurrucada | Estados vacíos, caja cerrada |
-| `gatita-atenta.png` | Acostada alerta | Portada pública (`Hero`), acceso |
-| `gatita-feliz.png` | Acostada sonriendo | Éxito, confirmación, todo completado |
+| `gatita-reposo.png` | Sentada tranquila | Sin uso |
+| `gatita-saludo.png` | Saludando con la pata arriba | Sin uso |
+| `gatita-guia.png` | Señalando / guiando | Sin uso |
+| `gatita-siesta.png` | Dormida acurrucada | Sin uso |
+| `gatita-atenta.png` | Acostada alerta | Sin uso |
+| `gatita-feliz.png` | Acostada sonriendo | Sin uso |
 
 ### Recursos de productos y operación (`public/assets/recursos/`)
 Todos son PNG transparentes de `512×512` px en estilo render de estudio 3D suave sin texto legible ni marcas:
