@@ -44,6 +44,14 @@ export async function cargarInventario(companyId: string): Promise<DatosInventar
   };
 }
 
+// Vender (o no) desde una ubicación. Sin permiso la base no cambia ninguna fila: se avisa.
+export async function ponerVendible(companyId: string, ubicacionId: string, vendible: boolean): Promise<void> {
+  const { data, error } = await supabaseErp.from('locations').update({ is_sellable: vendible })
+    .eq('company_id', companyId).eq('id', ubicacionId).select('id');
+  if (error) falla(error, 'No fue posible cambiar la ubicación.');
+  if (data.length === 0) throw new Error('Su rol no puede cambiar desde dónde se vende.');
+}
+
 // p_payload como lo espera 11_rpc_compras_inventario.sql. Devuelve el id.
 export async function confirmarDocumento(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('confirm_inventory_document', {

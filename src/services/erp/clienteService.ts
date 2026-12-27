@@ -19,8 +19,25 @@ import type { ClienteVenta } from '@/types/ventas';
 
 const COLUMNAS = 'id, nit, name, phone, price_list_id';
 
-function mapear(fila: { id: string; nit: string; name: string; phone: string | null; price_list_id: string | null }): ClienteVenta {
-  return { id: fila.id, nit: fila.nit, nombre: fila.name, telefono: fila.phone, listaPrecioId: fila.price_list_id };
+function mapear(fila: { id: string; nit: string; name: string; phone: string | null; price_list_id: string | null }, listas: Map<string, string>): ClienteVenta {
+  return { id: fila.id, nit: fila.nit, nombre: fila.name, telefono: fila.phone, listaPrecioId: fila.price_list_id,
+    listaPrecio: fila.price_list_id ? listas.get(fila.price_list_id) ?? null : null };
+}
+
+async function nombresDeListas(companyId: string, ids: (string | null)[]): Promise<Map<string, string>> {
+  const usadas = [...new Set(ids.filter((x): x is string => x !== null))];
+  if (usadas.length === 0) return new Map();
+  const { data, error } = await supabaseErp.from('price_lists').select('id, name').eq('company_id', companyId).in('id', usadas);
+  if (error) throw new Error(mensajeErp(error, 'No fue posible leer el tipo de precio.'), { cause: error });
+  return new Map(data.map((l) => [l.id, l.name]));
+}
+
+// La lista de precios de un cliente (null = Público), para su ficha.
+export async function listaDeCliente(companyId: string, clienteId: string): Promise<string | null> {
+  const { data, error } = await supabaseErp.from('customers').select('id, price_list_id')
+    .eq('company_id', companyId).eq('id', clienteId).maybeSingle();
+  if (error) throw new Error(mensajeErp(error, 'No fue posible leer el tipo de precio.'), { cause: error });
+  return data?.price_list_id ?? null;
 }
 
 // Busca clientes activos por NIT o nombre (máximo 15). Sin texto devuelve los más recientes.
@@ -34,7 +51,9 @@ export async function buscarClientesVenta(companyId: string, consulta: string): 
   }
   const { data, error } = await req.order('name').limit(15);
   if (error) throw new Error(mensajeErp(error, 'No fue posible buscar clientes.'), { cause: error });
-  return (data ?? []).map(mapear);
+  const filas = data ?? [];
+  const listas = await nombresDeListas(companyId, filas.map((f) => f.price_list_id));
+  return filas.map((f) => mapear(f, listas));
 }
 
 // Alta rápida desde caja, con o sin NIT (save_customer, 38: clientes.editar
@@ -46,5 +65,5 @@ export async function crearClienteRapido(companyId: string, datos: ClienteRapido
     p_payload: { nombre: datos.nombre, nit, telefono: datos.telefono, direccion: '' },
   });
   if (error) throw new Error(mensajeErp(error, 'No fue posible guardar el cliente.'), { cause: error });
-  return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: null };
+  return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: null, listaPrecio: null };
 }

@@ -19,12 +19,15 @@ import { PantallaClientes } from '@/components/erp/clientes/PantallaClientes';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
 import { useClientes } from '@/hooks/useClientes';
+import { useTipoPrecio } from '@/hooks/useTipoPrecio';
+import { EDITAN_PRECIOS } from '@/lib/constants';
 import { rutaCliente } from '@/lib/routes';
 import type { FiltroClientes } from '@/lib/listaClientes';
 import type { FormaCliente } from '@/types/clientes';
 
-function Clientes({ companyId }: { companyId: string }) {
+function Clientes({ companyId, puedePrecios }: { companyId: string; puedePrecios: boolean }) {
   const c = useClientes(companyId);
+  const tipo = useTipoPrecio(companyId, null, puedePrecios);
   const router = useRouter();
   const [creando, setCreando] = useState(false);
   const [filtro, setFiltro] = useState<FiltroClientes>('todos');
@@ -39,14 +42,15 @@ function Clientes({ companyId }: { companyId: string }) {
   };
   return (
     <PantallaClientes clientes={c.data} isLoading={c.isLoading} error={c.error} texto={c.texto} buscando={c.buscando}
-      guardando={c.guardando} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
+      guardando={c.guardando} tiposPrecio={tipo.opciones} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
       creando={creando} onCreando={setCreando} filtro={filtro} onFiltro={setFiltro} />
   );
 }
 
 export default function ClientesPage() {
-  const { activa } = useEmpresaActual();
+  const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   // useSearchParams pide un límite de Suspense en Next 14.
-  return <Suspense><Clientes key={activa.id} companyId={activa.id} /></Suspense>;
+  return <Suspense><Clientes key={activa.id} companyId={activa.id}
+    puedePrecios={esDueno || activa.roles.some((r) => EDITAN_PRECIOS.includes(r))} /></Suspense>;
 }

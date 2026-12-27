@@ -23,6 +23,8 @@ export type FuncionesFiado = {
   customer_statement: { Args: { p_company: string; p_customer: string }; Returns: Json };
   register_customer_payment: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
   save_customer: { Args: { p_company: string; p_customer: string | null; p_payload: Json }; Returns: string };
+  // 54_precio_por_cliente.sql: los productos del ticket con los precios de otra lista.
+  pos_products: { Args: { p_company: string; p_products: string[]; p_price_list?: string }; Returns: Json };
   list_approvals: { Args: { p_company: string }; Returns: Json };
   // 11_rpc_compras_inventario.sql
   request_approval: {

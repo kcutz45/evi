@@ -29,6 +29,10 @@
     --c-gold-soft: 254 249 235;    /* #FEF9EB */
     --c-gold-dark: 146 64 14;      /* #92400E */
     --c-gold-ink: 120 53 15;       /* #78350F */
+    --c-lila-soft: 238 233 254;    /* #EEE9FE */
+    --c-lila-ink: 76 49 140;       /* #4C318C */
+    --c-coral-soft: 254 232 226;   /* #FEE8E2 */
+    --c-coral-ink: 140 44 24;      /* #8C2C18 */
     --c-closed: 244 244 245;       /* #F4F4F5 */
     --c-closed-ink: 63 63 70;      /* #3F3F46 */
     --c-closed-badge: 228 228 231; /* #E4E4E7 */
@@ -58,6 +62,10 @@
     --c-gold-soft: 46 34 16;
     --c-gold-dark: 251 191 36;     /* #FBBF24 */
     --c-gold-ink: 253 230 138;     /* #FDE68A */
+    --c-lila-soft: 38 30 66;
+    --c-lila-ink: 205 190 255;     /* #CDBEFF */
+    --c-coral-soft: 60 26 18;
+    --c-coral-ink: 255 190 172;    /* #FFBEAC */
     --c-closed: 24 24 27;          /* #18181B */
     --c-closed-ink: 212 212 216;   /* #D4D4D8 */
     --c-closed-badge: 39 39 42;    /* #27272A */

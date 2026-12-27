@@ -13,7 +13,7 @@ import { addDays, format, parseISO } from 'date-fns';
 import { sinTildes } from '@/lib/catalogo';
 import { moverMes } from '@/lib/dates';
 import { etiquetaPeriodo, periodoDeHoy, type Periodo } from '@/lib/reporteVentas';
-import { RUTA_CLIENTES, RUTA_COMPRAS, RUTA_INVENTARIO, RUTA_MOVIMIENTOS, RUTA_POR_PAGAR, RUTA_REPORTES_ERP, RUTA_VENTAS } from '@/lib/routes';
+import { RUTA_CLIENTES, RUTA_COMPRAS, RUTA_INVENTARIO, RUTA_MOVIMIENTOS, RUTA_POR_PAGAR, RUTA_REPORTE_VENTAS, RUTA_REPORTES_ERP, RUTA_VENTAS } from '@/lib/routes';
 
 export interface OpcionReporte { id: string; titulo: string; detalle: string; href: string }
 interface Reporte extends OpcionReporte { palabras: string }
@@ -22,7 +22,8 @@ const NEGOCIO = `${RUTA_REPORTES_ERP}?vista=negocio`;
 const CONTADOR = `${RUTA_REPORTES_ERP}?vista=contador`;
 
 const REPORTES: readonly Reporte[] = [
-  { id: 'ventas', titulo: 'Ventas', detalle: 'Total vendido, ganancia y productos', href: RUTA_VENTAS, palabras: 'ventas vendido vender total ganancia utilidad ingresos facturado anuladas' },
+  { id: 'ventas', titulo: 'Ventas', detalle: 'Total vendido, ganancia y productos', href: RUTA_REPORTE_VENTAS, palabras: 'ventas vendido vender total ganancia utilidad ingresos facturado anuladas' },
+  { id: 'registro', titulo: 'Registro de ventas', detalle: 'Cada venta del día y su total', href: RUTA_VENTAS, palabras: 'registro ventas dia historial comprobantes tickets vendido' },
   { id: 'productos', titulo: 'Productos más vendidos y su margen', detalle: 'Análisis del negocio', href: `${NEGOCIO}#productos`, palabras: 'productos articulos mas vendidos margen ganancia rentables mejores utilidad' },
   { id: 'sin-ventas', titulo: 'Mercadería sin ventas', detalle: 'Productos detenidos en existencia', href: `${NEGOCIO}#sin-ventas`, palabras: 'mercaderia productos sin ventas detenidos venden lentos estancados' },
   { id: 'invertir', titulo: 'Dónde conviene invertir', detalle: 'Dejan ganancia y están por agotarse', href: `${NEGOCIO}#invertir`, palabras: 'invertir inversion conviene comprar agotarse reponer' },

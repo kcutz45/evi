@@ -63,7 +63,6 @@ function AccionesCliente({ tieneNombre, integrada, onBuscar, onNuevo, onLimpiar 
 
 export function BarraClienteVenta({ cliente, confirmado, integrada = false, onBuscar, onNuevo, onLimpiar }: BarraClienteVentaProps) {
   const tieneNombre = !esConsumidorFinal(cliente) && cliente !== null;
-  const subtitulo = tieneNombre ? `NIT ${cliente.nit}` : 'NIT CF';
   return (
     <section
       aria-label="Cliente de la venta"
@@ -93,7 +92,8 @@ export function BarraClienteVenta({ cliente, confirmado, integrada = false, onBu
           </span>
           <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
             <span className="truncate font-semibold text-dark">{tieneNombre ? cliente.nombre : 'Consumidor final'}</span>
-            <span className="font-mono text-xs text-muted">{subtitulo}</span>
+            <span className="font-mono text-xs text-muted">{tieneNombre ? `NIT ${cliente.nit}` : 'NIT CF'}</span>
+            {cliente?.listaPrecio && <span className="rounded-full bg-mint-soft px-2 py-0.5 text-xs font-semibold text-mint-ink">Precio {cliente.listaPrecio}</span>}
           </span>
         </span>
       </button>

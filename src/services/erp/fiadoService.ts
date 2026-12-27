@@ -46,7 +46,8 @@ export async function estadoDeCuenta(companyId: string, clienteId: string): Prom
 export async function guardarCliente(companyId: string, clienteId: string | null, f: FormaCliente): Promise<string> {
   const { data, error } = await supabaseErp.rpc('save_customer', {
     p_company: companyId, p_customer: clienteId,
-    p_payload: { nombre: f.nombre, nit: f.nit, telefono: f.telefono, direccion: f.direccion },
+    p_payload: { nombre: f.nombre, nit: f.nit, telefono: f.telefono, direccion: f.direccion,
+      ...(f.listaPrecio === undefined ? {} : { lista_precio: f.listaPrecio }) },
   });
   if (error) falla(error, 'No fue posible guardar el cliente.');
   return data;

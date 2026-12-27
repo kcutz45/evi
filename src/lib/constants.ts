@@ -181,6 +181,9 @@ export const USAN_CAJA = [...VENDEN, 'contador'];
 // pago.registrar: «Por pagar» a proveedores (39_cuentas_por_pagar.sql).
 export const PAGAN_PROVEEDORES = ['gerente'];
 // clientes.editar: crear y cambiar clientes.
+// Desde dónde se vende (config.editar) y qué precio lleva cada cliente (precios.editar).
+export const CONFIGURAN_UBICACIONES = ['dueno', 'gerente'];
+export const EDITAN_PRECIOS = ['dueno', 'gerente'];
 export const EDITAN_CLIENTES = ['gerente', 'vendedor'];
 // reportes.ver: el reporte para el contador (25_reporte_contador.sql).
 export const VEN_REPORTES = ['gerente', 'contador'];

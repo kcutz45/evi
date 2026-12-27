@@ -18,25 +18,34 @@ import { PantallaCuentaCliente } from '@/components/erp/clientes/PantallaCuentaC
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCuentaCliente } from '@/hooks/useCuentaCliente';
+import { useTipoPrecio } from '@/hooks/useTipoPrecio';
+import { EDITAN_PRECIOS } from '@/lib/constants';
+import type { FormaCliente } from '@/types/clientes';
 
-function Cuenta({ companyId, clienteId, esDueno, abrirAbono }: {
-  companyId: string; clienteId: string; esDueno: boolean; abrirAbono: boolean;
+function Cuenta({ companyId, clienteId, esDueno, puedePrecios, abrirAbono }: {
+  companyId: string; clienteId: string; esDueno: boolean; puedePrecios: boolean; abrirAbono: boolean;
 }) {
   const c = useCuentaCliente(companyId, clienteId);
+  const tipoPrecio = useTipoPrecio(companyId, clienteId, puedePrecios);
+  const guardarDatos = async (f: FormaCliente) => {
+    const error = await c.guardarDatos(f);
+    if (!error) tipoPrecio.recargar();
+    return error;
+  };
   // Solo la primera carga muestra «Cargando…»; al abonar se recarga sin parpadeo.
   if (c.isLoading && !c.data) return <EstadoErp tipo="cargando" />;
   if (c.error && !c.data) return <EstadoErp tipo="error" titulo="No fue posible cargar la cuenta" mensaje={c.error} onReintentar={c.recargar} />;
   if (!c.data) return <EstadoErp tipo="error" titulo="No encontramos ese cliente" mensaje="Vuelva a Clientes y búsquelo de nuevo." />;
   return (
     <PantallaCuentaCliente companyId={companyId} estado={c.data} debe={c.debe} cuentas={c.cuentasDinero} errorCuentas={c.errorCuentas}
-      enviando={c.enviando} esDueno={esDueno} abrirAbono={abrirAbono}
-      onAbonar={c.abonar} onGuardarDatos={c.guardarDatos} onCambiarCredito={c.cambiarCredito} />
+      enviando={c.enviando} esDueno={esDueno} tipoPrecio={tipoPrecio} abrirAbono={abrirAbono}
+      onAbonar={c.abonar} onGuardarDatos={guardarDatos} onCambiarCredito={c.cambiarCredito} />
   );
 }
 
-function CuentaConParametros({ companyId, clienteId, esDueno }: { companyId: string; clienteId: string; esDueno: boolean }) {
+function CuentaConParametros(props: { companyId: string; clienteId: string; esDueno: boolean; puedePrecios: boolean }) {
   const params = useSearchParams();
-  return <Cuenta companyId={companyId} clienteId={clienteId} esDueno={esDueno} abrirAbono={params.get('abonar') === '1'} />;
+  return <Cuenta {...props} abrirAbono={params.get('abonar') === '1'} />;
 }
 
 export default function CuentaClientePage() {
@@ -47,7 +56,8 @@ export default function CuentaClientePage() {
   const dueno = esDueno || activa.roles.includes('dueno');
   return (
     <Suspense fallback={<EstadoErp tipo="cargando" />}>
-      <CuentaConParametros key={`${activa.id}|${id}`} companyId={activa.id} clienteId={id} esDueno={dueno} />
+      <CuentaConParametros key={`${activa.id}|${id}`} companyId={activa.id} clienteId={id} esDueno={dueno}
+        puedePrecios={dueno || activa.roles.some((r) => EDITAN_PRECIOS.includes(r))} />
     </Suspense>
   );
 }

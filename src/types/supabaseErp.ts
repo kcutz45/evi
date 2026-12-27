@@ -70,7 +70,8 @@ export type ErpDatabase = {
       // Se escriben por RPC (17_rpc_categorias.sql).
       categories: SoloLectura<CategoryRow>;
       // Inventario (fase 3): solo se escribe por confirm_inventory_document.
-      locations: SoloLectura<LocationRow>;
+      // locations: si se vende desde ahí (12_seguridad.sql, config.editar).
+      locations: { Row: LocationRow; Insert: never; Update: { is_sellable?: boolean }; Relationships: [] };
       stock_levels: SoloLectura<StockLevelRow>;
       variant_costs: SoloLectura<VariantCostRow>;
       lots: SoloLectura<LotRow>;

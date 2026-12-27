@@ -60,7 +60,7 @@ export function PerfilProducto({ ficha, categoria, children }: { ficha: FichaPro
       datos={[
         { Icon: FolderTree, texto: 'Categoría', valor: categoria ?? 'Sin categoría' },
         { Icon: Tag, texto: 'Marca', valor: p.marca ?? 'Sin marca' },
-        { Icon: Barcode, texto: 'SKU', valor: p.sku },
+        { Icon: Barcode, texto: 'Código interno', valor: p.sku },
         { Icon: Shapes, texto: 'Tipo', valor: NOMBRE_TIPO[p.tipo] },
       ]} />
   );

@@ -16,7 +16,7 @@ import { DetallePresentaciones } from './ComunProductos';
 
 export function DetalleProducto({ producto: p, categoria, hay }: { producto: Producto; categoria: string | null; hay: TextoExistencia | null }) {
   const datos: [string, string][] = [
-    ['Marca', p.marca ?? 'Sin marca'], ['Categoría', categoria ?? 'Sin categoría'], ['Tipo', NOMBRE_TIPO[p.tipo]], ['SKU', p.sku],
+    ['Marca', p.marca ?? 'Sin marca'], ['Categoría', categoria ?? 'Sin categoría'], ['Tipo', NOMBRE_TIPO[p.tipo]], ['Código interno', p.sku],
   ];
   if (hay) datos.push(['Existencia', hay.equivalencia ?? hay.principal]);
   return (

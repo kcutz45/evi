@@ -66,7 +66,7 @@ export function validarCliente(f: FormaCliente): Resultado<FormaCliente> {
   if (!PATRON_NIT.test(nit)) return { ok: false, error: 'Revise el NIT: solo números y la K final, o déjelo vacío.' };
   if (f.telefono.trim().length > MAX_LARGO_TELEFONO_CLIENTE) return { ok: false, error: 'El teléfono es demasiado largo.' };
   if (f.direccion.trim().length > MAX_LARGO_DIRECCION_CLIENTE) return { ok: false, error: 'La dirección es demasiado larga.' };
-  return { ok: true, datos: { nombre, nit: nit === 'CF' ? '' : nit, telefono: f.telefono.trim(), direccion: f.direccion.trim() } };
+  return { ok: true, datos: { nombre, nit: nit === 'CF' ? '' : nit, telefono: f.telefono.trim(), direccion: f.direccion.trim(), listaPrecio: f.listaPrecio } };
 }
 
 export interface FormaAbono {

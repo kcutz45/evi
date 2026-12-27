@@ -18,19 +18,15 @@ import { cn } from '@/lib/cn';
 import type { LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo } from '@/lib/ticketCombo';
+import type { AccionesTicket } from './AccionesLinea';
 import { ComboEnTicket } from './ComboEnTicket';
 import { LineaMadre } from './LineaMadre';
 
-interface TicketVentaProps {
+interface TicketVentaProps extends AccionesTicket {
   grupos: { producto: ProductoMadre; lineas: LineaCobro[] }[];
   combos: GrupoCombo[];
   promosCount?: number;
   onQuitarCombo: (no: number) => void;
-  onQuitar: (piezaId: number) => void;
-  onQuitarTodas: (ids: number[]) => void;
-  onSumar: (productoId: string, varianteId: string, presentacionId: string) => boolean;
-  onCambiar: (piezaId: number, presentacionId: string) => boolean;
-  onCambiarTodas: (ids: number[], presentacionId: string) => boolean;
   onEnfocarBuscador?: () => void;
   onAbrirPromos?: () => void;
   onElegirCliente?: () => void;
@@ -124,7 +120,7 @@ export function TicketVenta(props: TicketVentaProps) {
           {grupos.map((g) => (
             <LineaMadre key={g.producto.productoId} producto={g.producto} lineas={g.lineas}
               onQuitar={props.onQuitar} onQuitarTodas={props.onQuitarTodas} onSumar={props.onSumar}
-              onCambiar={props.onCambiar} onCambiarTodas={props.onCambiarTodas} />
+              onCambiar={props.onCambiar} onCambiarTodas={props.onCambiarTodas} onPonerCantidad={props.onPonerCantidad} />
           ))}
         </ul>
       )}

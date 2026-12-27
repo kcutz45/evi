@@ -77,6 +77,8 @@ export interface FormaCliente {
   nit: string;
   telefono: string;
   direccion: string;
+  // Lista de precios: '' = Público. Sin definir = no se toca (solo la cambia quien edita precios).
+  listaPrecio?: string;
 }
 
 export type FormaPago = 'efectivo' | 'transferencia' | 'tarjeta' | 'deposito';

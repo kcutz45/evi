@@ -19,7 +19,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { fechaHoraTicketGT, type DatosTicket80mm, type LineaTicket80mm } from '@/lib/ticketImpresion';
+import { fechaHoraTicketGT, type DatosTicket80mm } from '@/lib/ticketImpresion';
+import type { LineaTicket80mm } from '@/lib/ticketAgrupado';
 
 function CabeceraTicket({ ticket }: { ticket: DatosTicket80mm }) {
   return (

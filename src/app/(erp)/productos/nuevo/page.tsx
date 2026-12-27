@@ -16,12 +16,15 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { EstadoErp } from '@/components/erp/EstadoErp';
+import { AvisoFormato } from '@/components/erp/formato/AvisoFormato';
 import { AsistenteProducto } from '@/components/erp/productos/AsistenteProducto';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
 import { baseDe, type BaseProducto } from '@/hooks/useFormaProducto';
+import { useFormatoDatos } from '@/hooks/useFormatoDatos';
 import { useNuevoProducto } from '@/hooks/useNuevoProducto';
 import { useUnidades } from '@/hooks/useUnidades';
+import { useVistaPreviaProducto } from '@/hooks/useVistaPreviaProducto';
 import { EDITAN_CATALOGO } from '@/lib/constants';
 import { RUTA_PRODUCTOS } from '@/lib/routes';
 import type { Empresa } from '@/types/erp';
@@ -40,12 +43,18 @@ function Asistente({ empresa, conPrecios, base, onOtro }: AsistenteProps) {
   const unidades = useUnidades();
   // Si las categorías fallan, se crea igual sin categoría.
   const categorias = useCategorias(empresa.id);
+  // También se crea sin conocer el próximo código: lo asigna la base.
+  const { formato } = useFormatoDatos(empresa.id);
+  const vista = useVistaPreviaProducto(empresa.id, formato, asistente.forma);
   if (unidades.isLoading) return <EstadoErp tipo="cargando" />;
   if (unidades.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las unidades" mensaje={unidades.error} />;
   return (
-    <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} conPrecios={conPrecios}
-      onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)}
-      onCreadoYOtro={() => onOtro(baseDe(asistente.forma, asistente.filas), asistente.forma.nombre.trim())} />
+    <>
+      {conPrecios && <AvisoFormato formato={formato} />}
+      <AsistenteProducto asistente={asistente} unidades={unidades.data} categorias={categorias.data} vista={vista} conPrecios={conPrecios}
+        onCreado={(id) => router.push(`${RUTA_PRODUCTOS}?nuevo=${id}`)}
+        onCreadoYOtro={() => onOtro(baseDe(asistente.forma, asistente.filas), asistente.forma.nombre.trim())} />
+    </>
   );
 }
 

@@ -19,7 +19,8 @@ import { esConsumidorFinal } from '@/lib/clientesVenta';
 import { ANULAN_VENTAS, APP_TIME_ZONE, CENTAVOS, MOTIVO_MAXIMO, MOTIVO_MINIMO } from '@/lib/constants';
 import { nombreFormaPago } from '@/lib/formasPago';
 import type { ResumenPedido } from '@/lib/resumenVenta';
-import { lineaVendida, partirDescripcion, precioConUnidad, saborVendido } from '@/lib/textoVenta';
+import { lineaVendida, partirDescripcion, saborVendido } from '@/lib/textoVenta';
+import { agruparGuardadas, type LineaGuardada, type LineaTicket80mm } from '@/lib/ticketAgrupado';
 import type {
   ClienteVenta, PagoVentaPayload, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
 } from '@/types/ventas';
@@ -27,13 +28,6 @@ import type {
 export interface EmpresaTicket {
   nombre: string;
   nit: string;
-}
-
-export interface LineaTicket80mm {
-  titulo: string;
-  detallePrecio?: string;
-  sabores: string[];
-  subtotal: number;
 }
 
 export interface PagoTicket80mm {
@@ -118,6 +112,12 @@ export function armarTicketDesdeCobro(params: {
   };
 }
 
+// El nombre de la variante, si la línea es de una sola y su producto tiene varias.
+function saborDeLinea(l: SaleLineRow, nombres: Map<string, string>): string | null {
+  const sabor = l.variant_id ? nombres.get(l.variant_id) : undefined;
+  return !sabor || sabor === 'Único' || sabor === 'Estándar' || l.description.includes(sabor) ? null : sabor;
+}
+
 function saboresDeLineaDetalle(
   linea: SaleLineRow,
   comps: SaleLineComponentRow[],
@@ -131,9 +131,8 @@ function saboresDeLineaDetalle(
       .sort(([, a], [, b]) => b - a)
       .map(([vid, base]) => saborVendido(base, pres, nombres.get(vid) ?? 'Sabor'));
   }
-  const sabor = linea.variant_id ? nombres.get(linea.variant_id) : undefined;
-  if (!sabor || sabor === 'Único' || sabor === 'Estándar' || linea.description.includes(sabor)) return [];
-  return [lineaVendida(Number(linea.quantity), pres, sabor)];
+  const sabor = saborDeLinea(linea, nombres);
+  return sabor ? [lineaVendida(Number(linea.quantity), pres, sabor)] : [];
 }
 
 function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAllocationRow[], pagos: PaymentRow[]): PagoTicket80mm[] {
@@ -146,18 +145,6 @@ function pagosDeDetalle(venta: Pick<SaleRow, 'status'>, asignaciones: PaymentAll
     lista.push({ metodo: nombreFormaPago(p.method), monto: Number(a.amount), referencia: p.reference });
   }
   return lista;
-}
-
-function filaDeDetalle(l: SaleLineRow, sabores: string[]): LineaTicket80mm {
-  const { producto, presentacion } = partirDescripcion(l.description);
-  const pres = { nombre: presentacion, factor: Number(l.factor) || 1 };
-  const esRegalo = Number(l.unit_price) === 0 && Number(l.line_total) === 0;
-  return {
-    titulo: lineaVendida(Number(l.quantity), pres, producto),
-    detallePrecio: esRegalo ? 'Regalo de promoción' : precioConUnidad(Number(l.unit_price), pres),
-    sabores,
-    subtotal: Number(l.line_total),
-  };
 }
 
 export type VentaParaTicket = Pick<SaleRow,
@@ -185,7 +172,10 @@ export function armarTicketDesdeDetalle(params: {
     estado: venta.status === 'anulada' ? 'anulada' : 'confirmada',
     motivoAnulacion: venta.void_reason,
     esReimpresion: true,
-    lineas: ordenadas.map((l) => filaDeDetalle(l, saboresDeLineaDetalle(l, compsPorLinea.get(l.id) ?? [], nombresVariantes))),
+    lineas: agruparGuardadas(ordenadas.map((linea): LineaGuardada => ({
+      linea, sabor: saborDeLinea(linea, nombresVariantes),
+      sabores: saboresDeLineaDetalle(linea, compsPorLinea.get(linea.id) ?? [], nombresVariantes),
+    }))),
     descuento: Number(venta.discount),
     total: Number(venta.total),
     pagos: pagosDeDetalle(venta, asignaciones, pagos),

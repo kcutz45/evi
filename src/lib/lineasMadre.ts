@@ -54,20 +54,25 @@ export function precioDe(p: ProductoMadre, pres: Presentacion, varianteId: strin
 
 interface Grupo { pres: Presentacion; varianteId: string | null; piezas: Pieza[]; unidades: Pieza[][] }
 
+// Con cuánto se busca la escala: la de 1 cuenta TODAS las unidades del producto, también las que van en
+// blíster o caja (3 blísteres de 10 + 5 = 35). Las demás, su propia cantidad. Igual en 54_precio_por_cliente.sql.
+export const enEscala = (pres: Presentacion, dePresentacion: number, unidades: number): number =>
+  (pres.factor === 1 ? Number(unidades.toFixed(3)) : dePresentacion);
+
 // ¿Conviene cobrar `pres` en vez de sus unidades sueltas? Compara el costo real de
 // los bloques armables (con su escala) contra las mismas unidades sueltas.
-function convieneMayor(p: ProductoMadre, pres: Presentacion, unidad: Presentacion, sueltas: number): boolean {
+function convieneMayor(p: ProductoMadre, pres: Presentacion, unidad: Presentacion, sueltas: number, unidades: number): boolean {
   const bloques = Math.max(1, Math.floor(sueltas / pres.factor));
   const mayor = precioDe(p, pres, null, bloques);
-  const suelta = precioDe(p, unidad, null, sueltas);
+  const suelta = precioDe(p, unidad, null, enEscala(unidad, sueltas, unidades));
   return mayor !== null && (suelta === null || mayor < suelta * pres.factor);
 }
 
 // Forma A: de las sueltas, arma presentaciones mayores (surtidas mezclan sabores; cerradas, no).
-function armarMayores(p: ProductoMadre, unidad: Presentacion, sueltas: Pieza[]): { grupos: Grupo[]; quedan: Pieza[] } {
+function armarMayores(p: ProductoMadre, unidad: Presentacion, sueltas: Pieza[], unidades: number): { grupos: Grupo[]; quedan: Pieza[] } {
   let quedan = [...sueltas];
   const grupos: Grupo[] = [];
-  const mayores = p.presentaciones.filter((x) => x.factor > 1 && convieneMayor(p, x, unidad, sueltas.length)).sort((a, b) => b.factor - a.factor);
+  const mayores = p.presentaciones.filter((x) => x.factor > 1 && convieneMayor(p, x, unidad, sueltas.length, unidades)).sort((a, b) => b.factor - a.factor);
   for (const pres of mayores) {
     const llaves = pres.surtida ? [null] : [...new Set(quedan.map((x) => x.varianteId))];
     for (const v of llaves) {
@@ -107,8 +112,8 @@ function fusionar(grupos: Grupo[]): Grupo[] {
   return out;
 }
 
-// enEscala: cuántas de esa presentación lleva el madre sumando todos los sabores (12 bolsas de 4 sabores = 12).
-function aLinea(p: ProductoMadre, g: Grupo, enEscala: number): LineaCobro[] {
+// escala: cuántas de esa presentación lleva el madre sumando todos los sabores (12 bolsas de 4 sabores = 12).
+function aLinea(p: ProductoMadre, g: Grupo, escala: number): LineaCobro[] {
   const componentes: LineaCobro['componentes'] = {};
   const sabores: Record<string, number> = {};
   // Los sabores se cuentan en unidades («Barbacoa 6 · Picante 12» dentro de 2 docenas).
@@ -122,7 +127,7 @@ function aLinea(p: ProductoMadre, g: Grupo, enEscala: number): LineaCobro[] {
   g.piezas.forEach(poner);
   g.unidades.forEach((bloque) => bloque.forEach(poner));
   const cantidad = g.piezas.length + g.unidades.length;
-  const precio = precioDe(p, g.pres, g.varianteId, enEscala);
+  const precio = precioDe(p, g.pres, g.varianteId, escala);
   const primera = g.piezas[0] ?? g.unidades[0]?.[0];
   if (!primera) return [];
   return [{ producto: p, presentacion: g.pres, varianteId: g.varianteId, cantidad, componentes, sabores, precio,
@@ -136,12 +141,13 @@ export function lineasDe(t: Ticket, productoId: string): LineaCobro[] {
   if (!p) return [];
   const suyas = t.piezas.filter((x) => x.productoId === productoId && !x.combo);   // los combos se cobran aparte
   const unidad = p.presentaciones.find((x) => x.factor === 1);
+  const unidades = suyas.reduce((a, x) => a + (p.presentaciones.find((y) => y.id === x.presentacionId)?.factor ?? 0), 0);
   const sueltas = unidad ? suyas.filter((x) => x.presentacionId === unidad.id) : [];
-  const { grupos: armados, quedan } = unidad ? armarMayores(p, unidad, sueltas) : { grupos: [], quedan: sueltas };
+  const { grupos: armados, quedan } = unidad ? armarMayores(p, unidad, sueltas, unidades) : { grupos: [], quedan: sueltas };
   const resto = agrupar(p, [...suyas.filter((x) => !sueltas.includes(x)), ...quedan]);
   const grupos = fusionar([...armados, ...resto]);
   const porPres = (id: string) => grupos.filter((g) => g.pres.id === id).reduce((a, g) => a + g.piezas.length + g.unidades.length, 0);
-  return grupos.flatMap((g) => aLinea(p, g, porPres(g.pres.id))).sort((a, b) => b.presentacion.factor - a.presentacion.factor);
+  return grupos.flatMap((g) => aLinea(p, g, enEscala(g.pres, porPres(g.pres.id), unidades))).sort((a, b) => b.presentacion.factor - a.presentacion.factor);
 }
 
 // Madres en el orden en que entraron (lo último leído, arriba).

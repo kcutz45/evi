@@ -15,6 +15,7 @@
 
 import { ArrowLeftRight, Boxes, PackageOpen, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { FiltroInventario } from '@/hooks/useInventario';
 import type { Vista } from '@/hooks/useVista';
@@ -55,6 +56,8 @@ interface ListaInventarioProps {
   // Lotes que entraron sin código ni fecha (0 = no se muestra el aviso).
   pendientes: number;
   onReintentar: () => void;
+  // «¿Desde dónde vende?»: solo para quien configura la empresa.
+  dondeVende?: ReactNode;
 }
 
 const ICONO: Record<TipoMovimiento, typeof Boxes> = { ajuste: SlidersHorizontal, merma: Trash2, traslado: ArrowLeftRight };
@@ -151,6 +154,7 @@ export function ListaInventario(props: ListaInventarioProps) {
           <span className="font-semibold underline">Anotar</span>
         </Link>
       )}
+      {props.dondeVende}
       <FiltrosInventario filtro={props.filtro} ubicaciones={props.ubicaciones} categorias={props.categorias} vista={props.vista} agrupar={props.agrupar}
         onFiltro={props.onFiltro} onVista={props.onVista} onAgrupar={props.onAgrupar} />
       <Cuerpo {...props} />

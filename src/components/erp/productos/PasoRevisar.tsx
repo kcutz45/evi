@@ -18,11 +18,13 @@
 import { CheckCircle2, ClipboardList, TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
+import type { VistaPreviaProducto } from '@/lib/formatoDatos';
 import { NOMBRE_TIPO, type NuevoProducto } from '@/types/catalogo';
 import { SeccionErp } from '../SeccionErp';
 
 interface PasoRevisarProps {
   producto: NuevoProducto;
+  vista: VistaPreviaProducto;
   // Nombre de la unidad base ("Frasco"), no su código.
   unidad: string;
   // "Bebidas › Gaseosas" o null.
@@ -70,16 +72,16 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   );
 }
 
-export function PasoRevisar({ producto, unidad, categoria, conPrecios, costo, errorServidor }: PasoRevisarProps) {
+export function PasoRevisar({ producto, vista, unidad, categoria, conPrecios, costo, errorServidor }: PasoRevisarProps) {
   return (
     <SeccionErp Icon={ClipboardList} titulo="Revise antes de crear" ayuda="Después puede archivarlo, pero no borrarlo: queda en la bitácora.">
       <dl className="grid grid-cols-2 gap-4 rounded-tile bg-light p-4 sm:grid-cols-3">
-        <Dato titulo="Nombre" valor={producto.nombre} />
+        <Dato titulo="Nombre" valor={vista.nombre} />
         <Dato titulo="Tipo" valor={NOMBRE_TIPO[producto.tipo]} />
-        <Dato titulo="Marca" valor={producto.marca ?? '—'} />
+        <Dato titulo="Marca" valor={vista.marca || '—'} />
         <Dato titulo="Unidad" valor={unidad} />
         <Dato titulo="Categoría" valor={categoria ?? 'Sin categoría'} />
-        <Dato titulo="SKU" valor={producto.sku ?? 'Automático'} />
+        <Dato titulo="Código interno" valor={vista.codigo ?? 'Automático'} />
         <Dato titulo="Vencimiento" valor={producto.controlaVencimiento ? 'Lleva lote y fecha' : 'No controla'} />
         {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo todavía' : `${formatCurrency(costo)} por ${unidad.toLowerCase()}`} />}
       </dl>

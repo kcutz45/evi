@@ -21,7 +21,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { porPresentacion, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo, LineaCombo } from '@/lib/ticketCombo';
-import { cantidadConUnidad, lineaVendida, precioConUnidad, saborVendido, type PresentacionVendida } from '@/lib/textoVenta';
+import { cantidadConUnidad, lineaVendida, precioConUnidad, renglonVendido, saborVendido, type PresentacionVendida } from '@/lib/textoVenta';
 import { varianteDe } from '@/lib/ticketMadre';
 
 export interface ItemResumen {
@@ -93,13 +93,36 @@ function itemDeLinea(producto: ProductoMadre, l: LineaCobro, idx: number): ItemR
   };
 }
 
+// Cada presentación o precio distinto del mismo producto, en su renglón.
+function renglonesDe(producto: ProductoMadre, l: LineaCobro): string[] {
+  const sabores = Object.keys(l.sabores).filter((id) => (l.sabores[id] ?? 0) > 0);
+  const unico = producto.variantes.length > 1 && sabores.length === 1 && sabores[0] ? varianteDe(producto, sabores[0])?.nombre ?? null : null;
+  const renglon = l.precio === null ? `${cantidadConUnidad(l.cantidad, l.presentacion)}, sin precio`
+    : renglonVendido(l.cantidad, l.presentacion, unico, l.precio, l.centavos / CENTAVOS);
+  return unico ? [renglon] : [renglon, ...listaSabores(producto, l.sabores, l.presentacion)];
+}
+
+// Un producto = una línea del ticket, aunque lleve blísteres y unidades o variantes de distinto precio.
+function itemsDeProducto(producto: ProductoMadre, lineas: LineaCobro[]): ItemResumen[] {
+  const filas = porPresentacion(lineas);
+  if (filas.length <= 1) return filas.map((l, i) => itemDeLinea(producto, l, i));
+  const unidades = filas.reduce((a, l) => a + l.cantidad * l.presentacion.factor, 0);
+  const base = producto.presentaciones.find((x) => x.factor === 1) ?? { nombre: 'Unidad', factor: 1 };
+  return [{
+    id: `prod-${producto.productoId}`, tipo: 'producto', titulo: producto.nombre, subtitulo: cantidadConUnidad(unidades, base),
+    detalles: filas.flatMap((l) => renglonesDe(producto, l)),
+    monto: filas.some((l) => l.precio === null) ? null : filas.reduce((a, l) => a + l.centavos, 0) / CENTAVOS,
+    unidades,
+  }];
+}
+
 export function construirResumen(
   grupos: { producto: ProductoMadre; lineas: LineaCobro[] }[],
   combos: GrupoCombo[],
 ): ResumenPedido {
   const items: ItemResumen[] = [
     ...combos.map(itemDeCombo),
-    ...grupos.flatMap((g) => porPresentacion(g.lineas).map((l, idx) => itemDeLinea(g.producto, l, idx))),
+    ...grupos.flatMap((g) => itemsDeProducto(g.producto, g.lineas)),
   ];
   const totalUnidades = items.reduce((a, it) => a + it.unidades, 0);
   return { items, totalUnidades };
