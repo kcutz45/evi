@@ -44,6 +44,8 @@ export async function middleware(request: NextRequest) {
 
 // No correr en archivos estáticos ni imágenes: no tienen sesión que
 // proteger y cada llamada a Supabase agregaría latencia.
+// Solo cuentan las imágenes de la raíz y las de /assets: si bastara con terminar en
+// «.png», /clientes/x.png abriría la ficha de un cliente sin iniciar sesión.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|assets/|[^/]+\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };
