@@ -53,9 +53,9 @@ La hoja original de 6 poses se conserva solo en esta computadora en `docs/refere
 
 | Archivo | Pose | Uso |
 |---|---|---|
-| `gatita-reposo.png` | Sentada tranquila | Estado normal de `MascotaFlotante` |
+| `gatita-reposo.png` | Sentada tranquila | Disponible, sin uso por ahora |
 | `gatita-saludo.png` | Saludando con la pata arriba | Estado hover / foco |
-| `gatita-guia.png` | Señalando / guiando | Panel de ayuda abierto |
+| `gatita-guia.png` | Señalando / guiando | Disponible, sin uso por ahora |
 | `gatita-siesta.png` | Dormida acurrucada | Estados vacíos, caja cerrada |
 | `gatita-atenta.png` | Acostada alerta | Portada pública (`Hero`), acceso |
 | `gatita-feliz.png` | Acostada sonriendo | Éxito, confirmación, todo completado |

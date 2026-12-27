@@ -24,12 +24,10 @@ import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
 import { useSalida } from '@/hooks/useSalida';
 import { atajosPara } from '@/lib/atajosErp';
-import { cn } from '@/lib/cn';
 import { PASOS_ARRANQUE } from '@/lib/pasosArranque';
 import { esCorreoDePersonal } from '@/lib/personal';
-import { RUTA_GUIA, RUTA_VENDER } from '@/lib/routes';
+import { RUTA_GUIA } from '@/lib/routes';
 import { Despedida } from '@/components/auth/Despedida';
-import { MascotaFlotante } from '@/components/mascota/MascotaFlotante';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { BuscadorErp } from './BuscadorErp';
@@ -80,7 +78,6 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
       {conPasos && <PasoEnPantalla key={pathname} companyId={activa.id} href={pathname} />}
       {children}
       {usuario && <RecorridoErp userId={usuario.id} />}
-      <MascotaFlotante />
       <BuscadorErp companyId={activa.id} />
       {atajos.abierta && <HojaAtajos grupos={atajosPara(puedeEntrar)} onCerrar={atajos.cerrar} />}
     </>
@@ -102,8 +99,6 @@ function Marco({ children }: { children: ReactNode }) {
   // <main> es quien hace scroll: al cambiar de pantalla, vuelve arriba.
   const principal = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  // /vender ocupa el alto justo y no lleva la mascota flotante: no necesita el margen de abajo.
-  const enVenta = pathname === RUTA_VENDER;
   useEffect(() => {
     principal.current?.scrollTo({ top: 0 });
   }, [pathname]);
@@ -115,7 +110,7 @@ function Marco({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-light print:h-auto print:overflow-visible print:bg-white">
       <BarraErp empresas={empresas} activa={activa} usuarioNombre={nombre} usuarioDetalle={detalle} onElegir={elegir} onSalir={() => void salir(perfil?.fullName ?? '')} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main ref={principal} className={cn('flex-1 overflow-y-auto overscroll-contain px-3 pt-3 md:px-5 md:pt-5 lg:px-6 lg:pt-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0', enVenta ? 'pb-24 lg:pb-6' : 'pb-32 lg:pb-24')}>
+        <main ref={principal} className="flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-3 md:px-5 md:pt-5 lg:px-6 lg:py-6 xl:px-8 [@media(max-height:480px)]:pb-20 [@media(max-height:480px)]:pt-2 print:overflow-visible print:p-0">
           <div className="mx-auto w-full max-w-screen-2xl">
             <Contenido onSalir={() => void salir(perfil?.fullName ?? '')}>{children}</Contenido>
           </div>
