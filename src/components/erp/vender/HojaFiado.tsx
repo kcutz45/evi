@@ -89,7 +89,7 @@ export function HojaFiado(p: HojaFiadoProps) {
       {!valido && <p role="alert" className="text-sm font-medium text-gold-ink">Si paga todo, cóbrelo normal (no es a crédito).</p>}
       {espera && <Espera />}
       {p.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{p.error}</p>}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-col-reverse gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6 sm:flex-row sm:justify-end">
         <Button type="button" variant="ghost" onClick={p.onVolver} disabled={p.cobrando}>Volver al cobro</Button>
         <Button type="submit" variant="mint" size="lg" disabled={!valido || p.cobrando}>
           {p.cobrando ? 'Guardando…' : espera ? 'Ya aprobó: guardar venta' : `Dar ${formatCurrency(debe)} a crédito`}

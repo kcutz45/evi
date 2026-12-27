@@ -88,7 +88,7 @@ function HojaPromos({ combos, enTicket, maxVeces, error, onAbrir, onReintentar, 
           <Search size={17} className="text-dark/70" aria-hidden />
           <input value={filtro} onChange={(e) => setFiltro(e.target.value)} autoFocus={tieneMouse()}
             placeholder="Busque una promoción o combo…" aria-label="Buscar promoción"
-            className="min-w-0 flex-1 bg-transparent text-sm text-dark outline-none placeholder:text-muted" />
+            className="min-w-0 flex-1 bg-transparent text-base lg:text-sm text-dark outline-none placeholder:text-muted" />
           {filtro && (
             <button type="button" tabIndex={-1} aria-label="Limpiar filtro" onClick={() => setFiltro('')}
               className="grid size-6 place-items-center rounded text-muted hover:bg-track hover:text-dark"><X size={14} aria-hidden /></button>

@@ -1811,3 +1811,36 @@ Contados en pantalla sobre `Deposito Kandy` con 2 productos sugeridos (sin sabor
 - **Proveedor a crédito configurado de fábrica:** los 2 proveedores actuales son `De contado`; la modalidad `A crédito` se validó cambiándola manualmente en `Confirmar` (`Guardar a crédito`).
 - **Vista de Bodeguero (`puedePagar = false`):** no se cambió de cuenta; el código oculta `Pago` y `Documento` cuando `compra === null`.
 - **Guardado real en Supabase:** prohibido por la regla de cero mutaciones.
+
+---
+
+## Celular y Safari de iPhone: tareas 1 a 5 (26-dic-2026, Claude, sin commit)
+
+Encargo: `docs/CLAUDE_TAREAS_MOVIL.md`. Sin dependencias nuevas, sin tocar `.env*` ni `supabase/`.
+
+| Tarea | Qué cambió | Archivos |
+|---|---|---|
+| 1. Zoom al tocar un campo | Todo campo mide 16 px o más hasta 1023 px (`text-base lg:text-sm`). Red de seguridad en CSS con `:where`, que no pesa más que las clases. El zoom con dos dedos sigue permitido. | `ui/Input`, `ui/CampoSelect`, `erp/inventario/CampoFila` (la usan inventario y recepción), `erp/SelectorCategoria`, `SelectorEmpresa`, `BuscadorConFiltro`, 6 de `vender/`, 4 de `caja/`, 5 de `compras/`, `combos/ElegirPresentaciones`, `etiquetas/ColaEtiquetas`, `productos/CodigosProducto`, `events/detalle/PanelTareas`, `finance/registro/{DetallesOpcionales,PasoDividir}`, `layout/MenuTema`, `globals.css` |
+| 2. Teclado que se abre solo | `Input` y `CampoMonto` toman el foco solo si hay mouse; así quedan cubiertas todas las hojas sin tocarlas. `tieneMouse()` ya no falla en el servidor. | **nuevo** `hooks/useFocoConMouse.ts`, `lib/dispositivo.ts`, `ui/Input`, `ui/CampoMonto`, `BuscadorErp`, `PasosMovimiento`, `CamposLote`, `PasoNombreEvento`, `PasoNuevaCategoria`, `auth/EntrarConContrasena` |
+| 3. Hojas y teclado | La hoja ocupa lo que queda libre sobre el teclado (`visualViewport` → `--vv-altura` y `--vv-top`), el fondo queda quieto y el campo activo sigue a la vista. «Cobrar» y «Dar a crédito» quedan pegados abajo. | **nuevo** `hooks/useFondoQuieto.ts`, `hooks/useVentana.ts`, `ui/{MarcoHoja,Hoja,PantallaPasoAPaso}`, `globals.css`, `MarcoErp` (solo `overscroll-contain`), `HojaCobro`, `HojaFiado`, `BuscadorErp`, `HojaMasErp`, `AsistenteMovimiento`, `MovementDetailSheet` |
+| 4. Doble toque | `touch-action: manipulation` en botones, enlaces y `summary`. | `globals.css` |
+| 5. Textos | «2 fardos» en vez de «2 fardo»; ayudas cortas que caben a 375 px. | `HojaProducto`, `BuscarClienteVenta`, `BuscadorSabores` |
+
+**Decisión:** en la contraseña y el PIN de una cuenta ya elegida el foco se conserva también en el celular: es lo único que falta llenar.
+
+**Visto en pantalla (Chrome, datos ficticios, 375×812 y 1280×660/800):** cobro en efectivo y mixto, producto de un sabor y de 16,
+buscar cliente, marco paso a paso, hoja sobre hoja, portada y acceso. Teclado simulado reduciendo `visualViewport` a 420 px:
+el campo y «Cobrar» quedan visibles. Oscuro: solo el cobro en PC.
+
+**No visto:** las pantallas con sesión (`/vender`, `/caja`, `/clientes`, `/compras`, `/productos`, `/inventario`) y **nada en un iPhone real**.
+
+**Por probar en un iPhone con Safari:**
+1. Tocar cada buscador y cantidad de `/vender`: la página no se acerca.
+2. Cobrar: el teclado no se abre solo; al tocar «¿Con cuánto paga?» se ven el campo y «Cobrar».
+3. Deslizar dentro de la hoja y sobre el fondo oscuro: atrás no se mueve nada.
+4. Cerrar el teclado y la hoja: la pantalla vuelve a su sitio, sin franja vacía.
+5. Tocar rápido `+1`, `+5` y `+10`: suma sin acercar.
+6. Girar el teléfono con una hoja abierta.
+
+**Para Aty:** el nuevo relleno de `<main>` en `MarcoErp` (`pb-32 lg:pb-24`) no coincide con el alto calculado de
+`PantallaVender` (`100dvh-9.5rem`, `lg:100dvh-4.5rem`): por las medidas, `/vender` se desplazaría unos 48 px en PC. No se tocó.

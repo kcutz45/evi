@@ -54,7 +54,7 @@ function Fila({ item, onCantidad, onQuitar }: { item: ItemEtiqueta } & Pick<Cola
       <input type="text" inputMode="numeric" value={texto} aria-label={`Cantidad de ${item.producto}`}
         onFocus={(e) => e.target.select()} onChange={(e) => cambiar(e.target.value)}
         onBlur={() => setTexto(String(item.cantidad))}
-        className="tabular min-h-11 w-20 rounded-tile bg-surface px-2 text-center text-sm font-semibold ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte lg:h-10 lg:min-h-0" />
+        className="tabular min-h-11 w-20 rounded-tile bg-surface px-2 text-center text-base lg:text-sm font-semibold ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-fuerte lg:h-10 lg:min-h-0" />
       <button type="button" onClick={() => onQuitar(item.barcodeId)} aria-label={`Quitar ${item.producto}`}
         className="grid size-11 flex-none place-items-center rounded-tile text-muted hover:bg-line hover:text-dark lg:size-10"><X size={18} aria-hidden /></button>
     </li>

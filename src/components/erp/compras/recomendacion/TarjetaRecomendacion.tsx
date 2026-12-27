@@ -54,7 +54,7 @@ function PanelSugerencia({ item, cantidad, onCantidad, onQuitar }: TarjetaRecome
           <span className="text-xs font-medium text-muted">Sugerido:</span>
           <input type="number" min={1} inputMode="numeric" value={cantidad} aria-label={`Cantidad para ${item.nombre}`}
             onChange={(e) => onCantidad(Math.max(1, Number(e.target.value) || 1))}
-            className="tabular h-11 w-20 rounded-tile bg-light px-2.5 text-right text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary lg:h-10" />
+            className="tabular h-11 w-20 rounded-tile bg-light px-2.5 text-right text-base lg:text-sm font-semibold text-dark ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary lg:h-10" />
           <span className="text-xs font-medium text-muted">{item.presentacionSugerida ?? item.unidadBase}</span>
         </label>
         {item.ultimoCostoPresentacion !== null && (

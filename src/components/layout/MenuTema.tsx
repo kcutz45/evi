@@ -54,7 +54,7 @@ function Hora({ etiqueta, valor, onCambiar }: { etiqueta: string; valor: string;
     <label className="flex flex-col gap-0.5">
       <span className="text-xs font-semibold text-muted">{etiqueta}</span>
       <input type="time" value={valor} required onChange={(e) => e.target.value && onCambiar(e.target.value)}
-        className="tabular rounded-lg bg-light px-2 py-1.5 text-sm font-extrabold text-dark outline-none focus:ring-2 focus:ring-primary" />
+        className="tabular rounded-lg bg-light px-2 py-1.5 text-base lg:text-sm font-extrabold text-dark outline-none focus:ring-2 focus:ring-primary" />
     </label>
   );
 }

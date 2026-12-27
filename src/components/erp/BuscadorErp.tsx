@@ -26,6 +26,7 @@ import { useBuscadorErp } from '@/hooks/useBuscadorErp';
 import { useEleccionConFlechas } from '@/hooks/useEleccionConFlechas';
 import { ACCIONES_CREAR, FILTROS_BUSCADOR, buscarEnErp, type FiltroBuscador, type ResultadoBusqueda } from '@/lib/buscadorErp';
 import { cn } from '@/lib/cn';
+import { tieneMouse } from '@/lib/dispositivo';
 import { gruposVisibles } from './gruposNavErp';
 import { ResultadosBuscadorErp, idResultado } from './ResultadosBuscadorErp';
 
@@ -77,10 +78,10 @@ function Ventana({ companyId, onCerrar }: { companyId: string; onCerrar: () => v
   const vacio = datos.isLoading && texto ? 'Buscando en sus datos…' : `No encontramos «${texto}». Intente con otra palabra.`;
 
   return (
-    <MarcoHoja onCerrar={onCerrar} etiqueta="Buscador" clasePanel="max-h-[85dvh] md:max-w-xl">
+    <MarcoHoja onCerrar={onCerrar} etiqueta="Buscador" clasePanel="max-h-[85%] md:max-w-xl">
       <div className="flex items-center gap-2 rounded-tile bg-light px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">
         <Search size={17} className="flex-none text-muted" aria-hidden />
-        <input autoFocus type="search" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={alTeclear}
+        <input autoFocus={tieneMouse()} type="search" value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={alTeclear}
           placeholder="Busque un producto, cliente o pantalla" autoComplete="off" aria-label="Buscar en el ERP"
           role="combobox" aria-expanded aria-controls={ID_LISTA} aria-activedescendant={actual ? idResultado(actual) : undefined}
           className="h-12 min-w-0 flex-1 bg-transparent text-base text-dark outline-none placeholder:text-muted" />

@@ -13,7 +13,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export const CAMPO = 'h-11 w-full rounded-tile bg-light px-3 text-sm font-medium ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+export const CAMPO = 'h-11 w-full rounded-tile bg-light px-3 text-base lg:text-sm font-medium ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 export function Campo({ etiqueta, children, className }: { etiqueta: string; children: ReactNode; className?: string }) {
   return (

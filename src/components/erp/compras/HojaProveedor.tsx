@@ -59,7 +59,7 @@ function QueDa({ valor, onCambiar }: { valor: DocumentoProveedor; onCambiar: (d:
     <label className="flex flex-col gap-1.5 text-sm font-medium text-dark">
       Comprobante que entrega
       <select value={valor} onChange={(e) => { const d = DOCUMENTOS.find((x) => x === e.target.value); if (d) onCambiar(d); }}
-        className="h-12 w-full rounded-tile bg-surface px-3 text-sm font-medium ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
+        className="h-12 w-full rounded-tile bg-surface px-3 text-base lg:text-sm font-medium ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
         {DOCUMENTOS.map((d) => <option key={d} value={d}>{TEXTO_DOCUMENTO[d].nombre}</option>)}
       </select>
     </label>

@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/Button';
 import { useFocoConFlechas } from '@/hooks/useFocoConFlechas';
 import { cn } from '@/lib/cn';
 import { NOMBRE_CATEGORIA_MAX } from '@/types/category';
+import { tieneMouse } from '@/lib/dispositivo';
 
 interface PasoNuevaCategoriaProps {
   esIngreso: boolean;
@@ -52,7 +53,7 @@ export function PasoNuevaCategoria({ esIngreso, creando, error, onCrear }: PasoN
             <AppIcon name={icono} size={24} />
           </span>
           <span className="sr-only">Nombre de la categoría</span>
-          <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus
+          <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus={tieneMouse()}
             maxLength={NOMBRE_CATEGORIA_MAX} placeholder={esIngreso ? 'Ej. Propinas' : 'Ej. Gym'}
             className="min-w-0 flex-1 bg-transparent text-lg font-black text-dark outline-none placeholder:text-muted-faint" />
         </label>

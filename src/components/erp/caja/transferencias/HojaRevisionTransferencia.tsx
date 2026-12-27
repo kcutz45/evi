@@ -102,7 +102,7 @@ function CampoNotaRevision({ llego, monto, cuenta, nota, invalido, onNota }: {
       </label>
       <textarea id={idNota} value={nota} onChange={(e) => onNota(e.target.value)} rows={2}
         maxLength={MAX_LARGO_NOTA_TRANSFERENCIA} aria-invalid={invalido}
-        className="resize-y rounded-tile bg-surface px-3 py-2 text-sm text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-primary" />
+        className="resize-y rounded-tile bg-surface px-3 py-2 text-base lg:text-sm text-dark outline-none ring-1 ring-line focus:ring-2 focus:ring-primary" />
     </div>
   );
 }

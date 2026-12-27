@@ -68,6 +68,29 @@
   }
   }
 
+  /* Nada se sale de lado. `clip` y no `hidden`: así no se rompe el `sticky`. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Dos toques seguidos en +1 o en una tecla no acercan la página. */
+  button,
+  a,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* Safari de iPhone acerca la página al tocar un campo de menos de 16 px.
+     Red de seguridad: los componentes ya piden `text-base lg:text-sm`.
+     Con :where no pesa más que las clases: un monto en `text-2xl` sigue grande. */
+  @media (max-width: 1023px) {
+    :where(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea) {
+      font-size: 16px;
+    }
+  }
+
   body {
     @apply bg-light text-dark antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -88,11 +111,20 @@
 @layer components {
   /* Hojas: suben desde abajo en el celular; desde tablet son una ventana
      centrada estilo Apple con borde hairline y sombra limpia. */
+  /* Ocupa lo que se ve de la pantalla; con el teclado abierto, lo que queda
+     encima de él (las variables las pone hooks/useFondoQuieto.ts). */
+  .ventana-marco {
+    @apply fixed inset-x-0;
+    top: var(--vv-top, 0px);
+    height: var(--vv-altura, 100dvh);
+  }
+
   .hoja-marco {
-    @apply fixed inset-0 z-50 flex flex-col justify-end md:items-center md:justify-center md:p-6;
+    @apply z-50 flex flex-col justify-end md:items-center md:justify-center md:p-6;
   }
 
   .hoja-panel {
+    overscroll-behavior: contain;
     @apply relative mx-auto w-full max-w-md animate-sheet-in rounded-t-sheet bg-surface shadow-float ring-1 ring-line motion-reduce:animate-none md:mx-0 md:rounded-sheet;
   }
 }
@@ -127,6 +159,21 @@
 
   .sin-barra::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Con una ventana abierta la página de atrás no se mueve. En PC solo la
+   página: quitarle la barra a <main> movería todo de lado. */
+@media screen {
+  html.con-ventana,
+  html.con-ventana body {
+    overflow: hidden;
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  html.con-ventana main {
+    overflow: hidden;
   }
 }
 

@@ -51,7 +51,7 @@ function Cantidad({ nombre, valor, onCantidad }: { nombre: string; valor: string
     <div role="group" aria-label={`Cantidad de ${nombre}`} className="flex w-fit items-center rounded-full bg-surface p-0.5 ring-1 ring-line">
       <button type="button" className={cn(BOTON, SUAVE)} disabled={n <= 1} onClick={() => onCantidad(String(n - 1))} aria-label="Quitar uno"><Minus size={16} aria-hidden /></button>
       <input inputMode="decimal" value={valor} onChange={(e) => onCantidad(e.target.value)} placeholder="0" aria-label={`Cantidad de ${nombre}`}
-        className="tabular h-9 w-12 rounded-tile bg-transparent text-center text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        className="tabular h-9 w-12 rounded-tile bg-transparent text-center text-base lg:text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <button type="button" className={cn(BOTON, 'bg-primary text-white hover:bg-primary-dark')} onClick={() => onCantidad(String(n + 1))} aria-label="Agregar uno"><Plus size={16} aria-hidden /></button>
     </div>
   );

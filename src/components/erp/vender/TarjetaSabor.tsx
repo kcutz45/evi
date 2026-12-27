@@ -68,7 +68,7 @@ export function TarjetaSabor({ id, nombre, detalle, cantidad, maximo, sinStock, 
           onChange={(e) => cambiarTexto(e.target.value)}
           className={cn(
             'tabular h-8 w-11 rounded-[8px] text-center outline-none ring-1 ring-line focus:ring-2 focus:ring-fuerte disabled:cursor-not-allowed',
-            activa ? 'bg-light text-sm font-semibold text-dark' : 'bg-surface text-xs font-medium text-muted focus:bg-light focus:text-dark',
+            activa ? 'bg-light text-base lg:text-sm font-semibold text-dark' : 'bg-surface text-base lg:text-xs font-medium text-muted focus:bg-light focus:text-dark',
           )} />
         {activa ? (
           <button type="button" tabIndex={-1} aria-label={`Sumar uno de ${nombre}`} disabled={!puedeSumar}

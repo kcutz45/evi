@@ -10,12 +10,14 @@
  *            va al panel y no a un campo: en el celular no abre el teclado
  *            sin que el usuario lo pida.
  *
+ * DEPENDE DE: hooks/useFondoQuieto.ts
  * USADO EN:   components/ui/MarcoHoja.tsx, components/ui/PantallaPasoAPaso.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useFondoQuieto } from './useFondoQuieto';
 
 const ENFOCABLES = [
   'a[href]:not([tabindex="-1"])',
@@ -43,6 +45,7 @@ function mantenerTabAdentro(e: KeyboardEvent, panel: HTMLElement) {
 
 // onEscape undefined: Esc no hace nada aquí (lo maneja el contenido).
 export function useVentana<T extends HTMLElement>(onEscape?: () => void) {
+  useFondoQuieto();
   const ref = useRef<T>(null);
   const escapar = useRef(onEscape);
   escapar.current = onEscape;

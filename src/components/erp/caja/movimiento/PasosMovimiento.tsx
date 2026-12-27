@@ -22,6 +22,7 @@ import { cn } from '@/lib/cn';
 import { escribirMonto, formatCurrency, leerMonto } from '@/lib/formatCurrency';
 import { MOTIVOS, motivosPara, saldoDespues, type GrupoMotivo } from '@/lib/movimientosDinero';
 import type { CuentaConSaldo, DatosMovimiento, MotivoMovimiento } from '@/types/facturas';
+import { tieneMouse } from '@/lib/dispositivo';
 
 const OPCION = 'flex w-full items-center gap-3 rounded-tile bg-surface p-3.5 text-left ring-1 ring-line transition hover:ring-dark';
 
@@ -69,7 +70,7 @@ export function PasoMonto({ cuenta, destinos, d, cambiar }: PasoMontoProps) {
       <label htmlFor={id} className="text-sm font-medium text-muted">{d.motivo === 'cuadre_inicial' ? `¿Cuánto hay de verdad en ${cuenta.nombre}?` : 'Monto'}</label>
       <div className="flex items-center gap-1 rounded-tile bg-surface px-4 py-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte">
         <span className="text-2xl font-semibold tracking-tight text-muted" aria-hidden>Q</span>
-        <input id={id} type="text" inputMode="decimal" autoComplete="off" autoFocus value={d.monto} placeholder="0.00"
+        <input id={id} type="text" inputMode="decimal" autoComplete="off" autoFocus={tieneMouse()} value={d.monto} placeholder="0.00"
           onChange={(e) => cambiar({ monto: escribirMonto(e.target.value, d.monto) })} className="tabular min-w-0 flex-1 bg-transparent text-3xl font-semibold tracking-tight outline-none placeholder:text-line" />
       </div>
       {despues !== null && <p className={cn('tabular text-sm font-medium', despues < 0 ? 'text-gold-ink' : 'text-muted')}>{cuenta.nombre} queda en {formatCurrency(despues)}</p>}

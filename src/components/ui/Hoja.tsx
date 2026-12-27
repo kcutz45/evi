@@ -41,7 +41,7 @@ export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = f
   };
   return (
     <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} centrada={centrada} lateral={lateral}
-      clasePanel={cn(centrada ? 'max-h-[85dvh]' : 'max-h-[90dvh]', ancho === 'medio' && 'md:max-w-2xl', ancho === 'amplia' && 'md:max-w-5xl')}>
+      clasePanel={cn(centrada ? 'max-h-[85%]' : 'max-h-[90%]', !lateral && 'md:max-h-full', ancho === 'medio' && 'md:max-w-2xl', ancho === 'amplia' && 'md:max-w-5xl')}>
       <h2 id={idTitulo} className="pr-11 text-lg font-semibold tracking-tight text-dark">{titulo}</h2>
       {subtitulo && <p className="mt-1 text-sm font-normal text-muted">{subtitulo}</p>}
       <form onSubmit={enviar} noValidate className={cn('mt-4 flex flex-col gap-4', lateral && 'md:flex-1')}>{children}</form>

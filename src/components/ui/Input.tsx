@@ -11,6 +11,7 @@
  * ---------------------------------------------------------------
  */
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useFocoConMouse } from '@/hooks/useFocoConMouse';
 import { cn } from '@/lib/cn';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -23,9 +24,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, hint, error, icon, trailing, className, id, ...rest },
+  { label, hint, error, icon, trailing, className, id, autoFocus = false, ...rest },
   ref,
 ) {
+  const campo = useFocoConMouse(autoFocus, ref);
   const autoId = useId();
   const inputId = id ?? autoId;
   const messageId = `${inputId}-message`;
@@ -45,12 +47,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       >
         {icon && <span className="flex-none text-muted-faint">{icon}</span>}
         <input
-          ref={ref}
+          ref={campo}
           id={inputId}
           aria-invalid={Boolean(error)}
           aria-describedby={hasMessage ? messageId : undefined}
           className={cn(
-            'min-w-0 flex-1 self-stretch bg-transparent text-sm font-normal text-dark outline-none',
+            'min-w-0 flex-1 self-stretch bg-transparent text-base lg:text-sm font-normal text-dark outline-none',
             'placeholder:text-muted-soft',
             className,
           )}

@@ -123,7 +123,7 @@ export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones
         <label className="flex h-11 min-w-0 flex-none items-center gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:h-10 xl:flex-1">
           <Search size={16} className="flex-none text-muted" aria-hidden />
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Busque por proveedor o número"
-            aria-label="Buscar compras por proveedor o número" className="min-w-0 flex-1 bg-transparent text-sm font-normal outline-none" />
+            aria-label="Buscar compras por proveedor o número" className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-normal outline-none" />
         </label>
       </div>
       {filtro === 'anuladas'

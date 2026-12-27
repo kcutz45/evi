@@ -75,7 +75,7 @@ export function ElegirPresentaciones({ titulo, rol, productos, elegidos, onAlter
         <Search size={16} className="text-muted" aria-hidden />
         <span className="sr-only">Buscar producto para {titulo.toLowerCase()}</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar producto"
-          className="min-w-0 flex-1 bg-transparent text-sm font-normal outline-none"
+          className="min-w-0 flex-1 bg-transparent text-base lg:text-sm font-normal outline-none"
           onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
       </label>
       {q.trim() && resultados.length === 0 && <p role="status" className="text-sm text-muted">Ningún producto coincide.</p>}
