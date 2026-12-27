@@ -19,26 +19,35 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
-import { RUTA_INICIO, RUTA_RECUPERAR } from '@/lib/routes';
+import { RUTA_CUENTA_CONFIRMADA, RUTA_INICIO, RUTA_RECUPERAR } from '@/lib/routes';
 import { createSupabaseServerClient } from '@/lib/supabaseServer';
 
 function destinoSeguro(next: string | null): string {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : RUTA_INICIO;
 }
 
+type Cliente = ReturnType<typeof createSupabaseServerClient>;
+
+// Abre la sesión con lo que trae el enlace; false = no se pudo.
+async function abrirSesion(supabase: Cliente, params: URLSearchParams): Promise<boolean> {
+  const code = params.get('code');
+  const tokenHash = params.get('token_hash');
+  const type = params.get('type') as EmailOtpType | null;
+  if (code) return !(await supabase.auth.exchangeCodeForSession(code)).error;
+  if (tokenHash && type) return !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+  return false;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const code = searchParams.get('code');
-  const tokenHash = searchParams.get('token_hash');
-  const type = searchParams.get('type') as EmailOtpType | null;
-  const supabase = createSupabaseServerClient();
+  const next = destinoSeguro(searchParams.get('next'));
+  const abierta = await abrirSesion(createSupabaseServerClient(), searchParams);
 
-  const { error } = code
-    ? await supabase.auth.exchangeCodeForSession(code)
-    : tokenHash && type
-      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
-      : { error: new Error('Enlace incompleto') };
-
-  if (error) return NextResponse.redirect(`${origin}${RUTA_RECUPERAR}?enlace=vencido`);
-  return NextResponse.redirect(`${origin}${destinoSeguro(searchParams.get('next'))}`);
+  if (next === RUTA_CUENTA_CONFIRMADA || searchParams.get('type') === 'signup') {
+    // Con ?code= Supabase ya confirmó el correo. Si el enlace se abrió en otro navegador
+    // (el del correo en el teléfono) no hay sesión, pero la cuenta sí quedó confirmada.
+    const confirmada = abierta || searchParams.has('code');
+    return NextResponse.redirect(`${origin}${RUTA_CUENTA_CONFIRMADA}${confirmada ? '' : '?enlace=vencido'}`);
+  }
+  return NextResponse.redirect(`${origin}${abierta ? next : `${RUTA_RECUPERAR}?enlace=vencido`}`);
 }

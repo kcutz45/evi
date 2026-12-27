@@ -31,11 +31,20 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+### Correo de registro (27-dic-2026, rama `erp/registro-correo`)
+
+- El enlace del correo vuelve al sitio desde donde se registró (`enlaceDeCorreo` en `lib/routes.ts`); antes no se enviaba y Supabase usaba Site URL (localhost).
+- `/registro` → «Revise su correo» (`RevisarCorreo.tsx`, reenviar cada 60 s) → `/auth/confirm` → `/cuenta-confirmada` → Ingresar. Enlace vencido: la misma ruta permite pedir otro. Ingresar sin confirmar también lleva a «Revise su correo».
+- Si el correo ya tiene cuenta confirmada, Supabase responde bien pero no envía nada: se detecta por `identities` vacío.
+- **Falta en Supabase (dueño):** Site URL y Redirect URLs, plantilla `docs/correos/confirmar-cuenta.html` y **SMTP propio** (el de prueba solo envía a miembros del proyecto). Ver `docs/VERCEL.md` §4.
+- **Falta probar:** un registro real de punta a punta; se probó con las respuestas de Supabase simuladas.
+
 ### Barras, cámara, ficha y rubros (27-dic-2026, rama `erp/barras-camara-ficha`)
 
+- **Publicado** (PR 18 y 19, merge `98f0e4f`). El dueño probó la cámara en su iPhone: lee bien.
 - **Barra flotante** (`NavInferiorErp.tsx`, `HojaMasErp.tsx`): píldora y «+» que se extiende. Se esconde con un botón; en Vender y en los asistentes (`CON_BARRA_PROPIA` en `useBarraCompacta.ts`) empieza escondida y queda una pestaña para abrirla.
 - **Barra lateral en PC** (`BarraErp.tsx`): se achica o se esconde del todo. Achicada, cada módulo abre sus pantallas en un panel aparte (`PanelGrupoErp.tsx`).
-- **Cámara en Vender** (`HojaCamara.tsx`, `useCamaraCodigos.ts`, `lectorCodigos.ts`): en Android usa el lector del navegador; en iPhone y PC, `@zxing/browser` (`lectorZxing.ts`, se descarga al abrir la cámara). Pide dos lecturas iguales antes de aceptar. Probado con video simulado: falta un teléfono real (necesita https).
+- **Cámara en Vender** (`HojaCamara.tsx`, `useCamaraCodigos.ts`, `lectorCodigos.ts`): en Android usa el lector del navegador; en iPhone y PC, `@zxing/browser` (`lectorZxing.ts`, se descarga al abrir la cámara). Pide dos lecturas iguales antes de aceptar. Necesita https.
 - **Ficha del producto** (`FichaProducto.tsx`): secciones al lateral con ícono y ficha técnica (`DatosTecnicos.tsx`). «Disponible para la venta» y la categoría se cambian solo dentro de «Editar».
 - **Nuevo producto:** formas de venta habituales del rubro y las demás tras un botón (`FormasVenta.tsx`), ayuda que se despliega (`ui/Ayuda.tsx`), categorías sugeridas y ejemplos en gris según el rubro (`lib/ejemplosRubro.ts`).
 - Sin SQL nuevo. Rubros actuales: abarrotería, granos, calzado, farmacia y otro; agregar más (mayoreo, consumo diario) pide un SQL.

@@ -49,15 +49,21 @@ En Supabase → **Authentication → URL Configuration**:
 - **Site URL:** `https://<tu-proyecto>.vercel.app`
 - **Redirect URLs:** agregar `https://<tu-proyecto>.vercel.app/**` (y dejar `http://localhost:3000/**`).
 
-Sin esto, el correo de «recuperar contraseña» lleva a la dirección equivocada.
+Sin esto, los correos de «confirmar cuenta» y «recuperar contraseña» llevan a la dirección equivocada: si la
+dirección que pide la app no está en la lista, Supabase usa Site URL.
 
 ### Registro de clientes
 
 Cada cliente crea su cuenta en `/registro`, confirma su correo y registra su empresa. Para que funcione bien:
 
 1. Supabase → Authentication → Sign In / Providers → Email: dejar activado **Confirm email**.
-2. Supabase → Authentication → SMTP Settings: configurar un correo propio. El de prueba de Supabase envía muy
-   pocos correos por hora y no sirve para clientes reales.
+2. Supabase → Authentication → SMTP Settings: configurar un correo propio. El de prueba de Supabase **solo envía a
+   los miembros del proyecto** y unos 2 correos por hora: sin esto, un cliente real no puede registrarse.
+3. Supabase → Authentication → Emails → Confirm signup: pegar `docs/correos/confirmar-cuenta.html`, con el asunto
+   «Confirme su cuenta de EVI».
+
+El recorrido: `/registro` → «Revise su correo» (con reenviar) → enlace → `/auth/confirm` → `/cuenta-confirmada` →
+Ingresar. Si el enlace venció, la misma pantalla permite pedir otro.
 
 El dueño general ve todas las empresas registradas; cada cliente, únicamente la suya.
 

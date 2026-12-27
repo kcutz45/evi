@@ -21,6 +21,8 @@ const MENSAJES: Record<string, string> = {
   weak_password: 'La contraseña es débil. Utilice una más larga.',
   email_address_invalid: 'El correo no es válido.',
   email_not_confirmed: 'El correo aún no ha sido confirmado. Revise su bandeja de entrada.',
+  // El correo de prueba de Supabase solo envía a los miembros del proyecto (docs/VERCEL.md §4).
+  email_address_not_authorized: 'No fue posible enviar el correo de confirmación. Comuníquese con soporte.',
   over_email_send_rate_limit: 'Demasiados intentos. Espere unos minutos e intente nuevamente.',
   over_request_rate_limit: 'Demasiados intentos. Espere unos minutos e intente nuevamente.',
   signup_disabled: 'El registro de cuentas no está disponible en este momento.',

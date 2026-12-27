@@ -16,7 +16,7 @@
 'use client';
 
 import { useState } from 'react';
-import { RUTA_NUEVA_CONTRASENA } from '@/lib/routes';
+import { RUTA_NUEVA_CONTRASENA, enlaceDeCorreo } from '@/lib/routes';
 import * as authService from '@/services/authService';
 
 const mensajeDe = (err: unknown) => (err instanceof Error ? err.message : 'Ocurrió un error inesperado.');
@@ -43,10 +43,7 @@ export function useRecuperacion() {
   return {
     enviando,
     error,
-    pedirEnlace: (correo: string) => ejecutar(() => {
-      const volverA = `${window.location.origin}/auth/confirm?next=${RUTA_NUEVA_CONTRASENA}`;
-      return authService.pedirRecuperacion(correo, volverA);
-    }),
+    pedirEnlace: (correo: string) => ejecutar(() => authService.pedirRecuperacion(correo, enlaceDeCorreo(RUTA_NUEVA_CONTRASENA))),
     guardarNueva: (contrasena: string) => ejecutar(() => authService.cambiarContrasena(contrasena)),
   };
 }

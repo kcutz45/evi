@@ -20,6 +20,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { RUTA_CUENTA_CONFIRMADA, enlaceDeCorreo } from '@/lib/routes';
 import * as authService from '@/services/authService';
 import { codigoErrorAuth } from '@/services/authErrors';
 import { track } from '@/services/telemetryService';
@@ -70,7 +71,7 @@ async function ejecutarRegistro(
   setUsuario: SetUsuario,
 ): Promise<AuthResultado> {
   try {
-    const res = await authService.registrarse(datos.nombre, datos.correo, datos.contrasena);
+    const res = await authService.registrarse(datos.nombre, datos.correo, datos.contrasena, enlaceDeCorreo(RUTA_CUENTA_CONFIRMADA));
     setUsuario(res.usuario);
     void track('signup_completed', { signup_duration_seconds: duracionSegundos });
     return { ok: true, requiereConfirmacion: !res.tieneSesion };

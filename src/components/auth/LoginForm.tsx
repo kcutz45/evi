@@ -30,7 +30,7 @@ import { PasswordInput } from './PasswordInput';
 const NO_CUENTA = 'Este correo no está registrado. Verifique e intente nuevamente.';
 const NO_CLAVE = 'Contraseña incorrecta. Intente nuevamente.';
 
-export function LoginForm({ onEntro }: { onEntro: AlEntrar }) {
+export function LoginForm({ onEntro, onSinConfirmar }: { onEntro: AlEntrar; onSinConfirmar: (correo: string) => void }) {
   const { entrar, entrando } = useEntrar();
   const form = useZodForm(loginSchema, { correo: '', contrasena: '' });
   const [falla, setFalla] = useState<CampoLogin | null>(null);
@@ -46,6 +46,7 @@ export function LoginForm({ onEntro }: { onEntro: AlEntrar }) {
     setAviso(null);
     const r = await entrar(datos.correo, datos.contrasena);
     if (r.ok) return onEntro({ correo: datos.correo.trim().toLowerCase(), nombre: r.nombre }, r.destino);
+    if (r.sinConfirmar) return onSinConfirmar(datos.correo);
     setFalla(r.campo);
     if (!r.campo) return setAviso(r.mensaje);
     (r.campo === 'cuenta' ? campoCorreo : campoClave).current?.focus();

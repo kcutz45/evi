@@ -26,12 +26,13 @@ import { track } from '@/services/telemetryService';
 export type CampoLogin = 'cuenta' | 'clave';
 export type ResultadoEntrar =
   | { ok: true; nombre: string; destino: string }
-  | { ok: false; campo: CampoLogin | null; mensaje: string };
+  // sinConfirmar: la cuenta existe, pero falta abrir el enlace del correo.
+  | { ok: false; campo: CampoLogin | null; mensaje: string; sinConfirmar?: boolean };
 
 async function porQueFallo(correo: string, err: unknown): Promise<ResultadoEntrar> {
   const mensaje = err instanceof Error ? err.message : 'No fue posible iniciar sesión. Intente nuevamente.';
   const codigo = codigoErrorAuth(err instanceof Error ? err.cause : err);
-  if (codigo !== 'invalid_credentials') return { ok: false, campo: null, mensaje };
+  if (codigo !== 'invalid_credentials') return { ok: false, campo: null, mensaje, sinConfirmar: codigo === 'email_not_confirmed' };
   const existe = await authService.existeCuenta(correo).catch(() => null);
   return { ok: false, campo: existe === null ? null : existe ? 'clave' : 'cuenta', mensaje };
 }
