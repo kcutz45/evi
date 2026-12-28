@@ -20,12 +20,12 @@ const FIGURA: Record<FormaWidget, { texto: string; Icon: LucideIcon }> = {
   circulo: { texto: 'Círculo', Icon: ChartPie }, lista: { texto: 'Lista', Icon: List },
 };
 
-export function BotonFigura({ clave, nombre, className }: { clave: WidgetConFigura; nombre: string; className: string }) {
+export function BotonFigura({ clave, nombre, className, antesDeCambiar }: { clave: WidgetConFigura; nombre: string; className: string; antesDeCambiar: () => void }) {
   const { forma, opciones, elegir } = useFormaWidget(clave, FORMAS[clave]);
   const siguiente = opciones[(opciones.indexOf(forma) + 1) % opciones.length] ?? opciones[0];
   const { texto, Icon } = FIGURA[forma];
   return (
-    <button type="button" onClick={() => elegir(siguiente)} aria-label={`Figura de ${nombre}: ${texto}. Cambiar`} title={`Figura: ${texto}`} className={className}>
+    <button type="button" onClick={() => { antesDeCambiar(); elegir(siguiente); }} aria-label={`Figura de ${nombre}: ${texto}. Cambiar`} title={`Figura: ${texto}`} className={className}>
       <Icon size={17} aria-hidden />
     </button>
   );

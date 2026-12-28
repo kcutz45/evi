@@ -31,9 +31,18 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Venta, guía y Excel (28-dic-2026, rama `erp/venta-guia-excel`, sin commit)
+### Vender, Dashboard, barra e ingreso (28-dic-2026)
 
-- **Vender** ya no muestra la lista de productos: el dueño la quitó («ocupa pantalla en teléfonos»). Sigue en «Ver productos».
+- Botones de acceso en azul liso (sin degradado) y fondo sin rojo (daba morado); sin mayúsculas espaciadas.
+- **Vender:** se quitaron las cantidades sugeridas (+1, +5, +10) al agregar un producto; quedan −, el campo y +. También se quitó «Ver productos» con su lista (`ProductosVista`, `useProductosVista`, `productosVista`, `productosVistaService`): se agrega buscando o escaneando. La ventana del producto ya no sale a media pantalla en iPhone (`useFondoQuieto` solo mide el teclado si se escribe dentro de la ventana) y el total va siempre a la derecha.
+- **Dashboard:** todos los widgets cambian de tamaño con dos botones (más pequeño / más grande); en teléfono «grande» solo se ofrece si muestra más (`tamanosDe` en `lib/widgetsPanel.ts`). Al ajustar, «Deshacer» regresa el último cambio y «Cancelar» devuelve tamaños, orden y figuras como estaban, y la barra con «Cancelar» y «Listo» queda fija arriba.
+- **Barra de abajo (teléfono):** se aparta mientras se baja y siempre vuelve al detenerse o llegar al final (`useBajando`).
+- **Pendiente, sin programar:** cobrar después («por recaudar») y venta como pedido; propuesta en `docs/IMPRESORAS_SIN_INTERNET.md`.
+- **Portada nueva:** en pausa por decisión del dueño, sin publicar. Al retomarla, partir de páginas que él elija.
+
+### Venta, guía y Excel (28-dic-2026, publicado en el PR 24)
+
+- **Vender** ya no muestra la lista de productos: el dueño la quitó («ocupa pantalla en teléfonos»). «Ver productos» también se quitó el 28-dic-2026.
 - **«+» y «−» en Fardos** suman y quitan un fardo completo, aunque se haya armado con unidades sueltas (`piezasDeUna` en `lib/cantidadTicket.ts`). La línea muestra qué es, a cómo, la cantidad y su total.
 - **Guía completa** (`guia/MapaGuia.tsx`, `lib/mapaGuia.ts`, `lib/ayudaTemas.ts`): cada módulo con dónde está y cómo se hace, buscador, y «Crear un producto» de primero. Al agregar una pantalla al menú aparece sola; escríbale su línea en `QUE_PANTALLA`.
 - **Subir productos desde Excel** (`/productos/importar`): plantilla en `public/assets/plantillas/`, lee .xlsx y .csv sin librería (`lib/excel/`), revisa con las reglas de «Nuevo producto», crea las categorías que falten y reintenta sin duplicar. Hasta 1,000 por archivo. No carga existencias: van en Inventario inicial.
@@ -41,7 +50,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 - **«Cuentas de dinero» ahora es «Caja»** en toda la aplicación.
 - **Falta decidir:** precio de la unidad sobrante (5 fardos + 1). Hoy: 31 unidades = Q458.50. Con la escala «desde 30 a Q14.67» en Unidad = Q454.67, sin cambiar código.
 - **Lápiz en cada producto vendido** (`VentanaCambiar.tsx`): variante, presentación y cantidad con el total antes de guardar.
-- **Siguientes grandes:** venta sin internet (`docs/VENTA_SIN_INTERNET.md`) contratos mensuales (`docs/CONTRATOS_SERVICIOS.md`) y gastos, presupuesto, nómina y notificaciones (`docs/GASTOS_PRESUPUESTO_NOMINA.md`).
+- **Siguientes grandes:** venta sin internet (`docs/VENTA_SIN_INTERNET.md`), impresoras (`docs/IMPRESORAS_SIN_INTERNET.md`), contratos mensuales (`docs/CONTRATOS_SERVICIOS.md`) y gastos, presupuesto, nómina y notificaciones (`docs/GASTOS_PRESUPUESTO_NOMINA.md`).
 - **Prueba de estrés de cantidades (28-dic-2026):** 400 tickets y 15,622 cambios al azar (+, −, escribir, ventana de cambios; con fardos, tarimas y variantes): sin fallas; el cambio más lento tomó 12 ms. Es prueba de cálculo, no de muchas cajas a la vez.
 - **Venta en teléfono:** cada producto ocupa un renglón y se toca para abrirlo y modificarlo, uno a la vez (`CabeceraLinea.tsx`); desde tableta va siempre abierto.
 - **Calendario, detalle del día:** línea de tiempo con lo que toca hacer; lo primero pendiente en celeste.

@@ -41,8 +41,8 @@ const config: Config = {
         'glow-mint': '0 1px 2px rgba(0,0,0,0.08)',
       },
       backgroundImage: {
-        // Acceso: azul con un brillo verde arriba y uno rojo abajo.
-        acceso: `radial-gradient(70% 55% at 0% 0%, ${colors.mint.DEFAULT}8C 0%, transparent 100%), radial-gradient(75% 60% at 100% 100%, ${colors.gold.DEFAULT}73 0%, transparent 100%), linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
+        // Acceso: azul con un brillo verde arriba.
+        acceso: `radial-gradient(70% 55% at 0% 0%, ${colors.mint.DEFAULT}8C 0%, transparent 100%), linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         hero: `linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         // Portada: halo claro arriba-centro y atmósfera oscura con profundidad.
         'portada-clara': `radial-gradient(65% 55% at 50% 18%, ${colors.cielo.claro}4D 0%, ${colors.cielo.palido} 75%)`,

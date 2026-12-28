@@ -42,7 +42,7 @@ function ListaSaldos({ cuentas }: { cuentas: Cuentas }) {
   );
 }
 
-function Total({ total }: { total: number }) {
+export function Total({ total }: { total: number }) {
   const monto = useMonto();
   return <p className="tabular text-2xl font-semibold leading-tight tracking-tight text-dark md:text-3xl">{monto(total)}</p>;
 }
@@ -74,17 +74,41 @@ export function WidgetBancos({ dinero, tamano }: { dinero: DineroPanel; tamano: 
   );
 }
 
-export function WidgetPorPagar({ t }: { t: TareasDeHoy }) {
+export function Renglones({ datos }: { datos: [string, string][] }) {
+  return (
+    <dl className="divide-y divide-line">
+      {datos.map(([que, cuanto]) => (
+        <div key={que} className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
+          <dt className="min-w-0 text-muted">{que}</dt><dd className="tabular flex-none font-semibold text-dark">{cuanto}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function WidgetPorPagar({ t, tamano }: { t: TareasDeHoy; tamano: TamanoWidget }) {
   const monto = useMonto();
   const vencidas = t.pagos_vencidos ?? 0;
   const semana = t.pagos_semana_monto ?? 0;
   const detalle = vencidas > 0 ? cuantos(vencidas, 'factura vencida', 'facturas vencidas') : semana > 0 ? `${monto(semana)} esta semana` : 'Nada esta semana';
-  return <TarjetaChica titulo="Por pagar" valor={monto(t.deuda_total ?? 0)} detalle={detalle} atender={vencidas > 0} Icon={Receipt} href={RUTA_POR_PAGAR} />;
+  if (tamano === 'chico') return <TarjetaChica titulo="Por pagar" valor={monto(t.deuda_total ?? 0)} detalle={detalle} atender={vencidas > 0} Icon={Receipt} href={RUTA_POR_PAGAR} />;
+  return (
+    <MarcoBloquePanel titulo="Por pagar" detalle="Lo que debe a proveedores" enlace={{ href: RUTA_POR_PAGAR }}>
+      <Total total={t.deuda_total ?? 0} />
+      <Renglones datos={[['Esta semana', monto(semana)], ['Facturas vencidas', String(vencidas)]]} />
+    </MarcoBloquePanel>
+  );
 }
 
-export function WidgetPorCobrar({ t }: { t: TareasDeHoy }) {
+export function WidgetPorCobrar({ t, tamano }: { t: TareasDeHoy; tamano: TamanoWidget }) {
   const monto = useMonto();
   const vencidos = t.cobros_vencidos ?? 0;
   const detalle = vencidos > 0 ? cuantos(vencidos, 'plazo vencido', 'plazos vencidos') : 'Ningún plazo vencido';
-  return <TarjetaChica titulo="Por cobrar" valor={monto(t.fiado_total ?? 0)} detalle={detalle} atender={vencidos > 0} Icon={HandCoins} href={RUTA_CLIENTES} />;
+  if (tamano === 'chico') return <TarjetaChica titulo="Por cobrar" valor={monto(t.fiado_total ?? 0)} detalle={detalle} atender={vencidos > 0} Icon={HandCoins} href={RUTA_CLIENTES} />;
+  return (
+    <MarcoBloquePanel titulo="Por cobrar" detalle="Lo que le deben los clientes" enlace={{ href: RUTA_CLIENTES }}>
+      <Total total={t.fiado_total ?? 0} />
+      <Renglones datos={[['Vencido', monto(t.cobros_vencidos_monto ?? 0)], ['Clientes con plazo vencido', String(vencidos)]]} />
+    </MarcoBloquePanel>
+  );
 }

@@ -14,13 +14,13 @@
  */
 'use client';
 
-import { GripVertical, Scaling, X } from 'lucide-react';
+import { GripVertical, Maximize2, Minimize2, X } from 'lucide-react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useAcomodo, useArrastre } from '@/hooks/useArrastre';
 import type { DisenoPanel } from '@/hooks/useDisenoPanel';
 import { tieneFigura } from '@/hooks/useFormaWidget';
 import { cn } from '@/lib/cn';
-import { NOMBRE_TAMANO, WIDGETS, type ClaveWidget, type TamanoWidget, type WidgetPuesto } from '@/lib/widgetsPanel';
+import { otroTamano, WIDGETS, type ClaveWidget, type TamanoWidget, type WidgetPuesto } from '@/lib/widgetsPanel';
 import { BotonFigura } from './BotonFigura';
 import { PintarWidget, type DatosWidgets } from './PintarWidget';
 
@@ -31,10 +31,12 @@ const BOTON = 'inline-flex h-11 min-w-11 flex-none items-center justify-center g
 interface ControlesProps { w: WidgetPuesto; diseno: DisenoPanel; vecino: (paso: 1 | -1) => ClaveWidget | undefined; onTomar: (k: ClaveWidget) => void }
 
 function Controles({ w, diseno, vecino, onTomar }: ControlesProps) {
-  const { nombre, tamanos } = WIDGETS[w.clave];
+  const { nombre } = WIDGETS[w.clave];
+  const [menor, mayor] = [otroTamano(w, -1, diseno.dispositivo), otroTamano(w, 1, diseno.dispositivo)];
   const tomar = (e: PointerEvent<HTMLButtonElement>) => {
     // Con el dedo, el navegador ata el gesto al botón; si el botón cambia de lugar, se perdería.
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    diseno.anotar();
     onTomar(w.clave);
   };
   const conTeclado = (e: KeyboardEvent) => {
@@ -42,18 +44,17 @@ function Controles({ w, diseno, vecino, onTomar }: ControlesProps) {
     const otro = paso && vecino(paso);
     if (!paso) return;
     e.preventDefault();
-    if (otro) diseno.mover(w.clave, otro);
+    if (!otro) return;
+    diseno.anotar();
+    diseno.mover(w.clave, otro);
   };
   return (
     <div role="group" aria-label={`Ajustar ${nombre}`} className="flex items-center gap-0.5 rounded-card bg-surface ring-1 ring-line">
       <button type="button" onPointerDown={tomar} onKeyDown={conTeclado} aria-label={`Mover ${nombre}. Arrastre o use las flechas`} className={cn(BOTON, 'cursor-grab touch-none select-none')}><GripVertical size={18} aria-hidden /></button>
       <span className={cn('min-w-0 flex-1 truncate text-xs font-semibold', w.tamano === 'chico' && 'hidden xl:block')}>{nombre}</span>
-      {tamanos.length > 1 && (
-        <button type="button" onClick={() => diseno.redimensionar(w.clave)} aria-label={`Tamaño de ${nombre}: ${NOMBRE_TAMANO[w.tamano]}. Cambiar`} className={cn(BOTON, w.tamano !== 'chico' && 'px-2.5')}>
-          <Scaling size={17} aria-hidden />{w.tamano !== 'chico' && NOMBRE_TAMANO[w.tamano]}
-        </button>
-      )}
-      {w.tamano !== 'chico' && tieneFigura(w.clave) && <BotonFigura clave={w.clave} nombre={nombre} className={BOTON} />}
+      {menor && <button type="button" onClick={() => diseno.redimensionar(w.clave, -1)} aria-label={`Hacer más pequeño ${nombre}`} title="Más pequeño" className={BOTON}><Minimize2 size={17} aria-hidden /></button>}
+      {mayor && <button type="button" onClick={() => diseno.redimensionar(w.clave, 1)} aria-label={`Hacer más grande ${nombre}`} title="Más grande" className={BOTON}><Maximize2 size={17} aria-hidden /></button>}
+      {w.tamano !== 'chico' && tieneFigura(w.clave) && <BotonFigura clave={w.clave} nombre={nombre} className={BOTON} antesDeCambiar={diseno.anotar} />}
       <button type="button" onClick={() => diseno.quitar(w.clave)} aria-label={`Quitar ${nombre}`} className={cn(BOTON, 'ml-auto')}><X size={18} aria-hidden /></button>
     </div>
   );
@@ -66,7 +67,7 @@ function Quieto({ activo, children }: { activo: boolean; children: ReactNode }) 
   return <div ref={ref} className="min-h-0 min-w-0 flex-1">{children}</div>;
 }
 
-export function CuadriculaWidgets({ visibles, datos, diseno, ajustando }: { visibles: WidgetPuesto[]; datos: DatosWidgets; diseno: DisenoPanel; ajustando: boolean }) {
+export function CuadriculaWidgets({ visibles, datos, diseno }: { visibles: WidgetPuesto[]; datos: DatosWidgets; diseno: DisenoPanel }) {
   const ref = useRef<HTMLDivElement>(null);
   const { moviendo, tomar } = useArrastre(diseno.mover);
   useAcomodo(ref, visibles.map((w) => `${w.clave}:${w.tamano}`).join());
@@ -76,8 +77,8 @@ export function CuadriculaWidgets({ visibles, datos, diseno, ajustando }: { visi
       {visibles.map((w, i) => (
         <div key={w.clave} data-widget={w.clave}
           className={cn('flex min-w-0 flex-col gap-1.5', ANCHO[w.tamano], moviendo === w.clave && 'relative z-10 rounded-sheet opacity-60 ring-2 ring-primary')}>
-          {ajustando && <Controles w={w} diseno={diseno} vecino={(paso) => puestos[i + paso]} onTomar={tomar} />}
-          <Quieto activo={ajustando}><PintarWidget w={w} puestos={puestos} datos={datos} /></Quieto>
+          {diseno.ajustando && <Controles w={w} diseno={diseno} vecino={(paso) => puestos[i + paso]} onTomar={tomar} />}
+          <Quieto activo={diseno.ajustando}><PintarWidget w={w} puestos={puestos} datos={datos} /></Quieto>
         </div>
       ))}
     </div>

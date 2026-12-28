@@ -58,15 +58,15 @@ export function PintarWidget({ w, puestos, datos }: { w: WidgetPuesto; puestos: 
   if (esReporte(w.clave)) return <WidgetReporte companyId={companyId} w={w} />;
   switch (w.clave) {
     case 'ventas_hoy': return ventas && <WidgetVentasHoy ventas={ventas} conCobros={tareas.fiado_total !== undefined} tamano={w.tamano} />;
-    case 'importante': return <LoImportante data={data} sin={puestos.flatMap((p) => REPETIDOS[p] ?? [])} />;
+    case 'importante': return <LoImportante data={data} tamano={w.tamano} sin={puestos.flatMap((p) => REPETIDOS[p] ?? [])} />;
     case 'calendario': return calendario ? <BloqueCalendario c={calendario} tamano={w.tamano} /> : null;
     case 'mas_vendido': return ventas && <BloqueMasVendido top={ventas.top} tamano={w.tamano} />;
     case 'por_agotarse': return <PorAgotarse n={tareas.bajo_minimo ?? 0} />;
     case 'recibido': return recibido ? <BloqueRecibidoHoy recibido={recibido} tamano={w.tamano} /> : null;
     case 'caja': return dinero ? <WidgetCaja dinero={dinero} tamano={w.tamano} /> : null;
     case 'bancos': return dinero ? <WidgetBancos dinero={dinero} tamano={w.tamano} /> : null;
-    case 'por_pagar': return <WidgetPorPagar t={tareas} />;
-    case 'por_cobrar': return <WidgetPorCobrar t={tareas} />;
+    case 'por_pagar': return <WidgetPorPagar t={tareas} tamano={w.tamano} />;
+    case 'por_cobrar': return <WidgetPorCobrar t={tareas} tamano={w.tamano} />;
     case 'ventas_mes': return ventas && <BloqueVentasMes ventas={ventas} fecha={data.fecha} tamano={w.tamano} />;
     default: return null;
   }

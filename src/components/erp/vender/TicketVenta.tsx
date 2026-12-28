@@ -5,9 +5,9 @@
  *            editable de combos y productos o, vacía, un renglón que dice
  *            qué hacer.
  *
- * POR QUÉ EXISTE: Aprovecha el alto del panel izquierdo y siempre deja a
- *            mano cómo agregar otro producto, con o sin lector. Los productos
- *            no van a la vista: ocupaban la pantalla del teléfono (dueño, 27-dic-2026).
+ * POR QUÉ EXISTE: Aprovecha el alto del panel izquierdo. Se agrega buscando o
+ *            escaneando, sin lista de productos (dueño, 28-dic-2026). En teléfono,
+ *            «Agregar otro producto» lleva al buscador, que queda arriba.
  *
  * DEPENDE DE: LineaMadre.tsx, ComboEnTicket.tsx, lib/lineasMadre.ts
  * USADO EN:   components/erp/vender/PantallaVender.tsx
@@ -31,11 +31,11 @@ interface TicketVentaProps extends AccionesTicket {
   onAgregarMas: () => void;
 }
 
-function BotonAgregar({ texto, onClick }: { texto: string; onClick: () => void }) {
+function BotonAgregar({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" tabIndex={-1} onClick={onClick}
-      className="flex min-h-12 w-full items-center justify-center gap-2 rounded-tile text-sm font-semibold text-primary transition-colors hover:bg-light dark:text-dark">
-      <Plus size={17} aria-hidden /> {texto}
+      className="flex min-h-12 w-full items-center justify-center gap-2 rounded-tile text-sm font-semibold text-primary transition-colors hover:bg-light dark:text-dark lg:hidden">
+      <Plus size={17} aria-hidden /> Agregar otro producto
     </button>
   );
 }
@@ -55,10 +55,7 @@ export function TicketVenta(props: TicketVentaProps) {
         {!vacio && <span className="tabular rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary dark:text-dark">{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</span>}
       </header>
       {vacio ? (
-        <div className="flex flex-col gap-3 p-3.5">
-          <p className="text-center text-sm text-muted">Escanee o busque un producto.</p>
-          <BotonAgregar texto="Ver productos" onClick={props.onAgregarMas} />
-        </div>
+        <p className="px-3.5 py-6 text-center text-sm text-muted">Escanee o busque un producto.</p>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-1.5">
           <ul aria-label="Ticket" className="flex flex-col">
@@ -70,7 +67,7 @@ export function TicketVenta(props: TicketVentaProps) {
                 onCambiar={props.onCambiar} onCambiarTodas={props.onCambiarTodas} onPonerCantidad={props.onPonerCantidad} />
             ))}
           </ul>
-          <BotonAgregar texto="Agregar otro producto" onClick={props.onAgregarMas} />
+          <BotonAgregar onClick={props.onAgregarMas} />
         </div>
       )}
     </section>

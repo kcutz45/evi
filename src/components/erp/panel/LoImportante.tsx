@@ -12,13 +12,16 @@
  */
 'use client';
 
-import { Boxes, Clock, HandCoins, PackageCheck, Receipt, Truck, type LucideIcon } from 'lucide-react';
+import { Boxes, CircleAlert, Clock, HandCoins, PackageCheck, Receipt, Truck, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useMonto } from '@/hooks/useMontosOcultos';
 import { cn } from '@/lib/cn';
 import { loImportante, type ClaveImportante, type RenglonImportante } from '@/lib/loImportante';
 import type { PanelHoy } from '@/lib/panelHoy';
+import { RUTA_COMPRAS } from '@/lib/routes';
+import type { TamanoWidget } from '@/lib/widgetsPanel';
 import { enCascada } from '../movimiento';
+import { TarjetaChica } from './widgets/TarjetaChica';
 
 const ICONO: Record<ClaveImportante, LucideIcon> = {
   pagar: Receipt, cobrar: HandCoins, recibido: PackageCheck, atrasados: Clock, llegan: Truck, bajos: Boxes,
@@ -40,9 +43,13 @@ function Renglon({ r, orden, monto }: { r: RenglonImportante; orden: number; mon
   );
 }
 
-export function LoImportante({ data, sin }: { data: PanelHoy; sin: ClaveImportante[] }) {
+export function LoImportante({ data, sin, tamano }: { data: PanelHoy; sin: ClaveImportante[]; tamano: TamanoWidget }) {
   const monto = useMonto();
   const lista = loImportante(data, monto).filter((r) => !sin.includes(r.clave));
+  if (tamano === 'chico') {
+    const [primero] = [...lista].sort((a, b) => Number(b.atender) - Number(a.atender));
+    return <TarjetaChica titulo="Lo importante" valor={String(lista.length)} detalle={primero?.titulo ?? 'Nada que atender'} atender={primero?.atender} Icon={CircleAlert} href={primero?.href ?? RUTA_COMPRAS} />;
+  }
   return (
     <section aria-label="Lo importante" className="h-full rounded-sheet bg-surface px-3.5 pb-1 pt-3.5 ring-1 ring-line md:px-5 md:pt-5">
       <h2 className="text-base font-semibold tracking-tight text-dark md:text-lg">Lo importante</h2>

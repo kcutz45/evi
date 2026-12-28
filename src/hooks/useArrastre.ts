@@ -21,10 +21,20 @@ const BORDE = 90;
 const PASO_SCROLL = 14;
 const DURACION_MS = 220;
 
-const widgetEn = (x: number, y: number): ClaveWidget | null => {
-  const clave = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-widget]')?.dataset.widget ?? '';
+// Por su lugar en la cuadrícula y no por lo que se ve: mientras se deslizan, lo que
+// hay bajo el dedo engaña y el cambio se regresaba solo.
+function widgetEn(x: number, y: number): ClaveWidget | null {
+  const bajo = [...document.querySelectorAll<HTMLElement>('[data-widget]')].find((el) => {
+    const caja = el.parentElement;
+    if (!caja) return false;
+    const { left, top } = caja.getBoundingClientRect();
+    const dx = x - left - (el.offsetLeft - caja.offsetLeft);
+    const dy = y - top - (el.offsetTop - caja.offsetTop);
+    return dx >= 0 && dy >= 0 && dx < el.offsetWidth && dy < el.offsetHeight;
+  });
+  const clave = bajo?.dataset.widget ?? '';
   return esClaveWidget(clave) ? clave : null;
-};
+}
 
 function desplazarSiHaceFalta(y: number) {
   const paso = y < BORDE ? -PASO_SCROLL : y > window.innerHeight - BORDE ? PASO_SCROLL : 0;
