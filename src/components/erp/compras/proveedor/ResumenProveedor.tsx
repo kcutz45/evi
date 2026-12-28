@@ -11,11 +11,13 @@
  */
 'use client';
 
-import { CalendarCheck, ChevronRight, Receipt, Wallet } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import { useComprasProveedor, usePedidosAbiertos } from '@/hooks/useComprasProveedor';
 import { enPlural } from '@/lib/catalogo';
+import { cn } from '@/lib/cn';
+import type { CifraFranja } from '@/lib/cifrasDetalle';
 import { fechaConAnio, hoyGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { productosDeCompras, totalesCompras } from '@/lib/historialCompras';
@@ -24,20 +26,20 @@ import { RUTA_EN_CAMINO } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 import type { CompraProveedor } from '@/types/historialCompras';
 import type { Pedido } from '@/types/pedidos';
+import { FranjaDatos } from '../../ficha/FranjaDatos';
 import { ProductosPrincipales } from '../../ficha/ProductosPrincipales';
 import { TARJETA_FICHA } from '../../productos/ficha/estilosFicha';
-import { TarjetasCifra, type CifraResumen } from '../../TarjetaCifra';
-import { VacioErp } from '../../VacioErp';
 import { Visitadores } from './Visitadores';
 
 const PRINCIPALES = 5;
 
-function cifras(compras: CompraProveedor[]): CifraResumen[] {
+function cifras(compras: CompraProveedor[]): CifraFranja[] {
   const t = totalesCompras(compras);
   return [
-    { titulo: 'Comprado este año', valor: formatCurrency(t.total), detalle: `${t.compras} ${enPlural(t.compras, 'compra')}`, Icon: Wallet },
-    { titulo: 'Compra promedio', valor: formatCurrency(t.compras > 0 ? t.total / t.compras : 0), detalle: 'Por compra', Icon: Receipt },
-    { titulo: 'Última compra', valor: t.ultima ? fechaConAnio(t.ultima) : 'Ninguna', detalle: t.ultima ? 'Fecha de recepción' : 'Este año', Icon: CalendarCheck },
+    { texto: 'Última compra', valor: t.ultima ? fechaConAnio(t.ultima) : 'Ninguna' },
+    { texto: 'Total del año', valor: formatCurrency(t.total) },
+    { texto: 'Compras del año', valor: String(t.compras) },
+    { texto: 'Promedio', valor: formatCurrency(t.compras > 0 ? t.total / t.compras : 0) },
   ];
 }
 
@@ -54,7 +56,7 @@ function PorLlegar({ companyId, proveedorId }: { companyId: string; proveedorId:
       <h2 className="font-semibold">Pedidos por llegar</h2>
       {error ? <p role="alert" className="text-sm font-medium text-gold-ink">{error}</p>
         : !data ? <p className="text-sm text-muted">Cargando…</p>
-          : data.length === 0 ? <VacioErp compacto mensaje="No hay pedidos pendientes." /> : (
+          : data.length === 0 ? <p className="text-sm text-muted">No hay pedidos pendientes.</p> : (
             <ul className="flex flex-col divide-y divide-line">
               {data.map((p) => (
                 <li key={p.id}>
@@ -85,18 +87,16 @@ function ConCompras({ companyId, proveedor, puedeEditar }: ResumenProveedorProps
   const productos = productosDeCompras(c.data ?? []);
   return (
     <div className="flex flex-col gap-4">
-      {c.data && <TarjetasCifra cifras={cifras(c.data)} etiqueta="Cifras del proveedor" destacar={false} />}
+      {c.data && <FranjaDatos cifras={cifras(c.data)} etiqueta="Cifras del proveedor" />}
       {c.error && (
         <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">
           {c.error}<button type="button" onClick={c.recargar} className="min-h-11 font-semibold underline lg:min-h-0">Reintentar</button>
         </p>
       )}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Visitadores companyId={companyId} proveedor={proveedor} puedeEditar={puedeEditar} />
-          <PorLlegar companyId={companyId} proveedorId={proveedor.id} />
-        </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {productos.length > 0 && <ProductosPrincipales titulo="Productos que más le compra" productos={productos} maximo={PRINCIPALES} />}
+        <PorLlegar companyId={companyId} proveedorId={proveedor.id} />
+        <div className={cn('grid min-w-0', productos.length > 0 && 'lg:col-span-2')}><Visitadores companyId={companyId} proveedor={proveedor} puedeEditar={puedeEditar} /></div>
       </div>
     </div>
   );
@@ -106,7 +106,7 @@ function ConCompras({ companyId, proveedor, puedeEditar }: ResumenProveedorProps
 export function ResumenProveedor(p: ResumenProveedorProps) {
   if (p.veCostos) return <ConCompras {...p} />;
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Visitadores companyId={p.companyId} proveedor={p.proveedor} puedeEditar={p.puedeEditar} />
       <PorLlegar companyId={p.companyId} proveedorId={p.proveedor.id} />
     </div>

@@ -22,11 +22,12 @@ import { puedeCobrarTicket, totalDe } from '@/lib/cobroTicket';
 import { conCantidad, conPrecios } from '@/lib/cantidadTicket';
 import type { Combo } from '@/lib/comboSchemas';
 import { madresDelTicket, lineasDe } from '@/lib/lineasMadre';
+import { conPrecioAMano, sinPreciosSobrantes } from '@/lib/precioManual';
 import type { ProductoMadre, Ubicacion } from '@/lib/madreSchemas';
 import { agregarCombo as agregarComboPuro, lineasDeCombos, quitarCombo, type ComboAgregado, type PedidoCombo } from '@/lib/ticketCombo';
 import {
   TICKET_VACIO, agregarLista as agregarListaPura, cambiarPieza, cambiarPiezas, conProducto, conUbicaciones, quitarPieza,
-  quitarPiezas as quitarPiezasPuras, sumarUno as sumarUnoPuro, type Agregado, type Pedido, type Ticket,
+  quitarPiezas as quitarPiezasPuras, sumarUno as sumarUnoPuro, type Agregado, type Pedido, type Ticket, type Trato,
 } from '@/lib/ticketMadre';
 
 // Lo que el cajero ve: «2 × Media Docena + 1 × Bolsa» son 3, no las 7 piezas sueltas; un combo cuenta 1.
@@ -45,7 +46,7 @@ function armarGrupos(ticket: Ticket) {
 export function useTicketMadre() {
   const [ticket, setTicket] = useState<Ticket>(TICKET_VACIO);
   const actual = useRef(ticket);
-  const poner = useCallback((t: Ticket) => { actual.current = t; setTicket(t); }, []);
+  const poner = useCallback((t: Ticket) => { const limpio = sinPreciosSobrantes(t); actual.current = limpio; setTicket(limpio); }, []);
   const agregarLista = useCallback((p: ProductoMadre, pedidos: Pedido[], codigo: string | null): Agregado => {
     const r = agregarListaPura(actual.current, p, pedidos, codigo ? 'lector' : 'busqueda', codigo);
     poner(r.ticket);
@@ -59,13 +60,14 @@ export function useTicketMadre() {
   const aplicar = useCallback((t: Ticket | null): boolean => { if (t) poner(t); return t !== null; }, [poner]);
   const cambiar = useCallback((id: number, presId: string) => aplicar(cambiarPieza(actual.current, id, presId)), [aplicar]);
   const cambiarTodas = useCallback((ids: number[], presId: string) => aplicar(cambiarPiezas(actual.current, ids, presId)), [aplicar]);
-  const sumarUno = useCallback((pId: string, vId: string, presId: string) => {
-    const r = sumarUnoPuro(actual.current, pId, vId, presId);
+  const sumarUno = useCallback((pId: string, vId: string, presId: string, trato: Trato | null = null) => {
+    const r = sumarUnoPuro(actual.current, pId, vId, presId, trato);
     if (r.pieza) poner(r.ticket);
     return r.pieza !== null;
   }, [poner]);
   const ponerCantidad = useCallback((ids: number[], pId: string, pedido: Pedido) => aplicar(conCantidad(actual.current, ids, pId, pedido)), [aplicar]);
   const ponerPrecios = useCallback((ps: ProductoMadre[]) => aplicar(conPrecios(actual.current, ps)), [aplicar]);
+  const ponerPrecio = useCallback((pId: string, claves: string[], precio: number | null) => poner(conPrecioAMano(actual.current, pId, claves, precio)), [poner]);
   const quitar = useCallback((piezaId: number) => poner(quitarPieza(actual.current, piezaId)), [poner]);
   const quitarPiezas = useCallback((ids: number[]) => poner(quitarPiezasPuras(actual.current, ids)), [poner]);
   const quitarUnCombo = useCallback((no: number) => poner(quitarCombo(actual.current, no)), [poner]);
@@ -77,7 +79,7 @@ export function useTicketMadre() {
   return {
     ticket, grupos, combos, articulos: contarArticulos(grupos, ticket), total: totalDe(ticket),
     puedeCobrar: puedeCobrarTicket(ticket), piezas: ticket.piezas.length, agregarLista, agregarCombo,
-    cambiar, cambiarTodas, quitar, quitarPiezas, sumarUno, ponerCantidad, ponerPrecios, quitarCombo: quitarUnCombo, vaciar, recordar, ubicar,
+    cambiar, cambiarTodas, quitar, quitarPiezas, sumarUno, ponerCantidad, ponerPrecio, ponerPrecios, quitarCombo: quitarUnCombo, vaciar, recordar, ubicar,
   };
 }
 

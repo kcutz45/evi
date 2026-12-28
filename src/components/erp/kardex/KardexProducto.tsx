@@ -15,14 +15,14 @@
  * USADO EN:   app/(erp)/productos/[id]/page.tsx
  * ---------------------------------------------------------------
  */
-import { History, Layers } from 'lucide-react';
+import { History } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
 import { hoyGT } from '@/lib/dates';
 import { coincide } from '@/lib/historialProducto';
-import { nombreBase } from '@/lib/inventario';
+import { enPresentaciones, nombreBase } from '@/lib/inventario';
 import { agruparLotes } from '@/lib/lotes';
 import { EXPLICA_MOVIMIENTO, NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
 import { rutaMovimiento } from '@/lib/routes';
@@ -33,20 +33,18 @@ import type { DatosKardex } from '@/types/kardex';
 import { HojaTicketVenta } from '../caja/turno/HojaTicketVenta';
 import { EstadoErp } from '../EstadoErp';
 import { ICONO_MOVIMIENTO } from '../inventario/iconosMovimiento';
-import { SeccionErp } from '../SeccionErp';
 import { VacioErp } from '../VacioErp';
 import { EncabezadoKardex, FilaKardex } from './FilaKardex';
 
 export function AccionesInventario({ productoId, tipos }: { productoId: string; tipos: TipoMovimiento[] }) {
-  const boton = 'inline-flex min-h-12 items-center gap-2.5 rounded-tile bg-surface px-3.5 py-1.5 ring-1 ring-line hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+  const boton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-tile bg-surface px-3 text-sm font-medium text-dark ring-1 ring-line transition-colors hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-10 lg:min-h-0 lg:px-3.5';
   return (
     <>
       {tipos.map((t) => {
         const Icono = ICONO_MOVIMIENTO[t];
         return (
-          <Link key={t} href={rutaMovimiento(t, productoId)} className={boton}>
-            <Icono size={18} className="flex-none text-primary dark:text-dark" aria-hidden />
-            <span className="text-left leading-tight"><span className="block text-sm font-semibold">{NOMBRE_MOVIMIENTO[t]}</span><span className="block text-xs text-muted">{EXPLICA_MOVIMIENTO[t]}</span></span>
+          <Link key={t} href={rutaMovimiento(t, productoId)} title={EXPLICA_MOVIMIENTO[t]} className={boton}>
+            <Icono size={16} className="hidden flex-none text-muted sm:block" aria-hidden />{NOMBRE_MOVIMIENTO[t]}
           </Link>
         );
       })}
@@ -111,17 +109,19 @@ export function LotesFicha({ carga }: { carga: Carga }) {
   const lugar = (id: string) => datos.ubicaciones.find((u) => u.id === id)?.nombre ?? '';
   if (grupos.length === 0) return null;
   return (
-    <SeccionErp Icon={Layers} titulo="Lotes" ayuda="Ordenados por vencimiento. Retire lo vencido con una merma.">
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1 border-t border-line pt-3.5">
+      <h3 className="font-semibold">Lotes</h3>
+      <ul className="flex flex-col divide-y divide-line">
         {grupos.map((g) => (
-          <li key={g.clave} className={cn('flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-tile px-3 py-2.5 text-sm ring-1',
-            g.vencido ? 'bg-gold-soft text-gold-ink ring-gold-soft' : 'bg-light ring-line')}>
-            <span><span className="font-semibold">{g.nombre}</span> · {lugar(g.ubicacionId)}</span>
-            <span className="tabular font-semibold">{g.cantidad.toLocaleString('es-GT')}</span>
-            <span className="w-full text-xs">{g.vence ? `Vence ${g.vence.split('-').reverse().join('/')}${g.vencido ? ' (vencido)' : ''}` : 'Sin vencimiento'}</span>
+          <li key={g.clave} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+            <span className="min-w-0">
+              <span className="font-medium text-dark">{g.nombre}</span><span className="text-muted"> · {lugar(g.ubicacionId)}</span>
+              <span className={cn('block text-xs', g.vencido ? 'font-medium text-gold-ink' : 'text-muted')}>{g.vence ? `${g.vencido ? 'Venció' : 'Vence'} el ${g.vence.split('-').reverse().join('/')}` : 'Sin vencimiento'}</span>
+            </span>
+            <span className="tabular flex-none font-semibold">{datos.producto ? enPresentaciones(g.cantidad, datos.producto) : g.cantidad.toLocaleString('es-GT')}</span>
           </li>
         ))}
       </ul>
-    </SeccionErp>
+    </div>
   );
 }

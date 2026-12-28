@@ -21,7 +21,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { porPresentacion, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo, LineaCombo } from '@/lib/ticketCombo';
-import { cantidadConUnidad, lineaVendida, precioConUnidad, renglonVendido, saborVendido, type PresentacionVendida } from '@/lib/textoVenta';
+import { cantidadConUnidad, lineaVendida, precioConUnidad, renglonVendido, saborVendido, type PresentacionVendida, type RenglonVenta } from '@/lib/textoVenta';
 import { varianteDe } from '@/lib/ticketMadre';
 
 export interface ItemResumen {
@@ -32,6 +32,8 @@ export interface ItemResumen {
   // Cuánto cuesta cada una, para el ticket impreso. Un combo no lo lleva.
   precio?: string;
   detalles: string[];
+  // Varias presentaciones o precios: cada una en su renglón y con su monto.
+  renglones?: RenglonVenta[];
   monto: number | null;
   unidades: number;
 }
@@ -77,9 +79,12 @@ function itemDeCombo(g: GrupoCombo): ItemResumen {
   };
 }
 
+// Lo que el cliente consume aparte se dice, para que no se confunda con el pedido.
+const marca = (l: LineaCobro) => (l.trato === 'aparte' ? ' · aparte' : '');
+
 function itemDeLinea(producto: ProductoMadre, l: LineaCobro, idx: number): ItemResumen {
   const unidades = l.cantidad * l.presentacion.factor;
-  const precio = l.precio === null ? 'Sin precio' : precioConUnidad(l.precio, l.presentacion);
+  const precio = `${l.precio === null ? 'Sin precio' : precioConUnidad(l.precio, l.presentacion)}${marca(l)}`;
   const base = producto.presentaciones.find((x) => x.factor === 1) ?? { nombre: 'Unidad', factor: 1 };
   return {
     id: `prod-${producto.productoId}-${l.presentacion.id}-${idx}`,
@@ -94,12 +99,11 @@ function itemDeLinea(producto: ProductoMadre, l: LineaCobro, idx: number): ItemR
 }
 
 // Cada presentación o precio distinto del mismo producto, en su renglón.
-function renglonesDe(producto: ProductoMadre, l: LineaCobro): string[] {
+function renglonDe(producto: ProductoMadre, l: LineaCobro): RenglonVenta {
   const sabores = Object.keys(l.sabores).filter((id) => (l.sabores[id] ?? 0) > 0);
   const unico = producto.variantes.length > 1 && sabores.length === 1 && sabores[0] ? varianteDe(producto, sabores[0])?.nombre ?? null : null;
-  const renglon = l.precio === null ? `${cantidadConUnidad(l.cantidad, l.presentacion)}, sin precio`
-    : renglonVendido(l.cantidad, l.presentacion, unico, l.precio, l.centavos / CENTAVOS);
-  return unico ? [renglon] : [renglon, ...listaSabores(producto, l.sabores, l.presentacion)];
+  const r = renglonVendido(l.cantidad, l.presentacion, l.precio, l.centavos / CENTAVOS, unico ? [unico] : listaSabores(producto, l.sabores, l.presentacion));
+  return { ...r, texto: `${r.texto}${marca(l)}` };
 }
 
 // Un producto = una línea del ticket, aunque lleve blísteres y unidades o variantes de distinto precio.
@@ -110,7 +114,7 @@ function itemsDeProducto(producto: ProductoMadre, lineas: LineaCobro[]): ItemRes
   const base = producto.presentaciones.find((x) => x.factor === 1) ?? { nombre: 'Unidad', factor: 1 };
   return [{
     id: `prod-${producto.productoId}`, tipo: 'producto', titulo: producto.nombre, subtitulo: cantidadConUnidad(unidades, base),
-    detalles: filas.flatMap((l) => renglonesDe(producto, l)),
+    detalles: [], renglones: filas.map((l) => renglonDe(producto, l)),
     monto: filas.some((l) => l.precio === null) ? null : filas.reduce((a, l) => a + l.centavos, 0) / CENTAVOS,
     unidades,
   }];
@@ -133,6 +137,9 @@ export function textoParaCopiar(resumen: ResumenPedido, total: number): string {
   for (const it of resumen.items) {
     const monto = it.monto !== null ? formatCurrency(it.monto) : 'Sin precio';
     lineas.push(`• ${it.titulo} — ${monto}`);
+    for (const r of it.renglones ?? []) {
+      lineas.push(`  - ${r.texto}${r.monto === null ? '' : ` = ${formatCurrency(r.monto)}`}`, ...r.detalles.map((d) => `    ${d}`));
+    }
     for (const d of it.detalles) lineas.push(`  - ${d}`);
   }
   lineas.push(`Total (${resumen.totalUnidades.toLocaleString('en-US')} u): ${formatCurrency(total)}`);

@@ -22,6 +22,7 @@ import { Hoja } from '@/components/ui/Hoja';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { textoParaCopiar, type ItemResumen, type ResumenPedido } from '@/lib/resumenVenta';
+import { RenglonesVenta } from './RenglonesVenta';
 
 interface HojaResumenVentaProps {
   resumen: ResumenPedido;
@@ -67,20 +68,23 @@ function FilaChequeo({ item, marcado, onAlternar }: { item: ItemResumen; marcado
         )}>
         <span className={cn(
           'mt-0.5 grid size-5 flex-none place-items-center rounded-[6px] ring-1 transition-colors',
-          marcado ? 'bg-mint text-mint-ink ring-mint' : 'bg-light text-transparent ring-line-strong',
+          marcado ? 'bg-mint text-mint-ink ring-mint' : 'bg-light text-transparent ring-line',
         )}>
           <Check size={13} strokeWidth={2.5} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block text-sm font-semibold text-dark', marcado && 'line-through')}>{item.titulo}</span>
           <span className="tabular block text-xs text-muted">{item.subtitulo}</span>
+          {item.renglones && <span className="block text-sm text-dark"><RenglonesVenta renglones={item.renglones} /></span>}
           {item.detalles.map((d, i) => (
             <span key={i} className="mt-0.5 block text-xs text-muted">{d}</span>
           ))}
         </span>
-        <span className="tabular flex-none text-sm font-semibold text-dark">
-          {item.monto !== null ? formatCurrency(item.monto) : 'Sin precio'}
-        </span>
+        {!item.renglones && (
+          <span className="tabular flex-none text-sm font-semibold text-dark">
+            {item.monto !== null ? formatCurrency(item.monto) : 'Sin precio'}
+          </span>
+        )}
       </button>
     </li>
   );

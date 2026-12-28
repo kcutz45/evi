@@ -16,6 +16,7 @@
 import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm } from '@/lib/ticketImpresion';
 import type { LineaTicket80mm } from '@/lib/ticketAgrupado';
+import { RenglonesVenta } from '../../vender/RenglonesVenta';
 
 function Cabecera({ ticket }: { ticket: DatosTicket80mm }) {
   return (
@@ -46,10 +47,12 @@ function Filas({ lineas }: { lineas: LineaTicket80mm[] }) {
         {lineas.map((l, idx) => (
           <li key={`${l.titulo}-${idx}`} className="flex flex-col gap-0.5 py-1.5 first:pt-0.5 last:pb-0.5">
             <p className="break-words text-xs font-semibold leading-snug">{l.titulo}</p>
-            <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="min-w-0 opacity-75">{l.detallePrecio ?? '1 unidad'}</span>
-              <span className="tabular shrink-0 font-semibold">{formatCurrency(l.subtotal)}</span>
-            </div>
+            {l.renglones ? <RenglonesVenta renglones={l.renglones} /> : (
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="min-w-0 opacity-75">{l.detallePrecio}</span>
+                <span className="tabular shrink-0 font-semibold">{formatCurrency(l.subtotal)}</span>
+              </div>
+            )}
             {l.sabores.map((s, sIdx) => (
               <p key={`${s}-${sIdx}`} className="pl-2 text-xs opacity-80">· {s}</p>
             ))}

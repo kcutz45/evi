@@ -7,7 +7,7 @@
  * POR QUÉ EXISTE: Punto 24 de docs/ANTIGRAVITY_TAREAS.md. El encabezado
  *            y el botón Pagar los pone la ficha (PantallaProveedor.tsx).
  *
- * DEPENDE DE: FranjaNumeros, Button, HojaAnularPago, ListasCuentaProveedor,
+ * DEPENDE DE: FranjaDatos, Button, HojaAnularPago, ListasCuentaProveedor,
  *             lib/dates.ts, lib/porPagar.ts
  * USADO EN:   components/erp/compras/proveedor/PantallaProveedor.tsx
  * ---------------------------------------------------------------
@@ -16,7 +16,7 @@
 
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
-import { FranjaNumeros } from '@/components/erp/FranjaNumeros';
+import { FranjaDatos } from '@/components/erp/ficha/FranjaDatos';
 import { Button } from '@/components/ui/Button';
 import type { CifraFranja } from '@/lib/cifrasDetalle';
 import { fechaConAnio, hoyGT } from '@/lib/dates';
@@ -69,7 +69,7 @@ export function CuentaProveedor(p: CuentaProveedorProps) {
   return (
     <div className="flex flex-col gap-4 print:bg-white print:text-black">
       <div className="flex flex-col gap-3 print:hidden">
-        <FranjaNumeros cifras={cifras} etiqueta="Cuenta del proveedor" />
+        <FranjaDatos cifras={cifras} etiqueta="Cuenta del proveedor" />
         <Button variant="soft" size="md" className="w-full sm:w-fit sm:self-end" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>Imprimir estado de cuenta</Button>
       </div>
       <EncabezadoImpresion empresa={p.empresaNombre} nombre={prov.nombre} nit={prov.nit} hoy={hoy} debe={p.debe} vencido={vencido} />

@@ -15,6 +15,7 @@
 import { MENSAJES_CATALOGO } from './erpErroresCatalogo';
 import { MENSAJES_EQUIPO } from './erpErroresEquipo';
 import { MENSAJES_FIADO } from './erpErroresFiado';
+import { MENSAJES_PEDIDOS } from './erpErroresPedidos';
 import { MENSAJES_POR_PAGAR } from './erpErroresPorPagar';
 
 const MENSAJES: Record<string, string> = {
@@ -44,7 +45,6 @@ const MENSAJES: Record<string, string> = {
   LISTA_NO_AUTORIZADA: 'Los precios de este cliente cambiaron. Selecciónelo de nuevo y revise el total.',
   PAGO_INCOMPLETO: 'Falta cobrar parte del total.',
   CREDITO_SIN_CLIENTE: 'Para dar crédito seleccione un cliente con NIT.',
-  REQUIERE_AUTORIZACION: 'Esto pasa del límite de su rol. Por ahora lo tiene que hacer el Dueño (las autorizaciones llegan pronto).',
   AUTORIZACION_NO_COINCIDE: 'La venta cambió después de autorizarse. Solicite una autorización nueva.',
   FUERA_DE_TU_LIMITE: 'Esto pasa su límite. Requiere autorización del Dueño.',
   NO_PUEDE_AUTORIZARSE: 'No puede autorizar algo que usted mismo solicitó.',
@@ -152,6 +152,7 @@ const MENSAJES: Record<string, string> = {
   COMBO_ESTADO_INVALIDO: 'El combo no puede pasar a ese estado.',
   COMBO_CUPO_INVALIDO: 'El cupo de regalos no puede quedar en negativo.',
   ...MENSAJES_FIADO,
+  ...MENSAJES_PEDIDOS,
   ...MENSAJES_POR_PAGAR,
 };
 
@@ -191,7 +192,8 @@ export function mensajeErp(err: unknown, porDefecto = GENERAL): string {
   if (esSinConexion(err)) return 'Sin conexión. Revise el internet y vuelva a intentar.';
   if (esFuncionFaltante(err)) return 'La base de datos no está al día: falta correr un archivo SQL en Supabase.';
   const codigo = codigoErp(err);
-  const plantilla = codigo ? MENSAJES[codigo] : undefined;
+  // Un mismo código puede tener texto propio según su detalle.
+  const plantilla = codigo ? MENSAJES[`${codigo}:${detalleErp(err) ?? ''}`] ?? MENSAJES[codigo] : undefined;
   if (!plantilla) return porDefecto;
   return plantilla.replace('{detalle}', CODIGO.exec(textoDe(err))?.[2]?.trim() ?? '');
 }

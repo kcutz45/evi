@@ -77,7 +77,7 @@ function CabeceraPanel({ fecha, avisos, diseno, listo }: { fecha?: string; aviso
     <header className={cn('flex items-center justify-between gap-2', ajustando && 'sticky -top-3 z-20 -mx-3 bg-light px-3 py-2 md:-top-5 md:-mx-5 md:px-5 lg:-top-6 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8')}>
       <div className="min-w-0">
         <h1 className="text-xl font-semibold leading-tight tracking-tight text-dark md:text-3xl">Dashboard</h1>
-        {fecha && <p className="text-xs text-muted md:mt-0.5 md:text-sm">{ajustando ? 'Mueva, agrande o quite' : fechaLarga(fecha)}</p>}
+        {fecha && <p className="text-xs text-muted md:mt-0.5 md:text-sm">{ajustando ? 'Agregue, mueva, agrande o quite' : fechaLarga(fecha)}</p>}
       </div>
       <div className="flex flex-none items-center gap-2">
         {!ajustando && avisos}
@@ -97,8 +97,8 @@ function Contenido({ datos, diseno }: { datos: DatosWidgets; diseno: DisenoPanel
   return (
     <>
       {visibles.length === 0 && !ajustando && <p className="rounded-sheet bg-surface px-6 py-10 text-center text-sm text-muted ring-1 ring-line">Su Dashboard está vacío. Use «Ajustar» para agregar lo que desea ver.</p>}
+      {ajustando && <AgregarWidgets faltan={permitidos.filter((k) => !puestos.includes(k))} puestos={puestos} datos={datos} diseno={diseno} />}
       <CuadriculaWidgets visibles={visibles} datos={datos} diseno={diseno} />
-      {ajustando && <AgregarWidgets faltan={permitidos.filter((k) => !puestos.includes(k))} diseno={diseno} />}
     </>
   );
 }

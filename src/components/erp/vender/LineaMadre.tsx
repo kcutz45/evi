@@ -38,7 +38,7 @@ interface LineaMadreProps extends AccionesTicket {
   onAlternar: () => void;
 }
 
-function ControlesUnSabor({ p, linea, onQuitarTodas, onSumar, onPonerCantidad, onSinStock }: {
+export function ControlesUnSabor({ p, linea, onQuitarTodas, onSumar, onPonerCantidad, onSinStock }: {
   p: ProductoMadre; linea: LineaCobro; onQuitarTodas: (ids: number[]) => void;
   onSumar: AccionesTicket['onSumar']; onPonerCantidad: AccionesTicket['onPonerCantidad']; onSinStock: () => void;
 }) {
@@ -48,7 +48,7 @@ function ControlesUnSabor({ p, linea, onQuitarTodas, onSumar, onPonerCantidad, o
   return (
     <CampoCantidad cantidad={linea.cantidad} etiqueta={etiqueta} onMenos={() => onQuitarTodas(piezasDeUna(linea))}
       // «+» en Fardos suma un fardo, aunque el fardo se haya armado con unidades sueltas.
-      onMas={() => { if (!onSumar(p.productoId, ultima.varianteId, linea.presentacion.id)) onSinStock(); }}
+      onMas={() => { if (!onSumar(p.productoId, ultima.varianteId, linea.presentacion.id, linea.trato)) onSinStock(); }}
       onPoner={(cantidad) => {
         const pedido = { varianteId: ultima.varianteId, presentacionId: linea.presentacion.id, cantidad };
         if (!onPonerCantidad(linea.piezas.map((x) => x.id), p.productoId, pedido)) onSinStock();
@@ -56,7 +56,7 @@ function ControlesUnSabor({ p, linea, onQuitarTodas, onSumar, onPonerCantidad, o
   );
 }
 
-function ChipsSabores({ p, factor, sabores, abierto, onElegir }: {
+export function ChipsSabores({ p, factor, sabores, abierto, onElegir }: {
   p: ProductoMadre; factor: number; sabores: [string, number][]; abierto: string | null; onElegir: (id: string) => void;
 }) {
   return (
@@ -77,7 +77,7 @@ function NombreFila({ linea, sabor, directo, puedeCambiar, onAbrir }: {
   linea: LineaCobro; sabor: string | null; directo: boolean; puedeCambiar: boolean; onAbrir: () => void;
 }) {
   const { presentacion: pres, precio } = linea;
-  const detalle = [precio === null ? '' : `${formatCurrency(precio)} cada ${pres.factor === 1 ? 'una' : 'uno'}`, pres.factor > 1 ? `trae ${pres.factor}` : ''].filter(Boolean).join(' · ');
+  const detalle = [precio === null ? '' : `${formatCurrency(precio)} cada ${pres.factor === 1 ? 'una' : 'uno'}`, pres.factor > 1 ? `trae ${pres.factor}` : '', linea.trato === 'aparte' ? 'aparte / consumo' : ''].filter(Boolean).join(' · ');
   return (
     <button type="button" tabIndex={-1} disabled={!puedeCambiar} onClick={onAbrir}
       className={cn('flex min-w-0 flex-col items-start gap-0.5 text-left', puedeCambiar && 'group min-h-11 justify-center')}>
@@ -99,7 +99,7 @@ function BotonLapiz({ abierto, nombre, onClick }: { abierto: boolean; nombre: st
   );
 }
 
-function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: { p: ProductoMadre; linea: LineaCobro; simple: boolean } & Omit<LineaMadreProps, 'producto' | 'lineas' | 'abierta' | 'onAlternar'>) {
+function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: { p: ProductoMadre; linea: LineaCobro; simple: boolean } & Omit<LineaMadreProps, 'producto' | 'lineas' | 'abierta' | 'onAlternar' | 'onPonerPrecio'>) {
   const [panel, setPanel] = useState<'fila' | string | null>(null);
   const [sinStock, setSinStock] = useState(false);
   const sabores = Object.entries(linea.sabores).filter(([, n]) => n > 0);

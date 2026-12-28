@@ -27,7 +27,8 @@ await db.exec(`
 `);
 const correr = async (f) => db.exec(fs.readFileSync(path.join(dir, f), 'utf8')).catch((e) => { console.log('ERROR en', f, e.message); process.exit(1); });
 for (const f of fs.readdirSync(dir).filter((x) => /^\d\d_.*\.sql$/.test(x) && !x.startsWith('00')).sort()) await correr(f);
-await correr('54_precio_por_cliente.sql');
+// Se puede volver a correr, y con él los que rehacen confirm_sale.
+for (const f of ['54_precio_por_cliente.sql', '57_unidades_sueltas.sql']) await correr(f);
 
 let pass = 0, fail = 0;
 const ok = (n, c, d = '') => { if (c) { pass++; console.log('  ✓', n); } else { fail++; console.log('  ✗', n, d); } };

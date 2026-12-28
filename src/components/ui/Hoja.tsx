@@ -29,10 +29,11 @@ interface HojaProps {
   centrada?: boolean;
   // Panel a la derecha en PC (MarcoHoja).
   lateral?: boolean;
+  sinEntrada?: boolean;
   children: ReactNode;
 }
 
-export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = false, centrada = false, lateral = false, children }: HojaProps) {
+export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = false, centrada = false, lateral = false, sinEntrada = false, children }: HojaProps) {
   const idTitulo = useId();
   const ancho = tamano ?? (amplia ? 'amplia' : 'normal');
   const enviar = (e: FormEvent) => {
@@ -40,7 +41,7 @@ export function Hoja({ titulo, subtitulo, onCerrar, onEnviar, tamano, amplia = f
     onEnviar?.();
   };
   return (
-    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} centrada={centrada} lateral={lateral}
+    <MarcoHoja onCerrar={onCerrar} tituloId={idTitulo} centrada={centrada} lateral={lateral} sinEntrada={sinEntrada}
       clasePanel={cn(centrada ? 'max-h-[85%]' : 'max-h-[90%]', !lateral && 'md:max-h-full', ancho === 'medio' && 'md:max-w-2xl', ancho === 'amplia' && 'md:max-w-5xl')}>
       <h2 id={idTitulo} className="pr-11 text-lg font-semibold tracking-tight text-dark">{titulo}</h2>
       {subtitulo && <p className="mt-1 text-sm font-normal text-muted">{subtitulo}</p>}

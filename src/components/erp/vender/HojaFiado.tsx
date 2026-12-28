@@ -12,8 +12,7 @@
  *
  * DEPENDE DE: components/ui (Hoja, CampoMonto, Button, MontoGrande),
  *             CobroListo, lib/formatCurrency.ts, lib/ticketImpresion.ts
- * USADO EN:   components/erp/vender/PantallaVender.tsx (HojaCobroConFiado),
- *             (la hoja de cobro de siempre la pinta HojaCobro.tsx)
+ * USADO EN:   components/erp/vender/CobroVenta.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -23,15 +22,12 @@ import { Button } from '@/components/ui/Button';
 import { CampoMonto } from '@/components/ui/CampoMonto';
 import { Hoja } from '@/components/ui/Hoja';
 import { MontoGrande } from '@/components/ui/MontoGrande';
-import type { ResultadoFiado, VentaHecha } from '@/hooks/useCobroVenta';
-import { esConsumidorFinal } from '@/lib/clientesVenta';
 import { quedaDebiendo } from '@/lib/fiadoVenta';
 import { escribirMonto, formatCurrency, leerMonto } from '@/lib/formatCurrency';
 import type { ResumenPedido } from '@/lib/resumenVenta';
 import { armarTicketDesdeCobro, type EmpresaTicket } from '@/lib/ticketImpresion';
-import type { ClienteVenta } from '@/types/ventas';
+import type { ClienteVenta, ResultadoFiado, VentaHecha } from '@/types/ventas';
 import { CobroListo } from './CobroListo';
-import { HojaCobro } from './HojaCobro';
 
 interface HojaFiadoProps {
   total: number;
@@ -44,6 +40,7 @@ interface HojaFiadoProps {
   // Si tras un error la autorización pedida sigue vigente (useCobroVenta).
   sigueEnEspera: () => boolean;
   onTerminar: () => void;
+  seguir?: string;
   onVolver: () => void;
 }
 
@@ -74,8 +71,8 @@ export function HojaFiado(p: HojaFiadoProps) {
   };
   if (hecha) {
     const ticket = armarTicketDesdeCobro({ empresa: p.empresa, numero: hecha.numero ?? 'Guardada', total: hecha.total,
-      pagos: hecha.pagos, vuelto: 0, fiado: debe, cliente: p.cliente, resumen: p.resumen });
-    return <Hoja centrada titulo="Venta a crédito lista" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} /></Hoja>;
+      pagos: hecha.pagos, vuelto: 0, fiado: debe, anticipo: hecha.anticipo, cliente: p.cliente, resumen: p.resumen });
+    return <Hoja centrada titulo="Venta a crédito lista" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} seguir={p.seguir} /></Hoja>;
   }
   return (
     <Hoja titulo={`Dar crédito a ${p.cliente.nombre}`} subtitulo="Lo que no da ahora queda en su cuenta (Clientes)."
@@ -97,18 +94,4 @@ export function HojaFiado(p: HojaFiadoProps) {
       </div>
     </Hoja>
   );
-}
-
-type PropsCobro = Omit<Parameters<typeof HojaCobro>[0], 'onAbrirFiado'> & Pick<HojaFiadoProps, 'onFiar' | 'sigueEnEspera'>;
-
-// La hoja de cobro de siempre; con un cliente con nombre (no el genérico) ofrece fiar.
-export function HojaCobroConFiado(p: PropsCobro) {
-  const [fiando, setFiando] = useState(false);
-  const { cliente } = p;
-  if (fiando && cliente) {
-    return <HojaFiado total={p.total} cliente={cliente} empresa={p.empresa} resumen={p.resumen} cobrando={p.cobrando}
-      error={p.error} onFiar={p.onFiar} sigueEnEspera={p.sigueEnEspera} onTerminar={p.onTerminar} onVolver={() => setFiando(false)} />;
-  }
-  const puedeFiar = cliente !== null && !esConsumidorFinal(cliente) && p.total > 0;
-  return <HojaCobro {...p} onAbrirFiado={puedeFiar ? () => setFiando(true) : null} />;
 }

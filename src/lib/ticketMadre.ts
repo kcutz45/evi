@@ -20,6 +20,9 @@ import type { Combo, RolCombo } from '@/lib/comboSchemas';
 import type { Presentacion, ProductoMadre, Ubicacion, Variante } from '@/lib/madreSchemas';
 import type { ModoEntrada } from '@/types/ventas';
 
+// Unidad suelta cuando ya va un fardo o caja: «pedido» = al precio del fardo; «aparte» = consumo, a precio normal.
+export type Trato = 'pedido' | 'aparte';
+
 export interface Pieza {
   id: number;
   productoId: string;
@@ -29,6 +32,7 @@ export interface Pieza {
   modo: ModoEntrada;
   codigo: string | null;
   combo: { no: number; rol: RolCombo } | null;   // null = venta normal
+  trato: Trato | null;                           // null = no hubo que preguntar
 }
 
 // Un combo agregado al ticket: «Combo Tortrix × 2». Sus piezas llevan su número.
@@ -40,11 +44,13 @@ export interface Ticket {
   ubicaciones: Ubicacion[];                    // en orden de recorrido (la caja primero)
   combos: InstanciaCombo[];
   siguiente: number;
+  // Precio puesto a mano: producto → «presentación:sabor» → precio (lib/precioManual.ts).
+  precios: Record<string, Record<string, number>>;
 }
 
 export interface Falta { variante: string; hay: number; lleva: number }
 
-export const TICKET_VACIO: Ticket = { piezas: [], productos: {}, ubicaciones: [], combos: [], siguiente: 1 };
+export const TICKET_VACIO: Ticket = { piezas: [], productos: {}, ubicaciones: [], combos: [], siguiente: 1, precios: {} };
 
 export const presentacionDe = (p: ProductoMadre, id: string): Presentacion | undefined => p.presentaciones.find((x) => x.id === id);
 export const varianteDe = (p: ProductoMadre, id: string): Variante | undefined => p.variantes.find((x) => x.id === id);
@@ -90,7 +96,7 @@ export const conUbicaciones = (t: Ticket, ubicaciones: Ubicacion[]): Ticket => (
 export interface Agregado { ticket: Ticket; pieza: Pieza | null; falta: Falta | null }
 
 export function agregarPieza(t0: Ticket, p: ProductoMadre, varianteId: string, presentacionId: string,
-  modo: ModoEntrada, codigo: string | null, combo: Pieza['combo'] = null): Agregado {
+  modo: ModoEntrada, codigo: string | null, combo: Pieza['combo'] = null, trato: Trato | null = null): Agregado {
   const t = conProducto(t0, p);
   const pres = presentacionDe(p, presentacionId);
   if (!pres) return { ticket: t0, pieza: null, falta: null };
@@ -99,12 +105,12 @@ export function agregarPieza(t0: Ticket, p: ProductoMadre, varianteId: string, p
     const variante = varianteDe(p, varianteId)?.nombre ?? p.nombre;
     return { ticket: t, pieza: null, falta: { variante, hay: disponible(t, p, varianteId), lleva: pres.factor } };
   }
-  const pieza: Pieza = { id: t.siguiente, productoId: p.productoId, varianteId, presentacionId, salidas, modo, codigo, combo };
+  const pieza: Pieza = { id: t.siguiente, productoId: p.productoId, varianteId, presentacionId, salidas, modo, codigo, combo, trato: pres.factor === 1 ? trato : null };
   return { ticket: { ...t, piezas: [...t.piezas, pieza], siguiente: t.siguiente + 1 }, pieza, falta: null };
 }
 
 // Un renglón de la ventana: «Barbacoa 3 docenas».
-export interface Pedido { varianteId: string; presentacionId: string; cantidad: number }
+export interface Pedido { varianteId: string; presentacionId: string; cantidad: number; trato?: Trato | null }
 
 // Varios renglones de una vez: todos o ninguno. Si uno no alcanza, dice cuánto había antes de agregar.
 export function agregarLista(t0: Ticket, p: ProductoMadre, pedidos: Pedido[], modo: ModoEntrada, codigo: string | null): Agregado {
@@ -112,7 +118,7 @@ export function agregarLista(t0: Ticket, p: ProductoMadre, pedidos: Pedido[], mo
   let ultima: Pieza | null = null;
   for (const x of pedidos) {
     for (let i = 0; i < x.cantidad; i++) {
-      const r = agregarPieza(t, p, x.varianteId, x.presentacionId, modo, codigo);
+      const r = agregarPieza(t, p, x.varianteId, x.presentacionId, modo, codigo, null, x.trato ?? null);
       if (!r.pieza) {
         const factor = presentacionDe(p, x.presentacionId)?.factor ?? 1;
         const variante = varianteDe(p, x.varianteId)?.nombre ?? p.nombre;
@@ -134,10 +140,10 @@ export const quitarPiezas = (t: Ticket, ids: number[]): Ticket => {
 };
 
 // Suma 1 pieza más del mismo producto, sabor y presentación directo desde el ticket.
-export function sumarUno(t: Ticket, productoId: string, varianteId: string, presentacionId: string): Agregado {
+export function sumarUno(t: Ticket, productoId: string, varianteId: string, presentacionId: string, trato: Trato | null = null): Agregado {
   const p = t.productos[productoId];
   if (!p) return { ticket: t, pieza: null, falta: null };
-  return agregarPieza(t, p, varianteId, presentacionId, 'busqueda', null);
+  return agregarPieza(t, p, varianteId, presentacionId, 'busqueda', null, null, trato);
 }
 
 // Devuelve lo que sobra empezando por la última bodega del recorrido.
@@ -170,7 +176,7 @@ export function cambiarPieza(t: Ticket, id: number, presentacionId: string): Tic
     salidas = { ...pieza.salidas };
     for (const [u, n] of Object.entries(extra)) salidas[u] = (salidas[u] ?? 0) + n;
   }
-  const cambiada = { ...pieza, presentacionId, salidas };
+  const cambiada = { ...pieza, presentacionId, salidas, trato: nueva.factor === 1 ? pieza.trato : null };
   return { ...t, piezas: t.piezas.map((x) => (x.id === id ? cambiada : x)) };
 }
 

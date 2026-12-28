@@ -37,7 +37,7 @@ export function BarraClienteVenta({ cliente, onBuscar, onLimpiar }: BarraCliente
       </div>
       <button type="button" tabIndex={-1} onClick={onBuscar}
         className="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-2 text-sm font-medium text-primary transition-colors hover:bg-light dark:text-dark">
-        {conNombre ? 'Cambiar' : 'Agregar NIT'}
+        {conNombre ? 'Cambiar' : 'Elegir cliente'}
         <kbd className="hidden text-xs font-normal text-muted lg:inline">F8</kbd>
       </button>
       {conNombre && (

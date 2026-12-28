@@ -14,16 +14,25 @@
 import { esConsumidorFinal, etiquetaCliente } from '@/lib/clientesVenta';
 import type { ClienteVenta } from '@/types/ventas';
 
-export function ClienteCobro({ cliente, ocupado, onCambiar }: { cliente: ClienteVenta | null; ocupado: boolean; onCambiar: () => void }) {
+interface ClienteCobroProps {
+  cliente: ClienteVenta | null;
+  ocupado: boolean;
+  // null: el cliente ya no se puede cambiar (la entrega de un pedido).
+  onCambiar: (() => void) | null;
+  // El botón cuando aún no hay cliente.
+  elegir?: string;
+}
+
+export function ClienteCobro({ cliente, ocupado, onCambiar, elegir = 'Elegir cliente' }: ClienteCobroProps) {
   return (
-    <div className="flex items-center gap-3 border-y border-line py-1">
+    <div className="flex items-center gap-3 border-y border-line py-1 [&:not(:has(button))]:py-3">
       <p className="min-w-0 flex-1 text-sm">
         <span className="block break-words font-semibold text-dark">{etiquetaCliente(cliente)}</span>
       </p>
-      <button type="button" disabled={ocupado} onClick={onCambiar}
+      {onCambiar && <button type="button" disabled={ocupado} onClick={onCambiar}
         className="min-h-11 flex-none rounded-tile px-2 text-sm font-medium text-primary hover:bg-light dark:text-dark disabled:opacity-50 lg:min-h-9">
-        {esConsumidorFinal(cliente) ? 'Agregar NIT' : 'Cambiar'}
-      </button>
+        {esConsumidorFinal(cliente) ? elegir : 'Cambiar'}
+      </button>}
     </div>
   );
 }

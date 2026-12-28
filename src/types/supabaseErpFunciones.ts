@@ -17,13 +17,13 @@ import type { FuncionesEquipo } from './supabaseErpEquipo';
 import type { FuncionesFiado } from './supabaseErpFiado';
 import type { FuncionesCatalogo } from './supabaseErpCatalogo';
 import type { FuncionesPanel } from './supabaseErpPanel';
+import type { FuncionesPedidosCliente } from './supabaseErpPedidosCliente';
 import type { FuncionesPorPagar } from './supabaseErpPorPagar';
 import type { FuncionesTransferencias } from './supabaseErpTransferencias';
 import type { Json } from './supabaseErp';
 
-// Las del equipo (36 y 37) viven en supabaseErpEquipo.ts; las del fiado (38), en supabaseErpFiado.ts;
-// las del Panel y el reporte de ventas (43, 44 y 46), en supabaseErpPanel.ts.
-export type FuncionesErp = FuncionesCatalogo & FuncionesEquipo & FuncionesFiado & FuncionesPanel & FuncionesPorPagar & FuncionesTransferencias & {
+// Las de cada módulo viven en su archivo: supabaseErpEquipo.ts, supabaseErpFiado.ts, supabaseErpPanel.ts…
+export type FuncionesErp = FuncionesCatalogo & FuncionesEquipo & FuncionesFiado & FuncionesPanel & FuncionesPedidosCliente & FuncionesPorPagar & FuncionesTransferencias & {
   // 13_arranque.sql: empresa lista para vender (solo el Dueño).
   create_company: {
     Args: { p_code: string; p_name: string; p_nit: string; p_business_line: Rubro; p_legal_name?: string };

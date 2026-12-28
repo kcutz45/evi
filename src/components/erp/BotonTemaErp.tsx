@@ -22,11 +22,13 @@ import { MenuTema } from '@/components/layout/MenuTema';
 import { useTeclaEsc } from '@/hooks/useTeclaEsc';
 import { useTema } from '@/hooks/useTema';
 import { cn } from '@/lib/cn';
+import type { VinculadorGlobo } from './GloboBarraErp';
 
 interface BotonTemaErpProps {
   compacto?: boolean;
   oscuro?: boolean;
   barra?: boolean;
+  vincularGlobo?: VinculadorGlobo;
 }
 
 function claseBotonTema(barra: boolean, oscuro: boolean, compacto: boolean): string {
@@ -41,7 +43,7 @@ function claseBotonTema(barra: boolean, oscuro: boolean, compacto: boolean): str
   return 'grid h-11 w-11 place-items-center rounded-tile bg-surface text-muted ring-1 ring-line transition-colors hover:text-dark';
 }
 
-export function BotonTemaErp({ compacto = false, oscuro = false, barra = false }: BotonTemaErpProps) {
+export function BotonTemaErp({ compacto = false, oscuro = false, barra = false, vincularGlobo }: BotonTemaErpProps) {
   const [abierto, setAbierto] = useState(false);
   const { oscuroAhora } = useTema();
   const cajaRef = useRef<HTMLDivElement>(null);
@@ -58,11 +60,16 @@ export function BotonTemaErp({ compacto = false, oscuro = false, barra = false }
 
   const Icono = oscuroAhora ? Moon : Sun;
   const enLateral = barra || oscuro;
+  const globo = compacto && vincularGlobo && !abierto ? vincularGlobo({ titulo: 'Tema', descripcion: 'Claro, oscuro o automático' }) : undefined;
+  const alternar = () => {
+    globo?.onMouseLeave();
+    setAbierto((v) => !v);
+  };
   return (
     <div ref={cajaRef} className={cn('relative flex-none', enLateral ? 'w-full' : 'flex-none')}>
-      <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-haspopup="dialog"
-        aria-label={enLateral && !compacto ? undefined : 'Cambiar apariencia'} title="Cambiar apariencia"
-        className={claseBotonTema(barra, oscuro, compacto)}>
+      <button type="button" onClick={alternar} aria-expanded={abierto} aria-haspopup="dialog"
+        aria-label={enLateral && !compacto ? undefined : 'Cambiar apariencia'} title={compacto && vincularGlobo ? undefined : 'Cambiar apariencia'}
+        {...globo} className={claseBotonTema(barra, oscuro, compacto)}>
         <Icono size={17} strokeWidth={1.65} aria-hidden />
         {enLateral && !compacto && <span>Tema</span>}
       </button>

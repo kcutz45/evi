@@ -47,6 +47,46 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 | Shopify Polaris y su punto de venta | Vender (pendiente) | Mosaicos que la persona acomoda, tareas largas a pantalla completa y bloques dentro de la pantalla |
 | 13 Caliber «List View» | Por definir con el dueño | Lista agrupada por estado, con avance y menú en cada fila |
 
+## Vender en pantalla grande (28-dic-2026)
+
+Los clientes tienen pantallas muy grandes y la venta en renglones se les hizo confusa. De tres referencias (Olive Clothing,
+Electra Home Living y el sistema que usan hoy) se tomó:
+
+- **Tabla** desde 1280 px: Cantidad (con «2 fardos · 12 unidades»), Descripción (presentación, lápiz y cuánto queda),
+  Precio editable y Total. El código no se muestra. En teléfono y tableta sigue `LineaMadre.tsx`.
+- **A la derecha, el cliente:** se pide al entrar el primer producto, sin tapar la venta ni quitarle el teclado al escáner.
+- **«Suele llevar»** en vez de «más vendidos»: lo que ese cliente lleva seguido y falta en la venta.
+- Encabezado con número de venta, quién vende, caja y reloj (solo pantalla grande).
+- Elegir entre precio 1, 2, 3 o 4 queda para después (dueño); las escalas por cantidad siguen solas.
+
+## Vender: correcciones del dueño (28-dic-2026)
+
+- Caja, vendedor, número de venta, fecha y hora (sin segundos) van **sobre el buscador**, no dentro de la tabla.
+- Con el primer producto **salta la ventana «¿Quién compra?»**. Enter sigue como Consumidor final; si la pistola lee un producto con ella abierta, va a la venta.
+- La presentación es un botón con borde y flecha («Caja de 100 ▾»): ahí se ve dónde cambiar. Al guardar, el foco regresa al buscador.
+- Con un fardo o caja ya en el ticket, al agregar una unidad se pregunta: **1 Sumar al pedido** (precio de fardo) o **2 Aparte / consumo** (precio de menudeo).
+- **Ticket y resúmenes:** un producto con varias presentaciones lleva una por renglón: «5 fardos de 6 × Q88.00» a la izquierda y su monto en columna a la derecha (`RenglonesVenta`). Nada de «cantidad, precio = monto» en una frase.
+- Cada fila va nivelada: cantidad, precio y total en la misma línea; las unidades van en la descripción.
+
+## Fichas de cliente, proveedor y producto (28-dic-2026)
+
+Dos órdenes distintos, decididos por el dueño. No unificarlos.
+
+**Cliente y proveedor** (`ficha/MarcoFicha.tsx`, referencia «Employee Detail»):
+
+1. `← Clientes › Nombre` y, a la derecha, las acciones. Un solo botón lleno: Registrar abono / Registrar pago.
+2. Una tarjeta a todo el ancho (`CabeceraFicha`): quién es, su saldo en celeste a la derecha y cuatro datos abajo con líneas finas. El teléfono y el NIT se copian. La cámara de la foto solo se asoma al pasar el cursor; también está en «Editar datos». En teléfono los datos van plegados.
+3. Pestañas a todo el ancho, unidas al contenido por su línea azul.
+4. Cuatro cifras en una sola caja (`FranjaDatos`): cuatro columnas en PC, dos por dos en teléfono. Nunca se desliza.
+
+**Producto** (`precios/FichaProducto.tsx`; prefirió la versión publicada):
+
+1. A la izquierda, fijo: tarjeta con recuadro para la imagen, nombre, estado con punto y existencia en celeste. Debajo, el **menú vertical**. En teléfono y tableta el menú es una barra fija arriba.
+2. A la derecha: título de la sección y Ajuste, Merma, Traslado y Editar, sin texto secundario.
+3. Costo, precio y ganancia (verde); luego la ficha técnica junto a la existencia por ubicación con sus lotes.
+
+**Agregar al Dashboard** va arriba y con vista previa real, tamaño y figura, como la galería de widgets de iOS. Lo agregado entra de primero.
+
 ## Video «Coupee» (28-dic-2026): punto de venta
 
 Lo mandó sin texto mientras se corregía la venta. Qué se toma para `/vender`:

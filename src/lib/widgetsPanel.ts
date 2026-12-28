@@ -95,4 +95,5 @@ export function otroTamano({ clave, tamano }: WidgetPuesto, paso: 1 | -1, en: Di
 export const cambiarTamano = (lista: WidgetPuesto[], clave: ClaveWidget, paso: 1 | -1, en: Dispositivo) =>
   lista.map((w) => (w.clave === clave ? { ...w, tamano: otroTamano(w, paso, en) ?? w.tamano } : w));
 export const quitarWidget = (lista: WidgetPuesto[], clave: ClaveWidget) => lista.filter((w) => w.clave !== clave);
-export const agregarWidget = (lista: WidgetPuesto[], clave: ClaveWidget) => [...quitarWidget(lista, clave), puesto(clave, esReporte(clave) ? 'mediano' : 'chico')];
+// Entra de primero: queda a la vista, justo debajo de donde se agregó.
+export const agregarWidget = (lista: WidgetPuesto[], clave: ClaveWidget, tamano: TamanoWidget) => [puesto(clave, tamano), ...quitarWidget(lista, clave)];

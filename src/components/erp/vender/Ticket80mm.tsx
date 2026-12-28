@@ -21,14 +21,17 @@ import { createPortal } from 'react-dom';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm } from '@/lib/ticketImpresion';
 import type { LineaTicket80mm } from '@/lib/ticketAgrupado';
+import { RenglonesVenta } from './RenglonesVenta';
 
 function CabeceraTicket({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <header className="border-b border-dashed border-black/40 pb-2 text-center">
       <p className="text-sm font-bold uppercase tracking-tight">{ticket.empresa.nombre}</p>
       <p>NIT: {ticket.empresa.nit}</p>
-      <p className="mt-1">Comprobante: {ticket.numero}</p>
+      <p className="mt-1">{ticket.pedido ? 'Pedido' : 'Comprobante'}: {ticket.numero}</p>
       <p>{fechaHoraTicketGT(ticket.fechaIso)}</p>
+      {ticket.empresa.atiende && <p>Atendió: {ticket.empresa.atiende}</p>}
+      {ticket.pedido && <p className="mt-1 text-sm font-bold">Entrega: {ticket.pedido.entrega}</p>}
       {ticket.estado === 'anulada' && (
         <div className="mt-1.5 border border-black px-2 py-1 font-bold uppercase">
           *** Venta anulada ***
@@ -42,13 +45,14 @@ function CabeceraTicket({ ticket }: { ticket: DatosTicket80mm }) {
 
 function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
   return (
-    <ul className="flex flex-col gap-1.5 border-b border-dashed border-black/40 py-2">
+    <ul className="flex flex-col gap-2.5 border-b border-dashed border-black/40 py-2.5">
       {lineas.map((l, idx) => (
         <li key={`${l.titulo}-${idx}`} className="flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 break-words font-semibold">{l.titulo}</span>
-            <span className="tabular shrink-0 whitespace-nowrap font-semibold">{formatCurrency(l.subtotal)}</span>
+            {!l.renglones && <span className="tabular shrink-0 whitespace-nowrap font-semibold">{formatCurrency(l.subtotal)}</span>}
           </div>
+          {l.renglones && <RenglonesVenta renglones={l.renglones} />}
           {l.detallePrecio && <p className="text-[10px] opacity-75">{l.detallePrecio}</p>}
           {l.sabores.map((s, sIdx) => (
             <p key={`${s}-${sIdx}`} className="pl-2 text-[10px]">· {s}</p>
@@ -59,13 +63,19 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
   );
 }
 
+function Renglon({ texto, monto, fuerte = false }: { texto: string; monto: number; fuerte?: boolean }) {
+  return (
+    <div className={fuerte ? 'flex justify-between gap-2 font-bold' : 'flex justify-between gap-2 text-[10px]'}>
+      <span>{texto}</span>
+      <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(monto)}</span>
+    </div>
+  );
+}
+
 function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
   return (
     <>
-      <div className="flex justify-between gap-2 font-bold">
-        <span>A crédito (queda en su cuenta)</span>
-        <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.fiado ?? 0)}</span>
-      </div>
+      <Renglon fuerte texto="A crédito (queda en su cuenta)" monto={ticket.fiado ?? 0} />
       {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (
         <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-[10px]">
           <span className="min-w-0 break-words">{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
@@ -77,6 +87,8 @@ function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
 }
 
 function PagosTicket({ ticket }: { ticket: DatosTicket80mm }) {
+  if (ticket.pedido) return <Renglon fuerte texto="Saldo al entregar" monto={ticket.pedido.saldo} />;
+  if (ticket.porRecaudar) return <Renglon fuerte texto="Pendiente de pago" monto={ticket.porRecaudar.monto} />;
   if (ticket.fiado !== undefined && ticket.fiado > 0) return <PagosFiado ticket={ticket} />;
   return (
     <>
@@ -117,6 +129,7 @@ function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
         <span>TOTAL</span>
         <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.total)}</span>
       </div>
+      {(ticket.anticipo ?? 0) > 0 && <Renglon texto="Anticipo" monto={ticket.anticipo ?? 0} />}
       <PagosTicket ticket={ticket} />
     </section>
   );
@@ -129,11 +142,12 @@ export function VistaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
       <div className="border-b border-dashed border-black/40 py-1.5 text-left">
         <p className="break-words"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
         <p><span className="font-semibold">NIT:</span> {ticket.clienteNit}</p>
+        {(ticket.pedido ?? ticket.porRecaudar)?.nota && <p className="break-words"><span className="font-semibold">Nota:</span> {(ticket.pedido ?? ticket.porRecaudar)?.nota}</p>}
       </div>
       <FilasTicket lineas={ticket.lineas} />
       <TotalesTicket ticket={ticket} />
       <footer className="pt-2 text-center text-[10px]">
-        <p>Comprobante interno de venta</p>
+        <p>{ticket.pedido ? 'Comprobante de pedido' : 'Comprobante interno de venta'}</p>
         <p>No sustituye factura (FEL)</p>
         <p className="mt-1 font-semibold">Gracias por su compra</p>
       </footer>

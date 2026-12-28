@@ -2,12 +2,12 @@
  * FotoCliente.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: La foto del cliente en su ficha; al tocarla se agrega, se
- *            cambia o se quita. En el teléfono también se puede tomar.
+ *            cambia o se quita. También el campo de «Editar datos».
  *
  * POR QUÉ EXISTE: El dueño pidió (27-dic-2026) reconocer a sus clientes por su foto.
  *
  * DEPENDE DE: hooks/useFotosClientes.ts, ficha/Avatar.tsx, components/ui (Hoja, Button)
- * USADO EN:   clientes/ficha/PerfilCliente.tsx
+ * USADO EN:   clientes/ficha/PerfilCliente.tsx, clientes/HojaDatosCliente.tsx (CampoFoto)
  * ---------------------------------------------------------------
  */
 'use client';
@@ -51,11 +51,31 @@ export function FotoCliente({ nombre, foto }: { nombre: string; foto: FotoDeClie
   return (
     <>
       <button type="button" onClick={() => setAbierta(true)} aria-label={foto.url ? 'Cambiar foto del cliente' : 'Agregar foto del cliente'}
-        className="relative flex-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        className="group relative flex-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <Avatar nombre={nombre} foto={foto.url} grande />
-        <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-surface text-primary shadow-card ring-1 ring-line dark:text-dark"><Camera size={13} aria-hidden /></span>
+        {/* La cámara solo se asoma al pasar el cursor o con el teclado. */}
+        <span className="absolute inset-0 grid place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><Camera size={18} aria-hidden /></span>
       </button>
       {abierta && <HojaFoto nombre={nombre} foto={foto} onCerrar={() => { foto.limpiarError(); setAbierta(false); }} />}
     </>
+  );
+}
+
+// Dentro de «Editar datos»: se guarda al elegirla.
+export function CampoFoto({ nombre, foto }: { nombre: string; foto: FotoDeCliente }) {
+  const archivo = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <Avatar nombre={nombre} foto={foto.url} grande />
+        <input ref={archivo} type="file" accept="image/*" className="hidden" aria-label="Elegir foto"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void foto.poner(f); }} />
+        <Button variant="soft" icon={<Camera size={16} aria-hidden />} disabled={foto.guardando} onClick={() => archivo.current?.click()}>
+          {foto.guardando ? 'Guardando…' : foto.url ? 'Cambiar foto' : 'Agregar foto'}
+        </Button>
+        {foto.url && <Button variant="ghost" disabled={foto.guardando} onClick={() => void foto.quitar()}>Quitar</Button>}
+      </div>
+      {foto.error && <p role="alert" className="text-sm font-medium text-gold-ink">{foto.error}</p>}
+    </div>
   );
 }

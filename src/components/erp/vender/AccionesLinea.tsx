@@ -17,17 +17,19 @@ import { ArrowRightLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { nombreSabor, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
-import type { Pedido } from '@/lib/ticketMadre';
+import type { Pedido, Trato } from '@/lib/ticketMadre';
 import { CampoCantidad } from './CampoCantidad';
 
 // Las que devuelven boolean: false = no alcanza la existencia.
 export interface AccionesTicket {
   onQuitar: (piezaId: number) => void;
   onQuitarTodas: (ids: number[]) => void;
-  onSumar: (productoId: string, varianteId: string, presentacionId: string) => boolean;
+  onSumar: (productoId: string, varianteId: string, presentacionId: string, trato: Trato | null) => boolean;
   onCambiar: (piezaId: number, presentacionId: string) => boolean;
   onCambiarTodas: (ids: number[], presentacionId: string) => boolean;
   onPonerCantidad: (ids: number[], productoId: string, pedido: Pedido) => boolean;
+  // Claves de lib/precioManual.ts; null = volver al precio de lista.
+  onPonerPrecio: (productoId: string, claves: string[], precio: number | null) => void;
 }
 
 const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:h-8 lg:min-h-0 lg:px-3';
@@ -50,7 +52,7 @@ export function AccionesSabor({ p, linea, varianteId, onQuitar, onQuitarTodas, o
     <div className="flex flex-wrap items-center gap-2 rounded-tile bg-light px-3 py-2 ring-1 ring-line">
       <CampoCantidad cantidad={suyas.length} etiqueta={nombreSabor(p, varianteId)}
         onMenos={() => { setNoAlcanza(false); onQuitar(pieza.id); if (suyas.length <= 1) onHecho(); }}
-        onMas={() => setNoAlcanza(!onSumar(p.productoId, varianteId, pieza.presentacionId))}
+        onMas={() => setNoAlcanza(!onSumar(p.productoId, varianteId, pieza.presentacionId, pieza.trato))}
         onPoner={(cantidad) => setNoAlcanza(!onPonerCantidad(ids, p.productoId, { varianteId, presentacionId: pieza.presentacionId, cantidad }))} />
       {otras.map((x) => (
         <button key={x.id} type="button" className={ACCION} onClick={() => (suyas.length > 1 ? cambiarVarias(x.id) : cambiarUna(x.id))}>

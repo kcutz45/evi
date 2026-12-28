@@ -12,7 +12,7 @@
  *
  * DEPENDE DE: Button, MontoGrande, Ticket80mm, lib/clientesVenta.ts,
  *             lib/formasPago.ts, lib/formatCurrency.ts
- * USADO EN:   components/erp/vender/HojaCobro.tsx
+ * USADO EN:   components/erp/vender/HojaCobro.tsx, HojaFiado.tsx, HojaDespues.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -20,12 +20,12 @@
 import { CheckCircle2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MontoGrande } from '@/components/ui/MontoGrande';
-import type { VentaHecha } from '@/hooks/useCobroVenta';
+import { cn } from '@/lib/cn';
 import { etiquetaCliente } from '@/lib/clientesVenta';
 import { nombreFormaPago } from '@/lib/formasPago';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { DatosTicket80mm } from '@/lib/ticketImpresion';
-import type { ClienteVenta } from '@/types/ventas';
+import type { ClienteVenta, VentaHecha } from '@/types/ventas';
 import { ZonaTicket80mm } from './Ticket80mm';
 
 interface CobroListoProps {
@@ -35,37 +35,45 @@ interface CobroListoProps {
   ticket: DatosTicket80mm;
   // Al fiado: lo que quedó en la cuenta del cliente (no se cobró).
   fiado?: number;
+  // Entregada sin cobrar: lo que falta recibir.
+  porRecaudar?: number;
   onTerminar: () => void;
+  // Lo que sigue: «Nueva venta» o, desde Pedidos, «Listo».
+  seguir?: string;
 }
 
-function DetalleCobro({ venta, cliente, fiado }: { venta: VentaHecha; cliente: ClienteVenta | null; fiado?: number }) {
+function Fila({ texto, monto, atencion = false }: { texto: string; monto: number; atencion?: boolean }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <dt className="text-xs font-medium text-muted">{texto}</dt>
+      <dd className={cn('tabular font-semibold', atencion ? 'text-sm text-gold-ink' : 'text-xs text-dark')}>{formatCurrency(monto)}</dd>
+    </div>
+  );
+}
+
+function DetalleCobro({ venta, cliente, fiado, porRecaudar }: Pick<CobroListoProps, 'venta' | 'cliente' | 'fiado' | 'porRecaudar'>) {
+  const cobrada = fiado === undefined && porRecaudar === undefined && !venta.anticipo;
   return (
     <dl className="divide-y divide-line border-y border-line text-sm">
       <div className="flex items-baseline justify-between gap-3 py-2.5">
-        <dt className="text-xs font-medium text-muted">{fiado === undefined ? 'Total cobrado' : 'Total de la venta'}</dt>
+        <dt className="text-xs font-medium text-muted">{cobrada ? 'Total cobrado' : 'Total de la venta'}</dt>
         <dd className="tabular text-lg font-semibold text-dark">{formatCurrency(venta.total)}</dd>
       </div>
-      {fiado !== undefined && (
-        <div className="flex items-baseline justify-between gap-3 py-2">
-          <dt className="text-xs font-medium text-muted">Queda a crédito (en su cuenta)</dt>
-          <dd className="tabular text-sm font-semibold text-gold-ink">{formatCurrency(fiado)}</dd>
-        </div>
-      )}
+      {(venta.anticipo ?? 0) > 0 && <Fila texto="Anticipo" monto={venta.anticipo ?? 0} />}
+      {fiado !== undefined && <Fila atencion texto="Queda a crédito (en su cuenta)" monto={fiado} />}
+      {porRecaudar !== undefined && <Fila atencion texto="Por recaudar" monto={porRecaudar} />}
       <div className="flex items-baseline justify-between gap-3 py-2">
         <dt className="text-xs font-medium text-muted">Cliente</dt>
         <dd className="truncate text-right text-xs font-medium text-dark">{etiquetaCliente(cliente)}</dd>
       </div>
       {venta.pagos.map((p, i) => (
-        <div key={`${p.method}-${i}`} className="flex items-baseline justify-between gap-3 py-2">
-          <dt className="text-xs font-medium text-muted">{nombreFormaPago(p.method)}{p.reference ? ` · Ref. ${p.reference}` : ''}</dt>
-          <dd className="tabular text-xs font-semibold text-dark">{formatCurrency(p.amount)}</dd>
-        </div>
+        <Fila key={`${p.method}-${i}`} texto={`${nombreFormaPago(p.method)}${p.reference ? ` · Ref. ${p.reference}` : ''}`} monto={p.amount} />
       ))}
     </dl>
   );
 }
 
-export function CobroListo({ venta, vuelto, cliente, ticket, fiado, onTerminar }: CobroListoProps) {
+export function CobroListo({ venta, vuelto, cliente, ticket, fiado, porRecaudar, onTerminar, seguir = 'Nueva venta' }: CobroListoProps) {
   return (
     <div className="flex flex-col gap-4 text-left">
       <ZonaTicket80mm ticket={ticket} />
@@ -83,12 +91,13 @@ export function CobroListo({ venta, vuelto, cliente, ticket, fiado, onTerminar }
           <MontoGrande monto={vuelto} className="mt-1 text-4xl" />
         </div>
       )}
-      <DetalleCobro venta={venta} cliente={cliente} fiado={fiado} />
+      <DetalleCobro venta={venta} cliente={cliente} fiado={fiado} porRecaudar={porRecaudar} />
+      {porRecaudar !== undefined && <p className="text-sm text-muted">Cuando le paguen, cóbrelo en Caja, en «Por recaudar».</p>}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button variant="soft" size="lg" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>
           Imprimir ticket
         </Button>
-        <Button variant="primary" size="lg" onClick={onTerminar} autoFocus>Nueva venta</Button>
+        <Button variant="primary" size="lg" onClick={onTerminar} autoFocus>{seguir}</Button>
       </div>
     </div>
   );

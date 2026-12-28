@@ -62,8 +62,10 @@ export async function crearClienteRapido(companyId: string, datos: ClienteRapido
   const nit = datos.nit === 'CF' ? '' : datos.nit;
   const { data, error } = await supabaseErp.rpc('save_customer', {
     p_company: companyId, p_customer: null,
-    p_payload: { nombre: datos.nombre, nit, telefono: datos.telefono, direccion: '' },
+    p_payload: { nombre: datos.nombre, nit, telefono: datos.telefono, direccion: '', ...(datos.listaPrecio ? { lista_precio: datos.listaPrecio } : {}) },
   });
   if (error) throw new Error(mensajeErp(error, 'No fue posible guardar el cliente.'), { cause: error });
-  return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: null, listaPrecio: null };
+  const lista = datos.listaPrecio || null;
+  const nombres = await nombresDeListas(companyId, [lista]).catch(() => new Map<string, string>());
+  return { id: data, nit: datos.nit, nombre: datos.nombre, telefono: datos.telefono || null, listaPrecioId: lista, listaPrecio: lista ? nombres.get(lista) ?? null : null };
 }

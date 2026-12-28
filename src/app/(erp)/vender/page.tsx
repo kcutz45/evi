@@ -16,21 +16,30 @@
 import { AvisoErp } from '@/components/erp/AvisoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { PantallaVender } from '@/components/erp/vender/PantallaVender';
+import { useAuth } from '@/hooks/useAuth';
+import { usePuedeRecaudarDespues } from '@/hooks/usePuedeRecaudarDespues';
 import { useVender } from '@/hooks/useVender';
+import { EDITAN_PRECIOS } from '@/lib/constants';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
 
-function Vender({ companyId, empresa }: { companyId: string; empresa: EmpresaTicket }) {
+interface VenderProps { companyId: string; empresa: EmpresaTicket; esDueno: boolean; roles: string[] }
+
+function Vender({ companyId, empresa, esDueno, roles }: VenderProps) {
   const v = useVender(companyId);
+  const puedeDespues = usePuedeRecaudarDespues(companyId, esDueno, roles);
   return (
     <>
-      <PantallaVender v={v} empresa={empresa} />
+      <PantallaVender v={v} empresa={empresa} puedeDespues={puedeDespues}
+        puedePrecios={esDueno || roles.some((r) => EDITAN_PRECIOS.includes(r))} />
       <AvisoErp texto={v.aviso} onCerrar={v.cerrarAviso} />
     </>
   );
 }
 
 export default function VenderPage() {
-  const { activa } = useEmpresaActual();
+  const { activa, esDueno } = useEmpresaActual();
+  const { perfil } = useAuth();
   if (!activa) return null;
-  return <Vender key={activa.id} companyId={activa.id} empresa={{ nombre: activa.nombre, nit: activa.nit }} />;
+  return <Vender key={activa.id} companyId={activa.id} empresa={{ nombre: activa.nombre, nit: activa.nit, atiende: perfil?.fullName || undefined }}
+    esDueno={esDueno} roles={activa.roles} />;
 }

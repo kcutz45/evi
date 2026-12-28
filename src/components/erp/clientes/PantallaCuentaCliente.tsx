@@ -1,9 +1,8 @@
 /**
  * PantallaCuentaCliente.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La ficha de un cliente: sus datos y, en el lateral derecho,
- *            cuánto debe y sus secciones (resumen, crédito, compras y
- *            abonos). Desde aquí se abona, se completan sus datos y el
+ * PROPÓSITO: La ficha de un cliente: sus datos con lo que debe y, debajo, sus
+ *            pestañas (resumen, crédito, compras y abonos). Desde aquí se abona, se completan sus datos y el
  *            Dueño le pone el límite.
  *
  * POR QUÉ EXISTE: Fase 5 (fiado). Solo pinta lo que le da
@@ -16,20 +15,21 @@
  */
 'use client';
 
-import { ArrowLeft, ClipboardList, CreditCard, HandCoins, ShoppingBag } from 'lucide-react';
-import Link from 'next/link';
+import { ClipboardList, CreditCard, HandCoins, PencilLine, ShoppingBag } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
 import { estaVencida, formaDesdeCliente, formaDesdeCredito, sumarMontos, type FormaAbono, type FormaCredito } from '@/lib/fiado';
 import { RUTA_CLIENTES, rutaCliente } from '@/lib/routes';
 import type { FotoDeCliente } from '@/hooks/useFotosClientes';
 import type { TipoPrecio } from '@/hooks/useTipoPrecio';
 import type { EstadoCuenta, FormaCliente } from '@/types/clientes';
 import type { CuentaDinero } from '@/types/facturas';
+import { MarcoFicha } from '../ficha/MarcoFicha';
 import { NavFicha, type SeccionFicha } from '../ficha/NavFicha';
-import { ID_PANEL_FICHA, idTabFicha } from '../ficha/Pestanas';
 import { ComprasCliente } from './ficha/ComprasCliente';
 import { CreditoFicha } from './ficha/CreditoFicha';
+import { CampoFoto } from './ficha/FotoCliente';
 import { PerfilCliente } from './ficha/PerfilCliente';
 import { ResumenCliente } from './ficha/ResumenCliente';
 import { SaldoCliente } from './ficha/SaldoCliente';
@@ -83,12 +83,22 @@ function Hojas({ p, hoja, cerrar }: { p: PantallaCuentaClienteProps; hoja: HojaA
   }
   if (hoja === 'datos') {
     const inicial = { ...formaDesdeCliente(c), ...(p.tipoPrecio.opciones ? { listaPrecio: p.tipoPrecio.valor } : {}) };
-    return <HojaDatosCliente titulo="Datos del cliente" inicial={inicial} enviando={p.enviando} tipoPrecio={p.tipoPrecio} onGuardar={p.onGuardarDatos} onCerrar={cerrar} />;
+    return <HojaDatosCliente titulo="Datos del cliente" inicial={inicial} enviando={p.enviando} tipoPrecio={p.tipoPrecio} foto={<CampoFoto nombre={c.nombre} foto={p.foto} />} onGuardar={p.onGuardarDatos} onCerrar={cerrar} />;
   }
   if (hoja === 'credito' && p.esDueno) {
     return <HojaCredito nombre={c.nombre} inicial={formaDesdeCredito(c)} enviando={p.enviando} onGuardar={p.onCambiarCredito} onCerrar={cerrar} />;
   }
   return null;
+}
+
+// Un solo botón lleno: el que se viene a usar.
+function Acciones({ debe, onAbrir }: { debe: number; onAbrir: (h: HojaAbierta) => void }) {
+  return (
+    <>
+      <Button variant="soft" icon={<PencilLine size={15} aria-hidden />} onClick={() => onAbrir('datos')}><span className="sr-only sm:not-sr-only">Editar datos</span></Button>
+      {debe > 0 && <Button icon={<HandCoins size={16} aria-hidden />} onClick={() => onAbrir('abono')}>Registrar abono</Button>}
+    </>
+  );
 }
 
 export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
@@ -103,23 +113,16 @@ export function PantallaCuentaCliente(p: PantallaCuentaClienteProps) {
   };
   const vencido = sumarMontos(p.estado.pendientes.filter((v) => estaVencida(v.vence)).map((v) => v.pendiente));
   return (
-    <div className="flex flex-col gap-3">
-      <Link href={RUTA_CLIENTES} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-        <ArrowLeft size={15} aria-hidden /> Clientes
-      </Link>
-      {/* PC: el lateral a la derecha. Teléfono: datos, saldo, secciones y contenido, en ese orden. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
-        <PerfilCliente c={p.estado.cliente} debe={p.debe} vencido={vencido} tipoPrecio={p.tipoPrecio.nombre} foto={p.foto} onDatos={() => abrir('datos')} />
-        <aside aria-label="Saldo y secciones" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <SaldoCliente estado={p.estado} debe={p.debe} vencido={vencido} onAbonar={() => abrir('abono')} />
-          <NavFicha etiqueta="Secciones del cliente" activa={activa} onElegir={setActiva}
-            secciones={SECCIONES.filter((x) => p.estado.veMontos || SIN_MONTOS.includes(x.valor))} />
-        </aside>
-        <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)} className="min-w-0">
-          <Contenido p={p} activa={activa} onCredito={p.esDueno ? () => abrir('credito') : undefined} />
-        </div>
-      </div>
+    <>
+      <MarcoFicha volver={{ href: RUTA_CLIENTES, texto: 'Clientes' }} nombre={p.estado.cliente.nombre} activa={activa}
+        acciones={<Acciones debe={p.debe} onAbrir={abrir} />}
+        perfil={<PerfilCliente c={p.estado.cliente} debe={p.debe} vencido={vencido} tipoPrecio={p.tipoPrecio.nombre} foto={p.foto}
+          resumen={<SaldoCliente estado={p.estado} debe={p.debe} vencido={vencido} />} />}
+        secciones={<NavFicha etiqueta="Secciones del cliente" activa={activa} onElegir={setActiva}
+          secciones={SECCIONES.filter((x) => p.estado.veMontos || SIN_MONTOS.includes(x.valor))} />}>
+        <Contenido p={p} activa={activa} onCredito={p.esDueno ? () => abrir('credito') : undefined} />
+      </MarcoFicha>
       <Hojas p={p} hoja={hoja} cerrar={cerrar} />
-    </div>
+    </>
   );
 }

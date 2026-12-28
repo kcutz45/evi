@@ -28,6 +28,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
 import type { VentaTurno } from '@/lib/ventaSchemas';
 import { FranjaNumeros } from '../../FranjaNumeros';
+import { RenglonesVenta } from '../../vender/RenglonesVenta';
 
 interface HojaDetalleVentaProps {
   companyId: string;
@@ -70,8 +71,9 @@ function LineasDetalle({ ticket }: { ticket: DatosTicket80mm }) {
         <li key={`${l.titulo}-${i}`} className="py-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-semibold text-dark">{l.titulo}</span>
-            <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(l.subtotal)}</span>
+            {!l.renglones && <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(l.subtotal)}</span>}
           </div>
+          {l.renglones && <RenglonesVenta renglones={l.renglones} />}
           {l.detallePrecio && <p className="mt-0.5 text-xs text-muted">{l.detallePrecio}</p>}
           {l.sabores.map((s, si) => <p key={`${s}-${si}`} className="mt-0.5 pl-2 text-xs text-muted">· {s}</p>)}
         </li>

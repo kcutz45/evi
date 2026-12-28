@@ -38,6 +38,8 @@ export interface FormaClienteRapido {
   nit: string;
   nombre: string;
   telefono: string;
+  // Tipo de precio; '' = Público. Solo lo cambia quien edita precios.
+  listaPrecio?: string;
 }
 
 const esquemaCliente = z.object({
@@ -48,6 +50,7 @@ const esquemaCliente = z.object({
   nombre: z.string().trim().min(1, 'Ingrese el nombre del cliente.').max(120, 'Utilice un nombre más corto.')
     .refine((n) => n.toLowerCase() !== NOMBRE_GENERICO, 'Ese nombre es el de las ventas sin cliente. Utilice el nombre de la persona.'),
   telefono: z.string().trim().max(30, 'Teléfono demasiado largo.'),
+  listaPrecio: z.string().optional(),
 });
 
 export type ClienteRapidoValido = z.output<typeof esquemaCliente>;

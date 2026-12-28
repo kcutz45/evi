@@ -5,20 +5,21 @@
  *
  * POR QUÉ EXISTE: Son cuentas puras: la pantalla solo las pinta.
  *
- * DEPENDE DE:types/historialCompras.ts
+ * DEPENDE DE:lib/fiado.ts, types/historialCompras.ts
  * USADO EN:  components/erp/clientes/ficha
  * ---------------------------------------------------------------
  */
+import { sumarMontos } from './fiado';
 import type { CompraHistorial, ProductoComprado } from '@/types/historialCompras';
 
 export interface TotalesCompras { total: number; compras: number; promedio: number; pendiente: number; ultima: string | null }
 
 // compras llega de la más nueva a la más vieja.
 export function totalesCompras(compras: CompraHistorial[]): TotalesCompras {
-  const total = compras.reduce((t, c) => t + c.total, 0);
+  const total = sumarMontos(compras.map((c) => c.total));
   return {
     total, compras: compras.length, promedio: compras.length > 0 ? total / compras.length : 0,
-    pendiente: compras.reduce((t, c) => t + c.pendiente, 0), ultima: compras[0]?.fecha ?? null,
+    pendiente: sumarMontos(compras.map((c) => c.pendiente)), ultima: compras[0]?.fecha ?? null,
   };
 }
 

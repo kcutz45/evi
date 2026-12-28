@@ -12,24 +12,23 @@
  *            Con un cliente con nombre ofrece «Fiar» (HojaFiado.tsx, Fase 5).
  *
  * DEPENDE DE: Hoja, CampoMonto, CobroBanco, CobroMixto, BotonFiar, lib/pagosVenta.ts
- * USADO EN:   components/erp/vender/HojaFiado.tsx (HojaCobroConFiado)
+ * USADO EN:   components/erp/vender/CobroVenta.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { ArrowLeftRight, Banknote, CreditCard, Layers } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { MontoGrande } from '@/components/ui/MontoGrande';
-import type { VentaHecha } from '@/hooks/useCobroVenta';
 import { cn } from '@/lib/cn';
 import { escribirMonto, formatCurrency } from '@/lib/formatCurrency';
 import { evaluarCobroMixto, evaluarCobroSimple, type LineaPagoMixto, type ModoCobro } from '@/lib/pagosVenta';
 import type { ResumenPedido } from '@/lib/resumenVenta';
 import { armarTicketDesdeCobro, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CuentaDinero } from '@/types/facturas';
-import type { ClienteVenta, PagoVentaPayload } from '@/types/ventas';
+import type { ClienteVenta, PagoVentaPayload, VentaHecha } from '@/types/ventas';
 import { ClienteCobro } from './ClienteCobro';
 import { CobroBanco } from './CobroBanco';
 import { CobroEfectivo } from './CobroEfectivo';
@@ -46,11 +45,22 @@ interface HojaCobroProps {
   cobrando: boolean;
   error: string | null;
   onCobrar: (pagos: PagoVentaPayload[]) => Promise<VentaHecha | null>;
-  // Con un cliente con nombre (no el genérico) se ofrece fiar (HojaCobroConFiado).
+  // Con un cliente con nombre (no el genérico) se ofrece fiar (CobroVenta.tsx).
   onAbrirFiado: (() => void) | null;
-  onCambiarCliente: () => void;
+  onCambiarCliente: (() => void) | null;
   onTerminar: () => void;
   onCerrar: () => void;
+  marco: MarcoCobro;
+}
+
+// Lo que comparten las formas de terminar la venta (CobroVenta.tsx).
+export interface MarcoCobro {
+  titulo: string;
+  // «¿Cuándo se cobra?»; null si solo hay una opción.
+  momento: ReactNode;
+  // Se cambió de opción: la hoja no vuelve a subir.
+  sinEntrada: boolean;
+  seguir?: string;
 }
 
 const MODOS: { id: ModoCobro; nombre: string; icon: typeof Banknote; requiereBanco: boolean }[] = [
@@ -130,10 +140,10 @@ const sinCerrar = () => undefined;
 const conResultado = (venta: VentaHecha, vuelto: number, empresa: EmpresaTicket, cliente: ClienteVenta | null, resumen: ResumenPedido) => ({
   venta,
   vuelto,
-  ticket: armarTicketDesdeCobro({ empresa, numero: venta.numero ?? 'Guardada', total: venta.total, pagos: venta.pagos, vuelto, cliente, resumen }),
+  ticket: armarTicketDesdeCobro({ empresa, numero: venta.numero ?? 'Guardada', total: venta.total, anticipo: venta.anticipo, pagos: venta.pagos, vuelto, cliente, resumen }),
 });
 
-function TotalYCliente({ total, ...cliente }: { total: number } & Parameters<typeof ClienteCobro>[0]) {
+export function TotalYCliente({ total, ...cliente }: { total: number } & Parameters<typeof ClienteCobro>[0]) {
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
@@ -145,7 +155,10 @@ function TotalYCliente({ total, ...cliente }: { total: number } & Parameters<typ
   );
 }
 
-export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado, onCambiarCliente }: HojaCobroProps) {
+// Pegado abajo: con el teclado abierto, Cobrar sigue a la vista.
+const PIE_COBRO = 'sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6';
+
+export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado, onCambiarCliente, marco }: HojaCobroProps) {
   const [modo, setModo] = useState<ModoCobro>('efectivo');
   const [texto, setTexto] = useState('');
   const [exactoListo, setExactoListo] = useState(false);
@@ -165,11 +178,12 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
     const venta = await onCobrar(evalCobro.pagos);
     if (venta) setHecha(conResultado(venta, evalCobro.vuelto ?? 0, empresa, cliente, resumen));
   };
-  if (hecha) return <Hoja centrada titulo="Cobro listo" onCerrar={onTerminar}><CobroListo {...hecha} cliente={cliente} onTerminar={onTerminar} /></Hoja>;
+  if (hecha) return <Hoja centrada titulo="Cobro listo" onCerrar={onTerminar}><CobroListo {...hecha} cliente={cliente} onTerminar={onTerminar} seguir={marco.seguir} /></Hoja>;
   const etiqueta = cobrando ? 'Cobrando…' : esExacto && exactoListo ? `Confirmar cobro exacto · ${formatCurrency(total)}` : `Cobrar ${formatCurrency(total)}`;
   return (
-    <Hoja titulo="Cobrar venta" onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>
+    <Hoja titulo={marco.titulo} sinEntrada={marco.sinEntrada} onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>
       <TotalYCliente total={total} cliente={cliente} ocupado={cobrando} onCambiar={onCambiarCliente} />
+      {marco.momento}
       <SelectorModo modo={modo} hayBancos={bancos.length > 0} onModo={(m) => { setModo(m); setExactoListo(false); }} />
       {onAbrirFiado && cliente && <BotonFiar nombre={cliente.nombre} onClick={onAbrirFiado} />}
       <CuerpoModo modo={modo} total={total} bancos={bancos} texto={texto} exactoListo={exactoListo}
@@ -178,8 +192,7 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
         onBillete={(v) => { setTexto(v); setExactoListo(false); window.setTimeout(() => boton.current?.focus()); }}
         onCuenta={setCuentaId} onReferencia={setReferencia} onMixtas={setMixtas} />
       {(evalCobro.aviso ?? error) && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{evalCobro.aviso ?? error}</p>}
-      {/* Pegado abajo: con el teclado abierto, Cobrar sigue a la vista. */}
-      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
+      <div className={PIE_COBRO}>
         <Button ref={boton} type="submit" size="lg" fullWidth className="text-base font-semibold" disabled={!evalCobro.ok || cobrando}>{etiqueta}</Button>
       </div>
     </Hoja>

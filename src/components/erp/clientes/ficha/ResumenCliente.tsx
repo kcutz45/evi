@@ -11,8 +11,10 @@
 
 import { useComprasCliente } from '@/hooks/useComprasCliente';
 import { actividadReciente } from '@/lib/actividadCliente';
+import { cn } from '@/lib/cn';
 import { productosDeCompras } from '@/lib/historialCompras';
 import type { EstadoCuenta } from '@/types/clientes';
+import { EsqueletoLista } from '../../EsqueletoLista';
 import { ProductosPrincipales } from '../../ficha/ProductosPrincipales';
 import { ActividadCliente } from './ActividadCliente';
 import { HabitosCliente } from './HabitosCliente';
@@ -29,8 +31,9 @@ export function ResumenCliente({ companyId, estado }: { companyId: string; estad
           {c.error}<button type="button" onClick={c.recargar} className="min-h-11 font-semibold underline lg:min-h-0">Reintentar</button>
         </p>
       )}
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-        {c.data && <HabitosCliente compras={c.data} />}
+      {!c.data && !c.error && <EsqueletoLista />}
+      {c.data && <HabitosCliente compras={c.data} />}
+      <div className={cn('grid grid-cols-1 gap-4', productos.length > 0 && 'lg:grid-cols-2')}>
         {productos.length > 0 && <ProductosPrincipales titulo="Productos que más compra" productos={productos} maximo={MAXIMO} />}
         {c.data && <ActividadCliente actividad={actividadReciente(c.data, estado.abonos, MAXIMO)} />}
       </div>

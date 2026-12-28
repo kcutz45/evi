@@ -3,13 +3,13 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Panel de cobro de /vender: barra compacta de Carrito +
  *            Cobrar en celular y tarjeta unificada de cobro a altura
- *            completa en PC (Cliente, detalle del recibo, Total y
- *            Vaciar / Cobrar F9).
+ *            completa en PC (Cliente, mini-resumen, lo que suele llevar, Total
+ *            y Vaciar / Cobrar F9).
  *
- * POR QUÉ EXISTE: Reúne el resumen de la venta actual en una columna
- *            completa tipo recibo, manteniendo al celular liviano.
+ * POR QUÉ EXISTE: Lo que se cobra, siempre a la vista. El mini-resumen se
+ *            puede plegar para dejar el espacio al cliente (dueño, 28-dic-2026).
  *
- * DEPENDE DE: MontoGrande, Button, MiniResumenVenta, lib/formatCurrency.ts
+ * DEPENDE DE: MiniResumenVenta, MontoGrande, Button, lib/formatCurrency.ts
  * USADO EN:   components/erp/vender/PantallaVender.tsx
  * ---------------------------------------------------------------
  */
@@ -29,7 +29,9 @@ interface PanelTotalProps {
   resumen: ResumenPedido;
   puedeCobrar: boolean;
   hayLineas: boolean;
-  clienteSlot?: ReactNode;
+  clienteSlot: ReactNode;
+  // Lo que suele llevar el cliente.
+  extraSlot: ReactNode;
   onCobrar: () => void;
   onAbrirResumen: () => void;
   onVaciar: () => void;
@@ -57,7 +59,7 @@ function BotonVaciar({ onVaciar }: { onVaciar: () => void }) {
   );
 }
 
-function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot'>) {
+function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot' | 'extraSlot'>) {
   const n = resumen.items.length;
   return (
     <div className="flex flex-col gap-1.5 lg:hidden">
@@ -84,12 +86,6 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
   );
 }
 
-function DetalleVacio() {
-  return (
-    <p className="grid flex-1 place-items-center text-sm text-muted">Sin productos</p>
-  );
-}
-
 function PieCobro({ total, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'puedeCobrar' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-3.5">
@@ -108,15 +104,16 @@ function PieCobro({ total, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<Pa
   );
 }
 
-export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
+export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot, extraSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
   return (
     <aside aria-label="Total" className="lg:h-full lg:min-h-0">
       <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
         onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
       <div className="hidden h-full min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-sheet bg-surface p-4 ring-1 ring-line lg:flex xl:p-5">
         <div className="border-b border-line pb-2">{clienteSlot}</div>
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden py-1">
-          {hayLineas ? <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} /> : <DetalleVacio />}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+          <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} />
+          <div className="min-h-0 flex-initial overflow-y-auto empty:hidden">{extraSlot}</div>
         </div>
         <PieCobro total={total} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
       </div>

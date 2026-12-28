@@ -18,7 +18,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { formasDeAhora, volverAFormas } from '@/hooks/useFormaWidget';
-import { agregarWidget, cambiarTamano, DISENO_ORIGINAL, disenoValido, moverWidget, quitarWidget, type ClaveWidget, type Dispositivo, type WidgetPuesto } from '@/lib/widgetsPanel';
+import { agregarWidget, cambiarTamano, DISENO_ORIGINAL, disenoValido, moverWidget, quitarWidget, type ClaveWidget, type Dispositivo, type TamanoWidget, type WidgetPuesto } from '@/lib/widgetsPanel';
 
 const TELEFONO = '(max-width: 767px)';
 
@@ -88,7 +88,7 @@ export function useDisenoPanel(companyId: string) {
     mover: (w: ClaveWidget, alLugarDe: ClaveWidget) => cambiar((l) => moverWidget(l, w, alLugarDe)),
     redimensionar: (w: ClaveWidget, paso: 1 | -1) => anotado((l) => cambiarTamano(l, w, paso, dispositivo)),
     quitar: (w: ClaveWidget) => anotado((l) => quitarWidget(l, w)),
-    agregar: (w: ClaveWidget) => anotado((l) => agregarWidget(l, w)),
+    agregar: (w: ClaveWidget, tamano: TamanoWidget) => anotado((l) => agregarWidget(l, w, tamano)),
     restablecer: () => { ajuste.anotar(); restablecer(clave); },
   };
 }

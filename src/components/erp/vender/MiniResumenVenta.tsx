@@ -1,14 +1,14 @@
 /**
  * MiniResumenVenta.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Apartado compacto tipo tirilla de recibo debajo de
- *            «Total a cobrar» y «Cobrar F9», para validar rápido todo
- *            lo anotado (cantidades, sabores, combos y montos) sin
- *            salir del buscador ni abrir otra pantalla.
+ * PROPÓSITO: Tirilla compacta en el panel de cobro, para validar rápido todo lo
+ *            anotado (cantidades, variantes, combos y montos) sin salir del
+ *            buscador ni abrir otra pantalla.
  *
  * POR QUÉ EXISTE: El vendedor y el cliente a menudo confirman el pedido
  *            de un vistazo. Plegable para dejar la columna mínima si se
- *            desea, con botones rápidos de Copiar y Ampliar (F7).
+ *            desea, con botones rápidos de Copiar y Ampliar (F7). Se quitó una vez
+ *            y el dueño lo pidió de vuelta (28-dic-2026).
  *
  * DEPENDE DE: lib/resumenVenta.ts, lib/formatCurrency.ts
  * USADO EN:   components/erp/vender/PanelTotal.tsx
@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { textoParaCopiar, type ResumenPedido } from '@/lib/resumenVenta';
+import { RenglonesVenta } from './RenglonesVenta';
 
 interface MiniResumenVentaProps {
   resumen: ResumenPedido;
@@ -30,17 +31,20 @@ interface MiniResumenVentaProps {
 
 function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
   return (
-    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-line overflow-y-auto">
+    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-line overflow-y-auto border-t border-line pr-1">
       {items.map((it) => (
         <li key={it.id} className="py-2 text-sm">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-medium text-dark">{it.titulo}</span>
-            <span className="tabular flex-none font-semibold text-dark">
-              {it.monto !== null ? formatCurrency(it.monto) : '—'}
-            </span>
+            <span className="min-w-0 break-words font-medium text-dark">{it.titulo}</span>
+            {!it.renglones && (
+              <span className="tabular flex-none font-semibold text-dark">
+                {it.monto !== null ? formatCurrency(it.monto) : 'Sin precio'}
+              </span>
+            )}
           </div>
+          {it.renglones && <div className="text-dark"><RenglonesVenta renglones={it.renglones} /></div>}
           {it.detalles.length > 0 && (
-            <ul className="mt-0.5 flex flex-col gap-0.5">
+            <ul className="mt-0.5 flex flex-col gap-0.5 pl-3">
               {it.detalles.map((d, i) => (
                 <li key={i} className="tabular text-xs text-muted">{d}</li>
               ))}
@@ -67,23 +71,24 @@ export function MiniResumenVenta({ resumen, total, onAmpliar }: MiniResumenVenta
   };
 
   return (
-    <section aria-label="Resumen rápido del pedido" className="hidden min-h-0 flex-1 flex-col gap-2 overflow-hidden lg:flex">
+    <section aria-label="Resumen rápido del pedido" className={cn('hidden min-h-0 flex-col gap-1.5 overflow-hidden lg:flex', abierto ? 'flex-1' : 'flex-none')}>
       <div className="flex items-center justify-between gap-2">
         <button type="button" tabIndex={-1} onClick={() => setAbierto((v) => !v)}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-dark hover:text-muted">
-          <ChevronDown size={13} className={cn('transition-transform', !abierto && '-rotate-90')} aria-hidden />
+          aria-expanded={abierto}
+          className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-dark hover:text-muted">
+          <ChevronDown size={15} className={cn('transition-transform', !abierto && '-rotate-90')} aria-hidden />
           <span>Resumen</span>
-          <span className="tabular font-normal text-muted">{resumen.totalUnidades.toLocaleString('en-US')} {resumen.totalUnidades === 1 ? 'unidad' : 'unidades'}</span>
+          <span className="tabular whitespace-nowrap font-normal text-muted">{resumen.items.length} {resumen.items.length === 1 ? 'producto' : 'productos'} · {resumen.totalUnidades.toLocaleString('en-US')} u</span>
         </button>
         <div className="flex items-center gap-1">
           <button type="button" tabIndex={-1} onClick={() => void copiar()} title="Copiar resumen"
-            className="inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-muted transition-colors hover:bg-light hover:text-dark lg:h-8">
+            className="inline-flex h-8 items-center gap-1 rounded-tile px-2 text-xs font-medium text-muted transition-colors hover:bg-track hover:text-dark">
             {copiado ? <Check size={12} className="text-mint-dark" aria-hidden /> : <Copy size={12} aria-hidden />}
-            <span>{copiado ? 'Copiado' : 'Copiar'}</span>
+            <span className={cn(!copiado && 'sr-only')}>{copiado ? 'Copiado' : 'Copiar'}</span>
           </button>
           <button type="button" tabIndex={-1} onClick={onAmpliar} title="Ampliar resumen para cliente (F7)"
-            className="inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-muted transition-colors hover:bg-light hover:text-dark lg:h-8">
-            <Maximize2 size={11} aria-hidden />
+            className="inline-flex h-8 items-center gap-1 rounded-tile px-2 text-xs font-medium text-muted transition-colors hover:bg-track hover:text-dark">
+            <Maximize2 size={12} aria-hidden /><span className="sr-only">Ampliar</span>
             <kbd className="text-xs">F7</kbd>
           </button>
         </div>
