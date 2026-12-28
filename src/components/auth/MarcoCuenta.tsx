@@ -33,7 +33,7 @@ export function MarcoCuenta({ cuenta, subtitulo, procesando, onOtra, onOlvidar, 
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-3">
         <span className="relative">
-          <span className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-primary to-primary-deep text-xl font-semibold text-white" aria-hidden>{iniciales(cuenta.nombre)}</span>
+          <span className="grid size-16 place-items-center rounded-full bg-primary text-xl font-semibold text-white" aria-hidden>{iniciales(cuenta.nombre)}</span>
           {/* Aro que gira alrededor mientras se verifica. */}
           <span className={cn('absolute -inset-1.5 rounded-full border-[3px] border-primary/20 border-t-primary transition-opacity motion-safe:animate-spin', procesando ? 'opacity-100' : 'opacity-0')} aria-hidden />
         </span>

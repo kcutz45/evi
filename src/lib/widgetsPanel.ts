@@ -15,35 +15,36 @@
 export type TamanoWidget = 'chico' | 'mediano' | 'grande';
 export type GrupoWidget = 'Hoy' | 'Dinero' | 'Reportes de 30 días';
 
-interface Definicion { nombre: string; que: string; grupo: GrupoWidget; tamanos: readonly [TamanoWidget, ...TamanoWidget[]] }
+interface Definicion { nombre: string; que: string; grupo: GrupoWidget; tamanos: readonly [TamanoWidget, ...TamanoWidget[]]; grandeSoloPc?: true }
 
+// En teléfono, mediano y grande miden lo mismo de ancho: «grande» solo se ofrece ahí si además
+// muestra más (`grandeSoloPc` marca los que no). Todo widget tiene al menos dos tamaños.
 const definir = <K extends string>(w: Record<K, Definicion>) => w;
 
 export const WIDGETS = definir({
   ventas_hoy: { nombre: 'Ventas de hoy', que: 'Lo vendido y los accesos', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'] },
-  importante: { nombre: 'Lo importante', que: 'Lo que hay que atender', grupo: 'Hoy', tamanos: ['mediano', 'grande'] },
+  importante: { nombre: 'Lo importante', que: 'Lo que hay que atender', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'], grandeSoloPc: true },
   calendario: { nombre: 'Calendario', que: 'Pendientes por día', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'] },
   mas_vendido: { nombre: 'Lo más vendido', que: 'Productos con más venta hoy', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
-  por_agotarse: { nombre: 'Por agotarse', que: 'Productos bajo el mínimo', grupo: 'Hoy', tamanos: ['chico'] },
+  por_agotarse: { nombre: 'Por agotarse', que: 'Productos bajo el mínimo', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   recibido: { nombre: 'Recibido hoy', que: 'Entregas de proveedores', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   caja: { nombre: 'Caja', que: 'Efectivo de la empresa', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   bancos: { nombre: 'Bancos', que: 'Saldo de cada cuenta', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
-  por_pagar: { nombre: 'Por pagar', que: 'Lo que debe a proveedores', grupo: 'Dinero', tamanos: ['chico'] },
-  por_cobrar: { nombre: 'Por cobrar', que: 'Lo que le deben los clientes', grupo: 'Dinero', tamanos: ['chico'] },
+  por_pagar: { nombre: 'Por pagar', que: 'Lo que debe a proveedores', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
+  por_cobrar: { nombre: 'Por cobrar', que: 'Lo que le deben los clientes', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   ventas_mes: { nombre: 'Ventas del mes', que: 'Gráfica por día', grupo: 'Dinero', tamanos: ['chico', 'mediano', 'grande'] },
-  rep_ganancia: { nombre: 'Ganancia', que: 'Lo vendido menos su costo', grupo: 'Reportes de 30 días', tamanos: ['chico'] },
-  rep_horarios: { nombre: 'Horarios de venta', que: 'Días y horas que más vende', grupo: 'Reportes de 30 días', tamanos: ['mediano', 'grande'] },
-  rep_categorias: { nombre: 'Categorías', que: 'Las que más se venden', grupo: 'Reportes de 30 días', tamanos: ['mediano'] },
-  rep_invertir: { nombre: 'Dónde invertir', que: 'Dejan ganancia y se agotan', grupo: 'Reportes de 30 días', tamanos: ['mediano'] },
+  rep_ganancia: { nombre: 'Ganancia', que: 'Lo vendido menos su costo', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_horarios: { nombre: 'Horarios de venta', que: 'Días y horas que más vende', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano', 'grande'], grandeSoloPc: true },
+  rep_categorias: { nombre: 'Categorías', que: 'Las que más se venden', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_invertir: { nombre: 'Dónde invertir', que: 'Dejan ganancia y se agotan', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
   rep_sin_ventas: { nombre: 'Sin ventas', que: 'Mercadería detenida', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
-  rep_clientes: { nombre: 'Clientes frecuentes', que: 'Cada cuánto le compran', grupo: 'Reportes de 30 días', tamanos: ['mediano'] },
-  rep_proveedores: { nombre: 'Compras a proveedores', que: 'Cada cuánto les compra', grupo: 'Reportes de 30 días', tamanos: ['mediano'] },
+  rep_clientes: { nombre: 'Clientes frecuentes', que: 'Cada cuánto le compran', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_proveedores: { nombre: 'Compras a proveedores', que: 'Cada cuánto les compra', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
 });
 
 export type ClaveWidget = keyof typeof WIDGETS;
 export const CLAVES_WIDGET = Object.keys(WIDGETS) as ClaveWidget[];
 export const GRUPOS_WIDGET: GrupoWidget[] = ['Hoy', 'Dinero', 'Reportes de 30 días'];
-export const NOMBRE_TAMANO: Record<TamanoWidget, string> = { chico: 'Chico', mediano: 'Mediano', grande: 'Grande' };
 
 export interface WidgetPuesto { clave: ClaveWidget; tamano: TamanoWidget }
 export type Dispositivo = 'movil' | 'pc';
@@ -60,14 +61,18 @@ export const DISENO_ORIGINAL: Record<Dispositivo, WidgetPuesto[]> = {
 export const esReporte = (clave: ClaveWidget) => WIDGETS[clave].grupo === 'Reportes de 30 días';
 export const esClaveWidget = (x: string): x is ClaveWidget => x in WIDGETS;
 
+export const tamanosDe = (clave: ClaveWidget, en: Dispositivo): TamanoWidget[] =>
+  WIDGETS[clave].tamanos.filter((t) => t !== 'grande' || en === 'pc' || !('grandeSoloPc' in WIDGETS[clave]));
+
 /** Lo guardado puede venir de otra versión: se ignora lo que ya no existe. */
-export function disenoValido(lista: { clave: string; tamano: string }[]): WidgetPuesto[] {
+export function disenoValido(lista: { clave: string; tamano: string }[], en: Dispositivo): WidgetPuesto[] {
   const vistas = new Set<string>();
   return lista.flatMap(({ clave, tamano }) => {
     if (!esClaveWidget(clave) || vistas.has(clave)) return [];
     vistas.add(clave);
-    const { tamanos } = WIDGETS[clave];
-    return [puesto(clave, tamanos.find((t) => t === tamano) ?? tamanos[0])];
+    const tamanos = tamanosDe(clave, en);
+    const mayor = tamanos[tamanos.length - 1] ?? 'mediano';
+    return [puesto(clave, tamanos.find((t) => t === tamano) ?? mayor)];
   });
 }
 
@@ -81,11 +86,13 @@ export function moverWidget(lista: WidgetPuesto[], clave: ClaveWidget, alLugarDe
   return [...resto.slice(0, hasta), movido, ...resto.slice(hasta)];
 }
 
-export function siguienteTamano({ clave, tamano }: WidgetPuesto): TamanoWidget {
-  const { tamanos } = WIDGETS[clave];
-  return tamanos[(tamanos.indexOf(tamano) + 1) % tamanos.length] ?? tamanos[0];
+/** El tamaño que sigue al agrandar (1) o achicar (-1); null si ya no hay más. */
+export function otroTamano({ clave, tamano }: WidgetPuesto, paso: 1 | -1, en: Dispositivo): TamanoWidget | null {
+  const tamanos = tamanosDe(clave, en);
+  return tamanos[tamanos.indexOf(tamano) + paso] ?? null;
 }
 
-export const cambiarTamano = (lista: WidgetPuesto[], clave: ClaveWidget) => lista.map((w) => (w.clave === clave ? { ...w, tamano: siguienteTamano(w) } : w));
+export const cambiarTamano = (lista: WidgetPuesto[], clave: ClaveWidget, paso: 1 | -1, en: Dispositivo) =>
+  lista.map((w) => (w.clave === clave ? { ...w, tamano: otroTamano(w, paso, en) ?? w.tamano } : w));
 export const quitarWidget = (lista: WidgetPuesto[], clave: ClaveWidget) => lista.filter((w) => w.clave !== clave);
-export const agregarWidget = (lista: WidgetPuesto[], clave: ClaveWidget) => [...quitarWidget(lista, clave), puesto(clave, WIDGETS[clave].tamanos[0])];
+export const agregarWidget = (lista: WidgetPuesto[], clave: ClaveWidget) => [...quitarWidget(lista, clave), puesto(clave, esReporte(clave) ? 'mediano' : 'chico')];

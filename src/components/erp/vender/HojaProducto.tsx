@@ -12,7 +12,7 @@
  *
  * DEPENDE DE: Hoja, Button, PasoPresentacion, PasoCantidadUnica,
  *             TarjetaSabor, BandejaProducto, lib/bandejaProducto.ts
- * USADO EN:   components/erp/vender/PantallaVender.tsx
+ * USADO EN:   components/erp/vender/VentanasVenta.tsx
  * ---------------------------------------------------------------
  */
 'use client';
@@ -21,7 +21,6 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import type { VentanaAbierta } from '@/hooks/useVentanaProducto';
-import { enPlural } from '@/lib/catalogo';
 import {
   cambiarPresBandeja, claveBandeja, itemsDeBandeja, pedidosDeBandeja, subtotalDeBandeja, unidadesEnOtrasPres, type MapaBandeja,
 } from '@/lib/bandejaProducto';
@@ -93,8 +92,8 @@ function PieAccion({ textoBoton, nota, deshabilitado, onCerrar }: {
 }) {
   return (
     <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
-      <span className="tabular text-xs font-medium text-muted">{nota}</span>
-      <div className="flex items-center gap-2">
+      {nota && <span className="tabular text-xs font-medium text-muted">{nota}</span>}
+      <div className="ml-auto flex items-center gap-2">
         <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>
         <Button type="submit" variant="primary" disabled={deshabilitado}>{textoBoton}</Button>
       </div>
@@ -123,7 +122,6 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
   const irACantidad = () => window.setTimeout(() => document.getElementById('cantidad-unica-pos')?.focus());
   const previsto = cobroPrevisto(p, { varianteId: v?.id ?? '', presentacionId: marcada, cantidad });
   const subtotal = previsto.total !== null ? formatCurrency(previsto.total) : null;
-  const etiqueta = `${cantidad} ${pres ? enPlural(cantidad, pres.nombre).toLowerCase() : ''}${subtotal ? ` · ${subtotal}` : ''}`;
   const agregar = () => {
     if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese cuántas desea agregar.');
     setError(onAgregar([{ varianteId: v.id, presentacionId: marcada, cantidad }]));
@@ -135,7 +133,7 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
       <PasoCantidadUnica producto={p} pres={pres} cantidad={cantidad} maximo={maxActual} previsto={previsto}
         autoEnfocar={p.presentaciones.length <= 1} onCambiar={(n) => { setError(null); setCantidad(n); }} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{error}</p>}
-      <PieAccion textoBoton={`Agregar ${etiqueta}`} nota={cantidad > 0 ? `Lleva ${etiqueta}` : 'Indique una cantidad mayor a 0'}
+      <PieAccion textoBoton={subtotal ? `Agregar · ${subtotal}` : 'Agregar'} nota={cantidad > 0 ? '' : 'Indique una cantidad mayor a 0'}
         deshabilitado={cantidad <= 0 || maxActual <= 0} onCerrar={onCerrar} />
     </Hoja>
   );

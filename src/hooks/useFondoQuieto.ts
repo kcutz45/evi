@@ -8,6 +8,9 @@
  *            `fixed`: la hoja quedaba debajo y se movía el fondo. El alto real
  *            solo lo sabe `visualViewport`; se pasa en variables CSS
  *            (`--vv-altura`, `--vv-top`) que usa `.ventana-marco`.
+ *            Solo se mide si se escribe dentro de la ventana: al abrirla desde
+ *            un buscador el teclado se está yendo, y medirlo la dejaba a media
+ *            pantalla hasta que caía de golpe (video del dueño, 28-dic-2026).
  *
  * USADO EN:   hooks/useVentana.ts
  * ---------------------------------------------------------------
@@ -24,9 +27,21 @@ const ZOOM_MINIMO = 1.01;
 // Hay hojas sobre hojas: solo la última en cerrarse suelta el fondo.
 let abiertas = 0;
 
+const campoDeVentana = () => {
+  const activo = document.activeElement;
+  return activo?.matches(CAMPOS) && activo.closest('[role="dialog"]') ? activo : null;
+};
+
+function soltarMedida() {
+  const raiz = document.documentElement.style;
+  raiz.removeProperty('--vv-altura');
+  raiz.removeProperty('--vv-top');
+}
+
 function medir() {
   const vista = window.visualViewport;
   if (!vista) return;
+  if (!campoDeVentana()) return soltarMedida();
   // Con zoom de dos dedos la vista se achica sin que haya teclado: se descuenta.
   const conZoom = vista.scale > ZOOM_MINIMO;
   const raiz = document.documentElement.style;
@@ -37,8 +52,7 @@ function medir() {
 // Al salir el teclado la hoja se encoge: el campo que se está llenando sigue a la vista.
 function alCambiarAlto() {
   medir();
-  const activo = document.activeElement;
-  if (activo?.matches(CAMPOS) && activo.closest('[role="dialog"]')) activo.scrollIntoView({ block: 'nearest' });
+  campoDeVentana()?.scrollIntoView({ block: 'nearest' });
 }
 
 function empezar() {
@@ -46,15 +60,16 @@ function empezar() {
   medir();
   window.visualViewport?.addEventListener('resize', alCambiarAlto);
   window.visualViewport?.addEventListener('scroll', medir);
+  // Con el teclado ya afuera, pasar a un campo de la ventana no cambia el alto: se mide al enfocar.
+  document.addEventListener('focusin', medir);
 }
 
 function terminar() {
   window.visualViewport?.removeEventListener('resize', alCambiarAlto);
   window.visualViewport?.removeEventListener('scroll', medir);
-  const raiz = document.documentElement;
-  raiz.classList.remove(CLASE);
-  raiz.style.removeProperty('--vv-altura');
-  raiz.style.removeProperty('--vv-top');
+  document.removeEventListener('focusin', medir);
+  document.documentElement.classList.remove(CLASE);
+  soltarMedida();
 }
 
 export function useFondoQuieto() {

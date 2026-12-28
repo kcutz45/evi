@@ -77,10 +77,10 @@ function BarraBusqueda({ v, campo, viendoPromos, onAlternarPromos, onCerrarPromo
 }
 
 function GridVenta({
-  v, campo, viendoPromos, resumen, onAlternarPromos, onCerrarPromos, onAbrirCliente, onAbrirProductos, onAbrirCobro, onAbrirResumen, onEnfocar,
+  v, campo, viendoPromos, resumen, onAlternarPromos, onCerrarPromos, onAbrirCliente, onAbrirCobro, onAbrirResumen, onEnfocar,
 }: {
   v: Venta; campo: React.RefObject<HTMLInputElement>; viendoPromos: boolean; resumen: ResumenPedido;
-  onAlternarPromos: () => void; onCerrarPromos: () => void; onAbrirCliente: () => void; onAbrirProductos: () => void;
+  onAlternarPromos: () => void; onCerrarPromos: () => void; onAbrirCliente: () => void;
   onAbrirCobro: () => void; onAbrirResumen: () => void; onEnfocar: () => void;
 }) {
   const { ticket } = v;
@@ -98,7 +98,7 @@ function GridVenta({
           <TicketVenta grupos={ticket.grupos} combos={ticket.combos}
             onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar} onQuitarTodas={ticket.quitarPiezas}
             onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} onPonerCantidad={ticket.ponerCantidad}
-            onAgregarMas={onAbrirProductos} />
+            onAgregarMas={() => campo.current?.focus()} />
         </div>
         <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar && !v.cambiandoPrecios} hayLineas={ticket.piezas > 0}
@@ -133,7 +133,7 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
       <GridVenta v={v} campo={campo} viendoPromos={viendoPromos} resumen={resumen}
         onAlternarPromos={() => setViendoPromos((x) => !x)}
         onCerrarPromos={() => { setViendoPromos(false); window.setTimeout(enfocar); }}
-        onAbrirCliente={() => abrir('cliente')} onAbrirProductos={() => abrir('productos')} onAbrirCobro={abrirCobro} onAbrirResumen={abrirResumen} onEnfocar={enfocar} />
+        onAbrirCliente={() => abrir('cliente')} onAbrirCobro={abrirCobro} onAbrirResumen={abrirResumen} onEnfocar={enfocar} />
       <VentanasVenta v={v} empresa={empresa} modal={modal} resumen={resumen} onAbrirCobro={abrirCobro} onClienteDesdeCobro={() => abrir('cliente-cobro')} alCerrar={cerrar} onTerminar={() => { v.terminarVenta(); cerrar(); }} />
     </div>
   );

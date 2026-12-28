@@ -13,7 +13,6 @@
  */
 'use client';
 
-import { PackageX, TrendingUp } from 'lucide-react';
 import { useMonto } from '@/hooks/useMontosOcultos';
 import { useReporteWidget } from '@/hooks/useReporteWidget';
 import { margenDe, type ReporteNegocio } from '@/lib/reporteNegocio';
@@ -23,30 +22,29 @@ import { CategoriasNegocio } from '../../reportes/negocio/CategoriasNegocio';
 import { DondeInvertir, Frecuentes, SinVentas } from '../../reportes/negocio/ListasNegocio';
 import { MapaHorarios } from '../../reportes/negocio/MapaHorarios';
 import { MarcoBloquePanel } from '../MarcoBloquePanel';
-import { TarjetaChica } from './TarjetaChica';
+import { hayVentasSinCosto, ReporteChico } from './ReporteChico';
+import { Renglones, Total } from './WidgetsDinero';
 
 function Ganancia({ r }: { r: ReporteNegocio }) {
   const monto = useMonto();
   const margen = margenDe(r);
-  const sinCosto = r.productos.some((p) => p.costo === 0 && p.total > 0);
-  const detalle = margen === null ? '30 días · sin costos' : sinCosto ? '30 días · hay productos sin costo' : `30 días · margen ${margen} %`;
-  return <TarjetaChica titulo="Ganancia" valor={monto(r.total - r.costo)} detalle={detalle} atender={sinCosto} Icon={TrendingUp} href={RUTA_REPORTES_ERP} />;
-}
-
-function SinVentasChico({ r }: { r: ReporteNegocio }) {
-  const monto = useMonto();
-  const detenido = r.sin_venta.reduce((t, p) => t + p.valor, 0);
-  const n = r.sin_venta.length;
-  return <TarjetaChica titulo="Sin ventas" valor={monto(detenido)} detalle={`30 días · ${n} ${n === 1 ? 'producto' : 'productos'}`} Icon={PackageX} href={`${RUTA_REPORTES_ERP}#sin-ventas`} />;
+  return (
+    <MarcoBloquePanel titulo="Ganancia" detalle="Últimos 30 días" enlace={{ href: RUTA_REPORTES_ERP }}>
+      <Total total={r.total - r.costo} />
+      <Renglones datos={[['Vendido', monto(r.total)], ['Costo', monto(r.costo)], ['Margen', margen === null ? 'Sin costos' : `${margen} %`]]} />
+      {hayVentasSinCosto(r) && <p className="text-xs font-medium text-gold-ink">Hay productos sin costo registrado.</p>}
+    </MarcoBloquePanel>
+  );
 }
 
 function Contenido({ r, w }: { r: ReporteNegocio; w: WidgetPuesto }) {
+  if (w.tamano === 'chico') return <ReporteChico r={r} clave={w.clave} />;
   switch (w.clave) {
     case 'rep_ganancia': return <Ganancia r={r} />;
     case 'rep_horarios': return <MarcoBloquePanel titulo="Horarios de venta" detalle="Últimos 30 días" enlace={{ href: `${RUTA_REPORTES_ERP}#horarios` }}><MapaHorarios horarios={r.horarios} /></MarcoBloquePanel>;
     case 'rep_categorias': return <CategoriasNegocio r={r} />;
     case 'rep_invertir': return <DondeInvertir r={r} />;
-    case 'rep_sin_ventas': return w.tamano === 'chico' ? <SinVentasChico r={r} /> : <SinVentas r={r} />;
+    case 'rep_sin_ventas': return <SinVentas r={r} />;
     case 'rep_clientes': return <Frecuentes titulo="Clientes frecuentes" detalle="Cada cuánto le compran" lista={r.clientes} tipo="cliente" />;
     case 'rep_proveedores': return <Frecuentes titulo="Compras a proveedores" detalle="Cada cuánto les compra" lista={r.proveedores} tipo="proveedor" />;
     default: return null;

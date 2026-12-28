@@ -27,6 +27,10 @@ const useFormas = create<FormasState>()(
   ),
 );
 
+// Para «Cancelar» en el Dashboard: volver a las figuras de antes de ajustar.
+export const formasDeAhora = () => useFormas.getState().formas;
+export const volverAFormas = (formas: Record<string, FormaWidget>) => useFormas.setState({ formas });
+
 // Los widgets que cambian de figura desde «Ajustar».
 export const FORMAS = {
   ventas_mes: ['barras', 'linea'],
