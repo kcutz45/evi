@@ -9,7 +9,7 @@
  *            las empresas donde es miembro (el Dueño, todas).
  *
  * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, types/erp.ts
- * USADO EN:   hooks/useEmpresas.ts, hooks/usePendientes.ts
+ * USADO EN:   hooks/useEmpresas.ts, hooks/useNotificaciones.ts
  * ---------------------------------------------------------------
  */
 import { mensajeErp } from '@/lib/erpErrores';

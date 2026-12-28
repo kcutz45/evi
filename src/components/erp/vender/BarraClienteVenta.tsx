@@ -70,7 +70,7 @@ export function BarraClienteVenta({ cliente, integrada = false, onBuscar, onLimp
           <UserRound size={17} strokeWidth={1.85} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <span className="[@media(max-height:480px)]:sr-only">Cliente</span>
           </span>
           <span className="flex flex-wrap items-baseline gap-x-2 text-sm">

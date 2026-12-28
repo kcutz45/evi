@@ -6,7 +6,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 - Empresa de prueba: **Deposito Kandy** (abarrotería, régimen general). Proveedor de prueba:
   **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
   hasta que el usuario lo corrija).
-- **Rama de trabajo: `erp/clientes-ordenados`** (ver §0; antes `erp/punto-venta`, que salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- **Rama de trabajo: `erp/venta-guia-excel`** (ver §0; antes `erp/punto-venta`, que salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
 - **Estudio de Alegra (11-dic-2026):** `docs/ALEGRA_ESTUDIO.md` — orden de la barra lateral, buscador, «+»,
   IA, ítems, ventas, POS y nómina, con propuesta de barra con submenús para el ERP (§13.1).
   **Aplicada la barra con submenús (11-dic-2026):** `gruposNavErp.ts` (grupos y ruta activa),
@@ -31,7 +31,30 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Clientes ordenados (27-dic-2026, rama `erp/clientes-ordenados`)
+### Venta, guía y Excel (28-dic-2026, rama `erp/venta-guia-excel`, sin commit)
+
+- **Vender** ya no muestra la lista de productos: el dueño la quitó («ocupa pantalla en teléfonos»). Sigue en «Ver productos».
+- **«+» y «−» en Fardos** suman y quitan un fardo completo, aunque se haya armado con unidades sueltas (`piezasDeUna` en `lib/cantidadTicket.ts`). La línea muestra qué es, a cómo, la cantidad y su total.
+- **Guía completa** (`guia/MapaGuia.tsx`, `lib/mapaGuia.ts`, `lib/ayudaTemas.ts`): cada módulo con dónde está y cómo se hace, buscador, y «Crear un producto» de primero. Al agregar una pantalla al menú aparece sola; escríbale su línea en `QUE_PANTALLA`.
+- **Subir productos desde Excel** (`/productos/importar`): plantilla en `public/assets/plantillas/`, lee .xlsx y .csv sin librería (`lib/excel/`), revisa con las reglas de «Nuevo producto», crea las categorías que falten y reintenta sin duplicar. Hasta 1,000 por archivo. No carga existencias: van en Inventario inicial.
+- **`lib/leerTodo.ts`:** Supabase entrega máximo 1,000 filas por consulta; productos e inventario ya se leen completos.
+- **«Cuentas de dinero» ahora es «Caja»** en toda la aplicación.
+- **Falta decidir:** precio de la unidad sobrante (5 fardos + 1). Hoy: 31 unidades = Q458.50. Con la escala «desde 30 a Q14.67» en Unidad = Q454.67, sin cambiar código.
+- **Lápiz en cada producto vendido** (`VentanaCambiar.tsx`): variante, presentación y cantidad con el total antes de guardar.
+- **Siguientes grandes:** venta sin internet (`docs/VENTA_SIN_INTERNET.md`) contratos mensuales (`docs/CONTRATOS_SERVICIOS.md`) y gastos, presupuesto, nómina y notificaciones (`docs/GASTOS_PRESUPUESTO_NOMINA.md`).
+- **Prueba de estrés de cantidades (28-dic-2026):** 400 tickets y 15,622 cambios al azar (+, −, escribir, ventana de cambios; con fardos, tarimas y variantes): sin fallas; el cambio más lento tomó 12 ms. Es prueba de cálculo, no de muchas cajas a la vez.
+- **Venta en teléfono:** cada producto ocupa un renglón y se toca para abrirlo y modificarlo, uno a la vez (`CabeceraLinea.tsx`); desde tableta va siempre abierto.
+- **Calendario, detalle del día:** línea de tiempo con lo que toca hacer; lo primero pendiente en celeste.
+- **Dashboard por widgets** (28-dic-2026): cada persona arrastra, cambia tamaño (chico, mediano, grande) y figura, quita o agrega desde «Ajustar»; hay siete reportes de 30 días para agregar. Reglas en `lib/widgetsPanel.ts`, dibujo en `components/erp/panel/widgets/`. El diseño se guarda **en el dispositivo**, por empresa y aparte en teléfono y PC (`useDisenoPanel`); para que viaje entre dispositivos hace falta un SQL nuevo: `save_panel_preferences` descarta tamaños y claves nuevas, y ya no se usa.
+- **Carga rápida** (28-dic-2026): `lib/unaVez.ts` junta las consultas iguales que salen al mismo tiempo; `lib/memoria.ts` pinta al instante lo último visto y refresca detrás (vence a las 24 h, con cada publicación y al entrar o salir). En `/panel`, en desarrollo, las consultas pasaron de unos 1.9 s a 0.6 s.
+- **Caja y Bancos separados** (28-dic-2026): `/caja/cuentas` es solo efectivo y `/bancos` solo cuentas de banco; comparten `PantallaCuentas`. Un traslado sí puede ir de una a otra.
+- **Paleta nueva** (28-dic-2026): ver la regla 1 de `REFERENCIAS_DISENO.md`. El blanco sobre el azul exacto da 3.97:1, debajo de lo recomendado para letra pequeña (4.5): decisión del dueño de usar el código exacto; en botones, letra seminegrita.
+- **Notificaciones siempre arriba** (`useNotificaciones`, `components/erp/notificaciones/*`): revisa cada minuto, suena y mueve la campana cuando llega algo; al tocar una se ve de qué se trata y se va a resolverla. Solo con EVI abierto. En teléfono, tema y salir pasaron al menú «+».
+- **Días festivos en el calendario del Dashboard** (`lib/festivos.ts`): asuetos de Guatemala calculados para cualquier año, con Semana Santa y el traslado del 30 de junio. Falta la feria de cada municipio (es un dato de cada empresa).
+- **Pendientes por hacer en el calendario** (dueño, 28-dic-2026): anotar tareas propias con fecha y persona, y marcarlas como hechas (su ejemplo: «hoy le toca regresar el pedido de tal persona»), junto a pedidos, pagos y vencimientos. **Sin programar**; necesita una tabla nueva (SQL). `/pendientes` hoy es solo para autorizaciones.
+- Datos de prueba en la farmacia de muestra: 5 productos «Prueba Excel…» y la categoría «Prueba Excel».
+
+### Clientes ordenados (27-dic-2026, publicado en el PR 23)
 
 - **Ficha del cliente con lateral derecho:** saldo con «Registrar abono» y las secciones Resumen, Crédito, Historial de compras e Historial de abonos. El menú es `ficha/NavFicha.tsx`, el mismo de la ficha del producto.
 - **Crédito** (`ficha/CreditoFicha.tsx`) junta las ventas por cobrar, el límite, el plazo y su botón de editar.

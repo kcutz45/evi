@@ -8,22 +8,28 @@
  *            lib/panelBloques.ts sin redefinir tipos.
  *
  * DEPENDE DE: CifraTabla.tsx, MarcoBloquePanel.tsx, lib/panelBloques.ts
- * USADO EN:   components/erp/PanelInicio.tsx
+ * USADO EN:   ./widgets/PintarWidget.tsx
  * ---------------------------------------------------------------
  */
+import { PackageCheck } from 'lucide-react';
 import { CifraTabla } from '@/components/erp/CifraTabla';
+import { formatCurrency } from '@/lib/formatCurrency';
 import type { RecibidoPanel } from '@/lib/panelBloques';
 import { RUTA_COMPRAS } from '@/lib/routes';
-import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
+import type { TamanoWidget } from '@/lib/widgetsPanel';
+import { MarcoBloquePanel } from './MarcoBloquePanel';
+import { TarjetaChica } from './widgets/TarjetaChica';
 
 interface BloqueRecibidoHoyProps {
   recibido: RecibidoPanel;
-  ajuste?: ControlesAjusteBloque;
+  tamano: TamanoWidget;
 }
 
-export function BloqueRecibidoHoy({ recibido, ajuste }: BloqueRecibidoHoyProps) {
+export function BloqueRecibidoHoy({ recibido, tamano }: BloqueRecibidoHoyProps) {
+  const n = recibido.cantidad;
+  if (tamano === 'chico') return <TarjetaChica titulo="Recibido hoy" valor={formatCurrency(recibido.total)} detalle={n === 0 ? 'Sin entregas hoy' : `${n} ${n === 1 ? 'entrega' : 'entregas'}`} Icon={PackageCheck} href={RUTA_COMPRAS} />;
   return (
-    <MarcoBloquePanel titulo="Mercadería recibida" detalle="Entregas de proveedores hoy" nombreAccesible="Recibido hoy" enlace={{ href: RUTA_COMPRAS }} ajuste={ajuste}>
+    <MarcoBloquePanel titulo="Mercadería recibida" detalle="Entregas de proveedores hoy" nombreAccesible="Recibido hoy" enlace={{ href: RUTA_COMPRAS }}>
       {recibido.entregas.length === 0 ? (
         <p className="text-sm text-muted">Hoy no ha llegado mercadería.</p>
       ) : (

@@ -18,6 +18,7 @@ import {
   BarChart3,
   BookOpen,
   Boxes,
+  Landmark,
   LayoutGrid,
   ScanBarcode,
   ShieldCheck,
@@ -31,6 +32,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
+  RUTA_BANCOS,
   RUTA_CAJA,
   RUTA_CATEGORIAS,
   RUTA_CLIENTES,
@@ -123,11 +125,13 @@ export const GRUPOS_NAV: EntradaNav[] = [
     ],
   },
   {
-    id: 'caja', label: 'Caja y bancos', Icon: Wallet, hijos: [
+    // Caja y Bancos, totalmente separados (dueño, 28-dic-2026).
+    id: 'caja', label: 'Caja', Icon: Wallet, hijos: [
       { href: RUTA_CAJA, label: 'Turnos de caja' },
-      { href: RUTA_CUENTAS_DINERO, label: 'Cuentas de dinero' },
+      { href: RUTA_CUENTAS_DINERO, label: 'Efectivo' },
     ],
   },
+  { id: 'bancos', label: 'Bancos', Icon: Landmark, href: RUTA_BANCOS },
   { id: 'reportes', label: 'Reportes', Icon: BarChart3, href: RUTA_REPORTES_ERP },
   { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
   { id: 'gerentes', label: 'Gerentes', Icon: ShieldCheck, href: RUTA_GERENTES },

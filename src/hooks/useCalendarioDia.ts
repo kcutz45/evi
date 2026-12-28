@@ -30,11 +30,13 @@ export function useCalendarioDia(companyId: string | null, tipos: TipoCalendario
     () => (activo ? cargarCalendario(activo, { desde, hasta: sumarDias(desde, DIAS_POR_SEMANA - 1) }, tipos) : Promise.resolve(CALENDARIO_VACIO)),
     CALENDARIO_VACIO,
     `${activo ?? ''}|${desde}|${tipos.join()}`,
+    // Solo la semana que empieza hoy: es la que se ve al abrir.
+    activo && desde === hoy ? `calendario|${activo}|${hoy}|${tipos.join()}` : undefined,
   );
   const dias = semanaCalendario(carga.data, desde, hoy);
   return {
     isLoading: carga.isLoading, error: carga.error, recargar: carga.recargar,
-    hoy, desde, tipos, filtro, setFiltro,
+    companyId: activo, hoy, desde, tipos, filtro, setFiltro,
     dias: filtro === 'todo' ? dias : dias.map((d) => ({ ...d, eventos: d.eventos.filter((e) => e.tipo === filtro) })),
     desdeHoy: desde === hoy,
     anterior: () => setDesde((d) => sumarDias(d, -DIAS_POR_SEMANA)),

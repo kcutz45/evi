@@ -22,6 +22,7 @@
  * ---------------------------------------------------------------
  */
 import { AuthApiError, type User } from '@supabase/supabase-js';
+import { borrarMemoria } from '@/lib/memoria';
 import { supabase } from '@/lib/supabase';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { AuthUser, Profile } from '@/types/user';
@@ -72,6 +73,7 @@ export async function reenviarConfirmacion(correo: string, volverA: string): Pro
 export async function confirmarConCodigo(correo: string, codigo: string): Promise<void> {
   const { error } = await supabase.auth.verifyOtp({ email: correo, token: codigo, type: 'email' });
   if (error) fallar(error);
+  borrarMemoria();
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<AuthUser> {
@@ -80,6 +82,8 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
     password: contrasena,
   });
   if (error) fallar(error);
+  // Nada de quien usó antes este dispositivo.
+  borrarMemoria();
   return toAuthUser(data.user);
 }
 
@@ -102,6 +106,7 @@ export async function soloVende(userId: string): Promise<boolean> {
 // 'local': solo este navegador. Por defecto Supabase cierra la sesión de la
 // persona en todos sus dispositivos (salir en la caja la sacaba del teléfono).
 export async function cerrarSesion(): Promise<void> {
+  borrarMemoria();
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) fallar(error);
 }
@@ -133,7 +138,9 @@ export async function obtenerPerfil(userId: string): Promise<Profile | null> {
 // función para dejar de escuchar (se llama al desmontar el hook).
 export function escucharCierreDeSesion(alCerrar: () => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((evento) => {
-    if (evento === 'SIGNED_OUT') alCerrar();
+    if (evento !== 'SIGNED_OUT') return;
+    borrarMemoria();
+    alCerrar();
   });
   return () => data.subscription.unsubscribe();
 }

@@ -13,7 +13,7 @@
  */
 'use client';
 
-import { PackagePlus, Search } from 'lucide-react';
+import { FileSpreadsheet, PackagePlus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -22,7 +22,7 @@ import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
 import { textoHay } from '@/lib/inventario';
 import { filtrarPorEstado, ordenarProductos, type ColumnaOrden, type EstadoLista, type OrdenLista } from '@/lib/listaProductosFiltro';
-import { RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
+import { RUTA_IMPORTAR_PRODUCTOS, RUTA_PRODUCTO_NUEVO } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
 import type { Categoria } from '@/types/categorias';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -66,7 +66,10 @@ function Vacio({ hayProductos, puedeEditar }: { hayProductos: boolean; puedeEdit
       titulo={hayProductos ? 'Nada coincide con su búsqueda' : 'Todavía no hay productos'}
       mensaje={hayProductos ? 'Intente con otra palabra o quite los filtros.' : 'Cree el primero: en 4 pasos queda listo para vender.'}
       accion={!hayProductos && puedeEditar ? (
-        <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary">Crear producto</Link>
+        <span className="flex flex-wrap justify-center gap-2">
+          <Link href={RUTA_PRODUCTO_NUEVO} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary dark:text-dark">Crear producto</Link>
+          <Link href={RUTA_IMPORTAR_PRODUCTOS} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary dark:text-dark">Subir desde Excel</Link>
+        </span>
       ) : undefined}
     />
   );
@@ -114,6 +117,9 @@ export function ListaProductos(props: ListaProductosProps) {
         {props.puedeEditar && (
           <div className="flex items-center gap-2">
             <BotonEditar editando={editando} onCambiar={setEditando} />
+            <Link href={RUTA_IMPORTAR_PRODUCTOS} aria-label="Subir desde Excel" title="Subir desde Excel" className="inline-flex size-11 items-center justify-center gap-2 whitespace-nowrap rounded-tile text-sm font-medium text-dark ring-1 ring-line hover:bg-track lg:h-10 lg:w-auto lg:px-3.5">
+              <FileSpreadsheet size={17} aria-hidden /> <span className="hidden lg:inline">Subir desde Excel</span>
+            </Link>
             <Link href={RUTA_PRODUCTO_NUEVO} aria-label="Nuevo producto" className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
               <PackagePlus size={17} aria-hidden /> <span>Nuevo<span className="hidden sm:inline"> producto</span></span>
             </Link>

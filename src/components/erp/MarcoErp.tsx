@@ -23,6 +23,7 @@ import { useAtajoBuscador, useBuscadorAbierto } from '@/hooks/useBuscadorAbierto
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useAtajoHojaAtajos, useHojaAtajos } from '@/hooks/useHojaAtajos';
 import { useBarraCompacta, useBarraFlotante } from '@/hooks/useBarraCompacta';
+import { useVigilarNotificaciones } from '@/hooks/useNotificaciones';
 import { useSalida } from '@/hooks/useSalida';
 import { cn } from '@/lib/cn';
 import { atajosPara } from '@/lib/atajosErp';
@@ -37,20 +38,47 @@ import { EstadoErp } from './EstadoErp';
 import { PasoEnPantalla } from './guia/PasoEnPantalla';
 import { HojaAtajos } from './HojaAtajos';
 import { NavInferiorErp } from './NavInferiorErp';
+import { BotonNotificaciones } from './notificaciones/BotonNotificaciones';
+import { HojaNotificaciones } from './notificaciones/HojaNotificaciones';
 import { NuevaEmpresaForm } from './NuevaEmpresaForm';
 import { ProveedorEmpresa, useEmpresaActual } from './ProveedorEmpresa';
 import { RecorridoErp } from './recorrido/RecorridoErp';
 import { RegistrarEmpresa } from './RegistrarEmpresa';
 import { SelectorEmpresa } from './SelectorEmpresa';
 
+// Teléfono y tableta: empresa, buscador y campana, en todas las pantallas.
+function EncabezadoMovil({ onSalir }: { onSalir: () => void }) {
+  const { empresas, activa, elegir } = useEmpresaActual();
+  const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
+  if (!activa) return null;
+  return (
+    <div className="mb-3 flex items-center gap-2 lg:hidden [@media(max-height:480px)]:mb-2 print:hidden">
+      <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
+      <button type="button" onClick={abrirBuscador} aria-label="Buscar o crear" title="Buscar o crear"
+        className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
+        <Search size={16} aria-hidden />
+      </button>
+      <BotonNotificaciones />
+      {/* En teléfono no caben: van en el menú «+» (HojaMasErp). */}
+      <div className="hidden sm:block"><BotonTemaErp /></div>
+      <button type="button" onClick={onSalir} aria-label="Salir" title="Salir"
+        className="hidden h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark sm:grid">
+        <LogOut size={16} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => void }) {
-  const { empresas, activa, esDueno, esDuenoGeneral, isLoading, error, elegir, crear, registrar } = useEmpresaActual();
+  const { activa, esDueno, esDuenoGeneral, isLoading, error, crear, registrar } = useEmpresaActual();
   const { usuario } = useAuth();
   const router = useRouter();
-  const abrirBuscador = useBuscadorAbierto((s) => s.abrir);
   const atajos = useHojaAtajos();
   const puedeEntrar = useAccesoErp();
   const pathname = usePathname();
+  // Los pasos de arranque son de quien configura la empresa, no del cajero.
+  const configura = esDueno || Boolean(activa?.roles.includes('gerente'));
+  useVigilarNotificaciones(activa?.id ?? null, configura);
 
   if (isLoading) return <EstadoErp tipo="cargando" />;
   if (error) return <EstadoErp tipo="error" mensaje={error} />;
@@ -60,27 +88,15 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
       onRegistrar={async (nombre, rubro) => { await registrar(nombre, rubro); router.push(RUTA_PRACTICA); }} />;
   }
   if (!activa) return <EstadoErp tipo="sin-empresa" />;
-  // Los pasos de arranque son de quien configura la empresa, no del cajero.
-  const configura = esDueno || activa.roles.includes('gerente');
   const conPasos = configura && PASOS_ARRANQUE.some((p) => p.href === pathname || p.otra?.href === pathname);
 
   return (
     <>
-      <div className="mb-3 flex items-center gap-2 lg:hidden [@media(max-height:480px)]:mb-2 print:hidden">
-        <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
-        <button type="button" onClick={abrirBuscador} aria-label="Buscar o crear" title="Buscar o crear"
-          className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
-          <Search size={16} aria-hidden />
-        </button>
-        <BotonTemaErp />
-        <button type="button" onClick={onSalir} aria-label="Salir" title="Salir"
-          className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
-          <LogOut size={16} aria-hidden />
-        </button>
-      </div>
+      <EncabezadoMovil onSalir={onSalir} />
       {conPasos && <PasoEnPantalla key={pathname} companyId={activa.id} href={pathname} />}
       {children}
       {usuario && <RecorridoErp userId={usuario.id} ofrecer={!configura} />}
+      <HojaNotificaciones />
       <BuscadorErp companyId={activa.id} />
       {atajos.abierta && <HojaAtajos grupos={atajosPara(puedeEntrar)} onCerrar={atajos.cerrar} />}
     </>
@@ -127,7 +143,7 @@ function Marco({ children }: { children: ReactNode }) {
             <Contenido onSalir={() => void salir(perfil?.fullName ?? '')}>{children}</Contenido>
           </div>
         </main>
-        <NavInferiorErp />
+        <NavInferiorErp onSalir={() => void salir(perfil?.fullName ?? '')} />
       </div>
       {despide !== null && <Despedida nombre={despide} />}
     </div>

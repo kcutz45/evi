@@ -9,7 +9,7 @@
  *            cuenta cada día (27-dic-2026). Lo que ya se pasó de fecha y
  *            sigue pendiente se muestra hoy: es cuando se puede resolver.
  *
- * DEPENDE DE: lib/calendarioPedidos.ts, lib/routes.ts, lib/panelHoy.ts
+ * DEPENDE DE: lib/calendarioPedidos.ts, lib/festivos.ts, lib/routes.ts, lib/panelHoy.ts
  * USADO EN:   services/erp/calendarioService.ts, hooks/useCalendarioDia.ts,
  *             components/erp/panel/calendario/*
  * ---------------------------------------------------------------
@@ -17,6 +17,7 @@
 import { diaISO, eventosDelDia, sumarDias, TEXTO_FORMA } from '@/lib/calendarioPedidos';
 import { enPlural } from '@/lib/catalogo';
 import { DIAS_POR_SEMANA } from '@/lib/constants';
+import { festivoDe } from '@/lib/festivos';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { TareasDeHoy } from '@/lib/panelHoy';
 import { rutaAbonarCliente, RUTA_COMPRA_DIRECTA, rutaCuentaProveedor, rutaPedidoNuevo, rutaProducto, rutaRecibirPedido } from '@/lib/routes';
@@ -64,7 +65,8 @@ export interface EventoCalendario {
   accion: string;
 }
 
-export interface DiaDelCalendario { fecha: string; eventos: EventoCalendario[] }
+// `festivo`: el nombre del asueto, si lo es.
+export interface DiaDelCalendario { fecha: string; festivo: string | null; eventos: EventoCalendario[] }
 
 // today_panel solo manda la clave de cada tarea a quien tiene ese permiso.
 // Los cobros, además, solo a quien ve todas las ventas (el Cajero vería una parte).
@@ -147,10 +149,11 @@ function vencimientos(lotes: LoteCalendario[], fecha: string, hoy: string): Even
 const peso = (e: EventoCalendario) => (e.hecho ? 100 : e.atrasadoDesde ? 0 : 10) + TIPOS_CALENDARIO.indexOf(e.tipo);
 
 // Siete días desde `desde`. Arranca en hoy y no en lunes: un domingo, la semana
-// de lunes a domingo solo mostraría días que ya pasaron.
-export function semanaCalendario(d: DatosCalendario, desde: string, hoy: string): DiaDelCalendario[] {
-  return Array.from({ length: DIAS_POR_SEMANA }, (_, i) => sumarDias(desde, i)).map((fecha) => ({
+// de lunes a domingo solo mostraría días que ya pasaron. `cuantos`: el mes abierto pide seis semanas.
+export function semanaCalendario(d: DatosCalendario, desde: string, hoy: string, cuantos = DIAS_POR_SEMANA): DiaDelCalendario[] {
+  return Array.from({ length: cuantos }, (_, i) => sumarDias(desde, i)).map((fecha) => ({
     fecha,
+    festivo: festivoDe(fecha),
     eventos: [
       ...entregas(d, fecha, hoy), ...porPedir(d, fecha), ...saldos('pagar', d.pagos, fecha, hoy),
       ...saldos('cobrar', d.cobros, fecha, hoy), ...vencimientos(d.lotes, fecha, hoy),

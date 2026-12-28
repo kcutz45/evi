@@ -31,6 +31,7 @@ import { editaCuentas } from './cuentasDinero';
 import { tiposPermitidos } from './movimientoInventario';
 import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from './proveedores';
 import {
+  RUTA_BANCOS,
   RUTA_CAJA,
   RUTA_CATEGORIAS,
   RUTA_CLIENTES,
@@ -40,6 +41,7 @@ import {
   RUTA_ETIQUETAS,
   RUTA_FORMATO_DATOS,
   RUTA_GERENTES,
+  RUTA_IMPORTAR_PRODUCTOS,
   RUTA_INVENTARIO_INICIAL,
   RUTA_LISTAS_PRECIOS,
   RUTA_LOTES_PENDIENTES,
@@ -70,6 +72,7 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_VENDER]: conRol(VENDEN),
   [RUTA_CAJA]: conRol(USAN_CAJA),
   [RUTA_CUENTAS_DINERO]: editaCuentas,
+  [RUTA_BANCOS]: editaCuentas,
   [RUTA_RECIBIR]: recibeCompras,
   [RUTA_LOTES_PENDIENTES]: recibeCompras,
   [RUTA_NUEVA_FACTURA]: facturaCompras,
@@ -84,6 +87,7 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_UBICACIONES]: conRol(CONFIGURAN_UBICACIONES),
   [RUTA_MOVIMIENTO]: (esDueno, roles) => tiposPermitidos(esDueno, roles).length > 0,
   [RUTA_PRODUCTO_NUEVO]: conRol(EDITAN_CATALOGO),
+  [RUTA_IMPORTAR_PRODUCTOS]: conRol(EDITAN_CATALOGO),
   [RUTA_CATEGORIAS]: conRol(EDITAN_CATALOGO),
   [RUTA_ETIQUETAS]: conRol(EDITAN_CATALOGO),
   [RUTA_FORMATO_DATOS]: soloGerente,

@@ -21,7 +21,7 @@ import type { Json } from '@/types/supabaseErp';
 export async function listarCuentas(companyId: string): Promise<CuentaDinero[]> {
   const { data, error } = await supabaseErp.from('money_accounts').select('id, company_id, name, kind, archived')
     .eq('company_id', companyId).eq('archived', false).order('name');
-  if (error) throw new Error(mensajeErp(error, 'No fue posible cargar las cuentas de dinero.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible cargar la caja y los bancos.'), { cause: error });
   return (data ?? []).map((c) => ({ id: c.id, nombre: c.name, tipo: c.kind }));
 }
 
@@ -49,7 +49,7 @@ export async function listarCuentasConSaldo(companyId: string): Promise<CuentaCo
     supabaseErp.rpc('money_account_balances', { p_company: companyId }),
   ]);
   const error = cuentas.error ?? saldos.error;
-  if (error) throw new Error(mensajeErp(error, 'No fue posible cargar las cuentas de dinero.'), { cause: error });
+  if (error) throw new Error(mensajeErp(error, 'No fue posible cargar la caja y los bancos.'), { cause: error });
   const saldo = new Map((saldos.data ?? []).map((s) => [s.money_account_id, Number(s.balance)]));
   return (cuentas.data ?? []).map((c) => ({
     id: c.id, nombre: c.name, tipo: c.kind, banco: c.bank_name, ultimos4: c.account_number_last4,

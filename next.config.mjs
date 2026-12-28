@@ -12,6 +12,8 @@ const ENCABEZADOS = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Marca de cada publicación: lib/memoria.ts descarta lo guardado por una versión anterior.
+  env: { NEXT_PUBLIC_VERSION: String(Date.now()) },
   poweredByHeader: false,
   // No se usan imágenes optimizadas: se apaga ese servicio, que tiene fallas conocidas en Next 14.
   images: { unoptimized: true },

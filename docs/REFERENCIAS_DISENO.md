@@ -6,7 +6,7 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 
 ## Reglas que valen para todas
 
-1. Una sola identidad: azul de la paleta «Cielo» (`#04202E #0A3C55 #0F5E83 #1786B4 #4FB3DA #98D5EE #E1F2FA`) para la acción principal y lo elegido, menta para lo positivo, dorado para atender.
+1. Una sola identidad (dueño, 28-dic-2026; antes fue «Cielo»): «Retro TV Glow» con sus códigos exactos. Azul `#2E86C1` para la acción principal y lo elegido; pizarra `#34495E` para la tarjeta que manda; gris claro `#ECF0F1` de fondo; rojo `#E74C3C` solo para lo que pide atención. De apoyo, los verdes `#2E6F73` y `#7FB3B8` para lo positivo. En letra pequeña el azul se oscurece a `#1F6391` para que se lea. Todo sale de `src/styles/tokens.ts` y `globals.css`.
    Los botones principales ya no son negros (`--c-fuerte` es azul).
 2. Fondo claro, tarjetas blancas `rounded-sheet` con `shadow-card ring-1 ring-line`. En cada resumen, la primera
    tarjeta va en celeste claro (`TarjetasCifra`). Nunca un bloque grande de color fuerte.
@@ -17,6 +17,15 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 6. No repetir en una pantalla los enlaces que ya están en la barra lateral.
 7. Formularios cortos: a la vista, solo lo indispensable; lo demás plegado como opcional.
 8. Crear algo o ver un detalle abre un **panel desde la derecha** (`<Hoja lateral>`); en teléfono, una hoja desde abajo.
+
+## Que no se vea hecho con IA (dueño, 28-dic-2026)
+
+«Varios puntos se ven como que fueran IA.» **Hecho:** Dashboard, calendario, notificaciones y ticket de venta. **Falta:** las demás pantallas.
+
+- Una sola caja por grupo; adentro, líneas finas. Nada de tarjeta dentro de tarjeta ni sombra con borde a la vez.
+- Fondo de color solo en lo que manda (la primera cifra, lo que sigue). Un estado es texto con punto, no pastilla.
+- El ícono va solo, sin círculo de color detrás. Un botón lleno por pantalla; lo demás es texto con flecha.
+- Sin emojis, sin títulos en mayúsculas espaciadas, sin frases de relleno.
 
 ## Qué referencia va en cada pantalla
 
@@ -32,7 +41,35 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 | 10 Video | Compras (no Ventas) | Panel que entra desde la derecha, animación mientras se guarda y resumen final con check y dos botones |
 | 12 Calendario por semana | Dashboard, bloque «Calendario» (hecho 27-dic-2026) | Lo que hay que atender cada día, en bloques de color suave. Sin horas: los pendientes tienen día, no hora |
 | 14 y 15 Iconly «Video App» y «Email App» | Barra de abajo en teléfono (hecho 27-dic-2026) | Píldora clara: el elegido se abre con ícono y nombre; aparte, un botón redondo azul «+» que extiende el menú. Se puede esconder |
+| 16 Billetera, 17 Bankify y **18 My Account** (la que manda) | Dashboard en teléfono (hecho 28-dic-2026) | Fondo suave, el dato principal grande y al centro con su ojito, accesos en píldora debajo y una lista con el monto a la derecha. No el cuadro de cuatro cifras |
+| 19 Nina Skrbic y 20 Hello, Samanta | Bancos (hecho 28-dic-2026) | Cada cuenta es una tarjeta de color con su banco, últimos números y saldo; el total arriba, sin caja |
+| 21 Paleta petróleo y 22 Retro TV Glow (la que manda) | Toda la app (hecho 28-dic-2026) | Ver la regla 1 |
+| Shopify Polaris y su punto de venta | Vender (pendiente) | Mosaicos que la persona acomoda, tareas largas a pantalla completa y bloques dentro de la pantalla |
 | 13 Caliber «List View» | Por definir con el dueño | Lista agrupada por estado, con avance y menú en cada fila |
+
+## Video «Coupee» (28-dic-2026): punto de venta
+
+Lo mandó sin texto mientras se corregía la venta. Qué se toma para `/vender`:
+
+- **Cada producto vendido:** nombre y total arriba, el detalle en gris debajo, y en una sola fila «− cantidad +» y un lápiz para cambiar. **Aplicado** en `LineaMadre.tsx` (lápiz en vez de la flecha pequeña).
+- **Ventana de opciones:** al editar, las opciones salen en columnas, con la elegida en celeste, y abajo el total y un solo botón. Las columnas entran una tras otra y la ventana crece desde el centro. **Aplicado** en `VentanaCambiar.tsx` (el dueño confirmó que le gusta por las animaciones). Más adelante sirve para opciones de cafetería.
+- **No se toma:** la rejilla de productos siempre a la vista; el dueño pidió quitarla (27-dic-2026).
+
+## Imagen «Today» (28-dic-2026): lo que toca hacer en el día
+
+Fecha arriba, los siete días en una tira y, al tocar uno, una línea de tiempo con círculos y tarjetas; la que sigue resaltada y un «+» para agregar. **Aplicado** en `panel/calendario/EventoCalendario.tsx` (`RenglonEvento`), en celeste y no en azul fuerte. El «+» llega con los pendientes propios (necesita SQL); hoy los eventos no tienen hora.
+
+## Video «Digital Assets» (28-dic-2026): listas, cuadrículas y Dashboard
+
+«El orden del dashboard lo tiene bastante bien… para que lo tomes en cuenta para las listas, cuadrículas y todo, porque aún tenemos un detalle con eso.» **Sin aplicar todavía.** Orden de arriba abajo:
+
+1. Título y, debajo, una línea con los totales (cuántos, cuánto pesa, qué porcentaje).
+2. Pestañas de texto con una línea bajo la elegida.
+3. Fila de tarjetas para agrupar (sus carpetas; en EVI, las categorías). Tocar una filtra la lista.
+4. Una sola fila de controles: cuadrícula o lista a la izquierda y filtros cortos. Al marcar filas aparece ahí mismo «Acciones» para todas.
+5. Tabla compacta: casilla, miniatura, nombre con detalle gris debajo y columnas alineadas; título de columnas fijo.
+
+Animaciones: al filtrar, las filas salen y las nuevas entran una tras otra; el menú de acciones crece desde su botón; el estado vacío aparece suave.
 
 ## Lo que dijo de cada módulo (26-dic-2026)
 
@@ -49,7 +86,7 @@ estructura y la claridad; los colores, textos y datos son siempre los de EVI.
 
 ## Mascota y recursos visuales (imágenes reales)
 
-Los gráficos oficiales viven en `public/assets/` como PNG con fondo transparente y estilo coherente con la paleta «Cielo». **Use siempre `next/image` y estilos/animaciones con Tailwind (sin `style` inline ni reemplazarlos por SVGs nuevos).**
+Los gráficos oficiales viven en `public/assets/` como PNG con fondo transparente y estilo coherente con la paleta. **Use siempre `next/image` y estilos/animaciones con Tailwind (sin `style` inline ni reemplazarlos por SVGs nuevos).**
 
 ### Mascota (`public/assets/mascota/`)
 **El dueño pidió quitar la gatita de toda la app (27-dic-2026). No volver a ponerla.** La hoja original de 6 poses se conserva solo en esta computadora en `docs/referencias/mascota-hoja-original.jpg`.

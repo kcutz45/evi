@@ -15,9 +15,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { guardarMemoria, leerMemoria } from '@/lib/memoria';
 
 // clave: si cambia (ej. el mes elegido), se vuelve a cargar solo.
-export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = '') {
+// recordar: nombre con que se guarda en el dispositivo; la próxima vez se pinta
+// eso primero (sin «Cargando») y se cambia al llegar lo nuevo.
+export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = '', recordar?: string) {
   const [data, setData] = useState<T>(inicial);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,10 +33,19 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
   // recargar sin fin y deja el efecto atado solo a `version`.
   const cargarRef = useRef(cargar);
   cargarRef.current = cargar;
+  const inicialRef = useRef(inicial);
+  const vistaRef = useRef<{ clave: string; version: number }>({ clave: '', version: -1 });
 
   useEffect(() => {
     let isActive = true;
-    setIsLoading(true);
+    // Al recargar a mano no: ya hay algo en pantalla y podría ser más nuevo.
+    const esRecarga = vistaRef.current.clave === clave && vistaRef.current.version !== version;
+    vistaRef.current = { clave, version };
+    const previo = recordar && !esRecarga ? leerMemoria<T>(recordar) : null;
+    // Sin nada recordado no puede quedar lo de otra empresa mientras carga o si falla.
+    if (previo !== null) setData(previo);
+    else if (recordar && !esRecarga) setData(inicialRef.current);
+    setIsLoading(previo === null);
     setClaveVista(clave);
     cargarRef
       .current()
@@ -41,6 +53,7 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
         if (!isActive) return;
         setData(resultado);
         setError(null);
+        if (recordar) guardarMemoria(recordar, resultado);
       })
       .catch((err: unknown) => {
         if (isActive) setError(err instanceof Error ? err.message : 'Ocurrió un error inesperado.');
@@ -51,7 +64,7 @@ export function useAsyncData<T>(cargar: () => Promise<T>, inicial: T, clave = ''
     return () => {
       isActive = false;
     };
-  }, [version, clave]);
+  }, [version, clave, recordar]);
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
 

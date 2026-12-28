@@ -28,7 +28,8 @@ import { textoDia } from '@/lib/calendarioPedidos';
 import { avisoSaldo, pagoDeHoy } from '@/lib/compraDirecta';
 import { TEXTO_TIPO } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import { claseDe } from '@/lib/cuentasDinero';
+import { RUTA_BANCOS, RUTA_CUENTAS_DINERO } from '@/lib/routes';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import { EditorDocumento, EditorFechaPedido, EditorPago, EditorUbicacion } from './EditorPagoConfirmar';
@@ -77,11 +78,12 @@ function resumenPago(c: FormaCompraDirecta, proveedor: Proveedor | undefined): s
 }
 
 function AvisoSaldo({ c }: { c: FormaCompraDirecta }) {
-  const aviso = avisoSaldo(c.cuentas.data.find((x) => x.id === c.pago.cuentaId), pagoDeHoy(c.doc, c.montos.total));
+  const cuenta = c.cuentas.data.find((x) => x.id === c.pago.cuentaId);
+  const aviso = avisoSaldo(cuenta, pagoDeHoy(c.doc, c.montos.total));
   if (!aviso) return null;
   return (
     <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">
-      {aviso} <Link href={RUTA_CUENTAS_DINERO} target="_blank" className="font-semibold underline">Ver cuentas</Link>
+      {aviso} <Link href={cuenta && claseDe(cuenta) === 'bancos' ? RUTA_BANCOS : RUTA_CUENTAS_DINERO} target="_blank" className="font-semibold underline">Ver cuenta</Link>
     </p>
   );
 }

@@ -24,9 +24,9 @@ export function AvisoGuia({ pasos }: { pasos: PasoArranque[] | null }) {
   if (!pasos || !siguiente) return null;
   const hechos = pasos.filter((p) => p.hecho).length;
   return (
-    <Link href={RUTA_GUIA} className="mb-3 flex min-h-12 items-center gap-3 rounded-card bg-primary-soft px-4 py-2.5 text-sm ring-1 ring-primary/20 transition-colors hover:ring-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:animate-sube">
+    <Link href={RUTA_GUIA} className="mb-3 flex min-h-11 items-center gap-2.5 rounded-card bg-primary-soft px-3 py-1.5 md:gap-3 md:px-4 md:py-2.5 text-sm ring-1 ring-primary/20 transition-colors hover:ring-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:animate-sube">
       <span className="tabular flex-none rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white">{hechos}/{pasos.length}</span>
-      <span className="min-w-0 flex-1"><span className="text-muted">Siguiente paso: </span><span className="font-semibold text-dark">{siguiente.titulo}</span></span>
+      <span className="min-w-0 flex-1 truncate"><span className="text-muted">Siguiente<span className="hidden md:inline"> paso</span>: </span><span className="font-semibold text-dark">{siguiente.titulo}</span></span>
       <ArrowRight size={17} className="flex-none text-primary dark:text-dark" aria-hidden />
     </Link>
   );

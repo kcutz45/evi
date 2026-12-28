@@ -27,10 +27,19 @@ const useFormas = create<FormasState>()(
   ),
 );
 
+// Los widgets que cambian de figura desde «Ajustar».
+export const FORMAS = {
+  ventas_mes: ['barras', 'linea'],
+  mas_vendido: ['barras', 'circulo', 'lista'],
+  rep_categorias: ['circulo', 'barras', 'lista'],
+} as const satisfies Record<string, readonly [FormaWidget, ...FormaWidget[]]>;
+export type WidgetConFigura = keyof typeof FORMAS;
+export const tieneFigura = (clave: string): clave is WidgetConFigura => clave in FORMAS;
+
 // La primera opción es la de fábrica.
 export function useFormaWidget(clave: string, opciones: readonly [FormaWidget, ...FormaWidget[]]) {
   const guardada = useFormas((s) => s.formas[clave]);
   const elegir = useFormas((s) => s.elegir);
   const forma = guardada && opciones.includes(guardada) ? guardada : opciones[0];
-  return { forma, opciones, elegir: (f: FormaWidget) => elegir(clave, f) };
+  return { forma, opciones: opciones as readonly [FormaWidget, ...FormaWidget[]], elegir: (f: FormaWidget) => elegir(clave, f) };
 }

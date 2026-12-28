@@ -19,7 +19,7 @@ import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { ResumenRecepciones } from '@/lib/resumenRecepciones';
 import {
-  RUTA_COMPRA_DIRECTA, RUTA_CUENTAS_DINERO, RUTA_EN_CAMINO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_POR_PAGAR, RUTA_PROVEEDORES, RUTA_RECIBIR,
+  RUTA_BANCOS, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, RUTA_FACTURAS, RUTA_NUEVA_FACTURA, RUTA_POR_PAGAR, RUTA_PROVEEDORES, RUTA_RECIBIR,
 } from '@/lib/routes';
 
 interface PanelComprasProps {
@@ -89,7 +89,7 @@ export function PanelCompras({ r, proveedores, puedeComprar, puedeRecibir, puede
         <Acceso href={RUTA_FACTURAS} Icon={FileText} titulo="Compras registradas" ayuda="Comprobantes, pagos y saldos" />
         <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="A quién le debe y vencimientos" />
         <Acceso href={RUTA_PROVEEDORES} Icon={Users} titulo="Proveedores" ayuda={`${proveedores} activo${proveedores === 1 ? '' : 's'}`} />
-        {puedeFacturar && <Acceso href={RUTA_CUENTAS_DINERO} Icon={Landmark} titulo="Cuentas de dinero" ayuda="Caja y bancos para pagar" />}
+        {puedeFacturar && <Acceso href={RUTA_BANCOS} Icon={Landmark} titulo="Bancos" ayuda="Cuentas para pagar" />}
       </nav>
     </aside>
   );

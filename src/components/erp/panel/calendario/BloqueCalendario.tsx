@@ -10,21 +10,25 @@
  *
  * DEPENDE DE: hooks/useCalendarioDia.ts (solo el tipo), ./SemanaCalendario.tsx,
  *             ./EventoCalendario.tsx, ../MarcoBloquePanel.tsx
- * USADO EN:   components/erp/PanelInicio.tsx
+ * USADO EN:   ../widgets/PintarWidget.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Hoja } from '@/components/ui/Hoja';
 import type { CalendarioDia } from '@/hooks/useCalendarioDia';
-import { TEXTO_TIPO, type DiaDelCalendario } from '@/lib/calendarioDia';
-import { textoDiaLargo, textoSemana } from '@/lib/calendarioPedidos';
+import { TEXTO_TIPO } from '@/lib/calendarioDia';
+import { textoSemana } from '@/lib/calendarioPedidos';
 import { cn } from '@/lib/cn';
-import { MarcoBloquePanel, type ControlesAjusteBloque } from '../MarcoBloquePanel';
-import { ESTILO_TIPO, RenglonEvento } from './EventoCalendario';
+import type { TamanoWidget } from '@/lib/widgetsPanel';
+import { MarcoBloquePanel } from '../MarcoBloquePanel';
+import { TarjetaChica } from '../widgets/TarjetaChica';
+import { ESTILO_TIPO } from './EventoCalendario';
+import { GadgetCalendario } from './GadgetCalendario';
+import { HojaCalendario } from './HojaCalendario';
+import { ListaDia } from './ListaDia';
 import { ColumnasSemana, TiraDias } from './SemanaCalendario';
 
 const FLECHA = 'grid size-11 flex-none place-items-center rounded-tile ring-1 ring-line transition-colors hover:bg-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:size-9';
@@ -61,50 +65,54 @@ function Controles({ c }: { c: CalendarioDia }) {
   );
 }
 
-// En teléfono el bloque muestra los primeros y el resto se abre en la hoja: así no empuja lo demás del Dashboard.
-const MAX_EN_BLOQUE = 3;
+interface Abierto { fecha: string; vista: 'semana' | 'mes' }
 
-function ListaDia({ dia, hoy, onVerTodos }: { dia: DiaDelCalendario; hoy: string; onVerTodos?: () => void }) {
-  if (dia.eventos.length === 0) return <p className="py-3 text-center text-sm text-muted">Sin pendientes este día.</p>;
-  const visibles = onVerTodos ? dia.eventos.slice(0, MAX_EN_BLOQUE) : dia.eventos;
-  const resto = dia.eventos.length - visibles.length;
+function Error({ c }: { c: CalendarioDia }) {
   return (
-    <div className="flex flex-col gap-2">
-      <ul className="flex flex-col gap-2">{visibles.map((e) => <RenglonEvento key={e.id} e={e} hoy={hoy} />)}</ul>
-      {resto > 0 && <Button variant="soft" onClick={onVerTodos}>Ver {resto} más</Button>}
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold-soft p-3.5 text-sm font-medium text-gold-ink">
+      {c.error} <Button variant="soft" onClick={c.recargar}>Reintentar</Button>
     </div>
   );
 }
 
-export function BloqueCalendario({ c, ajuste }: { c: CalendarioDia; ajuste?: ControlesAjusteBloque }) {
+function Semana({ c, onAbrir }: { c: CalendarioDia; onAbrir: (fecha: string) => void }) {
   const [elegido, setElegido] = useState(c.hoy);
-  const [abierto, setAbierto] = useState<string | null>(null);
   // Al cambiar de semana: hoy si está a la vista; si no, el primer día.
   const enTira = c.dias.find((d) => d.fecha === elegido) ?? c.dias.find((d) => d.fecha === c.hoy) ?? c.dias[0];
-  const enHoja = c.dias.find((d) => d.fecha === abierto);
   return (
-    <MarcoBloquePanel titulo="Calendario" detalle={mayuscula(textoSemana(c.desde))} ajuste={ajuste}>
+    <>
       <Controles c={c} />
-      {c.error ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-gold-soft p-3.5 text-sm font-medium text-gold-ink">
-          {c.error} <Button variant="soft" onClick={c.recargar}>Reintentar</Button>
-        </div>
-      ) : (
-        <div aria-busy={c.isLoading} className={cn('flex flex-col gap-3 transition-opacity', c.isLoading && 'pointer-events-none opacity-50')}>
-          <ColumnasSemana dias={c.dias} hoy={c.hoy} onAbrir={setAbierto} />
-          {enTira && (
-            <>
-              <TiraDias dias={c.dias} hoy={c.hoy} elegido={enTira.fecha} onAbrir={setElegido} />
-              <div className="xl:hidden"><ListaDia dia={enTira} hoy={c.hoy} onVerTodos={() => setAbierto(enTira.fecha)} /></div>
-            </>
-          )}
+      <ColumnasSemana dias={c.dias} hoy={c.hoy} onAbrir={onAbrir} />
+      {enTira && (
+        <div className="flex flex-col gap-3 xl:hidden">
+          <TiraDias dias={c.dias} hoy={c.hoy} elegido={enTira.fecha} onAbrir={setElegido} />
+          <ListaDia dia={enTira} hoy={c.hoy} onVerTodos={() => onAbrir(enTira.fecha)} />
         </div>
       )}
-      {enHoja && (
-        <Hoja lateral titulo={mayuscula(textoDiaLargo(enHoja.fecha))} subtitulo={enHoja.fecha === c.hoy ? 'Hoy' : undefined} onCerrar={() => setAbierto(null)}>
-          <ListaDia dia={enHoja} hoy={c.hoy} />
-        </Hoja>
+    </>
+  );
+}
+
+function Chico({ c, onAbrir }: { c: CalendarioDia; onAbrir: (fecha: string) => void }) {
+  const deHoy = c.dias.find((d) => d.fecha === c.hoy)?.eventos.filter((e) => !e.hecho) ?? [];
+  const [primero] = deHoy;
+  return <TarjetaChica titulo="Pendientes de hoy" valor={c.isLoading || c.error ? '—' : String(deHoy.length)} detalle={c.error ? 'No fue posible cargarlos' : primero?.titulo ?? 'Nada por hoy'} Icon={CalendarDays} onClick={() => onAbrir(c.hoy)} />;
+}
+
+export function BloqueCalendario({ c, tamano }: { c: CalendarioDia; tamano: TamanoWidget }) {
+  const [abierto, setAbierto] = useState<Abierto | null>(null);
+  const abrir = (fecha: string) => setAbierto({ fecha, vista: 'semana' });
+  const hoja = abierto && c.companyId && <HojaCalendario companyId={c.companyId} tipos={c.tipos} hoy={c.hoy} inicial={abierto.fecha} vistaInicial={abierto.vista} onCerrar={() => setAbierto(null)} />;
+  if (tamano === 'chico') return <><Chico c={c} onAbrir={abrir} />{hoja}</>;
+  return (
+    <MarcoBloquePanel titulo="Calendario" detalle={mayuscula(textoSemana(c.desde))}
+      accion={<button type="button" onClick={() => setAbierto({ fecha: c.hoy, vista: 'mes' })} className="inline-flex min-h-11 flex-none items-center gap-0.5 rounded-tile px-2 text-xs font-medium text-muted transition-colors hover:bg-light hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-8">Ver mes <ChevronRight size={14} aria-hidden /></button>}>
+      {c.error ? <Error c={c} /> : (
+        <div aria-busy={c.isLoading} className={cn('flex flex-col gap-4 transition-opacity', c.isLoading && 'pointer-events-none opacity-50')}>
+          {tamano === 'mediano' ? <GadgetCalendario c={c} onAbrir={abrir} /> : <Semana c={c} onAbrir={abrir} />}
+        </div>
       )}
+      {hoja}
     </MarcoBloquePanel>
   );
 }

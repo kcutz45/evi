@@ -2,7 +2,7 @@
  * CobroBanco.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Campos para cobrar por Tarjeta o Transferencia dentro de
- *            HojaCobro: selector de cuenta bancaria de /caja/cuentas y
+ *            HojaCobro: selector de cuenta bancaria de /bancos y
  *            número de voucher o referencia opcional.
  *
  * POR QUÉ EXISTE: Decisión 4 (docs/ERP_VENTAS.md): tarjeta y
@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/cn';
 import { tieneMouse } from '@/lib/dispositivo';
-import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import { RUTA_BANCOS } from '@/lib/routes';
 import type { CuentaDinero } from '@/types/facturas';
 
 interface CobroBancoProps {
@@ -40,8 +40,8 @@ export function CobroBanco({ modo, bancos, cuentaId, referencia, onCuenta, onRef
         <p className="text-xs font-normal opacity-90">
           Los pagos con tarjeta y transferencia nunca entran al cajón: necesitan una cuenta bancaria registrada.
         </p>
-        <Link href={RUTA_CUENTAS_DINERO} className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold underline">
-          <Building2 size={14} aria-hidden /> Ir a Cuentas de dinero
+        <Link href={RUTA_BANCOS} className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold underline">
+          <Building2 size={14} aria-hidden /> Ir a Bancos
         </Link>
       </div>
     );

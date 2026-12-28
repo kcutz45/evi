@@ -26,7 +26,7 @@ export function MenuTema() {
   const { pref, cambiar, oscuroAhora } = useTema();
   return (
     <div className="flex flex-col gap-2 border-b border-line px-3 py-3">
-      <span className="text-xs font-black uppercase tracking-widest text-muted-soft">Apariencia</span>
+      <span className="text-xs font-medium text-muted">Apariencia</span>
       <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-1 rounded-xl bg-light p-1">
         {MODOS.map(({ modo, etiqueta, Icono }) => (
           <button key={modo} type="button" role="radio" aria-checked={pref.modo === modo} onClick={() => cambiar({ modo })}
@@ -42,7 +42,7 @@ export function MenuTema() {
             <Hora etiqueta="Oscuro desde" valor={pref.desde} onCambiar={(desde) => cambiar({ desde })} />
             <Hora etiqueta="hasta" valor={pref.hasta} onCambiar={(hasta) => cambiar({ hasta })} />
           </div>
-          <span className="text-xs font-semibold text-muted-soft">Ahora: {oscuroAhora ? 'oscuro 🌙' : 'claro ☀️'}</span>
+          <span className="text-xs font-semibold text-muted-soft">Ahora: {oscuroAhora ? 'oscuro' : 'claro'}</span>
         </div>
       )}
     </div>

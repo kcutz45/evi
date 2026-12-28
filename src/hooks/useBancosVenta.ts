@@ -6,7 +6,7 @@
  *
  * POR QUÉ EXISTE: Decisión 4 (docs/ERP_VENTAS.md): tarjeta y
  *            transferencia siempre eligen una cuenta de banco de
- *            /caja/cuentas y nunca caen al cajón.
+ *            /bancos y nunca caen al cajón.
  *
  * DEPENDE DE: services/erp/pagoService.ts, types/facturas.ts
  * USADO EN:   hooks/useVender.ts

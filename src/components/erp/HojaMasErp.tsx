@@ -15,9 +15,10 @@
  */
 'use client';
 
-import { ChevronDown, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, LogOut, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
+import { MenuTema } from '@/components/layout/MenuTema';
 import { MarcoHoja } from '@/components/ui/MarcoHoja';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBarraCompacta } from '@/hooks/useBarraCompacta';
@@ -27,6 +28,7 @@ import { grupoDeRuta, gruposVisibles, type EntradaNav } from './gruposNavErp';
 interface HojaMasErpProps {
   activo: string | undefined;
   onCerrar: () => void;
+  onSalir: () => void;
   // Esconde la barra flotante para dejar la pantalla libre.
   onEsconder?: () => void;
 }
@@ -64,7 +66,17 @@ function Pantallas({ grupo, activo, onCerrar }: { grupo: EntradaNav; activo: str
   );
 }
 
-export function HojaMasErp({ activo, onCerrar, onEsconder }: HojaMasErpProps) {
+// En teléfono, el tema y salir viven aquí: arriba queda lugar para la campana.
+function Cuenta({ onSalir }: { onSalir: () => void }) {
+  return (
+    <div className="flex flex-col gap-3 sm:hidden">
+      <div className="rounded-card ring-1 ring-line [&>*]:border-b-0"><MenuTema /></div>
+      <button type="button" onClick={onSalir} className={cn(OPCION, 'flex')}><LogOut size={17} aria-hidden /> Salir</button>
+    </div>
+  );
+}
+
+export function HojaMasErp({ activo, onCerrar, onSalir, onEsconder }: HojaMasErpProps) {
   const idTitulo = useId();
   const { oculta, esconder } = useBarraCompacta();
   const entradas = gruposVisibles(useAccesoErp());
@@ -81,6 +93,7 @@ export function HojaMasErp({ activo, onCerrar, onEsconder }: HojaMasErpProps) {
               onAbrir={() => setAbierto((a) => (a === e.id ? undefined : e.id))} />
           ))}
         </div>
+        <Cuenta onSalir={() => { onCerrar(); onSalir(); }} />
         {onEsconder && (
           <button type="button" onClick={() => { onEsconder(); onCerrar(); }} className={cn(OPCION, 'flex')}>
             <ChevronDown size={17} aria-hidden /> Esconder la barra de abajo

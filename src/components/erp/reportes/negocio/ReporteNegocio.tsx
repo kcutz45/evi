@@ -12,7 +12,6 @@
 
 import { Clock, Printer, Receipt, TrendingUp, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { useFormaWidget } from '@/hooks/useFormaWidget';
 import { useIrAlAncla } from '@/hooks/useIrAlAncla';
 import { useReporteNegocio } from '@/hooks/useReporteNegocio';
 import { DIAS_LARGOS } from '@/lib/calendarioPedidos';
@@ -22,15 +21,13 @@ import { cambio, mapaHorarios, margenDe, RANGOS, type ReporteNegocio as Reporte 
 import { horaTexto } from '@/lib/reporteVentas';
 import { EsqueletoLista } from '../../EsqueletoLista';
 import { EstadoErp } from '../../EstadoErp';
-import { Reparto } from '../../graficas/Reparto';
 import { MarcoBloquePanel } from '../../panel/MarcoBloquePanel';
 import { Segmentado } from '../../Segmentado';
 import { TarjetasCifra, type CifraResumen } from '../../TarjetaCifra';
+import { CategoriasNegocio } from './CategoriasNegocio';
 import { DondeInvertir, Frecuentes, SinVentas } from './ListasNegocio';
 import { MapaHorarios } from './MapaHorarios';
 import { ProductosNegocio } from './ProductosNegocio';
-
-const MAX_CATEGORIAS = 5;
 
 function marca(ahora: number, antes: number): CifraResumen['marca'] {
   const c = cambio(ahora, antes);
@@ -52,20 +49,6 @@ function cifras(r: Reporte): CifraResumen[] {
   ];
 }
 
-function Categorias({ r }: { r: Reporte }) {
-  const forma = useFormaWidget('reporte-categorias', ['circulo', 'barras', 'lista']);
-  const visibles = r.categorias.slice(0, MAX_CATEGORIAS);
-  const partes = visibles.map((c) => {
-    const m = margenDe(c);
-    return { id: c.categoria, nombre: c.categoria, monto: c.total, detalle: m === null ? 'Sin costo registrado' : `Margen ${m} %` };
-  });
-  return (
-    <MarcoBloquePanel id="categorias" titulo="Categorías que más se venden" detalle={`Las ${MAX_CATEGORIAS} principales`} forma={forma}>
-      {partes.length === 0 ? <p className="py-8 text-center text-sm text-muted">No hay ventas en este período.</p> : <Reparto partes={partes} forma={forma.forma} />}
-    </MarcoBloquePanel>
-  );
-}
-
 export function ContenidoNegocio({ r }: { r: Reporte }) {
   useIrAlAncla(true);
   return (
@@ -73,7 +56,7 @@ export function ContenidoNegocio({ r }: { r: Reporte }) {
       <TarjetasCifra etiqueta="Cifras del período" cifras={cifras(r)} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <MarcoBloquePanel id="horarios" titulo="Horarios de venta" detalle="Por día y hora"><MapaHorarios horarios={r.horarios} /></MarcoBloquePanel>
-        <Categorias r={r} />
+        <CategoriasNegocio r={r} />
       </div>
       <div id="productos"><ProductosNegocio productos={r.productos} /></div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">

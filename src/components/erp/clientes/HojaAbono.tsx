@@ -56,7 +56,7 @@ function SelectorCuentasVisual({ cuentas, cuentaId, errorCuentas, onElegir }: {
   cuentas: CuentaDinero[]; cuentaId: string; errorCuentas: string | null; onElegir: (id: string) => void;
 }) {
   if (errorCuentas) return <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">{errorCuentas}</p>;
-  if (cuentas.length === 0) return <p className="rounded-tile bg-light px-3 py-2.5 text-xs text-muted ring-1 ring-line">Todavía no hay cuentas de dinero en la empresa.</p>;
+  if (cuentas.length === 0) return <p className="rounded-tile bg-light px-3 py-2.5 text-xs text-muted ring-1 ring-line">Todavía no hay cajas ni bancos en la empresa.</p>;
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-muted">¿A qué cuenta entró?</span>
