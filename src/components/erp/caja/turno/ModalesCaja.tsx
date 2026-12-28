@@ -21,6 +21,7 @@ import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CierreCaja, TurnoCaja, VentaTurno } from '@/lib/ventaSchemas';
 import type { TurnoAprobado } from '@/types/historialCaja';
 import type { Conteo } from '@/types/ventas';
+import { HojaImpresora } from '../../impresion/HojaImpresora';
 import { HojaAbrirCaja } from './HojaAbrirCaja';
 import { HojaAnularVenta } from './HojaAnularVenta';
 import { HojaCerrarCaja } from './HojaCerrarCaja';
@@ -35,6 +36,7 @@ export type HojaCaja =
   | { tipo: 'movimiento' }
   | { tipo: 'abono' }
   | { tipo: 'cerrar' }
+  | { tipo: 'impresora' }
   | { tipo: 'ticket'; venta: VentaTurno }
   | { tipo: 'anular'; venta: VentaTurno }
   | { tipo: 'detalleVenta'; venta: VentaTurno; esTurnoAbierto: boolean }
@@ -61,6 +63,7 @@ interface ModalesCajaProps {
 
 export function ModalesCaja(p: ModalesCajaProps) {
   if (!p.hoja) return null;
+  if (p.hoja.tipo === 'impresora') return <HojaImpresora onCerrar={p.onCerrarHoja} />;
   if (p.hoja.tipo === 'abrir' && !p.turno) {
     return <HojaAbrirCaja nombreCaja={p.nombreCaja} abriendo={p.ocupado} error={p.errorAccion} onAbrir={p.onAbrir} onCerrar={p.onCerrarHoja} />;
   }

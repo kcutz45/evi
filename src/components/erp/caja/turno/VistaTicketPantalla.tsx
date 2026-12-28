@@ -13,6 +13,8 @@
  * USADO EN:   components/erp/caja/turno/HojaTicketVenta.tsx
  * ---------------------------------------------------------------
  */
+import { useAjustesImpresion } from '@/hooks/useAjustesImpresion';
+import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm } from '@/lib/ticketImpresion';
 import type { LineaTicket80mm } from '@/lib/ticketAgrupado';
@@ -105,8 +107,9 @@ function Pagos({ ticket }: { ticket: DatosTicket80mm }) {
 }
 
 export function VistaTicketPantalla({ ticket }: { ticket: DatosTicket80mm }) {
+  const angosto = useAjustesImpresion((s) => s.papel) === 58;
   return (
-    <article className="mx-auto w-full max-w-[304px] rounded-tile border border-line bg-white p-4 font-mono text-xs leading-snug text-black shadow-card">
+    <article className={cn(angosto ? 'max-w-[220px] p-3' : 'max-w-[304px] p-4', 'mx-auto w-full rounded-tile border border-line bg-white font-mono text-xs leading-snug text-black shadow-card')}>
       <Cabecera ticket={ticket} />
       <div className="border-b border-dashed border-black/35 py-2 text-left text-xs">
         <p className="break-words"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>

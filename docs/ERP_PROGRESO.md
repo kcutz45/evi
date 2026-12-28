@@ -1196,6 +1196,13 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 - Pruebas de la base: las nueve suites en verde. **Falta** probar con sesión, y decidir si se corrigen los nombres ya
   guardados y si clientes y proveedores también llevan código.
 
+## Impresora de tickets, etapa 1 (28-dic-2026)
+
+- Papel de 58 u 80 mm, de 1 a 3 copias e «Imprimir prueba» (`components/erp/impresion/`). Se guarda en el dispositivo (`useAjustesImpresion`, clave `evi-impresion`); no usa la base.
+- Se abre en Caja («Impresora») y debajo de «Imprimir ticket» («Cambiar»), dentro de la misma ventana: dos ventanas encimadas se cierran juntas con Esc.
+- El navegador no acepta «58 mm de ancho y largo libre»: usa el papel elegido en la impresora. Hay que escogerlo igual en la ventana de impresión.
+- Revisado en PDF de 58 y 80 mm con dos copias. **Falta** probar en papel, en teléfono real y en iPhone. Preguntar cuándo se cobra va con los pedidos.
+
 ## Vender en pantalla grande (28-dic-2026)
 
 - Tabla de venta (`TablaVenta`, `FilaTabla`, `CampoPrecio`), cliente en el panel derecho (`PanelCliente`, `usePedirCliente`,

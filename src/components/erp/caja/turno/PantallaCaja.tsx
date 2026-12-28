@@ -19,7 +19,7 @@
  */
 'use client';
 
-import { Ban, Receipt, ShoppingCart, Wallet } from 'lucide-react';
+import { Ban, Printer, Receipt, ShoppingCart, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -112,6 +112,15 @@ function ErrorCaja({ error, onReintentar }: { error: string; onReintentar: () =>
   );
 }
 
+function AccionesCaja({ abierta, onImpresora }: { abierta: boolean; onImpresora: () => void }) {
+  return (
+    <div className="flex items-center gap-2">
+      {abierta && <Link href={RUTA_VENDER} className={`${ACCION_CABECERA} flex-1 sm:order-last`}><ShoppingCart size={18} aria-hidden /> Ir a vender</Link>}
+      <Button variant="soft" icon={<Printer size={16} aria-hidden />} onClick={onImpresora}>Impresora</Button>
+    </div>
+  );
+}
+
 export function PantallaCaja(props: PantallaCajaProps) {
   const router = useRouter();
   const [hoja, setHoja] = useState<HojaCaja>(null);
@@ -136,7 +145,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
     <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={Wallet} titulo="Caja" detalle={caja.nombre}
         frase={turno ? `Turno activo desde ${diaDeMarcaGT(turno.abiertoEn).toLowerCase()} a las ${horaGT(turno.abiertoEn)}` : 'Caja cerrada'}
-        accion={turno && <Link href={RUTA_VENDER} className={ACCION_CABECERA}><ShoppingCart size={18} aria-hidden /> Ir a vender</Link>}
+        accion={<AccionesCaja abierta={turno !== null} onImpresora={() => abrirHoja({ tipo: 'impresora' })} />}
         numeros={turno ? numerosDe(turno, irALista, verTurnos) : []} />
       <BarraPestanasCaja activa={pestana} verTurnos={verTurnos} verCuentas={props.verCuentas} pendientes={resumen.porCuadrar.length}
         porConfirmar={props.transferencias ? props.transferencias.cola.porConfirmar.length : null} onElegir={setPestana} />

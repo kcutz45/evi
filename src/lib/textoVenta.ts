@@ -47,8 +47,9 @@ export interface RenglonVenta { texto: string; monto: number | null; detalles: s
 const cantidadCompleta = (cantidad: number, pres: PresentacionVendida) =>
   `${cantidad.toLocaleString('en-US')} ${enPlural(cantidad, esPieza(pres) ? 'Unidad' : pres.nombre).toLowerCase()}`;
 
+// El espacio fijo mantiene «× Q88.00» junto cuando el papel es angosto.
 export const renglonVendido = (cantidad: number, pres: PresentacionVendida, precio: number | null, total: number, detalles: string[]): RenglonVenta => ({
-  texto: precio === null ? `${cantidadCompleta(cantidad, pres)}, sin precio` : `${cantidadCompleta(cantidad, pres)} × ${formatCurrency(precio)}`,
+  texto: precio === null ? `${cantidadCompleta(cantidad, pres)}, sin precio` : `${cantidadCompleta(cantidad, pres)} ×\u00a0${formatCurrency(precio)}`,
   monto: precio === null ? null : total, detalles,
 });
 
