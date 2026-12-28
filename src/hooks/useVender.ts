@@ -25,6 +25,7 @@ import type { DatosFiado } from '@/lib/fiadoVenta';
 import type { Ticket } from '@/lib/ticketMadre';
 import { useClienteDeVenta } from '@/hooks/useClienteDeVenta';
 import { useCombosVenta } from '@/hooks/useCombosVenta';
+import { useProductosVista } from '@/hooks/useProductosVista';
 import { useTicketMadre } from '@/hooks/useTicketMadre';
 import { useVentanaProducto } from '@/hooks/useVentanaProducto';
 import { esProductoSimple, extraerCantidad, queHacerConEnter, saborQueCoincide } from '@/lib/entradaVenta';
@@ -63,6 +64,14 @@ async function resolverEnter(
   ventana.abrir({ ...que, cantidadInicial: res.cantidad > 1 ? res.cantidad : undefined }, res.r.ubicaciones);
 }
 
+// Tocado en la lista a la vista: con una sola presentación suma uno; si no, pregunta cuál y cuántas.
+function elegirTocado(ticket: ReturnType<typeof useTicketMadre>, ventana: ReturnType<typeof useVentanaProducto>,
+  setAviso: (a: string | null) => void, p: ProductoMadre, ubs: Ubicacion[]) {
+  const simple = esProductoSimple(p);
+  if (simple) return sumarPiezas(ticket, setAviso, p, simple.varianteId, simple.presentacionId, 1, null, ubs);
+  ventana.abrir({ producto: p, varianteId: null, presentacionId: null, codigo: null }, ubs);
+}
+
 // Al fiado (38): hace falta turno abierto y un cliente elegido.
 const fiarCon = (fiar: (d: DatosFiado) => Promise<ResultadoFiado | null>, turnoId: string | undefined, t: Ticket,
   clienteId: string | undefined, lista: string | null) => (inicial: number) =>
@@ -80,6 +89,7 @@ export function useVender(companyId: string) {
   const ventana = useVentanaProducto(ticket);
   const combos = useCombosVenta(companyId, datosCaja?.id ?? null, ticket, lista);
   const bancos = useBancosVenta(companyId);
+  const vista = useProductosVista(companyId, lista);
   const seleccionarCliente = (c: ClienteVenta | null) => { void deVenta.seleccionar(c, buscador.limpiar); };
   const alEnter = (leido?: string) => resolverEnter(buscador, ticket, ventana, setAviso, leido);
   const elegirPresentacion = (p: ProductoMadre, pId: string) => {
@@ -95,10 +105,11 @@ export function useVender(companyId: string) {
     buscador.limpiar();
   };
   return {
-    companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, clienteConfirmado: deVenta.confirmado, cambiandoPrecios: deVenta.cambiando,
+    vista, elegirDeVista: (p: ProductoMadre) => elegirTocado(ticket, ventana, setAviso, p, combos.ubicaciones),
+    companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, cambiandoPrecios: deVenta.cambiando,
     seleccionarCliente, alEnter, elegir, elegirPresentacion, fiar: fiarCon(cobro.fiar, turno?.id, ticket.ticket, cliente?.id, lista),
     aviso, cerrarAviso: () => setAviso(null), abierta: ventana.abierta, cerrarVentana: ventana.cerrar, agregarDesdeVentana: ventana.agregar,
     cobrar: (pagos: PagoVentaPayload[]) => (turno ? cobro.cobrar(turno.id, ticket.ticket, pagos, cliente?.id, lista) : Promise.resolve(null)),
-    terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); },
+    terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); vista.recargar(); },
   };
 }

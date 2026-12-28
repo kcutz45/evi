@@ -83,7 +83,7 @@ function CampoBuscar({ texto, buscando, opciones, cursor, onTexto, onCursor, onE
     <label className="flex h-11 w-full items-center gap-2.5 rounded-tile bg-light px-3.5 ring-1 ring-fuerte/25 focus-within:ring-2 focus-within:ring-fuerte">
       <Search size={17} className="flex-none text-dark/70" aria-hidden />
       <input value={texto} onChange={(e) => onTexto(e.target.value)} onKeyDown={alTeclear} autoFocus={tieneMouse()}
-        placeholder="NIT o nombre (vacío = CF)" aria-label="Buscar cliente por NIT o nombre"
+        placeholder="NIT o nombre" aria-label="Buscar cliente por NIT o nombre"
         className="min-w-0 flex-1 bg-transparent text-base lg:text-sm text-dark outline-none placeholder:text-muted" />
       {buscando ? <Loader2 size={15} className="animate-spin text-muted" aria-hidden /> : texto && (
         <button type="button" tabIndex={-1} aria-label="Limpiar búsqueda" onClick={() => onTexto('')}

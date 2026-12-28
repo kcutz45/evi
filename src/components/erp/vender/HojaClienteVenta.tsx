@@ -1,12 +1,12 @@
 /**
  * HojaClienteVenta.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Ventana emergente (F8 o solicitud automática en el 1.er
- *            producto) para elegir un cliente por NIT o nombre, confirmar
- *            Consumidor final con 1 Enter o registrar un cliente nuevo.
+ * PROPÓSITO: Ventana (F8, o desde el cobro) para elegir un cliente por
+ *            NIT o nombre, seguir como Consumidor final o registrar uno nuevo.
  *
- * POR QUÉ EXISTE: Parte D (docs/ERP_VENTAS.md §2). Hace imposible
- *            olvidar pedir el NIT del cliente sin frenar la caja: Enter
+ * POR QUÉ EXISTE: Parte D (docs/ERP_VENTAS.md §2). Ya no salta sola al
+ *            agregar el primer producto: interrumpía (cliente, 27-dic-2026) y
+ *            el cobro muestra a nombre de quién va. Enter
  *            vacío sigue como CF, Enter con texto elige el resultado
  *            marcado (↑ ↓ lo mueven), y Enter sin coincidencias abre el
  *            alta rápida con el NIT prellenado.
@@ -26,13 +26,12 @@ import { useClientesVenta } from '@/hooks/useClientesVenta';
 import { borradorDesdeBusqueda, type FormaClienteRapido } from '@/lib/clientesVenta';
 import { tieneMouse } from '@/lib/dispositivo';
 import type { ClienteVenta } from '@/types/ventas';
+import { CampoNit } from '../clientes/CampoNit';
 import { BuscarClienteVenta, opcionesCliente, type OpcionBuscar } from './BuscarClienteVenta';
 
 interface HojaClienteVentaProps {
   companyId: string;
   actual: ClienteVenta | null;
-  empezarCreando?: boolean;
-  esSolicitudInicial?: boolean;
   onElegir: (cliente: ClienteVenta | null) => void;
   onCerrar: () => void;
 }
@@ -42,9 +41,8 @@ function FormularioRapido({ forma, guardando, onForma, onVolver }: {
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <Input label="NIT (opcional, sin guiones)" placeholder="Vacío = CF" value={forma.nit} autoFocus={tieneMouse()}
-        onChange={(e) => onForma({ ...forma, nit: e.target.value })} />
-      <Input label="Nombre o razón social" placeholder="Ej. Juan Pérez" value={forma.nombre}
+      <CampoNit valor={forma.nit} onCambiar={(nit) => onForma({ ...forma, nit })} />
+      <Input label="Nombre o razón social" placeholder="Ej. Juan Pérez" value={forma.nombre} autoFocus={tieneMouse()}
         onChange={(e) => onForma({ ...forma, nombre: e.target.value })} />
       <Input label="Teléfono (opcional)" placeholder="Ej. 5512-3456" value={forma.telefono}
         onChange={(e) => onForma({ ...forma, telefono: e.target.value })} />
@@ -67,9 +65,9 @@ function resolverEnterCliente(
   elegir(opciones[Math.min(cursor, opciones.length - 1)] ?? null);
 }
 
-export function HojaClienteVenta({ companyId, actual, empezarCreando = false, esSolicitudInicial = false, onElegir, onCerrar }: HojaClienteVentaProps) {
+export function HojaClienteVenta({ companyId, actual, onElegir, onCerrar }: HojaClienteVentaProps) {
   const c = useClientesVenta(companyId);
-  const [creando, setCreando] = useState(empezarCreando);
+  const [creando, setCreando] = useState(false);
   const [cursor, setCursor] = useState(0);
   const opciones = opcionesCliente(c.lista, c.texto);
   const cambiarTexto = (t: string) => { setCursor(0); c.setTexto(t); };
@@ -85,18 +83,17 @@ export function HojaClienteVenta({ companyId, actual, empezarCreando = false, es
     // Si la lista cambió con el Enter, el cursor ya no apunta a lo que se veía: la primera.
     if (fuente) resolverEnterCliente(opcionesCliente(fuente, q), vieja ? 0 : cursor, elegir, abrirNuevo);
   };
-  const cerrarConfirmando = () => { if (esSolicitudInicial) onElegir(actual); onCerrar(); };
-  const titulo = creando ? 'Nuevo cliente' : esSolicitudInicial ? '¿A nombre de quién va esta venta?' : 'Cliente de la venta';
-  const subtitulo = creando ? 'Nombre y, si lo da, su NIT; queda guardado para futuras ventas.' : 'Busque por NIT o nombre, o presione Enter para seguir como Consumidor final.';
+  const titulo = creando ? 'Nuevo cliente' : '¿A nombre de quién va la venta?';
+  const subtitulo = creando ? 'Nombre y, si lo da, su NIT; queda guardado para futuras ventas.' : 'Busque por NIT o nombre. Sin datos, sale como Consumidor final.';
 
   return (
-    <Hoja titulo={titulo} subtitulo={subtitulo} onCerrar={cerrarConfirmando} onEnviar={creando ? () => void guardarNuevo() : undefined}>
+    <Hoja titulo={titulo} subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={creando ? () => void guardarNuevo() : undefined}>
       {creando ? (
         <FormularioRapido forma={forma} guardando={c.guardando} onForma={(f) => { c.limpiarError(); setForma(f); }} onVolver={() => { c.limpiarError(); setCreando(false); }} />
       ) : (
         <BuscarClienteVenta texto={c.texto} buscando={c.buscando} opciones={opciones} cursor={cursor} actual={actual}
           onTexto={cambiarTexto} onCursor={setCursor} onEnterCampo={() => void alEnterCampo()}
-          onElegir={elegir} onNuevo={abrirNuevo} onCerrar={cerrarConfirmando} />
+          onElegir={elegir} onNuevo={abrirNuevo} onCerrar={onCerrar} />
       )}
       {c.error && (
         <p role="alert" className="flex items-center justify-between gap-2 rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">

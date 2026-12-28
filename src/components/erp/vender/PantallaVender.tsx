@@ -5,9 +5,9 @@
  *            buscador con botón discreto «Promos» (F6), ticket editable
  *            y columna derecha con Total, Cobrar (F9) y Mini-Resumen (F7).
  *
- * POR QUÉ EXISTE: Si el vendedor agrega el 1.er producto sin haber
- *            confirmado cliente, pregunta una sola vez por venta (1 Enter
- *            = Consumidor final o buscá/registrá por NIT).
+ * POR QUÉ EXISTE: Todo lo de una venta a la vista. El cliente ya no se
+ *            pregunta al agregar el primer producto (interrumpía): se ve
+ *            aquí y otra vez al cobrar.
  *
  * DEPENDE DE: BarraClienteVenta, BuscadorVenta, CombosDisponibles,
  *             TicketVenta, PanelTotal, HojaProducto, HojaVenderCombo,
@@ -35,6 +35,7 @@ import { BuscadorVenta } from './BuscadorVenta';
 import { CombosDisponibles } from './CombosDisponibles';
 import { EscanearCamara } from './HojaCamara';
 import { PanelTotal } from './PanelTotal';
+import { ProductosVista } from './ProductosVista';
 import { TicketVenta } from './TicketVenta';
 import { VentanasVenta, type ModalVenta } from './VentanasVenta';
 
@@ -76,25 +77,17 @@ function BarraBusqueda({ v, campo, viendoPromos, onAlternarPromos, onCerrarPromo
   );
 }
 
-function usePedirClienteInicial(v: Venta, modal: ModalVenta, onAbrirAuto: () => void) {
-  useEffect(() => {
-    if (v.ticket.piezas > 0 && !v.clienteConfirmado && v.abierta === null && v.combos.abierto === null && modal === null) {
-      onAbrirAuto();
-    }
-  }, [v.ticket.piezas, v.clienteConfirmado, v.abierta, v.combos.abierto, modal, onAbrirAuto]);
-}
-
 function GridVenta({
-  v, campo, viendoPromos, resumen, onAlternarPromos, onCerrarPromos, onAbrirCliente, onAbrirCobro, onAbrirResumen, onEnfocar,
+  v, campo, viendoPromos, resumen, onAlternarPromos, onCerrarPromos, onAbrirCliente, onAbrirProductos, onAbrirCobro, onAbrirResumen, onEnfocar,
 }: {
   v: Venta; campo: React.RefObject<HTMLInputElement>; viendoPromos: boolean; resumen: ResumenPedido;
-  onAlternarPromos: () => void; onCerrarPromos: () => void; onAbrirCliente: (n: boolean) => void;
+  onAlternarPromos: () => void; onCerrarPromos: () => void; onAbrirCliente: () => void; onAbrirProductos: () => void;
   onAbrirCobro: () => void; onAbrirResumen: () => void; onEnfocar: () => void;
 }) {
   const { ticket } = v;
   const bloqueCliente = (integrada: boolean) => (
-    <BarraClienteVenta integrada={integrada} cliente={v.cliente} confirmado={v.clienteConfirmado}
-      onBuscar={() => onAbrirCliente(false)} onNuevo={() => onAbrirCliente(true)} onLimpiar={() => v.seleccionarCliente(null)} />
+    <BarraClienteVenta integrada={integrada} cliente={v.cliente}
+      onBuscar={onAbrirCliente} onLimpiar={() => v.seleccionarCliente(null)} />
   );
   return (
     <>
@@ -103,12 +96,10 @@ function GridVenta({
         {/* En PC el alto es el de la pantalla: el ticket se desplaza por dentro y Cobrar queda a la vista. */}
         <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
           <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos} onAlternarPromos={onAlternarPromos} onCerrarPromos={onCerrarPromos} />
-          <TicketVenta grupos={ticket.grupos} combos={ticket.combos} promosCount={v.combos.lista.length}
+          <TicketVenta grupos={ticket.grupos} combos={ticket.combos}
             onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar} onQuitarTodas={ticket.quitarPiezas}
             onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} onPonerCantidad={ticket.ponerCantidad}
-            onEnfocarBuscador={() => { campo.current?.focus(); campo.current?.select(); }}
-            onAbrirPromos={() => { if (v.combos.lista.length > 0 || v.combos.error) onAlternarPromos(); }}
-            onElegirCliente={() => onAbrirCliente(false)} onNuevoCliente={() => onAbrirCliente(true)} />
+            productos={<ProductosVista vista={v.vista} enTicket={{}} onElegir={v.elegirDeVista} />} onAgregarMas={onAbrirProductos} />
         </div>
         <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar && !v.cambiandoPrecios} hayLineas={ticket.piezas > 0}
@@ -128,24 +119,23 @@ function Vendiendo({ v, empresa }: { v: Venta; empresa: EmpresaTicket }) {
   const resumen = useMemo(() => construirResumen(ticket.grupos, ticket.combos), [ticket.grupos, ticket.combos]);
   const enfocar = () => { if (tieneMouse()) campo.current?.focus(); };
   useEffect(() => { enfocar(); }, []);
-  usePedirClienteInicial(v, modal, () => { setViendoPromos(false); setModal('cliente-auto'); });
   const abrirCobro = () => { if (!ticket.puedeCobrar || v.cambiandoPrecios) return; setViendoPromos(false); v.buscador.limpiar(); v.cobro.cerrarError(); setModal('cobro'); };
   const abrirResumen = () => { if (resumen.items.length === 0) return; setViendoPromos(false); setModal('resumen'); };
-  const abrirCliente = (nuevo = false) => { setViendoPromos(false); setModal(nuevo ? 'cliente-nuevo' : 'cliente'); };
+  const abrir = (m: ModalVenta) => { setViendoPromos(false); setModal(m); };
   const cerrar = () => { setModal(null); v.cobro.cerrarError(); window.setTimeout(enfocar); };
   useAtajosVenta({
     activo: modal === null && !viendoPromos && v.abierta === null && v.combos.abierto === null,
     onBuscar: () => { setViendoPromos(false); campo.current?.focus(); campo.current?.select(); },
     onPromos: () => { if (v.combos.lista.length > 0 || v.combos.error) setViendoPromos(true); },
-    onResumen: abrirResumen, onCliente: () => abrirCliente(false), onCobrar: abrirCobro,
+    onResumen: abrirResumen, onCliente: () => abrir('cliente'), onCobrar: abrirCobro,
   });
   return (
     <div className="flex min-h-[calc(100dvh-6.75rem)] flex-col gap-3 lg:h-[calc(100dvh-4.5rem)] lg:min-h-0 [@media(max-height:580px)]:min-h-0 [@media(max-height:480px)]:gap-2">
       <GridVenta v={v} campo={campo} viendoPromos={viendoPromos} resumen={resumen}
         onAlternarPromos={() => setViendoPromos((x) => !x)}
         onCerrarPromos={() => { setViendoPromos(false); window.setTimeout(enfocar); }}
-        onAbrirCliente={abrirCliente} onAbrirCobro={abrirCobro} onAbrirResumen={abrirResumen} onEnfocar={enfocar} />
-      <VentanasVenta v={v} empresa={empresa} modal={modal} resumen={resumen} onAbrirCobro={abrirCobro} alCerrar={cerrar} onTerminar={() => { v.terminarVenta(); cerrar(); }} />
+        onAbrirCliente={() => abrir('cliente')} onAbrirProductos={() => abrir('productos')} onAbrirCobro={abrirCobro} onAbrirResumen={abrirResumen} onEnfocar={enfocar} />
+      <VentanasVenta v={v} empresa={empresa} modal={modal} resumen={resumen} onAbrirCobro={abrirCobro} onClienteDesdeCobro={() => abrir('cliente-cobro')} alCerrar={cerrar} onTerminar={() => { v.terminarVenta(); cerrar(); }} />
     </div>
   );
 }

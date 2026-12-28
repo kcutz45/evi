@@ -49,7 +49,7 @@ export function useCombosVenta(companyId: string, cajaId: string | null, ticket:
   };
 
   return {
-    lista: carga.data.combos, productos: carga.data.productos, error: carga.error,
+    lista: carga.data.combos, ubicaciones: carga.data.ubicaciones, productos: carga.data.productos, error: carga.error,
     abierto, abrir, cerrar: () => setAbierto(null), agregar, recargar: carga.recargar,
   };
 }

@@ -140,6 +140,7 @@ export type SaleLineRow = {
   discount: number;
   line_total: number;
   variant_id: string | null;
+  presentation_id: string;
 };
 
 export type SaleLineComponentRow = {
