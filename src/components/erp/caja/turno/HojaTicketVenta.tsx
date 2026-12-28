@@ -15,6 +15,7 @@
 'use client';
 
 import { Loader2, Printer } from 'lucide-react';
+import { LineaImpresion } from '@/components/erp/impresion/LineaImpresion';
 import { ZonaTicket80mm } from '@/components/erp/vender/Ticket80mm';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
@@ -35,7 +36,7 @@ export function HojaTicketVenta({ companyId, venta, empresa, onCerrar }: HojaTic
   const { ticket, isLoading, error, recargar } = useTicketVenta(companyId, venta.id, empresa);
 
   return (
-    <Hoja titulo={`Comprobante ${venta.numero ?? ''}`.trim()} subtitulo="Vista previa en formato térmico de 80 mm." onCerrar={onCerrar}>
+    <Hoja titulo={`Comprobante ${venta.numero ?? ''}`.trim()} onCerrar={onCerrar}>
       {isLoading && (
         <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
           <Loader2 size={18} className="animate-spin" aria-hidden />
@@ -52,6 +53,7 @@ export function HojaTicketVenta({ companyId, venta, empresa, onCerrar }: HojaTic
         <>
           <ZonaTicket80mm ticket={ticket} />
           <VistaTicketPantalla ticket={ticket} />
+          <LineaImpresion />
           <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-end gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
             <Button variant="ghost" onClick={onCerrar}>Cerrar</Button>
             <Button variant="primary" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()} autoFocus>

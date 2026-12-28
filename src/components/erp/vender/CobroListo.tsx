@@ -26,6 +26,7 @@ import { nombreFormaPago } from '@/lib/formasPago';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { DatosTicket80mm } from '@/lib/ticketImpresion';
 import type { ClienteVenta, VentaHecha } from '@/types/ventas';
+import { LineaImpresion } from '../impresion/LineaImpresion';
 import { ZonaTicket80mm } from './Ticket80mm';
 
 interface CobroListoProps {
@@ -99,6 +100,7 @@ export function CobroListo({ venta, vuelto, cliente, ticket, fiado, porRecaudar,
         </Button>
         <Button variant="primary" size="lg" onClick={onTerminar} autoFocus>{seguir}</Button>
       </div>
+      <LineaImpresion />
     </div>
   );
 }

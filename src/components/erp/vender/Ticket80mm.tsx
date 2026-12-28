@@ -1,7 +1,7 @@
 /**
  * Ticket80mm.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Comprobante térmico de 80 mm (no fiscal) para vista previa
+ * PROPÓSITO: Comprobante térmico de 58 u 80 mm (no fiscal) para vista previa
  *            en /caja y zona de impresión en <body> al cobrar o reimprimir.
  *
  * POR QUÉ EXISTE: Reutiliza un solo diseño de ticket tanto en «Cobro listo»
@@ -18,6 +18,8 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useAjustesImpresion } from '@/hooks/useAjustesImpresion';
+import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { fechaHoraTicketGT, type DatosTicket80mm } from '@/lib/ticketImpresion';
 import type { LineaTicket80mm } from '@/lib/ticketAgrupado';
@@ -135,9 +137,9 @@ function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
   );
 }
 
-export function VistaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
+export function VistaTicket80mm({ ticket, angosto = false }: { ticket: DatosTicket80mm; angosto?: boolean }) {
   return (
-    <article className="bg-white p-3 font-mono text-[11px] leading-snug text-black">
+    <article className={cn('bg-white p-3 font-mono leading-snug text-black', angosto ? 'text-[10px]' : 'text-[11px]')}>
       <CabeceraTicket ticket={ticket} />
       <div className="border-b border-dashed border-black/40 py-1.5 text-left">
         <p className="break-words"><span className="font-semibold">Cliente:</span> {ticket.clienteNombre}</p>
@@ -157,13 +159,16 @@ export function VistaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
 
 export function ZonaTicket80mm({ ticket }: { ticket: DatosTicket80mm }) {
   const [montado, setMontado] = useState(false);
+  const { papel, copias } = useAjustesImpresion();
   useEffect(() => setMontado(true), []);
   if (!montado) return null;
   return createPortal(
     <div className="zona-impresion" aria-hidden>
-      <div className="pagina-ticket-80">
-        <VistaTicket80mm ticket={ticket} />
-      </div>
+      {Array.from({ length: copias }, (_, i) => (
+        <div key={i} className={cn('pagina-ticket', papel === 58 ? 'pagina-ticket-58' : 'pagina-ticket-80')}>
+          <VistaTicket80mm ticket={ticket} angosto={papel === 58} />
+        </div>
+      ))}
     </div>,
     document.body,
   );

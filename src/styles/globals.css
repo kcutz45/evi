@@ -219,6 +219,16 @@
   .zona-impresion {
     display: block;
   }
+
+  /* La prueba sale sola aunque haya un ticket listo para imprimir. */
+  body:has(.zona-prueba) > .zona-impresion:not(.zona-prueba) {
+    display: none !important;
+  }
+
+  /* La térmica solo tiene negro: lo tenue sale punteado. */
+  .pagina-ticket * {
+    opacity: 1 !important;
+  }
 }
 
 @page termica {
@@ -231,8 +241,9 @@
   margin: 8mm;
 }
 
+/* Tickets: sin `size`, el navegador usa el papel elegido en la impresora. No hay forma de
+   pedirle «este ancho y el largo que haga falta». */
 @page ticket80 {
-  size: 80mm auto;
   margin: 2mm;
 }
 
@@ -248,6 +259,28 @@
 
 .pagina-hoja {
   page: hoja;
+}
+
+/* Papel de 58 mm: la impresora solo alcanza 48 mm de ancho. */
+@page ticket58 {
+  margin: 2mm;
+}
+
+/* Cada copia en su propia hoja, para que la impresora corte entre una y otra. */
+.pagina-ticket {
+  break-after: page;
+}
+
+.pagina-ticket:last-child {
+  break-after: auto;
+}
+
+.pagina-ticket-58 {
+  page: ticket58;
+  width: 54mm;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
 }
 
 .pagina-ticket-80 {

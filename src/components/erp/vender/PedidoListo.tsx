@@ -22,6 +22,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import type { ResumenPedido } from '@/lib/resumenVenta';
 import { armarTicketDesdeCobro, type EmpresaTicket } from '@/lib/ticketImpresion';
 import type { ClienteVenta } from '@/types/ventas';
+import { LineaImpresion } from '../impresion/LineaImpresion';
 import { ZonaTicket80mm } from './Ticket80mm';
 
 interface PedidoListoProps { pedido: PedidoHecho; cliente: ClienteVenta; empresa: EmpresaTicket; resumen: ResumenPedido; onTerminar: () => void }
@@ -54,6 +55,7 @@ export function PedidoListo({ pedido, cliente, empresa, resumen, onTerminar }: P
         <Button variant="soft" size="lg" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>Imprimir comprobante</Button>
         <Button variant="primary" size="lg" onClick={onTerminar} autoFocus>Nueva venta</Button>
       </div>
+      <LineaImpresion />
     </Hoja>
   );
 }
