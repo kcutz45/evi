@@ -24,6 +24,7 @@ import { cn } from '@/lib/cn';
 import type { Empresa } from '@/types/erp';
 import { AccionesBarraErp } from './AccionesBarraErp';
 import { EntradaBarraErp } from './EntradaBarraErp';
+import { GloboBarraErp, useGloboBarra, type VinculadorGlobo } from './GloboBarraErp';
 import { grupoDeRuta, gruposVisibles, hrefActivo } from './gruposNavErp';
 import { PanelGrupoErp } from './PanelGrupoErp';
 import { BotonTemaErp } from './BotonTemaErp';
@@ -49,11 +50,12 @@ function useGrupoAbierto(pathname: string) {
   return estado;
 }
 
-function FichaUsuario({ nombre, detalle, compacta }: { nombre: string; detalle: string; compacta: boolean }) {
+function FichaUsuario({ nombre, detalle, compacta, vincularGlobo }: { nombre: string; detalle: string; compacta: boolean; vincularGlobo?: VinculadorGlobo }) {
   const inicial = nombre.trim().charAt(0).toUpperCase() || '?';
+  const globo = compacta && vincularGlobo ? vincularGlobo({ titulo: nombre, descripcion: detalle || undefined }) : undefined;
   return (
-    <div title={compacta ? `${nombre} · ${detalle}` : undefined}
-      className={cn('mb-1.5 flex flex-none items-center gap-2.5 rounded-tile bg-surface px-2.5 py-2 ring-1 ring-line', compacta && 'justify-center px-0')}>
+    <div tabIndex={compacta ? 0 : undefined} title={compacta && !vincularGlobo ? `${nombre} · ${detalle}` : undefined} {...globo}
+      className={cn('mb-1.5 flex flex-none items-center gap-2.5 rounded-tile bg-surface px-2.5 py-2 ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', compacta && 'justify-center px-0')}>
       <span className="grid size-8 flex-none place-items-center rounded-full bg-primary text-xs font-semibold text-white" aria-hidden>{inicial}</span>
       {!compacta && (
         <span className="min-w-0 flex-1">
@@ -68,14 +70,16 @@ function FichaUsuario({ nombre, detalle, compacta }: { nombre: string; detalle: 
 const BOTON = 'grid size-8 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 // Achicar deja los íconos; esconder la quita del todo y pasa a la barra flotante.
-function Encabezado({ compacta, onAlternar, onEsconder }: { compacta: boolean; onAlternar: () => void; onEsconder: () => void }) {
+function Encabezado({ compacta, vincularGlobo, onAlternar, onEsconder }: { compacta: boolean; vincularGlobo?: VinculadorGlobo; onAlternar: () => void; onEsconder: () => void }) {
   const texto = compacta ? 'Agrandar la barra' : 'Achicar la barra';
   const Icono = compacta ? PanelLeftOpen : PanelLeftClose;
+  const globoAlternar = compacta && vincularGlobo ? vincularGlobo({ titulo: texto, descripcion: 'Mostrar nombres de módulos' }) : undefined;
+  const globoEsconder = compacta && vincularGlobo ? vincularGlobo({ titulo: 'Esconder la barra', descripcion: 'Pasar a la barra flotante' }) : undefined;
   return (
     <div className={cn('mb-3 flex flex-none items-center', compacta ? 'flex-col gap-1' : 'justify-between pl-2')}>
       {!compacta && <p className="mr-auto text-base font-semibold tracking-tight text-dark">EVI <span className="font-normal text-muted">ERP</span></p>}
-      <button type="button" onClick={onAlternar} aria-label={texto} title={texto} className={BOTON}><Icono size={17} strokeWidth={1.75} aria-hidden /></button>
-      <button type="button" onClick={onEsconder} aria-label="Esconder la barra" title="Esconder la barra" className={BOTON}><EyeOff size={17} strokeWidth={1.75} aria-hidden /></button>
+      <button type="button" onClick={onAlternar} aria-label={texto} title={globoAlternar ? undefined : texto} {...globoAlternar} className={BOTON}><Icono size={17} strokeWidth={1.75} aria-hidden /></button>
+      <button type="button" onClick={onEsconder} aria-label="Esconder la barra" title={globoEsconder ? undefined : 'Esconder la barra'} {...globoEsconder} className={BOTON}><EyeOff size={17} strokeWidth={1.75} aria-hidden /></button>
     </div>
   );
 }
@@ -90,29 +94,33 @@ export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, cont
   const activo = hrefActivo(pathname);
   const grupos = gruposVisibles(useAccesoErp());
   const enPanel = compacta ? grupos.find((g) => g.id === flotante) : undefined;
+  const { globo, ocultar, vincular } = useGloboBarra(compacta && !enPanel);
+  const vg = compacta ? vincular : undefined;
   if (oculta) return null;
   return (
-    <aside ref={zona} className={cn('relative hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
+    <aside ref={zona} onMouseLeave={ocultar} className={cn('relative hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
       <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-line bg-light text-dark', compacta ? 'p-3' : 'p-3.5')}>
-        <Encabezado compacta={compacta} onAlternar={() => { setFlotante(null); alternar(); }} onEsconder={() => esconder(true)} />
+        <Encabezado compacta={compacta} vincularGlobo={vg} onAlternar={() => { setFlotante(null); alternar(); }} onEsconder={() => esconder(true)} />
         {!compacta && <div className="mb-3 flex-none"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div>}
-        <AccionesBarraErp compacta={compacta} />
-        <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
+        <AccionesBarraErp compacta={compacta} vincularGlobo={vg} />
+        <div onScroll={ocultar} className={cn('-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1', compacta && 'sin-barra')}>
           {grupos.map((entrada) => (
             <EntradaBarraErp key={entrada.id} entrada={entrada} activo={activo} compacta={compacta} abierto={(compacta ? flotante : abierto) === entrada.id}
-              contadores={contadores} onAlternar={() => (compacta ? setFlotante((x) => (x === entrada.id ? null : entrada.id)) : setAbierto((x) => (x === entrada.id ? undefined : entrada.id)))} />
+              contadores={contadores} vincularGlobo={vg} onAlternar={() => (compacta ? setFlotante((x) => (x === entrada.id ? null : entrada.id)) : setAbierto((x) => (x === entrada.id ? undefined : entrada.id)))} />
           ))}
         </div>
         <div className="mt-2 flex flex-none flex-col gap-1 border-t border-line pt-2">
-          {usuarioNombre && <FichaUsuario nombre={usuarioNombre} detalle={usuarioDetalle ?? ''} compacta={compacta} />}
-          <BotonTemaErp compacto={compacta} barra />
-          <button type="button" onClick={onSalir} aria-label={compacta ? 'Salir' : undefined} title={compacta ? 'Salir' : undefined}
+          {usuarioNombre && <FichaUsuario nombre={usuarioNombre} detalle={usuarioDetalle ?? ''} compacta={compacta} vincularGlobo={vg} />}
+          <BotonTemaErp compacto={compacta} barra vincularGlobo={vg} />
+          <button type="button" onClick={onSalir} aria-label={compacta ? 'Salir' : undefined}
+            {...(vg ? vg({ titulo: 'Salir', descripcion: 'Cerrar sesión' }) : {})}
             className={cn('flex min-h-11 flex-none items-center gap-2.5 rounded-tile text-sm font-medium text-muted transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:min-h-9', compacta ? 'justify-center' : 'px-3')}>
             <LogOut size={17} strokeWidth={1.65} aria-hidden /> {!compacta && 'Salir'}
           </button>
         </div>
       </nav>
       {enPanel && <PanelGrupoErp grupo={enPanel} activo={activo} onCerrar={() => setFlotante(null)} />}
+      <GloboBarraErp globo={globo} />
     </aside>
   );
 }

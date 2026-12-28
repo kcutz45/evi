@@ -15,6 +15,7 @@
 import { enPlural } from '@/lib/catalogo';
 import { lineasDe, totalDeLineas, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
+import { elMenor } from '@/lib/preciosMadre';
 import { TICKET_VACIO, type Pedido, type Pieza } from '@/lib/ticketMadre';
 
 export interface CobroPrevisto { total: number | null; agrupado: string | null }
@@ -28,12 +29,14 @@ export function textoAgrupado(lineas: LineaCobro[]): string | null {
   return `Se cobra como ${partes.join(' y ')}: le sale más barato.`;
 }
 
-export function cobroPrevisto(p: ProductoMadre, { varianteId, presentacionId, cantidad }: Pedido): CobroPrevisto {
+// tope: lo más que se cobra por unidad cuando van al precio del fardo que ya está en el ticket.
+export function cobroPrevisto(p: ProductoMadre, { varianteId, presentacionId, cantidad, trato = null }: Pedido, tope: number | null = null): CobroPrevisto {
   const factor = p.presentaciones.find((x) => x.id === presentacionId)?.factor ?? 1;
   const piezas = Array.from({ length: Math.max(0, cantidad) }, (_, id): Pieza => (
-    { id, productoId: p.productoId, varianteId, presentacionId, salidas: { previsto: factor }, modo: 'busqueda', codigo: null, combo: null }
+    { id, productoId: p.productoId, varianteId, presentacionId, salidas: { previsto: factor }, modo: 'busqueda', codigo: null, combo: null, trato }
   ));
   const lineas = lineasDe({ ...TICKET_VACIO, piezas, productos: { [p.productoId]: p } }, p.productoId);
+  const total = (l: LineaCobro) => (l.presentacion.factor === 1 && tope !== null ? (elMenor(l.precio, tope) ?? 0) * l.cantidad : totalDeLineas([l]));
   const conPrecio = lineas.length > 0 && lineas.every((l) => l.precio !== null);
-  return { total: conPrecio ? totalDeLineas(lineas) : null, agrupado: textoAgrupado(lineas) };
+  return { total: conPrecio ? lineas.reduce((a, l) => a + total(l), 0) : null, agrupado: textoAgrupado(lineas) };
 }

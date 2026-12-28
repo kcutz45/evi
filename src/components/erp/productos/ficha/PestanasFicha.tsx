@@ -29,5 +29,5 @@ export const SECCION: Record<PestanaFicha, { texto: string; corto: string; Icon:
 interface PestanasFichaProps { pestanas: PestanaFicha[]; activa: PestanaFicha; onElegir: (p: PestanaFicha) => void }
 
 export function PestanasFicha({ pestanas, activa, onElegir }: PestanasFichaProps) {
-  return <NavFicha etiqueta="Secciones del producto" activa={activa} onElegir={onElegir} secciones={pestanas.map((valor) => ({ valor, ...SECCION[valor] }))} />;
+  return <NavFicha lateral etiqueta="Secciones del producto" activa={activa} onElegir={onElegir} secciones={pestanas.map((valor) => ({ valor, ...SECCION[valor] }))} />;
 }

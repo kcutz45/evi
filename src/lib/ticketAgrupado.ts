@@ -12,13 +12,15 @@
  * ---------------------------------------------------------------
  */
 import { CENTAVOS } from '@/lib/constants';
-import { lineaVendida, partirDescripcion, precioConUnidad, renglonVendido, type PresentacionVendida } from '@/lib/textoVenta';
+import { lineaVendida, partirDescripcion, precioConUnidad, renglonVendido, type PresentacionVendida, type RenglonVenta } from '@/lib/textoVenta';
 import type { SaleLineRow } from '@/types/ventas';
 
 export interface LineaTicket80mm {
   titulo: string;
   detallePrecio?: string;
   sabores: string[];
+  // Varias presentaciones o precios del mismo producto: cada una con su monto.
+  renglones?: RenglonVenta[];
   subtotal: number;
 }
 
@@ -41,8 +43,9 @@ function sola({ linea: l, sabores }: LineaGuardada): LineaTicket80mm {
 function juntas(producto: string, lineas: LineaGuardada[]): LineaTicket80mm {
   return {
     titulo: producto,
-    sabores: lineas.flatMap(({ linea: l, sabores, sabor }) => [
-      renglonVendido(Number(l.quantity), presDe(l), sabor, Number(l.unit_price), Number(l.line_total)), ...(sabor ? [] : sabores)]),
+    sabores: [],
+    renglones: lineas.map(({ linea: l, sabores, sabor }) =>
+      renglonVendido(Number(l.quantity), presDe(l), Number(l.unit_price), Number(l.line_total), sabor ? [sabor] : sabores)),
     subtotal: lineas.reduce((a, x) => a + Math.round(Number(x.linea.line_total) * CENTAVOS), 0) / CENTAVOS,
   };
 }

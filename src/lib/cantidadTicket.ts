@@ -26,21 +26,23 @@ export function conCantidad(t: Ticket, ids: number[], productoId: string, pedido
   const lugar = t.piezas.findIndex((x) => suyas.has(x.id));
   if (lugar < 0) return null;
   const resto = t.piezas.filter((x) => !suyas.has(x.id));
+  // Si era «aparte» o «al pedido», lo sigue siendo al cambiar la cantidad.
+  const trato = pedido.trato ?? t.piezas[lugar]?.trato ?? null;
   const quedan = t.piezas.filter((x) => suyas.has(x.id) && x.presentacionId === pres.id && x.varianteId === pedido.varianteId).slice(0, pedido.cantidad);
   const base = { ...t, piezas: [...resto, ...quedan] };
   const faltan = pedido.cantidad - quedan.length;
   if (disponible(base, p, pedido.varianteId) < faltan * pres.factor) return null;
-  const r = agregarLista(base, p, [{ ...pedido, cantidad: faltan }], 'busqueda', null);
+  const r = agregarLista(base, p, [{ ...pedido, cantidad: faltan, trato }], 'busqueda', null);
   if (r.falta) return null;
   return { ...r.ticket, piezas: [...resto.slice(0, lugar), ...r.ticket.piezas.slice(resto.length), ...resto.slice(lugar)] };
 }
 
 export const idsDeProductos = (t: Ticket): string[] => [...new Set(t.piezas.map((x) => x.productoId))];
 
-// Los mismos productos con los precios de otra lista. null = falta alguno (no se mezclan dos listas).
+// Los mismos productos con los precios de otra lista; los puestos a mano eran para el cliente anterior. null = falta alguno (no se mezclan dos listas).
 export function conPrecios(t: Ticket, productos: ProductoMadre[]): Ticket | null {
   const nuevos = Object.fromEntries(productos.map((p) => [p.productoId, p]));
-  return idsDeProductos(t).every((id) => nuevos[id]) ? { ...t, productos: nuevos } : null;
+  return idsDeProductos(t).every((id) => nuevos[id]) ? { ...t, productos: nuevos, precios: {} } : null;
 }
 
 // Las piezas de UNA presentación de la línea, para quitarla con «−»: un fardo cobrado puede ser una

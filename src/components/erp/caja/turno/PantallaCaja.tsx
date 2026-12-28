@@ -134,7 +134,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
 
   return (
     <div className="flex flex-col gap-3 md:gap-4 lg:gap-5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Inicio' }} Icon={Wallet} titulo="Caja" detalle={caja.nombre}
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={Wallet} titulo="Caja" detalle={caja.nombre}
         frase={turno ? `Turno activo desde ${diaDeMarcaGT(turno.abiertoEn).toLowerCase()} a las ${horaGT(turno.abiertoEn)}` : 'Caja cerrada'}
         accion={turno && <Link href={RUTA_VENDER} className={ACCION_CABECERA}><ShoppingCart size={18} aria-hidden /> Ir a vender</Link>}
         numeros={turno ? numerosDe(turno, irALista, verTurnos) : []} />

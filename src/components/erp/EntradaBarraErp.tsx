@@ -19,6 +19,7 @@
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import type { VinculadorGlobo } from './GloboBarraErp';
 import type { EntradaNav } from './gruposNavErp';
 
 interface EntradaBarraErpProps {
@@ -27,6 +28,7 @@ interface EntradaBarraErpProps {
   compacta: boolean;
   abierto: boolean;
   contadores?: Record<string, number>;
+  vincularGlobo?: VinculadorGlobo;
   onAlternar: () => void;
 }
 
@@ -43,8 +45,8 @@ function Contador({ valor }: { valor?: number }) {
   );
 }
 
-function EnlaceDirecto({ entrada, activo, compacta, contadores }: Omit<EntradaBarraErpProps, 'abierto' | 'onAlternar'>) {
-  const { href = '', label, Icon, destacado } = entrada;
+function EnlaceDirecto({ entrada, activo, compacta, contadores, vincularGlobo }: Omit<EntradaBarraErpProps, 'abierto' | 'onAlternar'>) {
+  const { href = '', label, descripcion, Icon, destacado } = entrada;
   const esActivo = activo === href;
   const estilo = destacado
     ? esActivo
@@ -53,9 +55,10 @@ function EnlaceDirecto({ entrada, activo, compacta, contadores }: Omit<EntradaBa
     : esActivo
       ? PILDORA_ACTIVA
       : NORMAL;
+  const globo = compacta && vincularGlobo ? vincularGlobo({ titulo: label, descripcion }) : undefined;
   return (
-    <Link href={href} aria-current={esActivo ? 'page' : undefined} aria-label={compacta ? label : undefined} title={compacta ? label : undefined}
-      className={cn(BASE, compacta ? 'justify-center' : 'px-3', destacado && 'my-1', estilo)}>
+    <Link href={href} aria-current={esActivo ? 'page' : undefined} aria-label={compacta ? label : undefined} title={compacta && !vincularGlobo ? label : undefined}
+      {...globo} className={cn(BASE, compacta ? 'justify-center' : 'px-3', destacado && 'my-1', estilo)}>
       <Icon size={17} strokeWidth={esActivo || destacado ? 2.1 : 1.7} className="flex-none motion-safe:transition-transform duration-150 group-hover:scale-105" aria-hidden />
       {!compacta && <span className="min-w-0 flex-1 truncate">{label}</span>}
       {!compacta && !destacado && <Contador valor={contadores?.[href]} />}
@@ -91,14 +94,15 @@ function ListaHijos({ idLista, hijos, activo, contadores }: {
   );
 }
 
-export function EntradaBarraErp({ entrada, activo, compacta, abierto, contadores, onAlternar }: EntradaBarraErpProps) {
-  const { id, label, Icon, hijos } = entrada;
-  if (!hijos) return <EnlaceDirecto entrada={entrada} activo={activo} compacta={compacta} contadores={contadores} />;
+export function EntradaBarraErp({ entrada, activo, compacta, abierto, contadores, vincularGlobo, onAlternar }: EntradaBarraErpProps) {
+  const { id, label, descripcion, Icon, hijos } = entrada;
+  if (!hijos) return <EnlaceDirecto entrada={entrada} activo={activo} compacta={compacta} contadores={contadores} vincularGlobo={vincularGlobo} />;
   const contieneActivo = hijos.some((h) => h.href === activo);
   if (compacta) {
+    const globo = vincularGlobo ? vincularGlobo({ titulo: label, descripcion }) : undefined;
     return (
-      <button type="button" onClick={onAlternar} aria-label={label} title={label} aria-expanded={abierto}
-        className={cn(BASE, 'justify-center', contieneActivo || abierto ? PILDORA_ACTIVA : NORMAL)}>
+      <button type="button" onClick={onAlternar} aria-label={label} title={vincularGlobo ? undefined : label} aria-expanded={abierto}
+        {...globo} className={cn(BASE, 'justify-center', contieneActivo || abierto ? PILDORA_ACTIVA : NORMAL)}>
         <Icon size={17} strokeWidth={contieneActivo ? 2.1 : 1.7} aria-hidden />
       </button>
     );

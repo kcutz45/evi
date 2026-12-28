@@ -31,15 +31,18 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Vender, Dashboard, barra e ingreso (28-dic-2026)
+### Vender, fichas, Dashboard e ingreso (28-dic-2026)
 
 - Botones de acceso en azul liso (sin degradado) y fondo sin rojo (daba morado); sin mayúsculas espaciadas.
 - **Vender:** se quitaron las cantidades sugeridas (+1, +5, +10) al agregar un producto; quedan −, el campo y +. También se quitó «Ver productos» con su lista (`ProductosVista`, `useProductosVista`, `productosVista`, `productosVistaService`): se agrega buscando o escaneando. La ventana del producto ya no sale a media pantalla en iPhone (`useFondoQuieto` solo mide el teclado si se escribe dentro de la ventana) y el total va siempre a la derecha.
 - **Dashboard:** todos los widgets cambian de tamaño con dos botones (más pequeño / más grande); en teléfono «grande» solo se ofrece si muestra más (`tamanosDe` en `lib/widgetsPanel.ts`). Al ajustar, «Deshacer» regresa el último cambio y «Cancelar» devuelve tamaños, orden y figuras como estaban, y la barra con «Cancelar» y «Listo» queda fija arriba.
-- **Vender, diseño:** una sola hoja con el cliente en su primer renglón (en PC va junto al cobro), «Cobrar» en azul como único botón lleno, cámara clara y sin íconos de relleno. En el cobro, las formas de pago van en una fila, los billetes en otra y el vuelto sin recuadro.
+- **Vender, diseño (publicado en el PR 26):** una sola hoja con el cliente en su primer renglón (en PC va junto al cobro), «Cobrar» en azul como único botón lleno, cámara clara y sin íconos de relleno. En el cobro, las formas de pago van en una fila, los billetes en otra y el vuelto sin recuadro.
 - **Barra de abajo (teléfono):** se aparta mientras se baja y siempre vuelve al detenerse o llegar al final (`useBajando`).
-- **Pendiente, sin programar:** cobrar después («por recaudar») y venta como pedido; propuesta en `docs/IMPRESORAS_SIN_INTERNET.md`.
-- **Portada nueva:** en pausa por decisión del dueño, sin publicar. Al retomarla, partir de páginas que él elija.
+- **Vender, unidades sueltas:** pregunta «Sumar al pedido» o «Aparte / consumo» (`lib/unidadesSueltas.ts`, `HojaSueltas`). SQL 57 (`57_unidades_sueltas.sql`) **corrido el 28-dic-2026** y probado con la venta de muestra V-000171 (caja + una al pedido + una aparte = Q66.65). Si se vuelve a correr 34, 38 o 54, hay que correrlo otra vez.
+- **Vender, ventana de cambio:** se trababa porque Enter no guardaba y el botón se movía al salir del campo; corregido.
+- **Fichas:** cliente y proveedor con tarjeta a todo el ancho y pestañas; producto volvió a su columna izquierda con menú vertical. Reglas en `REFERENCIAS_DISENO.md`.
+- **Pedidos y «por recaudar»:** en pausa: el SQL 58 está escrito, **sin aplicar** y fuera del repositorio; propuesta en `docs/IMPRESORAS_SIN_INTERNET.md`. «Después» y «Pedido» están **ocultos** en el cobro con `PEDIDOS_ACTIVOS` (`lib/pedidosCliente.ts`): ponerlo en `true` solo después de correr el 58. No publicar pantallas que lo usen antes de correrlo.
+- **Portada nueva:** en pausa por decisión del dueño, sin publicar.
 
 ### Venta, guía y Excel (28-dic-2026, publicado en el PR 24)
 
@@ -1192,3 +1195,26 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 - «SKU» ahora se llama «Código interno» en toda la app. `CampoSelect` tiene otra vez el aspecto de `Input`.
 - Pruebas de la base: las nueve suites en verde. **Falta** probar con sesión, y decidir si se corrigen los nombres ya
   guardados y si clientes y proveedores también llevan código.
+
+## Vender en pantalla grande (28-dic-2026)
+
+- Tabla de venta (`TablaVenta`, `FilaTabla`, `CampoPrecio`), cliente en el panel derecho (`PanelCliente`, `usePedirCliente`,
+  `useElegirCliente`), «Suele llevar» (`sugerenciaClienteService`) y encabezado con reloj (`DatosVenta`). El ticket dice «Atendió».
+- **Precio a mano** (`lib/precioManual.ts`): solo hacia abajo. La base rechaza un precio mayor al de lista
+  (`PRECIO_MAYOR_A_LISTA`): vender más caro necesita SQL nuevo y decidir quién puede. Se borra al cambiar de cliente.
+- Alta rápida de cliente con tipo de precio (solo Dueño y Gerente).
+- Probado en la farmacia de muestra a 1600, 1440, 1024 y 375 px, claro y oscuro; venta V-000170 con precio bajado.
+- **Falta:** un vendedor solo ve las ventas de su turno, así que sus sugerencias salen incompletas (haría falta una función en la
+  base). Editar el precio en teléfono. **No publicar** «Después» ni «Pedido» del cobro sin correr antes el SQL 58.
+
+## Fichas ordenadas y galería del Dashboard (28-dic-2026)
+
+- `MarcoFicha` y `FranjaDatos` en cliente, proveedor y producto; `AgregarWidgets` arriba, con vista previa (`Quieto`).
+- Revisado con la farmacia de muestra a 375, 1024 y 1600 px y en oscuro; las 14 secciones abren sin desbordes. No necesita SQL.
+- **Falta:** las listas de clientes, proveedores y productos (orden del video «Digital Assets»).
+
+## Correcciones de Vender y fichas (28-dic-2026)
+
+- Vender: `DatosVenta` arriba, `usePedirCliente` abre `HojaClienteVenta` (se quitó `PanelCliente`), filas niveladas.
+- Fichas: secciones en fila, `FranjaDatos` sin cortes desde 1024 px, actividad que se abre, aviso al superar el límite y «Venció», orden por día de Guatemala, abono sin «Procesando» falso.
+- **Falta:** paginar productos, clientes e historial (hoy se descargan completos).

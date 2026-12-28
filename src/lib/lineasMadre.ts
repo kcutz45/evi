@@ -12,14 +12,20 @@
  *            cliente le sale más barato que la escala de sueltas. Para
  *            que la base cobre lo mismo, la docena se MANDA como docena.
  *
- * DEPENDE DE: lib/ticketMadre.ts, lib/madreSchemas.ts
+ *            Las unidades «aparte» (consumo) van en su propia línea, a precio
+ *            normal: no arman fardo ni cuentan para la escala.
+ *
+ * DEPENDE DE: lib/ticketMadre.ts, lib/preciosMadre.ts, lib/madreSchemas.ts
  * USADO EN:   hooks/useTicketMadre.ts, lib/cobroTicket.ts, lib/ticketCombo.ts, components/erp/vender/*
  * ---------------------------------------------------------------
  */
 import { CENTAVOS } from '@/lib/constants';
-import type { Escala, Presentacion, ProductoMadre } from '@/lib/madreSchemas';
-import { varianteDe, type Pieza, type Ticket } from '@/lib/ticketMadre';
+import { claveDePrecio, precioCobrado } from '@/lib/precioManual';
+import type { Presentacion, ProductoMadre } from '@/lib/madreSchemas';
+import { elMenor, enEscala, precioDe, precioProporcional, type Empaque } from '@/lib/preciosMadre';
+import { varianteDe, type Pieza, type Ticket, type Trato } from '@/lib/ticketMadre';
 
+export { enEscala, precioDe, precioMinimo } from '@/lib/preciosMadre';
 
 // Una línea de cobro: N de una presentación, con lo que lleva cada sabor y bodega.
 export interface LineaCobro {
@@ -30,34 +36,17 @@ export interface LineaCobro {
   componentes: Record<string, Record<string, number>>;   // sabor → bodega → unidades
   sabores: Record<string, number>;      // sabor → unidades base
   precio: number | null;
+  precioLista: number | null;           // el que toca por su lista y cantidad, sin tocarlo a mano
   centavos: number;
   primera: Pieza;
+  trato: Trato | null;                  // solo en unidades sueltas (lib/ticketMadre.ts)
   piezas: Pieza[];                      // todas las que forman la línea (para cambiar o quitar por sabor)
-}
-
-function escalas(p: ProductoMadre, pres: Presentacion, varianteId: string | null): Escala[] {
-  const propio = varianteId && p.preciosSabor.find((x) => x.varianteId === varianteId && x.presentacionId === pres.id);
-  return propio ? propio.precios : pres.precios;
-}
-
-// El precio más bajo de sus escalas: el tope seguro de una pieza de combo de precio, cualquiera sea
-// la cantidad de la línea (la base no deja cobrar arriba de la lista).
-export function precioMinimo(p: ProductoMadre, pres: Presentacion, varianteId: string | null): number | null {
-  const ps = escalas(p, pres, varianteId).map((x) => x.precio);
-  return ps.length ? Math.min(...ps) : null;
-}
-
-export function precioDe(p: ProductoMadre, pres: Presentacion, varianteId: string | null, cantidad: number): number | null {
-  const e = escalas(p, pres, varianteId).filter((x) => x.desde <= cantidad).sort((a, b) => b.desde - a.desde)[0];
-  return e ? e.precio : null;
 }
 
 interface Grupo { pres: Presentacion; varianteId: string | null; piezas: Pieza[]; unidades: Pieza[][] }
 
-// Con cuánto se busca la escala: la de 1 cuenta TODAS las unidades del producto, también las que van en
-// blíster o caja (3 blísteres de 10 + 5 = 35). Las demás, su propia cantidad. Igual en 54_precio_por_cliente.sql.
-export const enEscala = (pres: Presentacion, dePresentacion: number, unidades: number): number =>
-  (pres.factor === 1 ? Number(unidades.toFixed(3)) : dePresentacion);
+// Lo que decide el precio de un renglón. empaques: solo si sus unidades van al precio del fardo.
+interface Cobro { escala: number; aMano: Record<string, number>; trato: Trato | null; empaques: Empaque[] }
 
 // ¿Conviene cobrar `pres` en vez de sus unidades sueltas? Compara el costo real de
 // los bloques armables (con su escala) contra las mismas unidades sueltas.
@@ -113,7 +102,7 @@ function fusionar(grupos: Grupo[]): Grupo[] {
 }
 
 // escala: cuántas de esa presentación lleva el madre sumando todos los sabores (12 bolsas de 4 sabores = 12).
-function aLinea(p: ProductoMadre, g: Grupo, escala: number): LineaCobro[] {
+function aLinea(p: ProductoMadre, g: Grupo, { escala, aMano, trato, empaques }: Cobro): LineaCobro[] {
   const componentes: LineaCobro['componentes'] = {};
   const sabores: Record<string, number> = {};
   // Los sabores se cuentan en unidades («Barbacoa 6 · Picante 12» dentro de 2 docenas).
@@ -127,27 +116,51 @@ function aLinea(p: ProductoMadre, g: Grupo, escala: number): LineaCobro[] {
   g.piezas.forEach(poner);
   g.unidades.forEach((bloque) => bloque.forEach(poner));
   const cantidad = g.piezas.length + g.unidades.length;
-  const precio = precioDe(p, g.pres, g.varianteId, escala);
+  const normal = precioDe(p, g.pres, g.varianteId, escala);
+  const precioLista = trato === 'pedido' && g.varianteId ? elMenor(normal, precioProporcional(p, empaques, g.varianteId)) : normal;
+  const precio = precioCobrado(precioLista, aMano[claveDePrecio(g.pres.id, g.varianteId, trato === 'aparte')]);
   const primera = g.piezas[0] ?? g.unidades[0]?.[0];
   if (!primera) return [];
-  return [{ producto: p, presentacion: g.pres, varianteId: g.varianteId, cantidad, componentes, sabores, precio,
+  return [{ producto: p, presentacion: g.pres, varianteId: g.varianteId, cantidad, componentes, sabores, precio, precioLista, trato,
     centavos: precio === null ? 0 : Math.round(precio * CENTAVOS) * cantidad, primera,
     piezas: [...g.piezas, ...g.unidades.flat()] }];
 }
 
-// Las líneas de un madre, de la presentación mayor a la menor.
+const factorDe = (p: ProductoMadre, x: Pieza) => p.presentaciones.find((y) => y.id === x.presentacionId)?.factor ?? 0;
+
+// Aparte / consumo: su propia cantidad y su propio renglón.
+function lineasAparte(p: ProductoMadre, piezas: Pieza[], aMano: Record<string, number>): LineaCobro[] {
+  return agrupar(p, piezas).flatMap((g) => aLinea(p, g, { escala: piezas.length, aMano, trato: 'aparte', empaques: [] }));
+}
+
+function lineasDelPedido(p: ProductoMadre, suyas: Pieza[], aMano: Record<string, number>): LineaCobro[] {
+  const unidad = p.presentaciones.find((x) => x.factor === 1);
+  const unidades = suyas.reduce((a, x) => a + factorDe(p, x), 0);
+  const sueltas = unidad ? suyas.filter((x) => x.presentacionId === unidad.id) : [];
+  // Con precio puesto a mano, las unidades se quedan como unidades: no se arman en fardo.
+  const libre = unidad && !p.variantes.some((v) => aMano[claveDePrecio(unidad.id, v.id)] !== undefined);
+  const { grupos: armados, quedan } = unidad && libre ? armarMayores(p, unidad, sueltas, unidades) : { grupos: [], quedan: sueltas };
+  const resto = agrupar(p, [...suyas.filter((x) => !sueltas.includes(x)), ...quedan]);
+  const grupos = fusionar([...armados, ...resto]);
+  const porPres = (id: string) => grupos.filter((g) => g.pres.id === id).reduce((a, g) => a + g.piezas.length + g.unidades.length, 0);
+  // Una sola respuesta por producto: si se sumaron al pedido, todas sus unidades van a ese precio.
+  const alPedido = sueltas.some((x) => x.trato === 'pedido');
+  const empaques = p.presentaciones.filter((x) => x.factor > 1).map((pres) => ({ pres, cantidad: porPres(pres.id) })).filter((x) => x.cantidad > 0);
+  return grupos.flatMap((g) => aLinea(p, g, {
+    escala: enEscala(g.pres, porPres(g.pres.id), unidades), aMano, empaques, trato: alPedido && g.pres.factor === 1 ? 'pedido' : null,
+  })).sort((a, b) => b.presentacion.factor - a.presentacion.factor);
+}
+
+// Las líneas de un madre, de la presentación mayor a la menor y al final lo que va aparte.
 export function lineasDe(t: Ticket, productoId: string): LineaCobro[] {
   const p = t.productos[productoId];
   if (!p) return [];
   const suyas = t.piezas.filter((x) => x.productoId === productoId && !x.combo);   // los combos se cobran aparte
-  const unidad = p.presentaciones.find((x) => x.factor === 1);
-  const unidades = suyas.reduce((a, x) => a + (p.presentaciones.find((y) => y.id === x.presentacionId)?.factor ?? 0), 0);
-  const sueltas = unidad ? suyas.filter((x) => x.presentacionId === unidad.id) : [];
-  const { grupos: armados, quedan } = unidad ? armarMayores(p, unidad, sueltas, unidades) : { grupos: [], quedan: sueltas };
-  const resto = agrupar(p, [...suyas.filter((x) => !sueltas.includes(x)), ...quedan]);
-  const grupos = fusionar([...armados, ...resto]);
-  const porPres = (id: string) => grupos.filter((g) => g.pres.id === id).reduce((a, g) => a + g.piezas.length + g.unidades.length, 0);
-  return grupos.flatMap((g) => aLinea(p, g, enEscala(g.pres, porPres(g.pres.id), unidades))).sort((a, b) => b.presentacion.factor - a.presentacion.factor);
+  const aMano = t.precios[productoId] ?? {};
+  return [
+    ...lineasDelPedido(p, suyas.filter((x) => x.trato !== 'aparte'), aMano),
+    ...lineasAparte(p, suyas.filter((x) => x.trato === 'aparte'), aMano),
+  ];
 }
 
 // Madres en el orden en que entraron (lo último leído, arriba).
@@ -160,7 +173,7 @@ export function madresDelTicket(t: Ticket): string[] {
 export function porPresentacion(ls: LineaCobro[]): LineaCobro[] {
   const out: LineaCobro[] = [];
   for (const l of ls) {
-    const ya = out.find((x) => x.presentacion.id === l.presentacion.id && x.precio === l.precio);
+    const ya = out.find((x) => x.presentacion.id === l.presentacion.id && x.precio === l.precio && x.trato === l.trato);
     if (!ya) { out.push({ ...l, sabores: { ...l.sabores }, piezas: [...l.piezas] }); continue; }
     ya.cantidad += l.cantidad;
     ya.centavos += l.centavos;

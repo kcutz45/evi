@@ -25,7 +25,7 @@ import type { FichaProducto } from '@/types/precios';
 import { EstadoErp } from '../../EstadoErp';
 import { GraficaPeriodo } from '../../ficha/GraficaPeriodo';
 import { IntervaloFicha } from '../../ficha/IntervaloFicha';
-import { FranjaNumeros } from '../../FranjaNumeros';
+import { FranjaDatos } from '../../ficha/FranjaDatos';
 import { VacioErp } from '../../VacioErp';
 import { TARJETA_FICHA } from './estilosFicha';
 
@@ -92,7 +92,7 @@ export function EstadisticasFicha({ companyId, ficha }: { companyId: string; fic
             : (
               // Al cambiar el intervalo quedan las cifras anteriores, atenuadas, hasta que llegan las nuevas.
               <div aria-busy={v.isLoading} className={cn('flex flex-col gap-4 transition-opacity', v.isLoading && 'opacity-50')}>
-                <FranjaNumeros cifras={cifras(d, ficha)} etiqueta="Ventas y ganancia" />
+                <FranjaDatos cifras={cifras(d, ficha)} etiqueta="Ventas y ganancia" />
                 <GraficaPeriodo que="Ventas" dias={d.dias} desde={v.desde} hasta={v.hasta} />
                 <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2"><MejoresFechas d={d} f={ficha} /><DiasSemana d={d} /></div>
               </div>

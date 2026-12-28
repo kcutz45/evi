@@ -28,6 +28,8 @@ import type {
 export interface EmpresaTicket {
   nombre: string;
   nit: string;
+  // Quién está vendiendo: sale en el ticket.
+  atiende?: string;
 }
 
 export interface PagoTicket80mm {
@@ -52,6 +54,11 @@ export interface DatosTicket80mm {
   efectivoRecibido: number | null;
   vuelto: number;
   fiado?: number;
+  // Lo que ya había dado al pedir.
+  anticipo?: number;
+  porRecaudar?: { monto: number; nota: string | null };
+  // Es un pedido apartado, todavía no una venta.
+  pedido?: { entrega: string; nota: string | null; saldo: number };
 }
 
 export const puedeAnularVenta = (esDueno: boolean, roles: string[]): boolean =>
@@ -84,8 +91,8 @@ export function armarTicketDesdeCobro(params: {
   cliente: ClienteVenta | null;
   resumen: ResumenPedido;
   fechaIso?: string;
-}): DatosTicket80mm {
-  const { empresa, numero, total, pagos, vuelto, fiado, cliente, resumen, fechaIso } = params;
+} & Pick<DatosTicket80mm, 'anticipo' | 'porRecaudar' | 'pedido'>): DatosTicket80mm {
+  const { empresa, numero, total, pagos, vuelto, fiado, cliente, resumen, fechaIso, anticipo, porRecaudar, pedido } = params;
   const cf = !cliente || esConsumidorFinal(cliente);
   const efecC = pagos.filter((p) => p.method === 'efectivo').reduce((a, p) => a + Math.round(p.amount * CENTAVOS), 0);
   const vueltoC = Math.round(vuelto * CENTAVOS);
@@ -101,6 +108,7 @@ export function armarTicketDesdeCobro(params: {
       titulo: it.titulo,
       detallePrecio: it.precio,
       sabores: it.detalles,
+      renglones: it.renglones,
       subtotal: it.monto ?? 0,
     })),
     descuento: 0,
@@ -109,6 +117,7 @@ export function armarTicketDesdeCobro(params: {
     efectivoRecibido: efecC > 0 || vueltoC > 0 ? (efecC + vueltoC) / CENTAVOS : null,
     vuelto: vueltoC / CENTAVOS,
     ...(fiado !== undefined && fiado > 0 ? { fiado } : {}),
+    ...(anticipo ? { anticipo } : {}), ...(porRecaudar ? { porRecaudar } : {}), ...(pedido ? { pedido } : {}),
   };
 }
 

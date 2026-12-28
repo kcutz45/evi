@@ -31,6 +31,7 @@ function sueltas(t: Ticket): LineaVentaPayload[] {
     presentation_id: l.presentacion.id, quantity: l.cantidad, unit_price: l.precio ?? 0,
     entry_mode: l.primera.modo, components: aComponentes(l.componentes),
     ...(l.varianteId ? { variant_id: l.varianteId } : {}),
+    ...(l.trato ? { unit_mode: l.trato } : {}),
     ...(l.primera.codigo ? { scanned_code: l.primera.codigo } : {}),
   }));
 }

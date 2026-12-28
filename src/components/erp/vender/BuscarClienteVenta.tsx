@@ -25,6 +25,9 @@ import { cn } from '@/lib/cn';
 import { tieneMouse } from '@/lib/dispositivo';
 import type { ClienteVenta } from '@/types/ventas';
 
+// Pie fijo de las hojas de cliente.
+export const PIE_HOJA = 'sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6';
+
 /** null = Consumidor final. */
 export type OpcionBuscar = ClienteVenta | null;
 
@@ -47,7 +50,7 @@ function OpcionCliente({ titulo, subtitulo, marcado, elegido, icono, onClick }: 
       <button type="button" onClick={onClick} aria-current={marcado || undefined}
         className={cn(
           'flex min-h-[52px] w-full items-center justify-between gap-3 rounded-tile px-3 py-2 text-left ring-1 transition-colors',
-          marcado ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-dark ring-line hover:bg-track',
+          marcado ? 'bg-primary-soft text-dark ring-primary' : 'bg-surface text-dark ring-line hover:bg-track',
         )}>
         <span className="flex min-w-0 flex-1 items-center gap-2.5">
           {icono}
@@ -57,7 +60,7 @@ function OpcionCliente({ titulo, subtitulo, marcado, elegido, icono, onClick }: 
           </span>
         </span>
         <span className="flex flex-none items-center gap-2">
-          {marcado && <kbd className="hidden rounded px-1.5 py-0.5 text-xs bg-fuerte-ink/15 lg:inline">Enter</kbd>}
+          {marcado && <kbd className="hidden rounded px-1.5 py-0.5 text-xs text-muted lg:inline">Enter</kbd>}
           {elegido && <Check size={16} aria-label="Elegido ahora" />}
         </span>
       </button>
@@ -103,7 +106,7 @@ export function BuscarClienteVenta(props: BuscarClienteVentaProps) {
       <ul className="flex flex-col gap-1.5 p-0.5">
         {sinCoincidencias && (
           <li className="flex flex-col items-center gap-2 rounded-tile bg-light px-4 py-4 text-center ring-1 ring-line">
-            <p className="text-xs text-muted">No existe «{q}». Presione Enter o presione abajo para registrarlo.</p>
+            <p className="text-xs text-muted">No existe «{q}». Puede registrarlo ahora.</p>
             <Button variant="soft" icon={<UserPlus size={14} aria-hidden />} onClick={onNuevo}>Registrar «{q}»</Button>
           </li>
         )}
@@ -115,7 +118,7 @@ export function BuscarClienteVenta(props: BuscarClienteVentaProps) {
             elegido={actual?.id === o.id} onClick={() => onElegir(o)} />
         ))}
       </ul>
-      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex items-center justify-between gap-2 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
+      <div className={cn('flex items-center justify-between gap-2', PIE_HOJA)}>
         <Button variant="soft" icon={<UserPlus size={15} aria-hidden />} onClick={onNuevo}>Nuevo cliente</Button>
         <Button variant="ghost" onClick={onCerrar}>Cerrar</Button>
       </div>

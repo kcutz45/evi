@@ -16,7 +16,7 @@
  */
 'use client';
 
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
@@ -30,11 +30,13 @@ interface HojaDatosClienteProps {
   inicial: FormaCliente;
   enviando: boolean;
   tipoPrecio: TipoPrecio;
+  // Al completar uno que ya existe: su foto.
+  foto?: ReactNode;
   onGuardar: (f: FormaCliente) => Promise<string | null>;
   onCerrar: () => void;
 }
 
-export function HojaDatosCliente({ titulo, inicial, enviando, tipoPrecio, onGuardar, onCerrar }: HojaDatosClienteProps) {
+export function HojaDatosCliente({ titulo, inicial, enviando, tipoPrecio, foto, onGuardar, onCerrar }: HojaDatosClienteProps) {
   const [f, setF] = useState<FormaCliente>(inicial);
   const [error, setError] = useState<string | null>(null);
   const cambiar = (campo: keyof FormaCliente) => (e: ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [campo]: e.target.value }));
@@ -47,6 +49,7 @@ export function HojaDatosCliente({ titulo, inicial, enviando, tipoPrecio, onGuar
   return (
     <Hoja titulo={titulo} subtitulo="Solo el nombre es obligatorio. Lo demás se puede completar después."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
+      {foto}
       <Input label="Nombre" autoFocus value={f.nombre} onChange={cambiar('nombre')} placeholder="Doña Marta, la de la esquina" autoComplete="off" />
       <CampoTipoPrecio tipo={tipoPrecio} valor={f.listaPrecio ?? ''} onCambiar={(v) => setF((x) => ({ ...x, listaPrecio: v }))} />
       <CampoNit valor={f.nit} onCambiar={(nit) => setF((x) => ({ ...x, nit }))} />

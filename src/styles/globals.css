@@ -171,6 +171,12 @@
   .sin-barra::-webkit-scrollbar {
     display: none;
   }
+
+  /* Globo lateral de BarraErp achicada: se alinea al ícono sin recortarse por overflow. */
+  .tooltip-barra {
+    top: clamp(2.5rem, var(--barra-tip-y, 50%), calc(100dvh - 2.5rem));
+    transform: translateY(-50%);
+  }
 }
 
 /* Con una ventana abierta la página de atrás no se mueve. En PC solo la

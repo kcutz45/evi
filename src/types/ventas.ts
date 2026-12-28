@@ -43,6 +43,8 @@ export type LineaVentaPayload = {
   components?: ComponenteVentaPayload[];
   promotion_id?: string;                 // combo (33_combos.sql)
   combo_role?: 'paga' | 'regalo';
+  // Unidad suelta junto a un fardo (57): a su precio proporcional o aparte.
+  unit_mode?: 'pedido' | 'aparte';
 };
 
 // Sin money_account_id, el pago cae al cajón de la caja (solo efectivo).
@@ -63,9 +65,25 @@ export type VentaPayload = {
   payments: PagoVentaPayload[];
   // Fiado (38): lo que no se paga queda debiendo el cliente.
   is_credit?: boolean;
+  // Por recaudar (58): se entrega ahora y se cobra después.
+  collect_later?: boolean;
+  collect_note?: string;
   // Autorización del Dueño cuando el fiado pasa el límite del cliente.
   approvals?: { credito?: string };
 };
+
+// La venta ya guardada, para su comprobante.
+export interface VentaHecha {
+  id: string;
+  numero: string | null;
+  total: number;
+  pagos: PagoVentaPayload[];
+  // Lo que ya había dado, si viene de un pedido.
+  anticipo?: number;
+}
+
+// Al fiado: la venta quedó, o espera el sí del Dueño (con el id de la solicitud).
+export type ResultadoFiado = { tipo: 'hecha'; venta: VentaHecha } | { tipo: 'espera'; autorizacionId: string };
 
 export type TipoMovimientoCaja = 'entrada' | 'salida' | 'retiro_boveda';
 

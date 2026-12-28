@@ -41,9 +41,16 @@ export const precioConUnidad = (precio: number, pres: PresentacionVendida) =>
 export const saborVendido = (unidades: number, pres: PresentacionVendida, sabor: string) =>
   (unidades % pres.factor === 0 ? lineaVendida(unidades / pres.factor, pres, sabor) : `${unidades.toLocaleString('en-US')} u de ${sabor}`);
 
-// Un renglón bajo su producto: «2 u de Rábano yodado, Q10.00 c/u = Q20.00».
-export const renglonVendido = (cantidad: number, pres: PresentacionVendida, sabor: string | null, precio: number, total: number) =>
-  `${sabor ? lineaVendida(cantidad, pres, sabor) : cantidadConUnidad(cantidad, pres)}, ${precioConUnidad(precio, pres)} = ${formatCurrency(total)}`;
+// Un renglón bajo su producto: «5 fardos de 6 × Q88.00» a la izquierda y su monto a la derecha.
+export interface RenglonVenta { texto: string; monto: number | null; detalles: string[] }
+
+const cantidadCompleta = (cantidad: number, pres: PresentacionVendida) =>
+  `${cantidad.toLocaleString('en-US')} ${enPlural(cantidad, esPieza(pres) ? 'Unidad' : pres.nombre).toLowerCase()}`;
+
+export const renglonVendido = (cantidad: number, pres: PresentacionVendida, precio: number | null, total: number, detalles: string[]): RenglonVenta => ({
+  texto: precio === null ? `${cantidadCompleta(cantidad, pres)}, sin precio` : `${cantidadCompleta(cantidad, pres)} × ${formatCurrency(precio)}`,
+  monto: precio === null ? null : total, detalles,
+});
 
 // La base guarda «Producto · Presentación» en cada línea de venta.
 export function partirDescripcion(descripcion: string): { producto: string; presentacion: string } {

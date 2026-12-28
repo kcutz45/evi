@@ -5,7 +5,7 @@
  *
  * POR QUÉ EXISTE: Es lo que se consulta a diario; lo demás vive en su propia pestaña.
  *
- * DEPENDE DE: components/erp/FranjaNumeros.tsx, lib/fichaCosto.ts, lib/fichaResumen.ts, ./DisponibleVenta.tsx
+ * DEPENDE DE: ficha/FranjaDatos.tsx, lib/fichaCosto.ts, lib/fichaResumen.ts, ./DisponibleVenta.tsx
  * USADO EN:   components/erp/precios/FichaProducto.tsx
  * ---------------------------------------------------------------
  */
@@ -16,7 +16,7 @@ import { cuentasFicha } from '@/lib/fichaResumen';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentaciones, llevaExistencia } from '@/lib/inventario';
 import type { FichaProducto } from '@/types/precios';
-import { FranjaNumeros } from '../../FranjaNumeros';
+import { FranjaDatos } from '../../ficha/FranjaDatos';
 import { DatosTecnicos } from './DatosTecnicos';
 import { DisponibleVenta } from './DisponibleVenta';
 import { TARJETA_FICHA } from './estilosFicha';
@@ -41,7 +41,8 @@ function Renglon({ texto, valor }: { texto: string; valor: string }) {
   );
 }
 
-function Existencia({ ficha, veCostos }: { ficha: FichaProducto; veCostos: boolean }) {
+// Dónde está y con qué lotes, en la misma tarjeta.
+function Existencia({ ficha, veCostos, lotes }: { ficha: FichaProducto; veCostos: boolean; lotes: ReactNode }) {
   const c = cuentasFicha(ficha);
   return (
     <section className={TARJETA_FICHA} aria-label="Existencia">
@@ -52,6 +53,7 @@ function Existencia({ ficha, veCostos }: { ficha: FichaProducto; veCostos: boole
         {veCostos && c.hay > 0 && c.valorCosto > 0 && <Renglon texto="Valor al costo" valor={formatCurrency(c.valorCosto)} />}
         {veCostos && c.hay > 0 && c.valorVenta !== null && <Renglon texto="Valor a precio de venta" valor={formatCurrency(c.valorVenta)} />}
       </dl>
+      {lotes}
     </section>
   );
 }
@@ -61,15 +63,14 @@ export function ResumenFicha({ ficha, veCostos, puedeEditar, nombreCategoria, on
   const cifras = (veCostos ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)).filter((c) => c.texto !== 'Existencia');
   return (
     <div className="flex flex-col gap-4">
-      <FranjaNumeros cifras={cifras} etiqueta="Cifras del producto" />
+      <FranjaDatos cifras={cifras} etiqueta="Cifras del producto" />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {puedeEditar
           ? <DisponibleVenta producto={ficha.producto} puedeEditar onCambiar={onVendible} />
           : <DatosTecnicos ficha={ficha} categoria={nombreCategoria} />}
         <div className="flex min-w-0 flex-col gap-4">
-          {llevaExistencia(ficha.producto) && <Existencia ficha={ficha} veCostos={veCostos} />}
+          {llevaExistencia(ficha.producto) && <Existencia ficha={ficha} veCostos={veCostos} lotes={lotes} />}
           {puedeEditar && <section className={TARJETA_FICHA} aria-label="Categoría"><h2 className="font-semibold">Categoría</h2>{categoria}</section>}
-          {lotes}
         </div>
       </div>
     </div>

@@ -27,6 +27,19 @@ import { VacioErp } from '../VacioErp';
 
 const POR_TANDA = 20;
 
+export function RenglonesCompra({ c }: { c: CompraHistorial }) {
+  return (
+    <ul className="mb-2.5 flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5 text-sm">
+      {c.renglones.map((r) => (
+        <li key={r.id} className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0"><span className="tabular">{r.cantidad.toLocaleString('es-GT')}</span> {enPlural(r.cantidad, r.presentacion.toLowerCase())} · {r.descripcion}</span>
+          {r.bonificacion ? <Badge tone="mint">Bonificación</Badge> : <span className="tabular flex-none">{formatCurrency(r.total)}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Compra({ c }: { c: CompraHistorial }) {
   return (
     <li>
@@ -39,14 +52,7 @@ function Compra({ c }: { c: CompraHistorial }) {
           <span className="tabular flex-none font-semibold">{formatCurrency(c.total)}</span>
           <ChevronDown size={16} aria-hidden className="flex-none text-muted transition-transform group-open:rotate-180" />
         </summary>
-        <ul className="mb-2.5 flex flex-col gap-1.5 rounded-tile bg-light px-3 py-2.5 text-sm">
-          {c.renglones.map((r) => (
-            <li key={r.id} className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0"><span className="tabular">{r.cantidad.toLocaleString('es-GT')}</span> {enPlural(r.cantidad, r.presentacion.toLowerCase())} · {r.descripcion}</span>
-              {r.bonificacion ? <Badge tone="mint">Bonificación</Badge> : <span className="tabular flex-none">{formatCurrency(r.total)}</span>}
-            </li>
-          ))}
-        </ul>
+        <RenglonesCompra c={c} />
       </details>
     </li>
   );

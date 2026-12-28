@@ -2,7 +2,7 @@
  * FichaProducto.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: La ficha única de un producto: a la izquierda qué es y sus
- *            secciones; a la derecha la sección elegida. Al editar cambia
+ *            menú; a la derecha la sección elegida. Al editar cambia
  *            el color y quedan solo las secciones que se pueden cambiar.
  *
  * POR QUÉ EXISTE: Fase 2b. Desde la lista de productos se entra aquí a
@@ -87,11 +87,11 @@ export function FichaProducto(props: FichaProductoProps) {
         <ArrowLeft size={15} aria-hidden /> Productos
       </Link>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="este producto" />
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-5 xl:grid-cols-[18rem_minmax(0,1fr)]">
         {/* En PC, columna fija; en teléfono solo las secciones quedan pegadas arriba. */}
-        <div className="contents lg:sticky lg:top-0 lg:flex lg:flex-col lg:gap-4">
+        <div className="contents lg:sticky lg:top-0 lg:flex lg:flex-col lg:gap-3">
           <PerfilProducto ficha={ficha} />
-          <div className="sticky top-0 z-20 lg:static"><PestanasFicha pestanas={pestanas} activa={activa} onElegir={setElegida} /></div>
+          <div className="sticky -top-1.5 z-20 lg:static"><PestanasFicha pestanas={pestanas} activa={activa} onElegir={setElegida} /></div>
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <EncabezadoSeccion titulo={SECCION[activa].texto}>
@@ -111,8 +111,8 @@ export function FichaProducto(props: FichaProductoProps) {
 function EncabezadoSeccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p aria-hidden className="text-lg font-semibold tracking-tight text-dark">{titulo}</p>
-      <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:flex sm:w-auto sm:flex-wrap sm:items-center [&>*]:whitespace-nowrap">{children}</div>
+      <p aria-hidden className="hidden text-lg font-semibold tracking-tight text-dark sm:block lg:text-xl">{titulo}</p>
+      <div className="sin-barra -my-1 flex w-full gap-2 overflow-x-auto px-px py-1 empty:hidden sm:w-auto [&>*]:flex-auto [&>*]:whitespace-nowrap sm:[&>*]:flex-none">{children}</div>
     </div>
   );
 }

@@ -19,13 +19,16 @@
 import { Plus, Search } from 'lucide-react';
 import { useBuscadorAbierto } from '@/hooks/useBuscadorAbierto';
 import { cn } from '@/lib/cn';
+import type { VinculadorGlobo } from './GloboBarraErp';
 import { MenuCrearErp } from './MenuCrearErp';
 
-export function AccionesBarraErp({ compacta }: { compacta: boolean }) {
+export function AccionesBarraErp({ compacta, vincularGlobo }: { compacta: boolean; vincularGlobo?: VinculadorGlobo }) {
   const abrir = useBuscadorAbierto((s) => s.abrir);
+  const globoBuscar = compacta && vincularGlobo ? vincularGlobo({ titulo: 'Buscar', descripcion: 'Buscar o crear rápido', atajo: 'Ctrl K' }) : undefined;
+  const globoCrear = compacta && vincularGlobo ? vincularGlobo({ titulo: 'Crear', descripcion: 'Nuevo registro rápido' }) : undefined;
   return (
     <div className={cn('relative mb-3 flex flex-none gap-2', compacta ? 'flex-col items-center' : 'items-center')}>
-      <button type="button" onClick={abrir} aria-label="Buscar" title="Buscar (Ctrl K)"
+      <button type="button" onClick={abrir} aria-label="Buscar" title={globoBuscar ? undefined : 'Buscar (Ctrl K)'} {...globoBuscar}
         className={cn('flex h-9 items-center gap-2 rounded-tile bg-surface text-sm text-muted ring-1 ring-line transition-colors hover:bg-track hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           compacta ? 'w-9 justify-center' : 'min-w-0 flex-1 px-3')}>
         <Search size={16} aria-hidden />
@@ -37,7 +40,7 @@ export function AccionesBarraErp({ compacta }: { compacta: boolean }) {
         )}
       </button>
       {compacta ? (
-        <button type="button" onClick={abrir} aria-label="Crear" title="Crear"
+        <button type="button" onClick={abrir} aria-label="Crear" title={globoCrear ? undefined : 'Crear'} {...globoCrear}
           className="grid size-9 place-items-center rounded-tile bg-surface text-dark ring-1 ring-line transition-colors hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Plus size={18} strokeWidth={2} aria-hidden />
         </button>

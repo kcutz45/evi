@@ -20,12 +20,12 @@ import { useState } from 'react';
 import { useBancosVenta } from '@/hooks/useBancosVenta';
 import { useBuscadorVenta } from '@/hooks/useBuscadorVenta';
 import { useCaja } from '@/hooks/useCaja';
-import { useCobroVenta, type ResultadoFiado } from '@/hooks/useCobroVenta';
-import type { DatosFiado } from '@/lib/fiadoVenta';
-import type { Ticket } from '@/lib/ticketMadre';
+import { useCobroVenta, type ContextoVenta } from '@/hooks/useCobroVenta';
+import type { PedidoValido } from '@/lib/pedidosCliente';
 import { useClienteDeVenta } from '@/hooks/useClienteDeVenta';
 import { useCombosVenta } from '@/hooks/useCombosVenta';
 import { useTicketMadre } from '@/hooks/useTicketMadre';
+import { useUnidadesSueltas, type UnidadesSueltasHook } from '@/hooks/useUnidadesSueltas';
 import { useVentanaProducto } from '@/hooks/useVentanaProducto';
 import { esProductoSimple, extraerCantidad, queHacerConEnter, saborQueCoincide } from '@/lib/entradaVenta';
 import type { ProductoMadre, Ubicacion } from '@/lib/madreSchemas';
@@ -36,17 +36,18 @@ function abrirConTexto(p: ProductoMadre, texto: string, presentacionId: string |
   return { producto: p, varianteId, presentacionId, codigo: null, cantidadInicial: cantidad > 1 ? cantidad : undefined };
 }
 
-function sumarPiezas(ticket: ReturnType<typeof useTicketMadre>, setAviso: (a: string | null) => void,
+function sumarPiezas(ticket: ReturnType<typeof useTicketMadre>, sueltas: UnidadesSueltasHook, setAviso: (a: string | null) => void,
   p: ProductoMadre, vId: string, pId: string, cantidad: number, cod: string | null, ubs: Ubicacion[]) {
   ticket.recordar(p, ubs);
-  const r = ticket.agregarLista(p, [{ varianteId: vId, presentacionId: pId, cantidad }], cod);
-  if (r.falta) setAviso(`${r.falta.variante}: pediste ${r.falta.lleva} u y hay ${r.falta.hay} disponibles.`);
+  const falta = sueltas.agregar(p, [{ varianteId: vId, presentacionId: pId, cantidad }], cod);
+  if (falta) setAviso(`${falta.variante}: pidió ${falta.lleva} u y hay ${falta.hay} disponibles.`);
 }
 
 async function resolverEnter(
   buscador: ReturnType<typeof useBuscadorVenta>,
   ticket: ReturnType<typeof useTicketMadre>,
   ventana: ReturnType<typeof useVentanaProducto>,
+  sueltas: UnidadesSueltasHook,
   setAviso: (a: string | null) => void,
   // Lo que leyó la cámara; sin él, lo escrito en el buscador.
   leido?: string,
@@ -59,14 +60,23 @@ async function resolverEnter(
   const que = queHacerConEnter(res.r, res.consulta);
   if (que.tipo === 'lista') return buscador.mostrar(q, res.r, res.cantidad);
   if (que.tipo === 'aviso') return setAviso(que.texto);
-  if (que.tipo === 'sumar') return sumarPiezas(ticket, setAviso, que.producto, que.varianteId, que.presentacionId, res.cantidad, que.codigo, res.r.ubicaciones);
+  if (que.tipo === 'sumar') return sumarPiezas(ticket, sueltas, setAviso, que.producto, que.varianteId, que.presentacionId, res.cantidad, que.codigo, res.r.ubicaciones);
   ventana.abrir({ ...que, cantidadInicial: res.cantidad > 1 ? res.cantidad : undefined }, res.r.ubicaciones);
 }
 
-// Al fiado (38): hace falta turno abierto y un cliente elegido.
-const fiarCon = (fiar: (d: DatosFiado) => Promise<ResultadoFiado | null>, turnoId: string | undefined, t: Ticket,
-  clienteId: string | undefined, lista: string | null) => (inicial: number) =>
-  (turnoId && clienteId ? fiar({ turnoId, ticket: t, inicial, clienteId, listaPrecioId: lista }) : Promise.resolve(null));
+// Las formas de terminar la venta. Todas piden turno abierto; a crédito y el pedido, además, un cliente.
+function accionesDeVenta(cobro: ReturnType<typeof useCobroVenta>, turnoId: string | undefined, resto: Omit<ContextoVenta, 'turnoId'>) {
+  const c = turnoId ? { ...resto, turnoId } : null;
+  const { clienteId } = resto;
+  const nada = Promise.resolve(null);
+  return {
+    cobrar: (pagos: PagoVentaPayload[]) => (c ? cobro.cobrar(c, pagos) : nada),
+    porRecaudar: (nota: string) => (c ? cobro.porRecaudar(c, nota) : nada),
+    pedir: (d: PedidoValido) => (c && clienteId ? cobro.pedir({ ...c, clienteId }, d) : nada),
+    fiar: (inicial: number) => (c && clienteId
+      ? cobro.fiar({ turnoId: c.turnoId, ticket: c.ticket, inicial, clienteId, listaPrecioId: c.lista ?? null }) : nada),
+  };
+}
 
 export function useVender(companyId: string) {
   const caja = useCaja(companyId);
@@ -77,14 +87,15 @@ export function useVender(companyId: string) {
   const { cliente, lista } = deVenta;
   const buscador = useBuscadorVenta(companyId, datosCaja?.id ?? null, lista);
   const cobro = useCobroVenta(companyId, ticket.piezas === 0);
-  const ventana = useVentanaProducto(ticket);
+  const sueltas = useUnidadesSueltas(ticket);
+  const ventana = useVentanaProducto(ticket, sueltas);
   const combos = useCombosVenta(companyId, datosCaja?.id ?? null, ticket, lista);
   const bancos = useBancosVenta(companyId);
   const seleccionarCliente = (c: ClienteVenta | null) => { void deVenta.seleccionar(c, buscador.limpiar); };
-  const alEnter = (leido?: string) => resolverEnter(buscador, ticket, ventana, setAviso, leido);
+  const alEnter = (leido?: string) => resolverEnter(buscador, ticket, ventana, sueltas, setAviso, leido);
   const elegirPresentacion = (p: ProductoMadre, pId: string) => {
     const ubs = buscador.resultado?.ubicaciones ?? [];
-    if (p.variantes.length === 1 && p.variantes[0]) sumarPiezas(ticket, setAviso, p, p.variantes[0].id, pId, buscador.cantidad, null, ubs);
+    if (p.variantes.length === 1 && p.variantes[0]) sumarPiezas(ticket, sueltas, setAviso, p, p.variantes[0].id, pId, buscador.cantidad, null, ubs);
     else ventana.abrir(abrirConTexto(p, buscador.texto, pId, buscador.cantidad), ubs);
     buscador.limpiar();
   };
@@ -95,10 +106,9 @@ export function useVender(companyId: string) {
     buscador.limpiar();
   };
   return {
-    companyId, caja, turno, ticket, buscador, cobro, combos, bancos, cliente, cambiandoPrecios: deVenta.cambiando,
-    seleccionarCliente, alEnter, elegir, elegirPresentacion, fiar: fiarCon(cobro.fiar, turno?.id, ticket.ticket, cliente?.id, lista),
+    companyId, caja, turno, ticket, sueltas, buscador, cobro, combos, bancos, cliente, cambiandoPrecios: deVenta.cambiando,
+    seleccionarCliente, alEnter, elegir, elegirPresentacion, ...accionesDeVenta(cobro, turno?.id, { ticket: ticket.ticket, clienteId: cliente?.id, lista }),
     aviso, cerrarAviso: () => setAviso(null), abierta: ventana.abierta, cerrarVentana: ventana.cerrar, agregarDesdeVentana: ventana.agregar,
-    cobrar: (pagos: PagoVentaPayload[]) => (turno ? cobro.cobrar(turno.id, ticket.ticket, pagos, cliente?.id, lista) : Promise.resolve(null)),
-    terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); },
+    terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); caja.recargar(); },
   };
 }

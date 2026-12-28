@@ -15,7 +15,7 @@
 'use client';
 
 import { GripVertical, Maximize2, Minimize2, X } from 'lucide-react';
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { useAcomodo, useArrastre } from '@/hooks/useArrastre';
 import type { DisenoPanel } from '@/hooks/useDisenoPanel';
 import { tieneFigura } from '@/hooks/useFormaWidget';
@@ -23,6 +23,7 @@ import { cn } from '@/lib/cn';
 import { otroTamano, WIDGETS, type ClaveWidget, type TamanoWidget, type WidgetPuesto } from '@/lib/widgetsPanel';
 import { BotonFigura } from './BotonFigura';
 import { PintarWidget, type DatosWidgets } from './PintarWidget';
+import { Quieto } from './Quieto';
 
 export const CUADRICULA = 'grid grid-flow-dense grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4';
 export const ANCHO: Record<TamanoWidget, string> = { chico: 'col-span-1', mediano: 'col-span-2', grande: 'col-span-2 lg:col-span-4' };
@@ -58,13 +59,6 @@ function Controles({ w, diseno, vecino, onTomar }: ControlesProps) {
       <button type="button" onClick={() => diseno.quitar(w.clave)} aria-label={`Quitar ${nombre}`} className={cn(BOTON, 'ml-auto')}><X size={18} aria-hidden /></button>
     </div>
   );
-}
-
-// Al ajustar, lo de adentro no responde: tocarlo es para acomodar, no para entrar.
-function Quieto({ activo, children }: { activo: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { ref.current?.toggleAttribute('inert', activo); }, [activo]);
-  return <div ref={ref} className="min-h-0 min-w-0 flex-1">{children}</div>;
 }
 
 export function CuadriculaWidgets({ visibles, datos, diseno }: { visibles: WidgetPuesto[]; datos: DatosWidgets; diseno: DisenoPanel }) {

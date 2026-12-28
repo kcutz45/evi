@@ -71,6 +71,7 @@ export interface SubEntradaNav {
 export interface EntradaNav {
   id: string;
   label: string;
+  descripcion: string;
   Icon: LucideIcon;
   // Sin hijos es un enlace directo; con hijos, un grupo que se despliega.
   href?: string;
@@ -90,13 +91,13 @@ export const PANTALLAS_PRODUCTOS: SubEntradaNav[] = [
 ];
 
 export const GRUPOS_NAV: EntradaNav[] = [
-  { id: 'panel', label: 'Dashboard', Icon: LayoutGrid, href: RUTA_INICIO },
-  { id: 'vender', label: 'Vender', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
-  { id: 'ventas', label: 'Ventas', Icon: TrendingUp, href: RUTA_VENTAS },
-  { id: 'clientes', label: 'Clientes', Icon: Users, href: RUTA_CLIENTES },
+  { id: 'panel', label: 'Dashboard', descripcion: 'Resumen del día y pendientes', Icon: LayoutGrid, href: RUTA_INICIO },
+  { id: 'vender', label: 'Vender', descripcion: 'Punto de venta y cobro', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
+  { id: 'ventas', label: 'Ventas', descripcion: 'Registro diario y reportes', Icon: TrendingUp, href: RUTA_VENTAS },
+  { id: 'clientes', label: 'Clientes', descripcion: 'Saldos por cobrar y abonos', Icon: Users, href: RUTA_CLIENTES },
   {
     // Ronda 19 (Punto 101): Compras simplificado; el dueño pidió de vuelta «Pedidos» aparte de «En ruta» (26-dic-2026).
-    id: 'compras', label: 'Compras', Icon: ShoppingCart, hijos: [
+    id: 'compras', label: 'Compras', descripcion: 'Comprar, pedidos y en ruta', Icon: ShoppingCart, hijos: [
       { href: RUTA_COMPRA_DIRECTA, label: 'Comprar' },
       { href: RUTA_PEDIDOS, label: 'Pedidos' },
       { href: RUTA_EN_CAMINO, label: 'En ruta' },
@@ -105,7 +106,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   {
     // Lo del proveedor (pedido del dueño, 23-dic-2026): su registro, sus compras y lo que se le debe.
-    id: 'proveedores', label: 'Proveedores', Icon: Truck, hijos: [
+    id: 'proveedores', label: 'Proveedores', descripcion: 'Proveedores, facturas y por pagar', Icon: Truck, hijos: [
       { href: RUTA_PROVEEDORES, label: 'Lista de proveedores' },
       { href: RUTA_FACTURAS, label: 'Compras registradas' },
       { href: RUTA_POR_PAGAR, label: 'Por pagar' },
@@ -113,10 +114,10 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   {
     // Todo lo del producto junto, con sus precios y combos (dueño, 26-dic-2026).
-    id: 'productos', label: 'Productos', Icon: Package, hijos: PANTALLAS_PRODUCTOS,
+    id: 'productos', label: 'Productos', descripcion: 'Catálogo, precios y combos', Icon: Package, hijos: PANTALLAS_PRODUCTOS,
   },
   {
-    id: 'inventario', label: 'Inventario', Icon: Boxes, hijos: [
+    id: 'inventario', label: 'Inventario', descripcion: 'Existencias, bodegas y movimientos', Icon: Boxes, hijos: [
       { href: RUTA_INVENTARIO, label: 'Existencias' },
       { href: RUTA_MOVIMIENTOS, label: 'Movimientos y ajustes' },
       { href: RUTA_INVENTARIO_INICIAL, label: 'Inventario inicial' },
@@ -126,16 +127,16 @@ export const GRUPOS_NAV: EntradaNav[] = [
   },
   {
     // Caja y Bancos, totalmente separados (dueño, 28-dic-2026).
-    id: 'caja', label: 'Caja', Icon: Wallet, hijos: [
+    id: 'caja', label: 'Caja', descripcion: 'Turnos de caja y efectivo', Icon: Wallet, hijos: [
       { href: RUTA_CAJA, label: 'Turnos de caja' },
       { href: RUTA_CUENTAS_DINERO, label: 'Efectivo' },
     ],
   },
-  { id: 'bancos', label: 'Bancos', Icon: Landmark, href: RUTA_BANCOS },
-  { id: 'reportes', label: 'Reportes', Icon: BarChart3, href: RUTA_REPORTES_ERP },
-  { id: 'miembros', label: 'Miembros', Icon: UserCog, href: RUTA_MIEMBROS },
-  { id: 'gerentes', label: 'Gerentes', Icon: ShieldCheck, href: RUTA_GERENTES },
-  { id: 'guia', label: 'Guía y ayuda', Icon: BookOpen, href: RUTA_GUIA },
+  { id: 'bancos', label: 'Bancos', descripcion: 'Cuentas bancarias y saldos', Icon: Landmark, href: RUTA_BANCOS },
+  { id: 'reportes', label: 'Reportes', descripcion: 'Márgenes, horarios y análisis', Icon: BarChart3, href: RUTA_REPORTES_ERP },
+  { id: 'miembros', label: 'Miembros', descripcion: 'Equipo y permisos', Icon: UserCog, href: RUTA_MIEMBROS },
+  { id: 'gerentes', label: 'Gerentes', descripcion: 'Autorizaciones pendientes', Icon: ShieldCheck, href: RUTA_GERENTES },
+  { id: 'guia', label: 'Guía y ayuda', descripcion: 'Pasos iniciales y práctica', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
 // Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.

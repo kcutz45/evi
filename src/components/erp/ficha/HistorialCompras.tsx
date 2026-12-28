@@ -22,7 +22,7 @@ import type { CompraHistorial } from '@/types/historialCompras';
 import { EstadoErp } from '../EstadoErp';
 import { GraficaPeriodo } from './GraficaPeriodo';
 import { IntervaloFicha } from './IntervaloFicha';
-import { FranjaNumeros } from '../FranjaNumeros';
+import { FranjaDatos } from './FranjaDatos';
 import { VacioErp } from '../VacioErp';
 import { ListaHistorial } from './ListaHistorial';
 import { ProductosPrincipales } from './ProductosPrincipales';
@@ -57,7 +57,7 @@ export function HistorialCompras({ c, tituloProductos, nota }: HistorialComprasP
             : (
               // Al cambiar el intervalo quedan las cifras anteriores, atenuadas, hasta que llegan las nuevas.
               <div aria-busy={c.isLoading} className={cn('flex flex-col gap-4 transition-opacity', c.isLoading && 'opacity-50')}>
-                <FranjaNumeros cifras={cifras(compras)} etiqueta="Compras" />
+                <FranjaDatos cifras={cifras(compras)} etiqueta="Compras" />
                 <GraficaPeriodo que="Compras" dias={comprasPorDia(compras)} desde={c.desde} hasta={c.hasta} />
                 <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                   <ListaHistorial compras={compras} />

@@ -31,6 +31,8 @@ export function useAtajosVenta(atajos: Atajos) {
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => {
       const a = actual.current;
+      // Hay ventanas que abre una fila del ticket: se nota por el diálogo en pantalla.
+      if (document.querySelector('[role="dialog"]')) return;
       if (!a.activo || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       const mapa: Record<string, (() => void) | undefined> = {
         F2: a.onBuscar, F6: a.onPromos, F7: a.onResumen, F8: a.onCliente, F9: a.onCobrar,
