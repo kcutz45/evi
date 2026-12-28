@@ -40,7 +40,7 @@ interface CobroListoProps {
 
 function DetalleCobro({ venta, cliente, fiado }: { venta: VentaHecha; cliente: ClienteVenta | null; fiado?: number }) {
   return (
-    <dl className="divide-y divide-line rounded-tile bg-light px-3.5 py-1 text-sm ring-1 ring-line">
+    <dl className="divide-y divide-line border-y border-line text-sm">
       <div className="flex items-baseline justify-between gap-3 py-2.5">
         <dt className="text-xs font-medium text-muted">{fiado === undefined ? 'Total cobrado' : 'Total de la venta'}</dt>
         <dd className="tabular text-lg font-semibold text-dark">{formatCurrency(venta.total)}</dd>
@@ -73,13 +73,13 @@ export function CobroListo({ venta, vuelto, cliente, ticket, fiado, onTerminar }
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-mint-dark">
           <CheckCircle2 size={18} strokeWidth={2} aria-hidden /> Venta confirmada
         </span>
-        <span className="tabular rounded-tile bg-light px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-line">
+        <span className="tabular text-xs font-medium text-muted">
           {venta.numero ?? 'Guardada'}
         </span>
       </div>
       {vuelto > 0 && (
-        <div className="rounded-card bg-mint-soft px-4 py-3.5 text-mint-dark ring-1 ring-mint-dark/20">
-          <p className="text-xs font-medium opacity-85">Vuelto a entregar</p>
+        <div className="text-mint-dark">
+          <p className="text-sm font-medium">Vuelto a entregar</p>
           <MontoGrande monto={vuelto} className="mt-1 text-4xl" />
         </div>
       )}

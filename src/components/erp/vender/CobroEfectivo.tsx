@@ -17,7 +17,7 @@
 import { Button } from '@/components/ui/Button';
 import { CampoMonto } from '@/components/ui/CampoMonto';
 import { MontoGrande } from '@/components/ui/MontoGrande';
-import { formatCurrency } from '@/lib/formatCurrency';
+import { cn } from '@/lib/cn';
 import { billetesRapidos } from '@/lib/ticketVenta';
 
 interface CobroEfectivoProps {
@@ -35,20 +35,20 @@ export function CobroEfectivo({ total, texto, exactoListo, vuelto, onTexto, onEx
   return (
     <>
       <CampoMonto etiqueta="¿Con cuánto paga?" valor={texto} onCambiar={onTexto} autoFocus />
-      <div className="flex flex-wrap gap-2">
-        <Button variant={esExacto && exactoListo ? 'primary' : 'soft'} onClick={onExacto}>Exacto</Button>
+      <div className="flex gap-1.5">
+        <Button variant="soft" className={cn('min-w-0 flex-1 px-1', esExacto && exactoListo && 'bg-primary-soft text-primary ring-primary dark:text-dark')} aria-pressed={esExacto && exactoListo} onClick={onExacto}>Exacto</Button>
         {billetesRapidos(total).map((b) => (
-          <Button key={b} variant="soft" className="tabular" onClick={() => onBillete(String(b))}>{formatCurrency(b)}</Button>
+          <Button key={b} variant="soft" className="tabular min-w-0 flex-1 px-1" onClick={() => onBillete(String(b))}>{`Q${b.toLocaleString('en-US')}`}</Button>
         ))}
       </div>
       {vuelto !== null && (!esExacto || exactoListo) && (
-        <div className="flex items-baseline justify-between gap-3 rounded-card bg-mint-soft px-4 py-3 text-mint-dark ring-1 ring-mint-dark/15">
+        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3 text-mint-dark">
           <span className="text-sm font-medium">Vuelto</span>
           <MontoGrande monto={vuelto} className="text-3xl" />
         </div>
       )}
       {esExacto && exactoListo && (
-        <p className="text-xs font-medium text-muted">Pago exacto seleccionado. Presione Enter otra vez o presione el botón para confirmar.</p>
+        <p className="text-xs font-medium text-muted">Pago exacto. Confirme el cobro.</p>
       )}
     </>
   );

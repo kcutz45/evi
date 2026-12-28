@@ -30,17 +30,17 @@ interface MiniResumenVentaProps {
 
 function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
   return (
-    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-line overflow-y-auto rounded-tile bg-light px-3 py-1.5 ring-1 ring-line">
+    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-line overflow-y-auto">
       {items.map((it) => (
-        <li key={it.id} className="py-1.5 text-xs">
+        <li key={it.id} className="py-2 text-sm">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-semibold text-dark">{it.titulo}</span>
+            <span className="truncate font-medium text-dark">{it.titulo}</span>
             <span className="tabular flex-none font-semibold text-dark">
               {it.monto !== null ? formatCurrency(it.monto) : '—'}
             </span>
           </div>
           {it.detalles.length > 0 && (
-            <ul className="mt-0.5 flex flex-col gap-0.5 pl-3">
+            <ul className="mt-0.5 flex flex-col gap-0.5">
               {it.detalles.map((d, i) => (
                 <li key={i} className="tabular text-xs text-muted">{d}</li>
               ))}
@@ -72,17 +72,17 @@ export function MiniResumenVenta({ resumen, total, onAmpliar }: MiniResumenVenta
         <button type="button" tabIndex={-1} onClick={() => setAbierto((v) => !v)}
           className="inline-flex items-center gap-1 text-xs font-semibold text-dark hover:text-muted">
           <ChevronDown size={13} className={cn('transition-transform', !abierto && '-rotate-90')} aria-hidden />
-          <span>Resumen ({resumen.items.length})</span>
-          <span className="tabular font-normal text-muted">· {resumen.totalUnidades.toLocaleString('en-US')} u</span>
+          <span>Resumen</span>
+          <span className="tabular font-normal text-muted">{resumen.totalUnidades.toLocaleString('en-US')} {resumen.totalUnidades === 1 ? 'unidad' : 'unidades'}</span>
         </button>
         <div className="flex items-center gap-1">
           <button type="button" tabIndex={-1} onClick={() => void copiar()} title="Copiar resumen"
-            className="inline-flex h-11 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark lg:h-8">
+            className="inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-muted transition-colors hover:bg-light hover:text-dark lg:h-8">
             {copiado ? <Check size={12} className="text-mint-dark" aria-hidden /> : <Copy size={12} aria-hidden />}
             <span>{copiado ? 'Copiado' : 'Copiar'}</span>
           </button>
           <button type="button" tabIndex={-1} onClick={onAmpliar} title="Ampliar resumen para cliente (F7)"
-            className="inline-flex h-11 items-center gap-1 rounded-[8px] bg-light px-2 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-dark lg:h-8">
+            className="inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-xs font-medium text-muted transition-colors hover:bg-light hover:text-dark lg:h-8">
             <Maximize2 size={11} aria-hidden />
             <kbd className="text-xs">F7</kbd>
           </button>

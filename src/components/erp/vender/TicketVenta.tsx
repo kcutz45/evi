@@ -15,8 +15,8 @@
  */
 'use client';
 
-import { Plus, ShoppingCart } from 'lucide-react';
-import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import type { LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
 import type { GrupoCombo } from '@/lib/ticketCombo';
@@ -27,6 +27,8 @@ import { LineaMadre } from './LineaMadre';
 interface TicketVentaProps extends AccionesTicket {
   grupos: { producto: ProductoMadre; lineas: LineaCobro[] }[];
   combos: GrupoCombo[];
+  // En teléfono el cliente encabeza la venta; en PC va junto al cobro.
+  clienteSlot: ReactNode;
   onQuitarCombo: (no: number) => void;
   onAgregarMas: () => void;
 }
@@ -48,14 +50,13 @@ export function TicketVenta(props: TicketVentaProps) {
   const vacio = totalItems === 0;
   return (
     <section aria-label="Venta actual" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-sheet bg-surface ring-1 ring-line">
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold text-dark">
-          <ShoppingCart size={16} className="text-primary dark:text-dark" aria-hidden /> Venta actual
-        </span>
-        {!vacio && <span className="tabular rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary dark:text-dark">{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</span>}
+      <div className="border-b border-line py-1 pl-4 pr-2 lg:hidden">{props.clienteSlot}</div>
+      <header className="hidden items-baseline justify-between gap-2 border-b border-line px-4 py-3 lg:flex">
+        <span className="text-sm font-semibold text-dark">Venta actual</span>
+        {!vacio && <span className="tabular text-xs text-muted">{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</span>}
       </header>
       {vacio ? (
-        <p className="px-3.5 py-6 text-center text-sm text-muted">Escanee o busque un producto.</p>
+        <p className="px-4 py-10 text-center text-sm text-muted">Escanee o busque un producto.</p>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-1.5">
           <ul aria-label="Ticket" className="flex flex-col">
