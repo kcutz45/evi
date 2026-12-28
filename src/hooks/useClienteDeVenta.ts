@@ -25,7 +25,6 @@ const SIN_CAMBIO = 'No fue posible cambiar los precios del ticket. Vuelva a sele
 
 export function useClienteDeVenta(companyId: string, ticket: TicketMadreHook, setAviso: (a: string | null) => void) {
   const [cliente, setCliente] = useState<ClienteVenta | null>(null);
-  const [confirmado, setConfirmado] = useState(false);
   const [cambiando, setCambiando] = useState(false);
   const pedido = useRef(0);
   const lista = cliente?.listaPrecioId ?? null;
@@ -33,7 +32,6 @@ export function useClienteDeVenta(companyId: string, ticket: TicketMadreHook, se
   const seleccionar = async (c: ClienteVenta | null, alCambiarLista: () => void) => {
     const n = ++pedido.current;
     const nueva = c?.listaPrecioId ?? null;
-    setConfirmado(true);
     if (nueva !== lista && ticket.piezas > 0) {
       setCambiando(true);
       const productos = await productosConLista(companyId, idsDeProductos(ticket.ticket), nueva).catch(() => null);
@@ -45,6 +43,6 @@ export function useClienteDeVenta(companyId: string, ticket: TicketMadreHook, se
     if (nueva !== lista) alCambiarLista();
     setCliente(c);
   };
-  const soltar = () => { pedido.current++; setCliente(null); setConfirmado(false); setCambiando(false); };
-  return { cliente, lista, confirmado, cambiando, seleccionar, soltar };
+  const soltar = () => { pedido.current++; setCliente(null); setCambiando(false); };
+  return { cliente, lista, cambiando, seleccionar, soltar };
 }

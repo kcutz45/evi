@@ -9,7 +9,7 @@
  *            día, y hay quien no deja su contacto (decidido con el dueño,
  *            7-dic-2026). Sin NIT, su factura sale a CF.
  *
- * DEPENDE DE: components/ui (Hoja, Input, Button), types/clientes.ts
+ * DEPENDE DE: components/ui (Hoja, Input, Button), ./CampoNit.tsx, types/clientes.ts
  * USADO EN:   components/erp/clientes/PantallaClientes.tsx,
  *             components/erp/clientes/PantallaCuentaCliente.tsx
  * ---------------------------------------------------------------
@@ -22,6 +22,7 @@ import { CampoSelect, type OpcionSelect } from '@/components/ui/CampoSelect';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
 import type { FormaCliente } from '@/types/clientes';
+import { CampoNit } from './CampoNit';
 
 interface HojaDatosClienteProps {
   titulo: string;
@@ -52,8 +53,7 @@ export function HojaDatosCliente({ titulo, inicial, enviando, tiposPrecio, onGua
           hint={tiposPrecio.length === 1 ? 'Agregue Mayorista u otros en Productos, Listas de precios.' : 'Con este precio se le vende.'}
           onChange={(v) => setF((x) => ({ ...x, listaPrecio: v }))} />
       )}
-      <Input label="NIT (opcional)" value={f.nit} onChange={cambiar('nit')} placeholder="Vacío = CF" autoComplete="off"
-        hint="Sin NIT, sus facturas salen a CF." />
+      <CampoNit valor={f.nit} onCambiar={(nit) => setF((x) => ({ ...x, nit }))} />
       <Input label="Teléfono (opcional)" type="tel" inputMode="tel" value={f.telefono} onChange={cambiar('telefono')} placeholder="5555 1234" autoComplete="off" />
       <Input label="Dirección (opcional)" value={f.direccion} onChange={cambiar('direccion')} placeholder="Zona, colonia o referencia" autoComplete="off" />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}

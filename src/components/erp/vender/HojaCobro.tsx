@@ -23,7 +23,6 @@ import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
 import { MontoGrande } from '@/components/ui/MontoGrande';
 import type { VentaHecha } from '@/hooks/useCobroVenta';
-import { etiquetaCliente } from '@/lib/clientesVenta';
 import { cn } from '@/lib/cn';
 import { escribirMonto, formatCurrency } from '@/lib/formatCurrency';
 import { evaluarCobroMixto, evaluarCobroSimple, type LineaPagoMixto, type ModoCobro } from '@/lib/pagosVenta';
@@ -31,6 +30,7 @@ import type { ResumenPedido } from '@/lib/resumenVenta';
 import { armarTicketDesdeCobro, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CuentaDinero } from '@/types/facturas';
 import type { ClienteVenta, PagoVentaPayload } from '@/types/ventas';
+import { ClienteCobro } from './ClienteCobro';
 import { CobroBanco } from './CobroBanco';
 import { CobroEfectivo } from './CobroEfectivo';
 import { CobroListo } from './CobroListo';
@@ -48,6 +48,7 @@ interface HojaCobroProps {
   onCobrar: (pagos: PagoVentaPayload[]) => Promise<VentaHecha | null>;
   // Con un cliente con nombre (no el genérico) se ofrece fiar (HojaCobroConFiado).
   onAbrirFiado: (() => void) | null;
+  onCambiarCliente: () => void;
   onTerminar: () => void;
   onCerrar: () => void;
 }
@@ -132,16 +133,19 @@ const conResultado = (venta: VentaHecha, vuelto: number, empresa: EmpresaTicket,
   ticket: armarTicketDesdeCobro({ empresa, numero: venta.numero ?? 'Guardada', total: venta.total, pagos: venta.pagos, vuelto, cliente, resumen }),
 });
 
-function TotalACobrar({ total }: { total: number }) {
+function TotalYCliente({ total, ...cliente }: { total: number } & Parameters<typeof ClienteCobro>[0]) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
-      <span className="text-sm font-medium text-muted">Total a cobrar</span>
-      <MontoGrande monto={total} className="text-3xl text-dark" />
-    </div>
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm font-medium text-muted">Total a cobrar</span>
+        <MontoGrande monto={total} className="text-3xl text-dark" />
+      </div>
+      <ClienteCobro {...cliente} />
+    </>
   );
 }
 
-export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado }: HojaCobroProps) {
+export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, error, onCobrar, onTerminar, onCerrar, onAbrirFiado, onCambiarCliente }: HojaCobroProps) {
   const [modo, setModo] = useState<ModoCobro>('efectivo');
   const [texto, setTexto] = useState('');
   const [exactoListo, setExactoListo] = useState(false);
@@ -164,8 +168,8 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
   if (hecha) return <Hoja centrada titulo="Cobro listo" onCerrar={onTerminar}><CobroListo {...hecha} cliente={cliente} onTerminar={onTerminar} /></Hoja>;
   const etiqueta = cobrando ? 'Cobrando…' : esExacto && exactoListo ? `Confirmar cobro exacto · ${formatCurrency(total)}` : `Cobrar ${formatCurrency(total)}`;
   return (
-    <Hoja titulo="Cobrar venta" subtitulo={etiquetaCliente(cliente)} onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>
-      <TotalACobrar total={total} />
+    <Hoja titulo="Cobrar venta" onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>
+      <TotalYCliente total={total} cliente={cliente} ocupado={cobrando} onCambiar={onCambiarCliente} />
       <SelectorModo modo={modo} hayBancos={bancos.length > 0} onModo={(m) => { setModo(m); setExactoListo(false); }} />
       {onAbrirFiado && cliente && <BotonFiar nombre={cliente.nombre} onClick={onAbrirFiado} />}
       <CuerpoModo modo={modo} total={total} bancos={bancos} texto={texto} exactoListo={exactoListo}

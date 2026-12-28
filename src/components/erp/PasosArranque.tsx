@@ -37,9 +37,9 @@ function BarraAvance({ hechos, total }: { hechos: number; total: number }) {
       aria-valuenow={hechos}
       className="h-2 w-full overflow-hidden rounded-full"
     >
-      <rect x={0} y={0} width={100} height={6} rx={3} className="fill-track" />
+      <rect x={0} y={0} width={100} height={6} className="fill-track" />
       {porcentaje > 0 && (
-        <rect x={0} y={0} width={porcentaje} height={6} rx={3} className="fill-primary transition-all duration-300" />
+        <rect x={0} y={0} width={porcentaje} height={6} className="fill-primary transition-all duration-300" />
       )}
     </svg>
   );
@@ -68,9 +68,9 @@ function InsigniaPaso({ numero, hecho, actual }: { numero: number; hecho: boolea
 
 function AccionesPaso({ paso, actual }: { paso: PasoArranque; actual: boolean }) {
   return (
-    <div className="flex flex-none flex-col gap-2 sm:flex-row-reverse sm:items-center">
+    <div className="flex flex-none flex-col gap-2 sm:w-48">
       <Link href={paso.href}
-        className={cn('inline-flex min-h-11 flex-none items-center justify-center gap-1.5 rounded-tile px-3.5 text-sm font-medium transition-colors lg:h-10 lg:min-h-0',
+        className={cn('inline-flex min-h-11 w-full items-center justify-between gap-1.5 rounded-tile px-3.5 text-sm font-medium transition-colors lg:h-10 lg:min-h-0',
           actual ? 'bg-primary text-white shadow-card hover:bg-primary-dark' : 'bg-surface text-muted ring-1 ring-line hover:bg-track hover:text-dark')}>
         <span>{paso.accion}</span>
         <ArrowRight size={15} aria-hidden />
