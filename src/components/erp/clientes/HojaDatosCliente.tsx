@@ -9,7 +9,7 @@
  *            día, y hay quien no deja su contacto (decidido con el dueño,
  *            7-dic-2026). Sin NIT, su factura sale a CF.
  *
- * DEPENDE DE: components/ui (Hoja, Input, Button), ./CampoNit.tsx, types/clientes.ts
+ * DEPENDE DE: components/ui (Hoja, Input, Button), ./CampoNit.tsx, ./CampoTipoPrecio.tsx
  * USADO EN:   components/erp/clientes/PantallaClientes.tsx,
  *             components/erp/clientes/PantallaCuentaCliente.tsx
  * ---------------------------------------------------------------
@@ -18,23 +18,23 @@
 
 import { useState, type ChangeEvent } from 'react';
 import { Button } from '@/components/ui/Button';
-import { CampoSelect, type OpcionSelect } from '@/components/ui/CampoSelect';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
+import type { TipoPrecio } from '@/hooks/useTipoPrecio';
 import type { FormaCliente } from '@/types/clientes';
 import { CampoNit } from './CampoNit';
+import { CampoTipoPrecio } from './CampoTipoPrecio';
 
 interface HojaDatosClienteProps {
   titulo: string;
   inicial: FormaCliente;
   enviando: boolean;
-  // null = su rol no cambia precios.
-  tiposPrecio: OpcionSelect[] | null;
+  tipoPrecio: TipoPrecio;
   onGuardar: (f: FormaCliente) => Promise<string | null>;
   onCerrar: () => void;
 }
 
-export function HojaDatosCliente({ titulo, inicial, enviando, tiposPrecio, onGuardar, onCerrar }: HojaDatosClienteProps) {
+export function HojaDatosCliente({ titulo, inicial, enviando, tipoPrecio, onGuardar, onCerrar }: HojaDatosClienteProps) {
   const [f, setF] = useState<FormaCliente>(inicial);
   const [error, setError] = useState<string | null>(null);
   const cambiar = (campo: keyof FormaCliente) => (e: ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [campo]: e.target.value }));
@@ -48,11 +48,7 @@ export function HojaDatosCliente({ titulo, inicial, enviando, tiposPrecio, onGua
     <Hoja titulo={titulo} subtitulo="Solo el nombre es obligatorio. Lo demás se puede completar después."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
       <Input label="Nombre" autoFocus value={f.nombre} onChange={cambiar('nombre')} placeholder="Doña Marta, la de la esquina" autoComplete="off" />
-      {tiposPrecio && (
-        <CampoSelect label="Tipo de precio" value={f.listaPrecio ?? ''} opciones={tiposPrecio}
-          hint={tiposPrecio.length === 1 ? 'Agregue Mayorista u otros en Productos, Listas de precios.' : 'Con este precio se le vende.'}
-          onChange={(v) => setF((x) => ({ ...x, listaPrecio: v }))} />
-      )}
+      <CampoTipoPrecio tipo={tipoPrecio} valor={f.listaPrecio ?? ''} onCambiar={(v) => setF((x) => ({ ...x, listaPrecio: v }))} />
       <CampoNit valor={f.nit} onCambiar={(nit) => setF((x) => ({ ...x, nit }))} />
       <Input label="Teléfono (opcional)" type="tel" inputMode="tel" value={f.telefono} onChange={cambiar('telefono')} placeholder="5555 1234" autoComplete="off" />
       <Input label="Dirección (opcional)" value={f.direccion} onChange={cambiar('direccion')} placeholder="Zona, colonia o referencia" autoComplete="off" />

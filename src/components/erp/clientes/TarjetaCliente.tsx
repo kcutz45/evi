@@ -36,13 +36,13 @@ function Abonar({ c }: { c: CuentaCliente }) {
 }
 
 // En celular: nombre y saldo arriba, estado y «Abonar» abajo. En PC, una columna por dato.
-export function TarjetaCliente({ cliente: c }: { cliente: CuentaCliente }) {
+export function TarjetaCliente({ cliente: c, foto }: { cliente: CuentaCliente; foto?: string }) {
   const k = columnasCliente(c);
   const saldo = <span className={cn('tabular whitespace-nowrap text-sm font-semibold', c.debe > 0 ? 'text-dark' : 'text-muted')}>{c.debe > 0 ? k.debe : 'Q0.00'}</span>;
   return (
     <li className={cn('relative flex flex-col gap-2.5 px-3 py-3 transition-colors hover:bg-light md:px-4', COLUMNAS_CLIENTES, c.archivado && 'opacity-75')}>
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar nombre={c.nombre} />
+        <Avatar nombre={c.nombre} foto={foto} />
         <div className="min-w-0 flex-1">
           <Link href={rutaCliente(c.id)} className="line-clamp-2 text-sm font-semibold leading-snug text-dark after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
             {c.nombre}{c.archivado && <span className="font-normal text-muted"> · Archivado</span>}

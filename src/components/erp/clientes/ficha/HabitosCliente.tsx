@@ -34,7 +34,7 @@ export function HabitosCliente({ compras }: { compras: CompraHistorial[] }) {
         <h2 className="text-base font-semibold text-dark">Cómo compra</h2>
         <p className="text-xs text-muted">Compras de este año</p>
       </div>
-      <dl className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-2.5">
         <Dato Icon={Receipt} texto="Ticket promedio" valor={formatCurrency(h.promedio)} />
         <Dato Icon={ShoppingBag} texto="Veces que ha comprado" valor={`${h.compras} ${enPlural(h.compras, 'vez').replace('vezes', 'veces')}`} />
         <Dato Icon={Wallet} texto="Total comprado" valor={formatCurrency(h.total)} />

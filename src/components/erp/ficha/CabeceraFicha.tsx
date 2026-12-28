@@ -38,13 +38,13 @@ interface CabeceraFichaProps {
   insignias: ReactNode;
   datos: DatoFicha[];
   acciones?: ReactNode;
-  // El recuadro celeste: saldo o existencia.
-  resumen: ReactNode;
+  // El recuadro celeste: saldo o existencia. El cliente lo lleva en su lateral.
+  resumen?: ReactNode;
 }
 
 export function CabeceraFicha({ etiqueta, imagen, titulo, insignias, datos, acciones, resumen }: CabeceraFichaProps) {
   return (
-    <section aria-label={etiqueta} className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-6">
+    <section aria-label={etiqueta} className={cn('grid grid-cols-[minmax(0,1fr)] gap-4 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line', Boolean(resumen) && 'lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-6')}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {imagen}
@@ -55,7 +55,7 @@ export function CabeceraFicha({ etiqueta, imagen, titulo, insignias, datos, acci
         </div>
         {acciones && <div className="flex w-full flex-wrap gap-2 empty:hidden sm:w-auto [&>*]:flex-1 [&>*]:justify-center [&>*]:whitespace-nowrap sm:[&>*]:flex-none">{acciones}</div>}
       </div>
-      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{resumen}</div>
+      {resumen && <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{resumen}</div>}
       <dl className={cn('grid grid-cols-2 gap-3 border-t border-line pt-3.5', datos.length > 4 ? 'sm:grid-cols-3' : 'xl:grid-cols-4')}>
         {datos.map((d) => <Dato key={d.texto} d={d} />)}
       </dl>

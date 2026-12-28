@@ -19,6 +19,7 @@ import { PantallaClientes } from '@/components/erp/clientes/PantallaClientes';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
 import { useClientes } from '@/hooks/useClientes';
+import { useFotosClientes } from '@/hooks/useFotosClientes';
 import { useTipoPrecio } from '@/hooks/useTipoPrecio';
 import { EDITAN_PRECIOS } from '@/lib/constants';
 import { rutaCliente } from '@/lib/routes';
@@ -28,6 +29,7 @@ import type { FormaCliente } from '@/types/clientes';
 function Clientes({ companyId, puedePrecios }: { companyId: string; puedePrecios: boolean }) {
   const c = useClientes(companyId);
   const tipo = useTipoPrecio(companyId, null, puedePrecios);
+  const fotos = useFotosClientes(companyId, c.data.map((x) => x.id));
   const router = useRouter();
   const [creando, setCreando] = useState(false);
   const [filtro, setFiltro] = useState<FiltroClientes>('todos');
@@ -42,7 +44,7 @@ function Clientes({ companyId, puedePrecios }: { companyId: string; puedePrecios
   };
   return (
     <PantallaClientes clientes={c.data} isLoading={c.isLoading} error={c.error} texto={c.texto} buscando={c.buscando}
-      guardando={c.guardando} tiposPrecio={tipo.opciones} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
+      guardando={c.guardando} tipoPrecio={tipo} fotos={fotos} onBuscar={c.buscar} onReintentar={c.recargar} onCrear={crear}
       creando={creando} onCreando={setCreando} filtro={filtro} onFiltro={setFiltro} />
   );
 }

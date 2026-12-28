@@ -131,6 +131,9 @@ de 38: si se vuelve a correr 34 o 38, correr este otra vez. **Va junto con la ap
 **`52_guardar_presentacion.sql`** (re-ejecutable): `save_presentation`, crea una presentación o corrige su nombre y contenido. Si cambia el contenido, cierra la anterior y crea otra: las ventas y compras pasadas no se alteran.
 Prueba de ambos: `tests/catalogo_proveedor.mjs`.
 
+**`56_foto_cliente.sql`** (re-ejecutable, no cambia tablas): almacén privado `fotos-clientes` y quién ve o cambia cada foto.
+Prueba: `tests/foto_cliente.mjs`.
+
 **`49_reporte_negocio.sql`** (re-ejecutable, solo lectura): `business_report`, el análisis de Reportes (horarios, margen,
 categorías, mercadería sin ventas, frecuencias). Pide `reportes.ver`. Prueba: `tests/reportes.mjs`.
 
