@@ -6,7 +6,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 - Empresa de prueba: **Deposito Kandy** (abarrotería, régimen general). Proveedor de prueba:
   **Distribuidora Prueba** (NIT 12345678, contacto Pablo, teléfono guardado con 9 dígitos: está mal a propósito
   hasta que el usuario lo corrija).
-- **Rama de trabajo: `erp/venta-sencilla`** (ver §0; antes `erp/punto-venta`, que salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
+- **Rama de trabajo: `erp/clientes-ordenados`** (ver §0; antes `erp/punto-venta`, que salió de `main` en `646d3a5`). `erp/base` ya se fusionó y no se usa más.
 - **Estudio de Alegra (11-dic-2026):** `docs/ALEGRA_ESTUDIO.md` — orden de la barra lateral, buscador, «+»,
   IA, ítems, ventas, POS y nómina, con propuesta de barra con submenús para el ERP (§13.1).
   **Aplicada la barra con submenús (11-dic-2026):** `gruposNavErp.ts` (grupos y ruta activa),
@@ -31,7 +31,15 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
-### Venta sencilla (27-dic-2026, rama `erp/venta-sencilla`)
+### Clientes ordenados (27-dic-2026, rama `erp/clientes-ordenados`)
+
+- **Ficha del cliente con lateral derecho:** saldo con «Registrar abono» y las secciones Resumen, Crédito, Historial de compras e Historial de abonos. El menú es `ficha/NavFicha.tsx`, el mismo de la ficha del producto.
+- **Crédito** (`ficha/CreditoFicha.tsx`) junta las ventas por cobrar, el límite, el plazo y su botón de editar.
+- **Crear tipo de precio** sin salir de la hoja del cliente (`CampoTipoPrecio.tsx`).
+- **Foto del cliente** (`FotoCliente.tsx`, `fotoClienteService.ts`): cuadro JPG de 512 px en un almacén privado; se ve en la ficha y en la lista. `56_foto_cliente.sql` **ya se corrió** en Supabase (27-dic). Pruebas: `tests/foto_cliente.mjs` (14).
+- **Probado en la muestra:** subir, cambiar y quitar la foto, verla en la lista, archivo que no es imagen, enlace sin firma rechazado, y guardar un cliente con «Mayorista». **Sin probar:** la cámara de un teléfono real.
+
+### Venta sencilla (27-dic-2026, publicado en el PR 22)
 
 - **Productos a la vista en Vender** (`ProductosVista.tsx`, `useProductosVista.ts`, `productosVistaService.ts`): primero lo más vendido en 30 días, después por nombre; sin existencia al final. Con productos en el ticket, «Agregar otro producto» abre la misma lista al lateral.
 - **El cliente ya no se pregunta al agregar el primer producto.** Se ve en la venta y otra vez al cobrar (`ClienteCobro.tsx`); al elegirlo regresa al cobro con los precios de su lista.
@@ -56,7 +64,7 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 **Sigue, en este orden sugerido:**
 1. Vender: hecho en `erp/venta-sencilla` (ver arriba).
 2. Ficha en edición: ordenar variantes y códigos.
-3. Clientes: crear tipo de precio ahí mismo, fotografía, lateral derecho con historiales y créditos.
+3. Clientes: hecho en `erp/clientes-ordenados` (ver arriba).
 4. Miembros: activar y desactivar, PIN nuevo, roles explicados, permisos por módulo, gerente con accesos limitados, cuenta máster + PIN + bloqueo arriba.
 5. Compras y pedidos: número de factura en la lista, cómo recibir, quitar la duplicidad Pedidos / En ruta, proveedor con lateral derecho.
 6. Caja y dinero: lateral con cobro, abono, ingreso, egreso, retiro y gastos; guiar la creación y el control de cuentas de banco; ampliar movimientos.

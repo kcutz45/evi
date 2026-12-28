@@ -21,7 +21,7 @@ import { sumarMontos } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { filtrarClientes, opcionesFiltro, type FiltroClientes } from '@/lib/listaClientes';
 import { RUTA_INICIO } from '@/lib/routes';
-import type { OpcionSelect } from '@/components/ui/CampoSelect';
+import type { TipoPrecio } from '@/hooks/useTipoPrecio';
 import type { CuentaCliente, FormaCliente } from '@/types/clientes';
 import { BuscadorConFiltro } from '../BuscadorConFiltro';
 import { CabeceraPantalla, type NumeroCabecera } from '../CabeceraPantalla';
@@ -37,7 +37,9 @@ interface PantallaClientesProps {
   texto: string;
   buscando: boolean;
   guardando: boolean;
-  tiposPrecio: OpcionSelect[] | null;
+  tipoPrecio: TipoPrecio;
+  // Dirección de la foto por cliente; sin foto, sus iniciales.
+  fotos: Record<string, string>;
   onBuscar: (texto: string) => void;
   onReintentar: () => void;
   onCrear: (f: FormaCliente) => Promise<string | null>;
@@ -88,7 +90,7 @@ function Contenido({ p }: { p: PantallaClientesProps }) {
       </div>
       {visibles.length === 0 ? <VacioErp Icon={Users} mensaje="Ningún cliente en este filtro." /> : (
         <ul id={ID_LISTA} tabIndex={-1} aria-label="Clientes" className="divide-y divide-line outline-none">
-          {visibles.map((c) => <TarjetaCliente key={c.id} cliente={c} />)}
+          {visibles.map((c) => <TarjetaCliente key={c.id} cliente={c} foto={p.fotos[c.id]} />)}
         </ul>
       )}
     </div>
@@ -105,7 +107,7 @@ export function PantallaClientes(p: PantallaClientesProps) {
         ayuda={p.buscando || (p.isLoading && p.clientes.length > 0) ? 'Buscando…' : undefined}
         filtro={p.filtro} opciones={p.error || p.clientes.length === 0 ? [] : opcionesFiltro(p.clientes)} onFiltro={p.onFiltro} />
       <Contenido p={p} />
-      {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando} tiposPrecio={p.tiposPrecio}
+      {p.creando && <HojaDatosCliente titulo="Nuevo cliente" inicial={NUEVO} enviando={p.guardando} tipoPrecio={p.tipoPrecio}
         onGuardar={p.onCrear} onCerrar={() => p.onCreando(false)} />}
     </div>
   );

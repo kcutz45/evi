@@ -18,6 +18,7 @@ import { PantallaCuentaCliente } from '@/components/erp/clientes/PantallaCuentaC
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCuentaCliente } from '@/hooks/useCuentaCliente';
+import { useFotoCliente } from '@/hooks/useFotosClientes';
 import { useTipoPrecio } from '@/hooks/useTipoPrecio';
 import { EDITAN_PRECIOS } from '@/lib/constants';
 import type { FormaCliente } from '@/types/clientes';
@@ -27,6 +28,7 @@ function Cuenta({ companyId, clienteId, esDueno, puedePrecios, abrirAbono }: {
 }) {
   const c = useCuentaCliente(companyId, clienteId);
   const tipoPrecio = useTipoPrecio(companyId, clienteId, puedePrecios);
+  const foto = useFotoCliente(companyId, clienteId);
   const guardarDatos = async (f: FormaCliente) => {
     const error = await c.guardarDatos(f);
     if (!error) tipoPrecio.recargar();
@@ -38,7 +40,7 @@ function Cuenta({ companyId, clienteId, esDueno, puedePrecios, abrirAbono }: {
   if (!c.data) return <EstadoErp tipo="error" titulo="No encontramos ese cliente" mensaje="Vuelva a Clientes y búsquelo de nuevo." />;
   return (
     <PantallaCuentaCliente companyId={companyId} estado={c.data} debe={c.debe} cuentas={c.cuentasDinero} errorCuentas={c.errorCuentas}
-      enviando={c.enviando} esDueno={esDueno} tipoPrecio={tipoPrecio} abrirAbono={abrirAbono}
+      enviando={c.enviando} esDueno={esDueno} tipoPrecio={tipoPrecio} foto={foto} abrirAbono={abrirAbono}
       onAbonar={c.abonar} onGuardarDatos={guardarDatos} onCambiarCredito={c.cambiarCredito} />
   );
 }
