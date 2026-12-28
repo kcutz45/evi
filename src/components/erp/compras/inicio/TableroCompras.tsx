@@ -72,10 +72,10 @@ function Contenido(p: TableroComprasProps) {
       <TarjetasCifra etiqueta="Cifras de compras" cifras={cifras(p, cambioContraMesPasado(meses))} />
       {partes.length > 0 && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <MarcoBloquePanel titulo="Compras por mes" detalle={`Últimos ${MESES_TABLERO} meses`} forma={mes}>
+          <MarcoBloquePanel titulo="Compras por mes" detalle={`Últimos ${MESES_TABLERO} meses`}>
             <GraficaDias dias={meses} hoy={inicioDeMesGT()} forma={mes.forma === 'linea' ? 'linea' : 'barras'} nombre="Compras por mes" corto={mesCorto} largo={etiquetaDeMes} />
           </MarcoBloquePanel>
-          <MarcoBloquePanel titulo="A quién le compra" detalle={`Últimos ${MESES_TABLERO} meses`} forma={reparto}>
+          <MarcoBloquePanel titulo="A quién le compra" detalle={`Últimos ${MESES_TABLERO} meses`}>
             <Reparto partes={partes} forma={reparto.forma} />
           </MarcoBloquePanel>
         </div>

@@ -4,7 +4,7 @@
  * PROPÓSITO: Única fuente de verdad de los colores de EVI.
  *
  * POR QUÉ EXISTE: La regla anti-spaghetti #2 prohíbe escribir colores
- *            como '#0F5E83' en los componentes. Tailwind lee estos
+ *            como '#2E86C1' en los componentes. Tailwind lee estos
  *            valores (tailwind.config.ts) y las gráficas de Recharts,
  *            que necesitan el color como texto, también los importan
  *            de aquí. Así un cambio de marca se hace en UN archivo.
@@ -12,7 +12,7 @@
  * MODO OSCURO: los colores que cambian entre claro y oscuro (fondo,
  *            superficies, texto, líneas, tonos suaves) son variables
  *            CSS definidas en styles/globals.css (:root y .dark). Los
- *            de marca (azul, menta, dorado) son fijos en ambos modos.
+ *            de marca (azul, pizarra, verde y rojo) son fijos en ambos modos.
  *
  * DEPENDE DE: styles/globals.css (variables --c-*).
  * USADO EN:   tailwind.config.ts, lib/report.ts, app/layout.tsx
@@ -37,34 +37,39 @@ export const gata = {
 } as const;
 
 export const marca = {
-  // Paleta «Cielo» del dueño (26-dic-2026). El azul principal es el que admite texto blanco (7:1).
-  primary: '#0F5E83',
-  primaryDark: '#0A3C55',
-  primaryDeep: '#0A3C55',
-  cielo: '#1786B4',
-  cieloMedio: '#4FB3DA',
-  cieloClaro: '#98D5EE',
-  cieloPalido: '#E1F2FA',
-  mint: '#2EE6A8',
-  mintInk: '#08301F',
-  gold: '#FFD166',
-  noche: '#04202E',
-  mutedFaint: '#8FA9B5',
-  // ERP (docs/ERP_APP.md): visual básico en gris, blanco y negro.
-  carbon: '#18181B',
-  carbonSoft: '#27272A',
+  // Paleta del dueño (28-dic-2026), con sus códigos exactos: «Retro TV Glow» (referencia 22:
+  // azul, pizarra, gris claro y rojo) y los verdes de la referencia 21 como apoyo. Los nombres
+  // vienen de paletas anteriores: `gold` es hoy el rojo de atención y `mint`, el verde claro.
+  primary: '#2E86C1',
+  primaryDark: '#34495E',
+  primaryDeep: '#34495E',
+  cielo: '#2E86C1',
+  cieloMedio: '#7FB3B8',
+  cieloClaro: '#A9D3EF',
+  cieloPalido: '#E1EFF8',
+  mint: '#7FB3B8',
+  mintInk: '#0F1720',
+  gold: '#E74C3C',
+  petroleo: '#2E6F73',
+  noche: '#0F1720',
+  mutedFaint: '#8496A5',
+  // ERP (docs/ERP_APP.md): barra lateral siempre oscura.
+  carbon: '#0F1720',
+  carbonSoft: '#233140',
 } as const;
 
 export const colors = {
   primary: { DEFAULT: marca.primary, dark: marca.primaryDark, deep: marca.primaryDeep, soft: tema('primary-soft') },
   mint: { DEFAULT: marca.mint, dark: tema('mint-dark'), ink: marca.mintInk, soft: tema('mint-soft') },
   gold: { DEFAULT: marca.gold, dark: tema('gold-dark'), ink: tema('gold-ink'), soft: tema('gold-soft') },
-  // Calendario del Dashboard: cobros (lila) y vencimientos (coral).
+  // Calendario del Dashboard: cobros (pizarra) y vencimientos (rojo suave).
   lila: { soft: tema('lila-soft'), ink: tema('lila-ink') },
   coral: { soft: tema('coral-soft'), ink: tema('coral-ink') },
-  // Celeste vivo de la paleta: solo gráficas (con texto blanco no alcanza contraste).
+  // Gráficas y acentos.
   cielo: { DEFAULT: marca.cielo, medio: marca.cieloMedio, claro: marca.cieloClaro, palido: marca.cieloPalido },
-  // Texto principal ("tinta"): casi negro en claro, casi blanco en oscuro.
+  // Verde de apoyo: tarjetas de banco y gráficas.
+  petroleo: marca.petroleo,
+  // Texto principal ("tinta"): pizarra muy oscuro en claro, gris claro en oscuro.
   dark: tema('ink'),
   // Fondo de la app.
   light: tema('fondo'),
@@ -72,10 +77,9 @@ export const colors = {
   surface: tema('superficie'),
   // Siempre oscuro, en ambos modos (pantalla de la calculadora).
   noche: marca.noche,
-  // Botones principales y lo elegido en el ERP: negro en claro y casi
-  // blanco en oscuro, para que nunca se pierda sobre el fondo.
+  // Botones principales y lo elegido: el azul de la paleta.
   fuerte: { DEFAULT: tema('fuerte'), soft: tema('fuerte-soft'), ink: tema('fuerte-ink') },
-  // Barra del ERP: negro neutro, igual en claro y oscuro.
+  // Barra del ERP: negro azulado, igual en claro y oscuro.
   carbon: { DEFAULT: marca.carbon, soft: marca.carbonSoft },
   muted: { DEFAULT: tema('muted'), soft: tema('muted-soft'), faint: tema('muted-faint') },
   line: tema('line'),
@@ -94,6 +98,6 @@ export const chartPalette = [
   marca.mint,
   marca.gold,
   marca.primaryDeep,
-  '#0E8F63',
+  marca.petroleo,
   marca.mutedFaint,
 ] as const;

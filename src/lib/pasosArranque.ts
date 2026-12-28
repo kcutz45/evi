@@ -1,8 +1,7 @@
 /**
  * pasosArranque.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Pasos de la guía de inicio, su avance y qué resuelve cada
- *            módulo del menú.
+ * PROPÓSITO: Pasos de la guía de inicio y su avance.
  *
  * POR QUÉ EXISTE: Separa textos, orden y rutas del diseño. El avance lo
  *            calcula la base (getting_started, 48_registro.sql).
@@ -55,16 +54,3 @@ export function leerAvance(dato: unknown): AvanceGuia | null {
 export function pasosConAvance(avance: AvanceGuia): PasoArranque[] {
   return PASOS_ARRANQUE.map((p) => ({ ...p, hecho: avance[p.id] === true }));
 }
-
-// Qué resuelve cada módulo del menú, en una línea (claves de gruposNavErp.ts).
-export const RESUMEN_MODULO: Record<string, string> = {
-  vender: 'Punto de venta: cobro y ticket.',
-  ventas: 'Precios especiales y combos.',
-  clientes: 'Datos, crédito y abonos de cada cliente.',
-  compras: 'Pedidos y mercadería por recibir.',
-  proveedores: 'Datos, facturas y saldos por pagar.',
-  inventario: 'Productos, existencias y ajustes.',
-  caja: 'Turnos, efectivo y cuentas bancarias.',
-  reportes: 'Resultados de ventas y contabilidad.',
-  miembros: 'Personas con acceso y sus permisos.',
-};

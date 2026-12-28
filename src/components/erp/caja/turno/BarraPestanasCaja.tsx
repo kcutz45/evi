@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { ArrowLeftRight, ClipboardCheck, FileText, Landmark, Wallet } from 'lucide-react';
+import { ArrowLeftRight, ClipboardCheck, Coins, FileText, Wallet } from 'lucide-react';
 import { useEffect } from 'react';
 import { useDesbordeDerecho } from '@/hooks/useDesbordeDerecho';
 import { useFocoConFlechas } from '@/hooks/useFocoConFlechas';
@@ -62,7 +62,7 @@ export function BarraPestanasCaja({ activa, verTurnos, verCuentas, pendientes, p
         {tab('turno', 'Turno actual', Wallet)}{tab('ventas', 'Registro de ventas', FileText)}
         {verTurnos && tab('arqueos', 'Turnos y arqueos', ClipboardCheck, pendientes)}
         {porConfirmar !== null && tab('transferencias', 'Transferencias', ArrowLeftRight, porConfirmar)}
-        {verCuentas && tab('cuentas', 'Cuentas y bancos', Landmark)}
+        {verCuentas && tab('cuentas', 'Efectivo', Coins)}
       </div>
     </div>
   );

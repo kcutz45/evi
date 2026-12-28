@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { escribirMonto, formatCurrency } from '@/lib/formatCurrency';
 import { faltanteMixtoPara, type LineaPagoMixto, type MetodoCobro } from '@/lib/pagosVenta';
-import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import { RUTA_BANCOS } from '@/lib/routes';
 import type { CuentaDinero } from '@/types/facturas';
 
 interface CobroMixtoProps {
@@ -101,8 +101,8 @@ export function CobroMixto({ total, bancos, lineas, onActualizar, onAgregar, onQ
       <div role="alert" className="flex flex-col gap-2 rounded-card bg-gold-soft p-4 text-sm text-gold-ink ring-1 ring-gold-dark/20">
         <p className="font-semibold">Agregue una cuenta de banco</p>
         <p className="text-xs font-normal opacity-90">Para combinar efectivo con tarjeta o transferencia necesita al menos una cuenta bancaria.</p>
-        <Link href={RUTA_CUENTAS_DINERO} className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold underline">
-          <Building2 size={14} aria-hidden /> Ir a Cuentas de dinero
+        <Link href={RUTA_BANCOS} className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold underline">
+          <Building2 size={14} aria-hidden /> Ir a Bancos
         </Link>
       </div>
     );

@@ -20,7 +20,7 @@ import { Banknote, Landmark } from 'lucide-react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/Input';
 import { metodosDe, TEXTO_METODO } from '@/lib/pagos';
-import { RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import { RUTA_BANCOS } from '@/lib/routes';
 import type { CuentaDinero, DatosPago } from '@/types/facturas';
 import { Segmentado } from '../Segmentado';
 
@@ -49,7 +49,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
           <p className="inline-flex items-center gap-2 text-sm font-medium text-muted">
             <Banknote size={18} className="text-mint-dark" aria-hidden /> Se paga con efectivo de «{cuenta?.nombre ?? 'Cajón'}».
           </p>
-          <Link href={RUTA_CUENTAS_DINERO} target="_blank" className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary ring-1 ring-line hover:bg-track dark:text-dark lg:min-h-9"><Landmark size={16} aria-hidden /> Agregar cuenta de banco</Link>
+          <Link href={RUTA_BANCOS} target="_blank" className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary ring-1 ring-line hover:bg-track dark:text-dark lg:min-h-9"><Landmark size={16} aria-hidden /> Agregar cuenta de banco</Link>
         </div>
       )}
       {metodos.length === 1 && pago.metodo === 'efectivo' && cuentas.length > 1 && (

@@ -1,39 +1,40 @@
 /**
  * ListaCuentas.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Pantalla de Cuentas de dinero: cuánto hay en total, cada
- *            cuenta (Cajón, bancos, caja chica) con su saldo y «Movimiento»,
- *            los últimos movimientos con su motivo y agregar cuenta.
+ * PROPÓSITO: Las cuentas de una sola clase (efectivo o bancos): total, cada
+ *            cuenta con su saldo, sus movimientos y agregar otra.
  *
- * POR QUÉ EXISTE: Los pagos a proveedores por transferencia o cheque
- *            salen de una cuenta de banco; aquí se crea y se ve su saldo.
- *            Solo pinta: los datos vienen de hooks/useCuentasDinero.ts.
+ * POR QUÉ EXISTE: Los pagos por transferencia o cheque salen de un banco; los
+ *            de efectivo, del cajón o de la caja chica. Van en pantallas
+ *            separadas (dueño, 28-dic-2026). Solo pinta.
  *
- * DEPENDE DE: lib/cuentasDinero.ts, components/erp/caja/HojaCuenta.tsx
- * USADO EN:   app/(erp)/caja/cuentas/page.tsx
+ * DEPENDE DE: lib/cuentasDinero.ts, ./HojaCuenta.tsx, ./TarjetaBanco.tsx, ./TarjetaCuenta.tsx
+ * USADO EN:   ./PantallaCuentas.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ArrowLeft, Plus } from 'lucide-react';
-import Link from 'next/link';
+import { Landmark, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_CAJA } from '@/lib/routes';
+import { useMonto } from '@/hooks/useMontosOcultos';
+import { claseDe, TEXTO_CLASE, type ClaseCuenta } from '@/lib/cuentasDinero';
 import type { CuentaConSaldo, DatosCuenta, DatosMovimiento, Movimiento } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { enCascada } from '../movimiento';
+import { VacioErp } from '../VacioErp';
 import { HojaCuenta } from './HojaCuenta';
 import { ListaMovimientos } from './ListaMovimientos';
 import { AsistenteMovimiento } from './movimiento/AsistenteMovimiento';
+import { TarjetaBanco } from './TarjetaBanco';
 import { TarjetaCuenta } from './TarjetaCuenta';
 
 interface ListaCuentasProps {
-  cuentas: CuentaConSaldo[];
+  clase: ClaseCuenta;
+  // De las dos clases: un traslado puede ir de la caja al banco.
+  todas: CuentaConSaldo[];
   movimientos: Movimiento[];
   isLoading: boolean;
   error: string | null;
-  puedeEditar: boolean;
   enviando: boolean;
   onCrear: (d: DatosCuenta) => Promise<boolean>;
   moviendo: boolean;
@@ -43,27 +44,29 @@ interface ListaCuentasProps {
   embebida?: boolean;
 }
 
-
 // Ventana abierta: agregar cuenta o el movimiento de una cuenta (por id: el saldo se refresca al guardar).
 type Abierta = { hoja: 'nueva' } | { hoja: 'movimiento'; id: string } | null;
 
-function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
-  const { cuentas, isLoading, error } = props;
-  if (isLoading && cuentas.length === 0) return <EsqueletoLista />;
-  if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
+function Cuerpo({ cuentas, ...props }: ListaCuentasProps & { cuentas: CuentaConSaldo[]; onAbrir: (a: Abierta) => void }) {
+  const monto = useMonto();
+  if (props.isLoading && props.todas.length === 0) return <EsqueletoLista />;
+  if (props.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{props.error}</p>;
+  if (cuentas.length === 0) return <VacioErp Icon={Landmark} mensaje={TEXTO_CLASE[props.clase].vacio} />;
   const total = cuentas.filter((c) => !c.archivada).reduce((t, c) => t + c.saldo, 0);
-  const sinBanco = !cuentas.some((c) => c.tipo === 'banco' && !c.archivada);
+  const nombres = new Set(cuentas.map((c) => c.nombre));
   return (
     <>
-      <div className="rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4">
-        <p className="text-xs font-medium text-muted">Saldo total</p>
-        <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight md:text-3xl">{formatCurrency(total)}</p>
-        {sinBanco && <p className="mt-1 text-xs font-normal text-gold-ink">Registre una cuenta bancaria para pagos con transferencia o tarjeta.</p>}
+      <div>
+        <p className="text-sm text-muted">{TEXTO_CLASE[props.clase].total}</p>
+        <p className="tabular whitespace-nowrap text-3xl font-semibold tracking-tight md:text-4xl">{monto(total)}</p>
       </div>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {cuentas.map((c, i) => <TarjetaCuenta key={c.id} c={c} puedeEditar={props.puedeEditar} className={enCascada(i)} onMover={() => props.onAbrir({ hoja: 'movimiento', id: c.id })} onArchivar={() => props.onArchivar(c)} />)}
+        {cuentas.map((c, i) => {
+          const comun = { c, className: enCascada(i), onMover: () => props.onAbrir({ hoja: 'movimiento', id: c.id }) };
+          return props.clase === 'bancos' ? <TarjetaBanco key={c.id} {...comun} orden={i} onArchivar={() => props.onArchivar(c)} /> : <TarjetaCuenta key={c.id} {...comun} />;
+        })}
       </ul>
-      <ListaMovimientos movimientos={props.movimientos} />
+      <ListaMovimientos movimientos={props.movimientos.filter((m) => nombres.has(m.cuenta) || (m.destino !== null && nombres.has(m.destino)))} />
     </>
   );
 }
@@ -71,29 +74,25 @@ function Cuerpo(props: ListaCuentasProps & { onAbrir: (a: Abierta) => void }) {
 export function ListaCuentas(props: ListaCuentasProps) {
   const [abierta, setAbierta] = useState<Abierta>(null);
   const cerrar = () => setAbierta(null);
-  const cuenta = abierta?.hoja === 'movimiento' ? props.cuentas.find((c) => c.id === abierta.id) : undefined;
+  const texto = TEXTO_CLASE[props.clase];
+  const cuentas = props.todas.filter((c) => claseDe(c) === props.clase);
+  const cuenta = abierta?.hoja === 'movimiento' ? cuentas.find((c) => c.id === abierta.id) : undefined;
+  const Titulo = props.embebida ? 'h2' : 'h1';
   return (
-    <div className="flex flex-col gap-3.5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          {!props.embebida && (
-            <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Caja</Link>
-          )}
-          <h2 className={props.embebida ? 'text-lg font-semibold tracking-tight text-dark' : 'text-2xl font-semibold tracking-tight text-dark'}>
-            Cuentas y bancos
-          </h2>
-          <p className="text-xs font-normal text-muted md:text-sm">Saldos y movimientos de caja y bancos.</p>
+    <div className="flex flex-col gap-4 md:gap-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <Titulo className={props.embebida ? 'text-lg font-semibold tracking-tight text-dark' : 'text-xl font-semibold tracking-tight text-dark md:text-3xl'}>{texto.titulo}</Titulo>
+          <p className="text-xs text-muted md:text-sm">{texto.detalle}</p>
         </div>
-        {props.puedeEditar && (
-          <button type="button" onClick={() => setAbierta({ hoja: 'nueva' })} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
-            <Plus size={17} aria-hidden /> Agregar cuenta
-          </button>
-        )}
+        <button type="button" onClick={() => setAbierta({ hoja: 'nueva' })} className="inline-flex min-h-11 flex-none items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink hover:bg-fuerte-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:h-10 lg:min-h-0">
+          <Plus size={17} aria-hidden /> {texto.agregar}
+        </button>
       </header>
-      <Cuerpo {...props} onAbrir={setAbierta} />
-      {abierta?.hoja === 'nueva' && <HojaCuenta enviando={props.enviando} onGuardar={props.onCrear} onCerrar={cerrar} />}
+      <Cuerpo {...props} cuentas={cuentas} onAbrir={setAbierta} />
+      {abierta?.hoja === 'nueva' && <HojaCuenta tipo={texto.nueva} enviando={props.enviando} onGuardar={props.onCrear} onCerrar={cerrar} />}
       {cuenta && (
-        <AsistenteMovimiento cuenta={cuenta} destinos={props.cuentas.filter((c) => !c.archivada && c.id !== cuenta.id)}
+        <AsistenteMovimiento cuenta={cuenta} destinos={props.todas.filter((c) => !c.archivada && c.id !== cuenta.id)}
           enviando={props.moviendo} error={props.errorMovimiento} onGuardar={(d) => props.onMover(cuenta, d)} onCerrar={cerrar} />
       )}
     </div>

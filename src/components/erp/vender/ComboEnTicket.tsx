@@ -54,7 +54,7 @@ function Lineas({ lineas, rol }: { lineas: LineaCombo[]; rol: RolCombo }) {
 export function ComboEnTicket({ grupo, onQuitar }: ComboEnTicketProps) {
   const { instancia, lineas } = grupo;
   return (
-    <li className="rounded-card bg-surface px-4 py-3 ring-2 ring-primary-soft">
+    <li className="border-b border-line py-3">
       <div className="flex items-baseline gap-2 border-b border-line pb-2">
         <span className="min-w-0 flex-1 truncate text-lg font-semibold">
           {instancia.veces > 1 ? `${instancia.veces} u de ` : ''}{instancia.combo.nombre}

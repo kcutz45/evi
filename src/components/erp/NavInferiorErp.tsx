@@ -74,7 +74,7 @@ function Pildora({ pathname, enTarea, masAbierto, onMas, onEsconder }: { pathnam
   );
 }
 
-export function NavInferiorErp() {
+export function NavInferiorErp({ onSalir }: { onSalir: () => void }) {
   const pathname = usePathname();
   const [masAbierto, setMasAbierto] = useState(false);
   const { oculta } = useBarraCompacta();
@@ -86,7 +86,7 @@ export function NavInferiorErp() {
       {visible
         ? <Pildora pathname={pathname} enTarea={enTarea} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} onEsconder={() => poner(false)} />
         : <Pestana onMostrar={() => poner(true)} />}
-      {masAbierto && <HojaMasErp activo={hrefActivo(pathname)} onCerrar={() => setMasAbierto(false)}
+      {masAbierto && <HojaMasErp activo={hrefActivo(pathname)} onCerrar={() => setMasAbierto(false)} onSalir={onSalir}
         onEsconder={visible ? () => poner(false) : undefined} />}
     </nav>
   );

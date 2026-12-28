@@ -42,8 +42,11 @@ export const RUTA_GERENTES = '/gerentes';
 export const RUTA_GUIA = '/guia';
 export const RUTA_PRACTICA = '/guia/practica';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
+export const RUTA_BANCOS = '/bancos';
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
+// Subida masiva desde Excel o CSV.
+export const RUTA_IMPORTAR_PRODUCTOS = '/productos/importar';
 export const RUTA_LISTAS_PRECIOS = '/productos/listas';
 export const RUTA_CATEGORIAS = '/productos/categorias';
 export const RUTA_ETIQUETAS = '/productos/etiquetas';

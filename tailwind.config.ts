@@ -41,7 +41,7 @@ const config: Config = {
         'glow-mint': '0 1px 2px rgba(0,0,0,0.08)',
       },
       backgroundImage: {
-        // Acceso: azul de marca con un brillo menta arriba y uno cálido abajo.
+        // Acceso: azul con un brillo verde arriba y uno rojo abajo.
         acceso: `radial-gradient(70% 55% at 0% 0%, ${colors.mint.DEFAULT}8C 0%, transparent 100%), radial-gradient(75% 60% at 100% 100%, ${colors.gold.DEFAULT}73 0%, transparent 100%), linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         hero: `linear-gradient(160deg, ${colors.primary.DEFAULT} 0%, ${colors.primary.deep} 100%)`,
         // Portada: halo claro arriba-centro y atmósfera oscura con profundidad.
@@ -61,8 +61,8 @@ const config: Config = {
           '76%, 100%': { left: 'calc(100% - 2rem)', opacity: '0', transform: 'scale(0.9)' },
         },
         'pulse-mint': {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(46,230,168,0.5)' },
-          '55%': { boxShadow: '0 0 0 12px rgba(46,230,168,0)' },
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(127,179,184,0.5)' },
+          '55%': { boxShadow: '0 0 0 12px rgba(127,179,184,0)' },
         },
         dash: { to: { strokeDashoffset: '-28' } },
         // El ✓ de "¡Listo!" aparece con un pequeño rebote.
@@ -100,6 +100,8 @@ const config: Config = {
         cola: { '0%, 100%': { transform: 'rotate(0deg)' }, '50%': { transform: 'rotate(9deg)' } },
         parpadeo: { '0%, 94%, 100%': { transform: 'scaleY(1)' }, '97%': { transform: 'scaleY(0.06)' } },
         sacudir: { '0%, 100%': { transform: 'translateX(0)' }, '20%, 60%': { transform: 'translateX(-6px)' }, '40%, 80%': { transform: 'translateX(6px)' } },
+        // La campana cuando llega una notificación.
+        campana: { '0%, 100%': { transform: 'rotate(0deg)' }, '15%, 45%, 75%': { transform: 'rotate(14deg)' }, '30%, 60%, 90%': { transform: 'rotate(-14deg)' } },
         // Sin transparencia: el formulario se lee desde el primer cuadro.
         asoma: { from: { transform: 'translateY(56px)' }, to: { transform: 'translateY(0)' } },
         rebote: { '0%, 60%, 100%': { transform: 'translateY(0)' }, '30%': { transform: 'translateY(-9px)' } },
@@ -128,6 +130,7 @@ const config: Config = {
         cola: 'cola 3.6s ease-in-out infinite',
         parpadeo: 'parpadeo 5.5s ease-in-out infinite',
         sacudir: 'sacudir 0.36s ease-in-out both',
+        campana: 'campana 0.9s ease-in-out 2',
         asoma: 'asoma 0.5s cubic-bezier(0.22,1,0.36,1) both',
         rebote: 'rebote 0.9s ease-in-out infinite',
         desliza: 'desliza 0.38s cubic-bezier(0.22,1,0.36,1) both',

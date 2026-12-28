@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Ventana de cobro multi-pago (Efectivo, Tarjeta,
  *            Transferencia y Mixto) con cliente visible, vuelto solo
- *            para efectivo, cuentas bancarias de /caja/cuentas y
+ *            para efectivo, cuentas bancarias de /bancos y
  *            resultado «Venta V-…» en la misma ventana.
  *
  * POR QUÉ EXISTE: Parte D (docs/ERP_VENTAS.md §3 y decisión 4).

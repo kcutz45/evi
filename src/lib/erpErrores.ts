@@ -81,7 +81,7 @@ const MENSAJES: Record<string, string> = {
   ABONO_INVALIDO: 'Ese pago es mayor a lo que se debe. Vuelva a cargar la pantalla.',
   ABONOS_MAYORES_AL_PAGO: 'Lo repartido es mayor al pago.',
   BOLETA_DUPLICADA: 'Esa boleta o referencia ya se registró en esa cuenta.',
-  CUENTA_DINERO_INVALIDA: 'Esa cuenta de dinero no existe o está archivada.',
+  CUENTA_DINERO_INVALIDA: 'Esa caja o cuenta no existe o está archivada.',
   CUENTA_INVALIDA: 'Revise la cuenta: {detalle}.',
   CUENTA_DUPLICADA: 'Ya tiene una cuenta llamada «{detalle}».',
   MOVIMIENTO_INVALIDO: 'Revise el movimiento: {detalle}.',
@@ -160,7 +160,8 @@ const CODIGO = /^([A-Z_]{3,}):\s*([\s\S]*)$/;
 
 // Si no hay internet, supabase-js lanza TypeError("Failed to fetch").
 function esSinConexion(err: unknown): boolean {
-  return err instanceof TypeError && /fetch/i.test(err.message);
+  // supabase-js a veces lo entrega como objeto: «TypeError: Failed to fetch» («Load failed» en iPhone).
+  return /failed to fetch|networkerror|load failed|fetch failed/i.test(textoDe(err));
 }
 
 function textoDe(err: unknown): string {

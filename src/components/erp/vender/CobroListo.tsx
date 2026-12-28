@@ -79,7 +79,7 @@ export function CobroListo({ venta, vuelto, cliente, ticket, fiado, onTerminar }
       </div>
       {vuelto > 0 && (
         <div className="rounded-card bg-mint-soft px-4 py-3.5 text-mint-dark ring-1 ring-mint-dark/20">
-          <p className="text-xs font-medium uppercase tracking-wider opacity-85">Vuelto a entregar</p>
+          <p className="text-xs font-medium opacity-85">Vuelto a entregar</p>
           <MontoGrande monto={vuelto} className="mt-1 text-4xl" />
         </div>
       )}

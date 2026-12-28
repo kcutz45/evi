@@ -20,7 +20,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { borrarMemoria, guardarMemoria, leerMemoria } from '@/lib/memoria';
 import { RUTA_CUENTA_CONFIRMADA, enlaceDeCorreo } from '@/lib/routes';
+import { unaVez } from '@/lib/unaVez';
 import * as authService from '@/services/authService';
 import { codigoErrorAuth } from '@/services/authErrors';
 import { track } from '@/services/telemetryService';
@@ -29,6 +31,14 @@ import type { AuthUser, Profile } from '@/types/user';
 
 function mensajeDe(err: unknown): string {
   return err instanceof Error ? err.message : 'Ocurrió un error inesperado.';
+}
+
+interface Sesion { usuario: AuthUser | null; perfil: Profile | null }
+const MEMORIA_SESION = 'sesion';
+
+async function consultarSesion(): Promise<Sesion> {
+  const usuario = await authService.obtenerUsuarioActual();
+  return { usuario, perfil: usuario ? await authService.obtenerPerfil(usuario.id) : null };
 }
 
 // Carga la sesión al montar y la limpia si se cierra en otra pestaña.
@@ -41,12 +51,18 @@ function useSesionActual() {
   useEffect(() => {
     // Evita actualizar el estado si el componente ya se desmontó.
     let isActive = true;
-    const cargar = async () => {
-      const actual = await authService.obtenerUsuarioActual();
-      const perfilActual = actual ? await authService.obtenerPerfil(actual.id) : null;
-      if (isActive) { setUsuario(actual); setPerfil(perfilActual); }
-    };
-    cargar()
+    // Lo último que se supo pinta la pantalla de una vez. No abre nada que no deba:
+    // el middleware ya validó la sesión y los datos los protege el RLS.
+    const previa = leerMemoria<Sesion>(MEMORIA_SESION);
+    if (previa) { setUsuario(previa.usuario); setPerfil(previa.perfil); setIsLoading(false); }
+    unaVez('sesion', consultarSesion)
+      .then((s) => {
+        if (!isActive) return;
+        setUsuario((u) => (u?.id === s.usuario?.id ? u : s.usuario));
+        setPerfil(s.perfil);
+        if (previa && previa.usuario?.id !== s.usuario?.id) borrarMemoria();
+        if (s.usuario) guardarMemoria(MEMORIA_SESION, s);
+      })
       .catch((err: unknown) => isActive && setError(mensajeDe(err)))
       .finally(() => isActive && setIsLoading(false));
 

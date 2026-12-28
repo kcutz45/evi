@@ -21,6 +21,7 @@ import { useAsyncData } from './useAsyncData';
 export function useGuiaInicio(companyId: string | null) {
   const { data, isLoading, error, recargar } = useAsyncData<AvanceGuia | null>(
     () => (companyId ? cargarAvanceGuia(companyId) : Promise.resolve(null)), null, companyId ?? '',
+    companyId ? `guia|${companyId}` : undefined,
   );
   const pasos = useMemo(() => (data ? pasosConAvance(data) : null), [data]);
   return { pasos, isLoading, error, recargar };

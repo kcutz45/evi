@@ -15,6 +15,7 @@
  */
 import { mensajeErp } from '@/lib/erpErrores';
 import { armarExistencias, lotesConExistencia } from '@/lib/inventario';
+import { leerTodo } from '@/lib/leerTodo';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { codigoUbicacion } from '@/lib/ubicaciones';
 import type { DatosInventario, Ubicacion } from '@/types/inventario';
@@ -30,9 +31,10 @@ export async function cargarInventario(companyId: string): Promise<DatosInventar
     listarProductos(companyId),
     supabaseErp.from('locations').select('id, company_id, code, name, kind, is_sellable, archived')
       .eq('company_id', companyId).eq('kind', 'interna').eq('archived', false).order('is_sellable', { ascending: false }),
-    supabaseErp.from('stock_levels').select('company_id, variant_id, location_id, lot_id, quantity').eq('company_id', companyId).neq('quantity', 0),
-    supabaseErp.from('variant_costs').select('company_id, variant_id, avg_cost, last_cost').eq('company_id', companyId),
-    supabaseErp.from('lots').select('id, company_id, variant_id, code, expiry_date, blocked').eq('company_id', companyId),
+    leerTodo((a, b) => supabaseErp.from('stock_levels').select('company_id, variant_id, location_id, lot_id, quantity')
+      .eq('company_id', companyId).neq('quantity', 0).order('variant_id').order('location_id').order('lot_id').range(a, b)),
+    leerTodo((a, b) => supabaseErp.from('variant_costs').select('company_id, variant_id, avg_cost, last_cost').eq('company_id', companyId).order('variant_id').range(a, b)),
+    leerTodo((a, b) => supabaseErp.from('lots').select('id, company_id, variant_id, code, expiry_date, blocked').eq('company_id', companyId).order('id').range(a, b)),
   ]);
   const error = ubicaciones.error ?? niveles.error ?? costos.error ?? lotes.error;
   if (error) falla(error, 'No fue posible cargar el inventario.');

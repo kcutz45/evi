@@ -22,29 +22,26 @@ import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
 import { CUENTA_VACIA, erroresCuenta, nombreSugerido, TEXTO_TIPO_CUENTA, type ErroresCuenta } from '@/lib/cuentasDinero';
 import type { DatosCuenta, TipoCuentaNueva } from '@/types/facturas';
-import { Segmentado } from '../Segmentado';
 
 interface HojaCuentaProps {
+  tipo: TipoCuentaNueva;
   enviando: boolean;
   onGuardar: (d: DatosCuenta) => Promise<boolean>;
   onCerrar: () => void;
 }
 
-const TIPOS = (Object.keys(TEXTO_TIPO_CUENTA) as TipoCuentaNueva[]).map((t) => ({ valor: t, texto: TEXTO_TIPO_CUENTA[t].nombre }));
-
-export function HojaCuenta({ enviando, onGuardar, onCerrar }: HojaCuentaProps) {
-  const [d, setD] = useState<DatosCuenta>(CUENTA_VACIA);
+export function HojaCuenta({ tipo, enviando, onGuardar, onCerrar }: HojaCuentaProps) {
+  const [d, setD] = useState<DatosCuenta>({ ...CUENTA_VACIA, tipo });
   const [errores, setErrores] = useState<ErroresCuenta>({});
   const cambiar = (c: Partial<DatosCuenta>) => setD((v) => ({ ...v, ...c }));
-  const banco = d.tipo === 'banco';
+  const banco = tipo === 'banco';
   const guardar = async () => {
     const e = erroresCuenta(d);
     setErrores(e);
     if (Object.keys(e).length === 0 && await onGuardar(d)) onCerrar();
   };
   return (
-    <Hoja titulo="Agregar cuenta" subtitulo={TEXTO_TIPO_CUENTA[d.tipo].ayuda} onCerrar={onCerrar} onEnviar={() => void guardar()}>
-      <Segmentado etiqueta="Tipo de cuenta" valor={d.tipo} onCambiar={(tipo) => cambiar({ tipo })} opciones={TIPOS} />
+    <Hoja titulo={`Agregar ${TEXTO_TIPO_CUENTA[tipo].nombre.toLowerCase()}`} subtitulo={TEXTO_TIPO_CUENTA[tipo].ayuda} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       {banco && (
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
           <Input label="Banco" placeholder="Banrural, Industrial, BAM…" value={d.banco} onChange={(e) => cambiar({ banco: e.target.value })} autoComplete="off" autoFocus />

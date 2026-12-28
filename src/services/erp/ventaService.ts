@@ -18,6 +18,7 @@
 import type { NombreProducto } from '@/lib/busquedaTolerante';
 import { MIN_LETRAS_BUSQUEDA_VENTA } from '@/lib/constants';
 import { mensajeErp } from '@/lib/erpErrores';
+import { leerTodo } from '@/lib/leerTodo';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { busquedaMadreSchema, productoMadreSchema, type BusquedaMadre, type ProductoMadre } from '@/lib/madreSchemas';
 import type { VentaPayload } from '@/types/ventas';
@@ -53,7 +54,8 @@ export async function productosConLista(companyId: string, ids: string[], listaI
 
 // Solo nombres, para buscar parecidos cuando pos_search no halla nada.
 export async function nombresParaVender(companyId: string): Promise<NombreProducto[]> {
-  const { data, error } = await supabaseErp.from('products').select('id, name, brand').eq('company_id', companyId).eq('archived', false).order('name');
+  const { data, error } = await leerTodo((a, b) => supabaseErp.from('products').select('id, name, brand')
+    .eq('company_id', companyId).eq('archived', false).order('name').order('id').range(a, b));
   if (error) falla(error, 'No fue posible buscar el producto.');
   return data.map((p) => ({ id: p.id, nombre: p.name, marca: p.brand }));
 }

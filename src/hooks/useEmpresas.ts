@@ -49,6 +49,7 @@ export function useEmpresas() {
     () => (userId ? empresaService.listarMisEmpresas(userId) : Promise.resolve(SIN_EMPRESAS)),
     SIN_EMPRESAS,
     userId,
+    userId ? `empresas|${userId}` : undefined,
   );
 
   // Sin elección previa: primero una empresa propia (el dueño general ve también las ajenas).

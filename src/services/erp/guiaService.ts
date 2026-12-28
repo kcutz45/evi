@@ -12,9 +12,13 @@
  */
 import { mensajeErp } from '@/lib/erpErrores';
 import { leerAvance, type AvanceGuia } from '@/lib/pasosArranque';
+import { unaVez } from '@/lib/unaVez';
 import { supabaseErp } from '@/lib/supabaseErp';
 
-export async function cargarAvanceGuia(companyId: string): Promise<AvanceGuia> {
+// El Dashboard y el paso en pantalla lo piden al mismo tiempo.
+export const cargarAvanceGuia = (companyId: string): Promise<AvanceGuia> => unaVez(`guia|${companyId}`, () => pedirAvance(companyId));
+
+async function pedirAvance(companyId: string): Promise<AvanceGuia> {
   const { data, error } = await supabaseErp.rpc('getting_started', { p_company: companyId });
   if (error) throw new Error(mensajeErp(error, 'No fue posible cargar el avance.'), { cause: error });
   const avance = leerAvance(data);

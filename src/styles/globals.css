@@ -2,8 +2,7 @@
  * globals.css — mínimo a propósito: casi todo vive en Tailwind.
  *
  * Aquí viven los colores que cambian con el tema (claro / oscuro) como
- * canales RGB, para que Tailwind pueda agregarles opacidad. La paleta
- * oscura sale del diseño "EVI Dashboard Oscuro". La clase .dark la pone
+ * canales RGB, para que Tailwind pueda agregarles opacidad. La clase .dark la pone
  * en <html> el script de lib/tema.ts antes de pintar (sin parpadeo).
  */
 @tailwind base;
@@ -12,34 +11,34 @@
 
 @layer base {
   :root {
-    /* Superficies neutras estilo Apple / Vercel: blanco puro, lienzo gris
-       casi imperceptible y bordes hairline de 1px sin tintes morados. */
-    --c-fondo: 250 250 250;        /* #FAFAFA */
-    --c-superficie: 255 255 255;   /* #FFFFFF */
-    --c-ink: 23 23 23;             /* #171717 */
-    --c-muted: 82 82 91;           /* #52525B */
-    --c-muted-soft: 113 113 122;   /* #71717A */
+    /* Paleta del dueño (28-dic-2026): lienzo gris claro, tarjetas blancas,
+       azul para actuar y rojo solo para lo que pide atención. */
+    --c-fondo: 236 240 241; /* #ECF0F1 */
+    --c-superficie: 255 255 255; /* #FFFFFF */
+    --c-ink: 23 32 42; /* #17202A */
+    --c-muted: 74 90 106; /* #4A5A6A */
+    --c-muted-soft: 88 104 120; /* #586878 */
     /* Íconos y separadores: ≥ 3:1 sobre superficie y fondo (WCAG). Para texto usá muted-soft. */
-    --c-muted-faint: 132 132 140;  /* #84848C */
-    --c-line: 234 234 234;         /* #EAEAEA */
-    --c-track: 244 244 245;        /* #F4F4F5 */
-    --c-primary-soft: 225 242 250; /* #E1F2FA: cielo claro */
-    --c-mint-soft: 236 253 245;    /* #ECFDF5 */
-    --c-mint-dark: 5 122 85;       /* #057A55 */
-    --c-gold-soft: 254 249 235;    /* #FEF9EB */
-    --c-gold-dark: 146 64 14;      /* #92400E */
-    --c-gold-ink: 120 53 15;       /* #78350F */
-    --c-lila-soft: 238 233 254;    /* #EEE9FE */
-    --c-lila-ink: 76 49 140;       /* #4C318C */
-    --c-coral-soft: 254 232 226;   /* #FEE8E2 */
-    --c-coral-ink: 140 44 24;      /* #8C2C18 */
-    --c-closed: 244 244 245;       /* #F4F4F5 */
-    --c-closed-ink: 63 63 70;      /* #3F3F46 */
-    --c-closed-badge: 228 228 231; /* #E4E4E7 */
-    /* "Fuerte" del ERP: negro puro en claro, blanco en oscuro (Vercel). */
-    --c-fuerte: 15 94 131;         /* #0F5E83: azul de marca, acción principal (dueño, 26-dic-2026) */
-    --c-fuerte-soft: 10 60 85;     /* #0A3C55 */
-    --c-fuerte-ink: 255 255 255;
+    --c-muted-faint: 117 133 147; /* #758593 */
+    --c-line: 217 224 228; /* #D9E0E4 */
+    --c-track: 227 233 236; /* #E3E9EC */
+    --c-primary-soft: 220 235 246; /* #DCEBF6 */
+    --c-mint-soft: 221 237 236; /* #DDEDEC */
+    --c-mint-dark: 28 102 95; /* #1C665F */
+    --c-gold-soft: 253 234 231; /* #FDEAE7 */
+    --c-gold-dark: 192 57 43; /* #C0392B */
+    --c-gold-ink: 185 52 38; /* #B93426 */
+    --c-lila-soft: 218 225 232; /* #DAE1E8 */
+    --c-lila-ink: 52 73 94; /* #34495E */
+    --c-coral-soft: 248 205 199; /* #F8CDC7 */
+    --c-coral-ink: 126 32 24; /* #7E2018 */
+    --c-closed: 227 233 236; /* #E3E9EC */
+    --c-closed-ink: 52 73 94; /* #34495E */
+    --c-closed-badge: 211 219 224; /* #D3DBE0 */
+    /* «Fuerte»: la acción principal y lo elegido. */
+    --c-fuerte: 46 134 193; /* #2E86C1 */
+    --c-fuerte-soft: 52 73 94; /* #34495E */
+    --c-fuerte-ink: 255 255 255; /* #FFFFFF */
     color-scheme: light;
   }
 
@@ -47,31 +46,31 @@
      aunque el tema oscuro esté activo; si no, quedaba texto claro sobre papel blanco. */
   @media screen {
   .dark {
-    /* Modo oscuro neutro estilo Apple / Vercel (sin tinte morado). */
-    --c-fondo: 10 10 10;           /* #0A0A0A */
-    --c-superficie: 18 18 20;      /* #121214 */
-    --c-ink: 250 250 250;          /* #FAFAFA */
-    --c-muted: 161 161 170;        /* #A1A1AA */
-    --c-muted-soft: 130 130 140;   /* #82828C */
-    --c-muted-faint: 120 120 130;  /* #787882: ≥ 3:1 sobre carbón */
-    --c-line: 38 38 42;            /* #26262A */
-    --c-track: 28 28 32;           /* #1C1C20 */
-    --c-primary-soft: 10 46 64;    /* acento suave sobre carbón */
-    --c-mint-soft: 12 42 32;       /* esmeralda sutil sobre negro */
-    --c-mint-dark: 52 211 153;     /* #34D399: legible sobre oscuro */
-    --c-gold-soft: 46 34 16;
-    --c-gold-dark: 251 191 36;     /* #FBBF24 */
-    --c-gold-ink: 253 230 138;     /* #FDE68A */
-    --c-lila-soft: 38 30 66;
-    --c-lila-ink: 205 190 255;     /* #CDBEFF */
-    --c-coral-soft: 60 26 18;
-    --c-coral-ink: 255 190 172;    /* #FFBEAC */
-    --c-closed: 24 24 27;          /* #18181B */
-    --c-closed-ink: 212 212 216;   /* #D4D4D8 */
-    --c-closed-badge: 39 39 42;    /* #27272A */
-    --c-fuerte: 15 94 131;
-    --c-fuerte-soft: 23 134 180;
-    --c-fuerte-ink: 255 255 255;
+    /* El pizarra de la paleta, oscurecido; el azul es el que actúa. */
+    --c-fondo: 17 25 34; /* #111922 */
+    --c-superficie: 26 37 48; /* #1A2530 */
+    --c-ink: 236 240 241; /* #ECF0F1 */
+    --c-muted: 169 183 196; /* #A9B7C4 */
+    --c-muted-soft: 143 160 175; /* #8FA0AF */
+    --c-muted-faint: 118 136 152; /* #768898 */
+    --c-line: 44 59 73; /* #2C3B49 */
+    --c-track: 35 49 64; /* #233140 */
+    --c-primary-soft: 27 61 87; /* #1B3D57 */
+    --c-mint-soft: 23 59 61; /* #173B3D */
+    --c-mint-dark: 140 199 196; /* #8CC7C4 */
+    --c-gold-soft: 68 32 29; /* #44201D */
+    --c-gold-dark: 245 139 126; /* #F58B7E */
+    --c-gold-ink: 255 189 180; /* #FFBDB4 */
+    --c-lila-soft: 52 73 94; /* #34495E */
+    --c-lila-ink: 220 229 237; /* #DCE5ED */
+    --c-coral-soft: 92 38 32; /* #5C2620 */
+    --c-coral-ink: 255 196 188; /* #FFC4BC */
+    --c-closed: 35 49 64; /* #233140 */
+    --c-closed-ink: 203 216 228; /* #CBD8E4 */
+    --c-closed-badge: 47 64 80; /* #2F4050 */
+    --c-fuerte: 46 134 193; /* #2E86C1 */
+    --c-fuerte-soft: 52 73 94; /* #34495E */
+    --c-fuerte-ink: 255 255 255; /* #FFFFFF */
     color-scheme: dark;
   }
   }
@@ -138,10 +137,14 @@
 }
 
 @layer utilities {
-  /* En oscuro, el azul de marca se aclara para leerse como texto
-     (#98D5EE de la paleta). Los botones azules no cambian. */
+  /* El azul exacto de la paleta (#2E86C1) es para rellenos. En letra pequeña no
+     alcanza contraste: ahí se oscurece en claro y se aclara en oscuro. */
+  .text-primary {
+    color: #1f6391;
+  }
+
   .dark .text-primary {
-    color: #98d5ee;
+    color: #a9d3ef;
   }
 
   /* Vidrio esmerilado (referencia "Total balance"): tarjetas y chips

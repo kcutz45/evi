@@ -20,13 +20,8 @@ import { useRef, useState } from 'react';
 import { presentacionInicial } from '@/lib/catalogo';
 import { MAX_PRESENTACIONES } from '@/lib/constants';
 import { escribirCosto, repartirCosto } from '@/lib/costoPresentaciones';
-import type { FilaPresentacion, FormaProducto } from '@/lib/productoSchema';
+import { FORMA_INICIAL, type FilaPresentacion, type FormaProducto } from '@/lib/productoSchema';
 import type { TipoProducto } from '@/types/catalogo';
-
-const FORMA_INICIAL: FormaProducto = {
-  tipo: '', nombre: '', marca: '', categoria: '', unidad: 'unidad', sku: '', minimo: '', vence: false,
-  principioActivo: '', concentracion: '', forma: '', laboratorio: '', registro: '', receta: false,
-};
 
 // Lo que se repite al cargar productos seguidos («Guardar y crear otro»).
 export interface BaseProducto {

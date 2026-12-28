@@ -1,31 +1,27 @@
 /**
  * EstadoPanel.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Estados de carga (esqueleto con la misma forma de 4 cifras
- *            + 2 columnas) y error con «Reintentar» para el Panel real.
+ * PROPÓSITO: Estados de carga (esqueleto con el mismo acomodo que
+ *            eligió la persona) y error con «Reintentar» para el Panel real.
  *
  * POR QUÉ EXISTE: Punto 89 de docs/ANTIGRAVITY_TAREAS.md: evita saltos
  *            de layout al cargar y mantiene PanelInicio.tsx corto.
  *
- * DEPENDE DE: components/ui/Button.tsx
+ * DEPENDE DE: components/ui/Button.tsx, ./widgets/CuadriculaWidgets.tsx
  * USADO EN:   components/erp/PanelInicio.tsx
  * ---------------------------------------------------------------
  */
 import { Button } from '@/components/ui/Button';
+import { cn } from '@/lib/cn';
+import type { TamanoWidget, WidgetPuesto } from '@/lib/widgetsPanel';
+import { ANCHO, CUADRICULA } from './widgets/CuadriculaWidgets';
 
-export function EsqueletoPanel() {
+const ALTO: Record<TamanoWidget, string> = { chico: 'h-28', mediano: 'h-52', grande: 'h-52' };
+
+export function EsqueletoPanel({ lista }: { lista: WidgetPuesto[] }) {
   return (
-    <div role="status" aria-label="Cargando el panel" className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-sheet bg-surface ring-1 ring-line" />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-44 animate-pulse rounded-sheet bg-surface ring-1 ring-line" />
-        ))}
-      </div>
+    <div role="status" aria-label="Cargando el Dashboard" className={CUADRICULA}>
+      {lista.map((w) => <div key={w.clave} className={cn('animate-pulse rounded-sheet bg-track', ANCHO[w.tamano], ALTO[w.tamano])} />)}
     </div>
   );
 }

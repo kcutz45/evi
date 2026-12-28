@@ -44,7 +44,7 @@ export function SaldosCierre({ saldos }: Pick<ReporteMes, 'saldos'>) {
     <section aria-labelledby="saldos" className="flex flex-col gap-2">
       <h2 id="saldos" className="text-lg font-semibold">Saldos al cierre</h2>
       {saldos.length === 0 ? (
-        <VacioErp compacto mensaje="No hay cuentas de dinero." />
+        <VacioErp compacto mensaje="No hay cajas ni bancos." />
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-sheet bg-surface px-4 shadow-card ring-1 ring-line print:divide-black/15 print:bg-white print:text-black print:ring-black/20">
           {saldos.map((s) => (

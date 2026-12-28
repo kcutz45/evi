@@ -10,16 +10,19 @@
  */
 'use client';
 
+import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
-import { useFormaWidget } from '@/hooks/useFormaWidget';
+import { FORMAS, useFormaWidget } from '@/hooks/useFormaWidget';
+import { useMonto } from '@/hooks/useMontosOcultos';
 import { cn } from '@/lib/cn';
 import { nombreDelMes } from '@/lib/dates';
-import { formatCurrency } from '@/lib/formatCurrency';
-import type { VentasHoy } from '@/lib/panelHoy';
+import { variacion, type VentasHoy } from '@/lib/panelHoy';
 import { RUTA_REPORTE_VENTAS } from '@/lib/routes';
+import type { TamanoWidget } from '@/lib/widgetsPanel';
 import { GraficaDias } from '../graficas/GraficaDias';
 import { Medidor } from '../graficas/Medidor';
-import { MarcoBloquePanel, type ControlesAjusteBloque } from './MarcoBloquePanel';
+import { MarcoBloquePanel } from './MarcoBloquePanel';
+import { TarjetaChica } from './widgets/TarjetaChica';
 
 const DIAS_SEMANA = 7;
 const CIEN = 100;
@@ -44,31 +47,37 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   );
 }
 
-export function BloqueVentasMes({ ventas, fecha, ajuste }: { ventas: VentasHoy; fecha: string; ajuste?: ControlesAjusteBloque }) {
+export function BloqueVentasMes({ ventas, fecha, tamano }: { ventas: VentasHoy; fecha: string; tamano: TamanoWidget }) {
   const [semana, setSemana] = useState(false);
-  const forma = useFormaWidget('ventas_mes', ['barras', 'linea']);
+  const monto = useMonto();
+  const { forma } = useFormaWidget('ventas_mes', FORMAS.ventas_mes);
   const mes = nombreDelMes(`${fecha.slice(0, 7)}-01`);
   const anterior = ventas.mes_anterior_a_la_fecha;
   const dias = semana ? ventas.dias.slice(-DIAS_SEMANA) : ventas.dias;
   const promedio = ventas.dias.length > 0 ? ventas.mes / ventas.dias.length : 0;
+  if (tamano === 'chico') {
+    const cambio = variacion(ventas.mes, anterior);
+    return <TarjetaChica titulo={`Ventas de ${mes}`} valor={monto(ventas.mes)} detalle={cambio ? `${cambio.texto} que el mes pasado` : 'Sin mes anterior'} Icon={CalendarDays} href={RUTA_REPORTE_VENTAS} />;
+  }
+  const grande = tamano === 'grande';
   return (
-    <MarcoBloquePanel titulo={`Ventas de ${mes}`} detalle="Total vendido cada día" nombreAccesible="Ventas del mes" enlace={{ href: RUTA_REPORTE_VENTAS }} ajuste={ajuste} forma={forma}>
-      <div className="grid gap-5 lg:grid-cols-3">
+    <MarcoBloquePanel titulo={`Ventas de ${mes}`} detalle="Total vendido cada día" nombreAccesible="Ventas del mes" enlace={{ href: RUTA_REPORTE_VENTAS }}>
+      <div className={cn('grid gap-5', grande && 'lg:grid-cols-3')}>
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="tabular text-3xl font-semibold leading-tight tracking-tight text-dark">{formatCurrency(ventas.mes)}</p>
+            <p className="tabular text-3xl font-semibold leading-tight tracking-tight text-dark">{monto(ventas.mes)}</p>
             <Periodo semana={semana} onCambiar={setSemana} />
           </div>
-          <GraficaDias dias={dias} hoy={fecha} forma={forma.forma === 'linea' ? 'linea' : 'barras'} />
+          <GraficaDias dias={dias} hoy={fecha} forma={forma === 'linea' ? 'linea' : 'barras'} />
         </div>
-        <div className="flex flex-col justify-between gap-4 rounded-card bg-light p-4 ring-1 ring-line">
+        {grande && <div className="flex flex-col justify-between gap-4 rounded-card bg-light p-4 ring-1 ring-line">
           <h3 className="text-sm font-semibold text-dark">Comparado con el mes pasado</h3>
           <Medidor porcentaje={anterior > 0 ? (ventas.mes / anterior) * CIEN : null} texto={anterior > 0 ? 'de lo vendido a esta fecha' : 'Sin ventas el mes pasado'} />
           <dl className="flex flex-wrap gap-2">
-            <Dato titulo="Mes pasado a hoy" valor={formatCurrency(anterior)} />
-            <Dato titulo="Promedio por día" valor={formatCurrency(promedio)} />
+            <Dato titulo="Mes pasado a hoy" valor={monto(anterior)} />
+            <Dato titulo="Promedio por día" valor={monto(promedio)} />
           </dl>
-        </div>
+        </div>}
       </div>
     </MarcoBloquePanel>
   );

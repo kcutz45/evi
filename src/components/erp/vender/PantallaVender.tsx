@@ -35,7 +35,6 @@ import { BuscadorVenta } from './BuscadorVenta';
 import { CombosDisponibles } from './CombosDisponibles';
 import { EscanearCamara } from './HojaCamara';
 import { PanelTotal } from './PanelTotal';
-import { ProductosVista } from './ProductosVista';
 import { TicketVenta } from './TicketVenta';
 import { VentanasVenta, type ModalVenta } from './VentanasVenta';
 
@@ -99,7 +98,7 @@ function GridVenta({
           <TicketVenta grupos={ticket.grupos} combos={ticket.combos}
             onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar} onQuitarTodas={ticket.quitarPiezas}
             onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} onPonerCantidad={ticket.ponerCantidad}
-            productos={<ProductosVista vista={v.vista} enTicket={{}} onElegir={v.elegirDeVista} />} onAgregarMas={onAbrirProductos} />
+            onAgregarMas={onAbrirProductos} />
         </div>
         <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
           <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar && !v.cambiandoPrecios} hayLineas={ticket.piezas > 0}

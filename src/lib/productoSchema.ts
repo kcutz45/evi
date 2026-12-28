@@ -34,6 +34,11 @@ export interface FormaProducto {
   receta: boolean;
 }
 
+export const FORMA_INICIAL: FormaProducto = {
+  tipo: '', nombre: '', marca: '', categoria: '', unidad: 'unidad', sku: '', minimo: '', vence: false,
+  principioActivo: '', concentracion: '', forma: '', laboratorio: '', registro: '', receta: false,
+};
+
 export interface FilaPresentacion {
   clave: string;
   nombre: string;

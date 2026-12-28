@@ -12,7 +12,7 @@
  *            como el resto de EVI, ocultando bancos a quienes no tienen permiso.
  *
  * DEPENDE DE: CabeceraPantalla, HojaAbrirCaja, HojaMovimientoCaja,
- *             HojaCerrarCaja, TurnosPorCuadrar, PanelCuentasCaja,
+ *             HojaCerrarCaja, TurnosPorCuadrar, PantallaCuentas,
  *             ContenidoTurno
  * USADO EN:   app/(erp)/caja/page.tsx
  * ---------------------------------------------------------------
@@ -35,11 +35,11 @@ import type { EmpresaTicket } from '@/lib/ticketImpresion';
 import type { CierreCaja, ResumenCaja, TurnoCaja } from '@/lib/ventaSchemas';
 import type { Conteo } from '@/types/ventas';
 import { PanelTransferencias, type PanelTransferenciasProps } from '../transferencias/PanelTransferencias';
+import { PantallaCuentas } from '../PantallaCuentas';
 import { BarraPestanasCaja, idPanelCaja, idTabCaja, type PestanaCaja } from './BarraPestanasCaja';
 import { ContenidoTurno } from './ContenidoTurno';
 import { ModalesCaja, type HojaCaja } from './ModalesCaja';
 import { PanelArqueosCaja } from './PanelArqueosCaja';
-import { PanelCuentasCaja } from './PanelCuentasCaja';
 import { PanelVentasCaja } from './PanelVentasCaja';
 
 interface PantallaCajaProps {
@@ -100,7 +100,7 @@ function CuerpoPestanas({ props, pestana, turno, verTurnos, verVentas, verArqueo
     );
   }
   if (pestana === 'transferencias' && props.transferencias) return <PanelTransferencias {...props.transferencias} />;
-  if (pestana === 'cuentas' && props.verCuentas) return <PanelCuentasCaja companyId={props.companyId} />;
+  if (pestana === 'cuentas' && props.verCuentas) return <PantallaCuentas companyId={props.companyId} clase="caja" embebida />;
   return null;
 }
 
