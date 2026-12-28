@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { Banknote, ReceiptText, ShoppingCart, Trash2 } from 'lucide-react';
+import { ChevronUp } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { MontoGrande } from '@/components/ui/MontoGrande';
@@ -42,9 +42,9 @@ function BotonVaciar({ onVaciar }: { onVaciar: () => void }) {
       <button
         type="button"
         onClick={() => setSeguro(true)}
-        className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-tile bg-light px-3.5 text-sm font-medium text-muted ring-1 ring-line transition-colors hover:bg-track hover:text-dark"
+        className="h-12 shrink-0 rounded-tile px-3 text-sm font-medium text-muted transition-colors hover:bg-light hover:text-dark"
       >
-        <Trash2 size={15} aria-hidden /> Vaciar
+        Vaciar
       </button>
     );
   }
@@ -58,8 +58,7 @@ function BotonVaciar({ onVaciar }: { onVaciar: () => void }) {
 }
 
 function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot'>) {
-  const items = resumen.items.length;
-  const detalle = hayLineas ? `Ver carrito · ${resumen.totalUnidades.toLocaleString('en-US')} u` : 'Carrito vacío';
+  const n = resumen.items.length;
   return (
     <div className="flex flex-col gap-1.5 lg:hidden">
       {hayLineas && !puedeCobrar && (
@@ -67,24 +66,17 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
           Revise las líneas marcadas antes de cobrar.
         </p>
       )}
-      <div className="flex items-center justify-between gap-3 rounded-sheet bg-surface px-3.5 py-2.5 shadow-float ring-1 ring-line [@media(max-height:480px)]:py-1.5 [@media(max-height:480px)]:shadow-card">
+      <div className="flex items-center justify-between gap-3 rounded-sheet bg-surface py-2.5 pl-4 pr-2.5 shadow-float [@media(max-height:480px)]:py-1.5">
         <button type="button" disabled={!hayLineas} onClick={onAbrirResumen}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile text-left outline-none disabled:opacity-60">
-          <span className="relative grid size-10 flex-none place-items-center rounded-tile bg-light text-dark ring-1 ring-line">
-            <ShoppingCart size={18} aria-hidden />
-            {hayLineas && (
-              <span className="tabular absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-fuerte px-1 text-xs font-semibold leading-5 text-fuerte-ink">
-                {items}
-              </span>
-            )}
-          </span>
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile text-left outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={hayLineas ? 'Ver el resumen de la venta' : undefined}>
           <span className="min-w-0 flex-1">
-            <span className="tabular block truncate text-lg font-bold tracking-tight text-dark">{formatCurrency(total)}</span>
-            <span className="block truncate text-xs text-muted">{detalle}</span>
+            <span className="tabular block truncate text-2xl font-semibold leading-tight tracking-tight text-dark">{formatCurrency(total)}</span>
+            <span className="flex items-center gap-1 text-xs text-muted">
+              {hayLineas ? <>{n} {n === 1 ? 'producto' : 'productos'} <ChevronUp size={13} aria-hidden /></> : 'Sin productos'}
+            </span>
           </span>
         </button>
-        <Button variant="mint" size="md" icon={<Banknote size={18} strokeWidth={1.75} aria-hidden />} disabled={!puedeCobrar}
-          onClick={onCobrar} className="shrink-0 whitespace-nowrap">
+        <Button size="lg" disabled={!puedeCobrar} onClick={onCobrar} className="shrink-0 whitespace-nowrap px-7 text-base font-semibold">
           Cobrar
         </Button>
       </div>
@@ -94,25 +86,13 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
 
 function DetalleVacio() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-tile bg-light/70 px-4 py-6 text-center">
-      <ReceiptText size={22} className="text-muted-soft" strokeWidth={1.6} aria-hidden />
-      <p className="max-w-[16rem] text-xs leading-relaxed text-muted">
-        Aquí verá el detalle del cobro conforme agregue productos al ticket.
-      </p>
-    </div>
+    <p className="grid flex-1 place-items-center text-sm text-muted">Sin productos</p>
   );
 }
 
-function PieCobro({ total, resumen, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'resumen' | 'puedeCobrar' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
-  const lineas = resumen.items.length;
+function PieCobro({ total, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'puedeCobrar' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-3.5">
-      <div className="flex items-baseline justify-between gap-2 text-xs text-muted">
-        <span>Artículos</span>
-        <span className="tabular font-medium">
-          {lineas} {lineas === 1 ? 'producto' : 'productos'}{resumen.totalUnidades > 0 ? ` · ${resumen.totalUnidades.toLocaleString('en-US')} u` : ''}
-        </span>
-      </div>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-dark">Total a cobrar</span>
         <MontoGrande monto={total} className="text-2xl text-dark xl:text-3xl" />
@@ -120,8 +100,8 @@ function PieCobro({ total, resumen, puedeCobrar, hayLineas, onCobrar, onVaciar }
       {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revise las líneas marcadas antes de cobrar.</p>}
       <div className="flex items-center gap-2">
         {hayLineas && <BotonVaciar onVaciar={onVaciar} />}
-        <Button variant="mint" size="lg" fullWidth icon={<Banknote size={19} strokeWidth={1.75} aria-hidden />} disabled={!puedeCobrar} onClick={onCobrar}>
-          Cobrar <kbd className="hidden rounded bg-black/10 px-1.5 py-0.5 text-xs font-medium lg:inline">F9</kbd>
+        <Button size="lg" fullWidth className="text-base font-semibold" disabled={!puedeCobrar} onClick={onCobrar}>
+          Cobrar <kbd className="hidden text-xs font-normal opacity-80 lg:inline">F9</kbd>
         </Button>
       </div>
     </div>
@@ -133,12 +113,12 @@ export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot
     <aside aria-label="Total" className="lg:h-full lg:min-h-0">
       <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
         onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
-      <div className="hidden h-full min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line lg:flex xl:p-5">
-        {clienteSlot}
+      <div className="hidden h-full min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-sheet bg-surface p-4 ring-1 ring-line lg:flex xl:p-5">
+        <div className="border-b border-line pb-2">{clienteSlot}</div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden py-1">
           {hayLineas ? <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} /> : <DetalleVacio />}
         </div>
-        <PieCobro total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
+        <PieCobro total={total} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
       </div>
     </aside>
   );

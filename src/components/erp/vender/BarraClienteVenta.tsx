@@ -1,86 +1,51 @@
 /**
  * BarraClienteVenta.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Bloque de cliente en /vender (barra arriba en móvil e
- *            integrado en la tarjeta derecha en PC) para ver o cambiar (F8)
- *            al cliente de la venta actual.
+ * PROPÓSITO: Renglón del cliente en /vender: a nombre de quién va la venta,
+ *            su NIT y cómo cambiarlo (F8).
  *
- * POR QUÉ EXISTE: Reúne el contexto del cliente dentro de la tarjeta de
- *            cobro en escritorio para equilibrar los dos paneles sin
- *            desperdiciar el ancho en móvil.
+ * POR QUÉ EXISTE: Casi siempre es consumidor final: basta un renglón dentro
+ *            de la venta (teléfono) o del cobro (PC), sin tarjeta propia.
  *
- * DEPENDE DE: lib/clientesVenta.ts, lib/cn.ts, types/ventas.ts
+ * DEPENDE DE: lib/clientesVenta.ts, types/ventas.ts
  * USADO EN:   components/erp/vender/PantallaVender.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { UserRound, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { esConsumidorFinal } from '@/lib/clientesVenta';
-import { cn } from '@/lib/cn';
 import type { ClienteVenta } from '@/types/ventas';
 
 interface BarraClienteVentaProps {
   cliente: ClienteVenta | null;
-  integrada?: boolean;
   onBuscar: () => void;
   onLimpiar: () => void;
 }
 
-function AccionesCliente({ tieneNombre, integrada, onBuscar, onLimpiar }: { tieneNombre: boolean; integrada: boolean; onBuscar: () => void; onLimpiar: () => void }) {
+export function BarraClienteVenta({ cliente, onBuscar, onLimpiar }: BarraClienteVentaProps) {
+  const conNombre = cliente !== null && !esConsumidorFinal(cliente) ? cliente : null;
   return (
-    <div className={cn('flex items-center gap-1.5', integrada && 'w-full')}>
+    <section aria-label="Cliente de la venta" className="flex min-h-11 items-center gap-1">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-dark">{conNombre?.nombre ?? 'Consumidor final'}</p>
+        {conNombre && (
+          <p className="tabular truncate text-xs text-muted">
+            NIT {conNombre.nit}{conNombre.listaPrecio ? ` · Precio ${conNombre.listaPrecio}` : ''}
+          </p>
+        )}
+      </div>
       <button type="button" tabIndex={-1} onClick={onBuscar}
-        className={cn('inline-flex min-h-11 items-center justify-center gap-1.5 rounded-tile bg-light px-3 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:min-h-9', integrada && 'flex-1')}>
-        <span>{tieneNombre ? 'Cambiar' : integrada ? 'Agregar NIT o cliente' : 'Agregar NIT'}</span>
-        <kbd className="hidden rounded bg-surface px-1 py-0.5 text-xs text-muted ring-1 ring-line lg:inline">F8</kbd>
+        className="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-tile px-2 text-sm font-medium text-primary transition-colors hover:bg-light dark:text-dark">
+        {conNombre ? 'Cambiar' : 'Agregar NIT'}
+        <kbd className="hidden text-xs font-normal text-muted lg:inline">F8</kbd>
       </button>
-      {tieneNombre && (
+      {conNombre && (
         <button type="button" tabIndex={-1} aria-label="Volver a Consumidor final" onClick={onLimpiar}
-          className="grid size-11 flex-none place-items-center rounded-tile bg-light text-muted ring-1 ring-line transition-colors hover:bg-track hover:text-dark lg:size-9">
-          <X size={15} aria-hidden />
+          className="grid size-11 flex-none place-items-center rounded-tile text-muted transition-colors hover:bg-light hover:text-dark lg:size-9">
+          <X size={16} aria-hidden />
         </button>
       )}
-    </div>
-  );
-}
-
-export function BarraClienteVenta({ cliente, integrada = false, onBuscar, onLimpiar }: BarraClienteVentaProps) {
-  const tieneNombre = !esConsumidorFinal(cliente) && cliente !== null;
-  return (
-    <section
-      aria-label="Cliente de la venta"
-      className={cn(
-        'flex transition-colors',
-        integrada
-          ? 'flex-col gap-2.5 border-b border-line pb-3.5'
-          : cn(
-              'flex-wrap items-center justify-between gap-2.5 rounded-sheet bg-surface px-4 py-2.5 shadow-card ring-1 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:px-3 [@media(max-height:480px)]:py-1.5',
-              tieneNombre ? 'ring-fuerte/35' : 'ring-line',
-            ),
-      )}
-    >
-      <button type="button" tabIndex={-1} onClick={onBuscar} className="flex min-h-11 min-w-[11rem] flex-1 items-center gap-3 text-left lg:min-h-0">
-        <span
-          className={cn(
-            'grid size-10 flex-none place-items-center rounded-tile [@media(max-height:480px)]:size-8',
-            tieneNombre ? 'bg-primary text-white' : 'bg-primary-soft text-primary',
-          )}
-        >
-          <UserRound size={17} strokeWidth={1.85} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
-            <span className="[@media(max-height:480px)]:sr-only">Cliente</span>
-          </span>
-          <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
-            <span className="truncate font-semibold text-dark">{tieneNombre ? cliente.nombre : 'Consumidor final'}</span>
-            <span className="font-mono text-xs text-muted">{tieneNombre ? `NIT ${cliente.nit}` : 'NIT CF'}</span>
-            {cliente?.listaPrecio && <span className="rounded-full bg-mint-soft px-2 py-0.5 text-xs font-semibold text-mint-dark">Precio {cliente.listaPrecio}</span>}
-          </span>
-        </span>
-      </button>
-      <AccionesCliente tieneNombre={tieneNombre} integrada={integrada} onBuscar={onBuscar} onLimpiar={onLimpiar} />
     </section>
   );
 }

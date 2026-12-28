@@ -62,18 +62,18 @@ const MODOS: { id: ModoCobro; nombre: string; icon: typeof Banknote; requiereBan
 
 function SelectorModo({ modo, hayBancos, onModo }: { modo: ModoCobro; hayBancos: boolean; onModo: (m: ModoCobro) => void }) {
   return (
-    <div role="tablist" aria-label="Forma de pago" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+    <div role="tablist" aria-label="Forma de pago" className="grid grid-cols-4 overflow-hidden rounded-tile ring-1 ring-line">
       {MODOS.map((m) => {
         const Icon = m.icon;
         const activo = modo === m.id;
         return (
           <button key={m.id} type="button" role="tab" aria-selected={activo} onClick={() => onModo(m.id)}
             className={cn(
-              'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-tile px-2.5 text-xs font-medium ring-1 transition-colors',
-              activo ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-light text-dark ring-line hover:bg-track',
+              'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 border-l border-line px-0.5 text-[11px] transition-colors first:border-l-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:text-xs',
+              activo ? 'bg-primary-soft font-semibold text-primary dark:text-dark' : 'font-medium text-muted hover:bg-light hover:text-dark',
               m.requiereBanco && !hayBancos && !activo && 'opacity-55',
             )}>
-            <Icon size={14} aria-hidden />
+            <Icon size={18} strokeWidth={1.75} aria-hidden />
             <span>{m.nombre}</span>
           </button>
         );
@@ -114,7 +114,7 @@ function CuerpoModo({ modo, total, bancos, texto, exactoListo, vuelto, cuentaId,
         onAgregar={() => onMixtas((ls) => [...ls, { id: Date.now(), metodo: 'transferencia', monto: '', cuentaId, referencia: '' }])}
         onQuitar={(id) => onMixtas((ls) => ls.filter((x) => x.id !== id))} />
       {(vuelto ?? 0) > 0 && (
-        <div className="flex items-baseline justify-between gap-3 rounded-card bg-mint-soft px-4 py-3 text-mint-dark ring-1 ring-mint-dark/15">
+        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3 text-mint-dark">
           <span className="text-sm font-medium">Vuelto en efectivo</span>
           <MontoGrande monto={vuelto ?? 0} className="text-3xl" />
         </div>
@@ -180,7 +180,7 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
       {(evalCobro.aviso ?? error) && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{evalCobro.aviso ?? error}</p>}
       {/* Pegado abajo: con el teclado abierto, Cobrar sigue a la vista. */}
       <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
-        <Button ref={boton} type="submit" variant="mint" size="lg" fullWidth disabled={!evalCobro.ok || cobrando}>{etiqueta}</Button>
+        <Button ref={boton} type="submit" size="lg" fullWidth className="text-base font-semibold" disabled={!evalCobro.ok || cobrando}>{etiqueta}</Button>
       </div>
     </Hoja>
   );

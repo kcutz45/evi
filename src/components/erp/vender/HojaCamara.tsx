@@ -46,7 +46,7 @@ export function EscanearCamara({ onCodigo }: CamaraProps) {
   return (
     <>
       <button type="button" onClick={() => setAbierta(true)} aria-label="Escanear con la cámara" title="Escanear con la cámara"
-        className="grid h-[52px] w-[52px] flex-none place-items-center rounded-sheet bg-primary text-white shadow-card transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:hidden">
+        className="grid h-[52px] w-[52px] flex-none place-items-center rounded-sheet bg-surface text-primary ring-1 ring-line transition-colors hover:bg-light dark:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:hidden">
         <Camera size={21} aria-hidden />
       </button>
       {abierta && <HojaCamara onCerrar={() => setAbierta(false)} onCodigo={(c) => { setAbierta(false); onCodigo(c); }} />}
