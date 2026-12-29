@@ -91,9 +91,9 @@ export function WidgetPorPagar({ t, tamano }: { t: TareasDeHoy; tamano: TamanoWi
   const vencidas = t.pagos_vencidos ?? 0;
   const semana = t.pagos_semana_monto ?? 0;
   const detalle = vencidas > 0 ? cuantos(vencidas, 'factura vencida', 'facturas vencidas') : semana > 0 ? `${monto(semana)} esta semana` : 'Nada esta semana';
-  if (tamano === 'chico') return <TarjetaChica titulo="Por pagar" valor={monto(t.deuda_total ?? 0)} detalle={detalle} atender={vencidas > 0} Icon={Receipt} href={RUTA_POR_PAGAR} />;
+  if (tamano === 'chico') return <TarjetaChica titulo="Saldo por pagar" valor={monto(t.deuda_total ?? 0)} detalle={detalle} atender={vencidas > 0} Icon={Receipt} href={RUTA_POR_PAGAR} />;
   return (
-    <MarcoBloquePanel titulo="Por pagar" detalle="Lo que debe a proveedores" enlace={{ href: RUTA_POR_PAGAR }}>
+    <MarcoBloquePanel titulo="Saldo por pagar" detalle="Lo que debe a proveedores" enlace={{ href: RUTA_POR_PAGAR }}>
       <Total total={t.deuda_total ?? 0} />
       <Renglones datos={[['Esta semana', monto(semana)], ['Facturas vencidas', String(vencidas)]]} />
     </MarcoBloquePanel>

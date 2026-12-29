@@ -4,9 +4,9 @@
  * PROPÓSITO: El precio que se le cambia a mano a un renglón del ticket: ponerlo y
  *            quitarlo.
  *
- * POR QUÉ EXISTE: El cliente (28-dic-2026) baja el precio de un producto al vender.
- *            La base solo acepta igual o menor que el de lista, y pide
- *            autorización si pasa el límite de descuento del rol (10, 34).
+ * POR QUÉ EXISTE: El cliente (28-dic-2026) cambia el precio de un producto al vender:
+ *            más bajo (con autorización si pasa el límite de su rol) o más alto
+ *            (59_precio_minimo.sql). Bajo el costo no se vende: lib/costoVenta.ts.
  *
  * DEPENDE DE: lib/ticketMadre.ts (tipo)
  * USADO EN:   lib/lineasMadre.ts, hooks/useTicketMadre.ts, components/erp/vender/CampoPrecio.tsx
@@ -15,15 +15,21 @@
 import type { Ticket } from '@/lib/ticketMadre';
 
 // Lo que va aparte lleva su propio precio. varianteId null = presentación surtida: un solo precio para todos sus sabores.
+// sube: se puso más caro que el de lista. Sin esto no se sabría si, al cambiar la
+// cantidad, la escala debe ganarle al precio escrito.
+export interface PrecioAMano { precio: number; sube: boolean }
+
 export const claveDePrecio = (presentacionId: string, varianteId: string | null, aparte = false): string =>
   `${presentacionId}:${varianteId ?? ''}${aparte ? ':aparte' : ''}`;
 
-// Si la escala ya da un precio mejor que el escrito, se cobra la escala.
-export const precioCobrado = (lista: number | null, aMano: number | undefined): number | null =>
-  (lista !== null && aMano !== undefined && aMano < lista ? aMano : lista);
+// Rebajado: si la escala ya da un precio mejor, se cobra la escala. Subido: se queda el escrito.
+export function precioCobrado(lista: number | null, aMano: PrecioAMano | undefined): number | null {
+  if (lista === null || !aMano) return lista;
+  return aMano.sube ? Math.max(aMano.precio, lista) : Math.min(aMano.precio, lista);
+}
 
 // precio null = volver al de lista.
-export function conPrecioAMano(t: Ticket, productoId: string, claves: string[], precio: number | null): Ticket {
+export function conPrecioAMano(t: Ticket, productoId: string, claves: string[], precio: PrecioAMano | null): Ticket {
   const suyos = { ...t.precios[productoId] };
   for (const k of claves) {
     if (precio === null) delete suyos[k];

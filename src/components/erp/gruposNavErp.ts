@@ -53,6 +53,7 @@ import {
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
   RUTA_MOVIMIENTOS,
+  RUTA_PAGOS_HECHOS,
   RUTA_PEDIDOS,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTOS,
@@ -90,27 +91,29 @@ export const PANTALLAS_PRODUCTOS: SubEntradaNav[] = [
   { href: RUTA_FORMATO_DATOS, label: 'Formato de datos' },
 ];
 
+// Lo del dinero con el proveedor; también son sus pestañas en el celular (compras/PestanasProveedores.tsx).
+export const PANTALLAS_PROVEEDORES: SubEntradaNav[] = [
+  { href: RUTA_PROVEEDORES, label: 'Proveedores' },
+  { href: RUTA_POR_PAGAR, label: 'Créditos activos' },
+  { href: RUTA_PAGOS_HECHOS, label: 'Pagos realizados' },
+];
+
 export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'panel', label: 'Dashboard', descripcion: 'Resumen del día y pendientes', Icon: LayoutGrid, href: RUTA_INICIO },
   { id: 'vender', label: 'Vender', descripcion: 'Punto de venta y cobro', Icon: ScanBarcode, href: RUTA_VENDER, destacado: true },
   { id: 'ventas', label: 'Ventas', descripcion: 'Registro diario y reportes', Icon: TrendingUp, href: RUTA_VENTAS },
   { id: 'clientes', label: 'Clientes', descripcion: 'Saldos por cobrar y abonos', Icon: Users, href: RUTA_CLIENTES },
   {
-    // Ronda 19 (Punto 101): Compras simplificado; el dueño pidió de vuelta «Pedidos» aparte de «En ruta» (26-dic-2026).
-    id: 'compras', label: 'Compras', descripcion: 'Comprar, pedidos y en ruta', Icon: ShoppingCart, hijos: [
+    // Compras es la mercadería y Proveedores el dinero (dueño, 28-dic-2026; docs/PROPUESTA_COMPRAS.md).
+    id: 'compras', label: 'Compras', descripcion: 'Comprar, recibir e historial', Icon: ShoppingCart, hijos: [
       { href: RUTA_COMPRA_DIRECTA, label: 'Comprar' },
+      { href: RUTA_EN_CAMINO, label: 'Por recibir' },
       { href: RUTA_PEDIDOS, label: 'Pedidos' },
-      { href: RUTA_EN_CAMINO, label: 'En ruta' },
-      { href: RUTA_COMPRAS, label: 'Resumen' },
+      { href: RUTA_FACTURAS, label: 'Historial' },
     ],
   },
   {
-    // Lo del proveedor (pedido del dueño, 23-dic-2026): su registro, sus compras y lo que se le debe.
-    id: 'proveedores', label: 'Proveedores', descripcion: 'Proveedores, facturas y por pagar', Icon: Truck, hijos: [
-      { href: RUTA_PROVEEDORES, label: 'Lista de proveedores' },
-      { href: RUTA_FACTURAS, label: 'Compras registradas' },
-      { href: RUTA_POR_PAGAR, label: 'Por pagar' },
-    ],
+    id: 'proveedores', label: 'Proveedores', descripcion: 'A quién le debe y sus pagos', Icon: Truck, hijos: PANTALLAS_PROVEEDORES,
   },
   {
     // Todo lo del producto junto, con sus precios y combos (dueño, 26-dic-2026).
@@ -154,7 +157,7 @@ function todasLasRutas(): string[] {
 
 const coincide = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-// La ruta más larga que coincide gana: /compras/por-pagar/123 marca «Por pagar», no «Resumen de compras».
+// La ruta más larga que coincide gana: /compras/facturas/nueva marca «Historial».
 export function hrefActivo(pathname: string): string | undefined {
   return todasLasRutas()
     .filter((href) => coincide(pathname, href))
@@ -163,5 +166,7 @@ export function hrefActivo(pathname: string): string | undefined {
 
 export function grupoDeRuta(pathname: string): string | undefined {
   const activo = hrefActivo(pathname);
-  return GRUPOS_NAV.find((e) => e.hijos?.some((h) => h.href === activo))?.id;
+  const grupo = GRUPOS_NAV.find((e) => e.hijos?.some((h) => h.href === activo))?.id;
+  // El resumen y la recepción no están en el menú, pero son de Compras.
+  return grupo ?? (coincide(pathname, RUTA_COMPRAS) ? 'compras' : undefined);
 }

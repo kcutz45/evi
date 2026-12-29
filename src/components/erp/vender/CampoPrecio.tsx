@@ -19,21 +19,16 @@ import { escribirMonto, leerMonto } from '@/lib/formatCurrency';
 interface CampoPrecioProps {
   etiqueta: string;
   precio: number;
-  precioLista: number;
-  // null = volver al de lista.
-  onPoner: (precio: number | null) => void;
-  onMayor: () => void;
+  onPoner: (precio: number) => void;
 }
 
-export function CampoPrecio({ etiqueta, precio, precioLista, onPoner, onMayor }: CampoPrecioProps) {
+export function CampoPrecio({ etiqueta, precio, onPoner }: CampoPrecioProps) {
   // null = no se está escribiendo: se ve el precio que se cobra.
   const [texto, setTexto] = useState<string | null>(null);
   const aplicar = () => {
     const n = texto === null ? null : leerMonto(texto);
     setTexto(null);
-    if (n === null || n === precio) return;
-    if (n > precioLista) return onMayor();
-    onPoner(n === precioLista ? null : n);
+    if (n !== null && n !== precio) onPoner(n);
   };
   return (
     <div className="flex h-9 items-center rounded-tile bg-surface ring-1 ring-line focus-within:ring-2 focus-within:ring-primary">

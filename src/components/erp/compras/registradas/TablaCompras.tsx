@@ -1,13 +1,9 @@
 /**
  * TablaCompras.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Lista compacta de compras registradas: buscador, filtros
- *            (todas, por pagar, vencidas, pagadas, anuladas), compras
- *            con saldo arriba y pagadas abajo agrupadas por mes.
+ * PROPÓSITO: Lista compacta del historial, por mes: buscador y filtros (todas, pagadas, a crédito, anuladas).
  *
- * POR QUÉ EXISTE: Ronda 15 (punto 82): la deuda quedaba perdida entre
- *            compras pagadas. En «Todas» ahora se muestra primero «Por
- *            pagar» (vencidas arriba) y abajo las pagadas, en tabla densa.
+ * POR QUÉ EXISTE: Ronda 15 (punto 82): tabla densa. La deuda y sus pagos viven aparte, en «Créditos activos» (docs/PROPUESTA_COMPRAS.md).
  *
  * DEPENDE DE: lib/comprasRegistradas.ts, ../FilaFactura.tsx
  * USADO EN:   components/erp/compras/ListaFacturas.tsx
@@ -19,7 +15,7 @@ import { FileText, Search } from 'lucide-react';
 import { useState } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { cn } from '@/lib/cn';
-import { buscarCompras, debeDe, filtrarCompras, porMes, type FiltroCompras } from '@/lib/comprasRegistradas';
+import { buscarCompras, filtrarCompras, porMes, type FiltroCompras } from '@/lib/comprasRegistradas';
 import type { Factura, FacturaAnulada } from '@/types/facturas';
 import { enCascada } from '../../movimiento';
 import { Segmentado } from '../../Segmentado';
@@ -35,28 +31,23 @@ interface TablaComprasProps {
   onFiltro: (f: FiltroLista) => void;
   puedeEditar: boolean;
   puedeAnular: boolean;
-  onPagar: (f: Factura) => void;
+  onVerDeuda?: (f: Factura) => void;
   onAnotar: (f: Factura) => void;
   onAnular: (f: Factura) => void;
 }
 
 const TEXTO_VACIO: Record<FiltroCompras, string> = {
   todas: 'No hay compras con esa búsqueda.',
-  debe: 'No le debe nada a ningún proveedor.',
-  vencidas: 'Sin facturas vencidas.',
+  credito: 'No tiene compras a crédito con saldo.',
   pagadas: 'Todavía no hay compras pagadas.',
 };
 
 type Acciones = Omit<TablaComprasProps, 'facturas' | 'anuladas' | 'filtro' | 'onFiltro'>;
 
-function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; tono?: 'debe' | 'mes'; lista: Factura[] } & Acciones) {
+function BloqueTabla({ titulo, lista, ...acciones }: { titulo: string; lista: Factura[] } & Acciones) {
   return (
-    <section aria-label={titulo ?? 'Compras'} className="relative flex flex-col gap-1.5 focus-within:z-20">
-      {titulo && (
-        <h3 className={cn('px-1 text-xs font-semibold uppercase tracking-wide', tono === 'debe' ? 'text-gold-ink' : 'text-muted')}>
-          {titulo} · {lista.length}
-        </h3>
-      )}
+    <section aria-label={titulo} className="relative flex flex-col gap-1.5 focus-within:z-20">
+      <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">{titulo} · {lista.length}</h3>
       <div className="overflow-visible rounded-sheet bg-surface shadow-card ring-1 ring-line">
         <div className={cn('hidden items-center gap-x-3 rounded-t-card border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS_FACTURA)} aria-hidden>
           <span>Proveedor</span>
@@ -64,7 +55,7 @@ function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; to
           <span>Fecha</span>
           <span className="text-right">Total</span>
           <span>Estado</span>
-          <span className="text-right">Acciones</span>
+          <span />
         </div>
         <ul className="divide-y divide-line">
           {lista.map((f) => (
@@ -73,7 +64,7 @@ function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; to
               f={f}
               puedeEditar={acciones.puedeEditar}
               puedeAnular={acciones.puedeAnular}
-              onPagar={() => acciones.onPagar(f)}
+              onVerDeuda={acciones.onVerDeuda && (() => acciones.onVerDeuda?.(f))}
               onAnotar={() => acciones.onAnotar(f)}
               onAnular={() => acciones.onAnular(f)}
             />
@@ -86,20 +77,9 @@ function BloqueTabla({ titulo, tono, lista, ...acciones }: { titulo?: string; to
 
 function Grupos({ lista, filtro, ...acciones }: { lista: Factura[]; filtro: FiltroCompras } & Acciones) {
   if (lista.length === 0) return <VacioErp Icon={filtro === 'todas' ? Search : FileText} mensaje={TEXTO_VACIO[filtro]} />;
-  if (filtro === 'debe' || filtro === 'vencidas') return <BloqueTabla lista={lista} {...acciones} />;
-  if (filtro === 'pagadas') {
-    return (
-      <div className="flex flex-col gap-3">
-        {porMes(lista).map((g) => <BloqueTabla key={g.mes} titulo={g.mes} tono="mes" lista={g.facturas} {...acciones} />)}
-      </div>
-    );
-  }
-  const deben = lista.filter(debeDe).sort((a, b) => a.vence.localeCompare(b.vence));
-  const pagadas = lista.filter((f) => !debeDe(f));
   return (
     <div className="flex flex-col gap-3">
-      {deben.length > 0 && <BloqueTabla titulo="Por pagar" tono="debe" lista={deben} {...acciones} />}
-      {porMes(pagadas).map((g) => <BloqueTabla key={g.mes} titulo={g.mes} tono="mes" lista={g.facturas} {...acciones} />)}
+      {porMes(lista).map((g) => <BloqueTabla key={g.mes} titulo={g.mes} lista={g.facturas} {...acciones} />)}
     </div>
   );
 }
@@ -115,9 +95,8 @@ export function TablaCompras({ facturas, anuladas, filtro, onFiltro, ...acciones
       <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <Segmentado etiqueta="Qué compras ver" valor={filtro} onCambiar={onFiltro} opciones={[
           { valor: 'todas', texto: `Todas (${cuenta('todas')})` },
-          { valor: 'debe', texto: `Por pagar (${cuenta('debe')})` },
-          { valor: 'vencidas', texto: `Vencidas (${cuenta('vencidas')})` },
           { valor: 'pagadas', texto: `Pagadas (${cuenta('pagadas')})` },
+          { valor: 'credito', texto: `A crédito (${cuenta('credito')})` },
           { valor: 'anuladas', texto: `Anuladas (${anuladasFiltradas.length})` },
         ]} />
         <label className="flex h-11 min-w-0 flex-none items-center gap-2 rounded-tile bg-surface px-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-fuerte lg:h-10 xl:flex-1">

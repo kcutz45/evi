@@ -81,7 +81,8 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
   useSugeridosAlLlegar(actual === 'productos' || (actual === 'armar' && Boolean(proveedorId)), sugeridos, datos, l);
   const irA = (n: number) => { if (n <= hecho) { setAvance([n, hecho]); setMarcar(false); } };
   // El id del pedido guardado (la página manda a Pedidos a mandarlo), o null.
-  const seguir = async (): Promise<string | null> => {
+  // guardar: la compra en ruta guarda también su compra (60_compra_en_ruta.sql).
+  const seguir = async (guardar: typeof confirmarPedido = confirmarPedido): Promise<string | null> => {
     if (falta) {
       setMarcar(true);
       const conFalta = l.lineas.find((x) => l.faltas.get(x.clave));
@@ -92,7 +93,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
     if (!esFinalPedido(actual)) { setAvance([paso + 1, Math.max(hecho, paso + 1)]); return null; }
     const payload = aPayloadPedido(proveedorId, llega, notas, l.lineas, datos.productos, conIva);
     let id = '';
-    const ok = await envio.enviar(async (clave) => { id = await confirmarPedido(companyId, clave, payload); });
+    const ok = await envio.enviar(async (clave) => { id = await guardar(companyId, clave, payload); });
     if (!ok) return null;
     l.vaciar();
     return id;

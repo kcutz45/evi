@@ -23,6 +23,7 @@ import { MarcoComprar } from '@/components/erp/compras/comprar/MarcoComprar';
 import { PanelProceso } from '@/components/erp/compras/comprar/PanelProceso';
 import { PasoArmarCompra } from '@/components/erp/compras/comprar/PasoArmarCompra';
 import { PasoConfirmarCompra } from '@/components/erp/compras/comprar/PasoConfirmarCompra';
+import { RevisarEntrega } from '@/components/erp/compras/revisar/RevisarEntrega';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useInventario } from '@/hooks/useInventario';
@@ -36,7 +37,7 @@ import { useRecibirYPagar } from '@/hooks/useRecibirYPagar';
 import { pagoDeHoy } from '@/lib/compraDirecta';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { estaAbierto, TEXTO_ESTADO_PEDIDO } from '@/lib/pedidos';
-import { editaProveedores, facturaCompras, recibeCompras } from '@/lib/proveedores';
+import { editaProveedores, facturaCompras, recibeCompras, revisaCompras } from '@/lib/proveedores';
 import { RUTA_COMPRAS, RUTA_EN_CAMINO, RUTA_FACTURAS, rutaPedidoDistinto } from '@/lib/routes';
 import type { Pedido } from '@/types/pedidos';
 
@@ -82,17 +83,18 @@ interface DatosGuardar {
 }
 
 function guardarRecepcion({ forma, recibir, pedido, usuario, proveedor, donde, correr }: DatosGuardar) {
-  if (!forma.final || forma.falta) { void forma.seguir(); return; }
+  // Con la mercadería ya adentro no quedan líneas que revisar: solo falta la compra o el pago.
+  if (!recibir.compra?.yaGuardada && (!forma.final || forma.falta)) { void forma.seguir(); return; }
   if (recibir.compra?.falta) { void recibir.guardar(); return; }
   const dePedido: [string, string][] = pedido ? [['Pedido', pedido.numero]] : [];
   void correr({
     tipo: 'recepcion', proveedor, total: recibir.compra?.montos.total ?? forma.total,
-    renglones: [...dePedido, ['Productos', String(forma.lineas.length)], ['Recibido en', donde], ['Recibió', usuario]],
+    renglones: [...dePedido, ...(forma.lineas.length > 0 ? [['Productos', String(forma.lineas.length)] as [string, string]] : []), ['Recibido en', donde], ['Recibió', usuario]],
   }, async () => {
     const r = await recibir.guardar();
     if (!r) return null;
-    const ver = r === 'recibido' ? { texto: 'Ver resumen de compras', href: RUTA_COMPRAS } : { texto: 'Ver compras registradas', href: `${RUTA_FACTURAS}?listo=${r}` };
-    return [ver, { texto: 'Ver pedidos en ruta', href: RUTA_EN_CAMINO }];
+    const ver = r === 'recibido' ? { texto: 'Ver resumen de compras', href: RUTA_COMPRAS } : { texto: 'Ver historial de compras', href: `${RUTA_FACTURAS}?listo=${r}` };
+    return [ver, { texto: 'Ver lo que falta recibir', href: RUTA_EN_CAMINO }];
   });
 }
 
@@ -135,19 +137,27 @@ function Formulario({ companyId, puedeCrear, puedePagar, pedido, distinto }: For
   );
 }
 
-function ConPedido({ companyId, puedeCrear, puedePagar }: Omit<FormularioProps, 'pedido' | 'distinto'>) {
+const SIN_ROL = <EstadoErp tipo="sin-empresa" titulo="Su rol no recibe mercadería" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que la reciba." />;
+
+// puedeRecibir false: solo revisa contra el ticket lo que ya se compró o se pidió.
+function ConPedido({ companyId, puedeCrear, puedePagar, puedeRecibir }: Omit<FormularioProps, 'pedido' | 'distinto'> & { puedeRecibir: boolean }) {
   const params = useSearchParams();
   const pedidoId = params.get('pedido');
   const distinto = params.get('distinto') === '1';
   const pedido = usePedido(companyId, pedidoId);
+  if (!pedidoId && !puedeRecibir) return SIN_ROL;
   if (!pedidoId) return <Formulario companyId={companyId} puedeCrear={puedeCrear} puedePagar={puedePagar} pedido={null} distinto={false} />;
   if (pedido.isLoading && !pedido.data) return <EstadoErp tipo="cargando" />;
   if (pedido.error) return <EstadoErp tipo="error" titulo="No fue posible cargar el pedido" mensaje={pedido.error} onReintentar={pedido.recargar} />;
-  if (!pedido.data) return <EstadoErp tipo="error" titulo="Ese pedido no existe" mensaje="Vuelva a En ruta y selecciónelo de la lista." />;
+  if (!pedido.data) return <EstadoErp tipo="error" titulo="Ese pedido no existe" mensaje="Vuelva a Por recibir y selecciónelo de la lista." />;
   if (!estaAbierto(pedido.data)) {
     return <EstadoErp tipo="error" titulo={`El pedido ${pedido.data.numero} ya no está por llegar`}
       mensaje={`Está «${TEXTO_ESTADO_PEDIDO[pedido.data.estado].toLowerCase()}».`} />;
   }
+  // Una compra en ruta ya está registrada: solo se revisa.
+  const { seguimiento } = pedido.data;
+  if (seguimiento && (seguimiento.factura || !puedeRecibir)) return <RevisarEntrega key={pedido.data.id} companyId={companyId} pedido={pedido.data} />;
+  if (!puedeRecibir) return SIN_ROL;
   return <Formulario key={`${pedido.data.id}-${distinto ? 'd' : 't'}`} companyId={companyId}
     puedeCrear={puedeCrear} puedePagar={puedePagar} pedido={pedido.data} distinto={distinto} />;
 }
@@ -155,10 +165,9 @@ function ConPedido({ companyId, puedeCrear, puedePagar }: Omit<FormularioProps, 
 function Recibir() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
-  if (!recibeCompras(esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Su rol no recibe mercadería" mensaje="Solicite al Dueño, al Gerente o al Bodeguero que la reciba." />;
-  }
-  return <ConPedido key={activa.id} companyId={activa.id}
+  const puedeRecibir = recibeCompras(esDueno, activa.roles);
+  if (!puedeRecibir && !revisaCompras(esDueno, activa.roles)) return SIN_ROL;
+  return <ConPedido key={activa.id} companyId={activa.id} puedeRecibir={puedeRecibir}
     puedeCrear={editaProveedores(esDueno, activa.roles)} puedePagar={facturaCompras(esDueno, activa.roles)} />;
 }
 

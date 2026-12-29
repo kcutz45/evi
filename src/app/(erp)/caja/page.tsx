@@ -88,7 +88,7 @@ export default function CajaPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   const verCuentas = editaCuentas(esDueno, activa.roles);
-  const verTurnos = verCuentas || activa.roles.some((r) => r === 'gerente' || r === 'contador');
+  const verTurnos = verCuentas || activa.roles.some((r) => r === 'gerente' || r === 'contador' || r === 'permiso:caja.cuadrar' || r === 'permiso:reportes.ver');
   const puedeAnular = puedeAnularVenta(esDueno, activa.roles);
   const puedeCobrar = cobraAbonos(esDueno, activa.roles);
   return (

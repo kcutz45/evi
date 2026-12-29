@@ -1,48 +1,29 @@
 /**
  * ResumenCompras.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: La cabecera de Compras registradas: lo que debés en una
- *            frase («Le debés Q4,400.00 a 2 proveedores»), el botón de
- *            registrar compra y tres números que filtran la lista: por
- *            pagar, vencido y papeles por anotar.
+ * PROPÓSITO: Encabezado del Historial de compras: lo comprado en el mes y los documentos por anotar.
  *
- * POR QUÉ EXISTE: Arriba va lo urgente y cada número abre su lista. Va
- *            en un solo bloque con el título (CabeceraPantalla) para que
- *            la lista se vea sin bajar. Solo pinta.
+ * POR QUÉ EXISTE: La deuda se ve solo en «Créditos activos» (dueño, 28-dic-2026; docs/PROPUESTA_COMPRAS.md).
  *
- * DEPENDE DE: components/erp/CabeceraPantalla.tsx, lib/comprasRegistradas.ts
+ * DEPENDE DE: CabeceraPantalla, lib/comprasRegistradas.ts
  * USADO EN:   components/erp/compras/ListaFacturas.tsx
  * ---------------------------------------------------------------
  */
-import { CalendarClock, FilePlus2, FileWarning, ReceiptText, Wallet } from 'lucide-react';
+import { FilePlus2, FileWarning, ReceiptText, ShoppingCart, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { ACCION_CABECERA, CabeceraPantalla } from '@/components/erp/CabeceraPantalla';
-import type { FiltroCompras, ResumenCompras as Resumen } from '@/lib/comprasRegistradas';
+import type { ResumenCompras as Resumen } from '@/lib/comprasRegistradas';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { RUTA_NUEVA_FACTURA, RUTA_PROVEEDORES } from '@/lib/routes';
+import { RUTA_COMPRAS, RUTA_NUEVA_FACTURA } from '@/lib/routes';
 
-interface ResumenComprasProps {
-  r: Resumen;
-  puedeEditar: boolean;
-  onFiltro: (f: FiltroCompras) => void;
-}
-
-const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
-
-function frase(r: Resumen): string {
-  if (r.nDebe === 0) return 'Está al día con sus proveedores.';
-  return `Le debe ${formatCurrency(r.debe)} a ${plural(r.nProveedores, 'proveedor', 'proveedores')}.`;
-}
-
-export function ResumenCompras({ r, puedeEditar, onFiltro }: ResumenComprasProps) {
+export function ResumenCompras({ r, puedeEditar }: { r: Resumen; puedeEditar: boolean }) {
   const irAPapeles = () => document.getElementById('papeles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
-    <CabeceraPantalla volver={{ href: RUTA_PROVEEDORES, texto: 'Proveedores' }} Icon={ReceiptText} titulo="Compras registradas" frase={frase(r)}
+    <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Resumen de compras' }} Icon={ReceiptText} titulo="Historial de compras" frase="Todo lo que ha comprado."
       accion={puedeEditar && <Link href={RUTA_NUEVA_FACTURA} className={ACCION_CABECERA}><FilePlus2 size={18} aria-hidden /> Registrar compra</Link>}
       numeros={[
-        { Icon: Wallet, valor: formatCurrency(r.debe), texto: r.nDebe > 0 ? `Por pagar · ${plural(r.nDebe, 'compra', 'compras')}` : 'Por pagar · al día', onClick: () => onFiltro('debe') },
-        { Icon: CalendarClock, valor: formatCurrency(r.vencido), texto: r.nVencidas > 0 ? `Vencido · ${plural(r.nVencidas, 'compra', 'compras')}` : 'Vencido · nada',
-          alerta: r.nVencidas > 0, onClick: () => onFiltro('vencidas') },
+        { Icon: Wallet, valor: formatCurrency(r.mes), texto: 'Comprado este mes' },
+        { Icon: ShoppingCart, valor: String(r.nMes), texto: r.nMes === 1 ? 'Compra del mes' : 'Compras del mes' },
         { Icon: FileWarning, valor: String(r.nPapeles), texto: r.nPapeles > 0 ? 'Documentos por anotar' : 'Documentos al día', alerta: r.nPapeles > 0, onClick: irAPapeles },
       ]} />
   );

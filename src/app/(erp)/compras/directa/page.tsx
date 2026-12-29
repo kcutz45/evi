@@ -24,15 +24,18 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { AvisoCompraPendiente } from '@/components/erp/compras/comprar/AvisoCompraPendiente';
 import type { ModoComprar } from '@/components/erp/compras/comprar/ElegirTipoCompra';
 import { FlujoAhora, FlujoPedido } from '@/components/erp/compras/comprar/FlujoComprar';
+import { FlujoRuta } from '@/components/erp/compras/comprar/FlujoRuta';
 import { useCompraPendiente } from '@/hooks/useCompraPendiente';
 import { useInventario } from '@/hooks/useInventario';
 import { type CompraArmada } from '@/hooks/useLineasHeredadas';
 import { useProveedores } from '@/hooks/useProveedores';
+import { useRutaDisponible } from '@/hooks/useRutaDisponible';
 import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from '@/lib/proveedores';
 import type { Sugeridos } from '@/hooks/useSugeridosAlLlegar';
 import { leerProductosPedidos } from '@/lib/queComprar';
 
 const SIN_SUGERIDOS: Sugeridos = [];
+const FLUJOS = { ahora: FlujoAhora, ruta: FlujoRuta, pedido: FlujoPedido };
 
 function useParametros() {
   const p = useSearchParams();
@@ -42,30 +45,30 @@ function useParametros() {
   return { proveedor, sugeridos, modo: p.get('modo'), continuar: p.get('continuar') !== null };
 }
 
-function ComprarContenido({ companyId, puedeDirecta, puedePedir, puedeCrear }: {
-  companyId: string; puedeDirecta: boolean; puedePedir: boolean; puedeCrear: boolean;
-}) {
+function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: string; permitidos: ModoComprar[]; puedeCrear: boolean }) {
   const params = useParametros();
   const inventario = useInventario(companyId);
   const proveedores = useProveedores(companyId);
-  // Se entra directo al carrito; cómo se recibe se elige en el resumen.
-  const [modo, setModo] = useState<ModoComprar>(puedePedir && (params.modo === 'pedido' || !puedeDirecta) ? 'pedido' : 'ahora');
+  const ruta = useRutaDisponible(companyId);
+  const puede = permitidos.filter((m) => m !== 'ruta' || ruta.disponible);
+  // Se entra directo al carrito; el tipo de compra se elige arriba.
+  const [modo, setModo] = useState<ModoComprar>(params.modo === 'pedido' && permitidos.includes('pedido') ? 'pedido' : permitidos.find((m) => m !== 'ruta') ?? 'pedido');
   const [armada, setArmada] = useState<CompraArmada | null>(null);
   // Cada vez que se retoma la pendiente el recorrido empieza de nuevo con sus productos.
   const [vuelta, setVuelta] = useState(0);
   const pendiente = useCompraPendiente(companyId);
   const [porDecidir, setPorDecidir] = useState(() => pendiente.compra !== null);
-  const cambiar = (nuevo: ModoComprar) => (a: CompraArmada) => { setArmada(a); setModo(nuevo); };
+  const cambiar = (nuevo: ModoComprar, a: CompraArmada) => { setArmada(a); setModo(nuevo); };
   const continuar = () => {
     const c = pendiente.compra;
     if (!c) return;
     const existen = new Set(inventario.data.productos.map((p) => p.id));
     setArmada({ proveedorId: c.proveedorId, lineas: c.lineas.filter((l) => existen.has(l.productoId)) });
-    setModo(c.modo === 'pedido' ? (puedePedir ? 'pedido' : 'ahora') : (puedeDirecta ? 'ahora' : 'pedido'));
+    if (puede.includes(c.modo)) setModo(c.modo);
     setVuelta((v) => v + 1);
     setPorDecidir(false);
   };
-  const conCatalogo = inventario.data.productos.length > 0;
+  const conCatalogo = inventario.data.productos.length > 0 && !ruta.isLoading;
   const mostrarAviso = porDecidir && conCatalogo && pendiente.compra !== null;
   // Desde el resumen de compras ya se eligió continuar.
   const autoContinuar = mostrarAviso && params.continuar;
@@ -73,15 +76,15 @@ function ComprarContenido({ companyId, puedeDirecta, puedePedir, puedeCrear }: {
   const comun = {
     companyId, puedeCrear, inventario, proveedores, armada, proveedorInicial: armada?.proveedorId ?? params.proveedor,
     sugeridos: armada ? SIN_SUGERIDOS : params.sugeridos, guardaSola: !porDecidir,
+    onCambiarModo: cambiar, tipos: { puede, pronto: permitidos.filter((m) => !puede.includes(m)) },
   };
+  const Flujo = FLUJOS[modo];
   return (
     <div className="flex flex-col gap-3.5">
       {mostrarAviso && !autoContinuar && pendiente.compra && (
         <AvisoCompraPendiente compra={pendiente.compra} onContinuar={continuar} onDescartar={() => { pendiente.descartar(); setPorDecidir(false); }} />
       )}
-      {modo === 'pedido'
-        ? <FlujoPedido key={`pedido-${vuelta}`} {...comun} onCambiarModo={puedeDirecta ? cambiar('ahora') : undefined} />
-        : <FlujoAhora key={`ahora-${vuelta}`} {...comun} onCambiarModo={puedePedir ? cambiar('pedido') : undefined} />}
+      <Flujo key={`${modo}-${vuelta}`} {...comun} />
     </div>
   );
 }
@@ -89,15 +92,17 @@ function ComprarContenido({ companyId, puedeDirecta, puedePedir, puedeCrear }: {
 export default function CompraDirectaPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
-  const puedeDirecta = recibeCompras(esDueno, activa.roles) && facturaCompras(esDueno, activa.roles);
-  const puedePedir = pideCompras(esDueno, activa.roles);
-  if (!puedeDirecta && !puedePedir) {
+  const pide = pideCompras(esDueno, activa.roles), factura = facturaCompras(esDueno, activa.roles);
+  const permitidos: ModoComprar[] = [
+    ...(recibeCompras(esDueno, activa.roles) && factura ? ['ahora' as const] : []),
+    ...(pide && factura ? ['ruta' as const] : []), ...(pide ? ['pedido' as const] : []),
+  ];
+  if (permitidos.length === 0) {
     return <EstadoErp tipo="sin-empresa" titulo="Su rol no registra compras" mensaje="Solicite al Dueño o al Gerente que registre la compra." />;
   }
   return (
     <Suspense fallback={<EstadoErp tipo="cargando" />}>
-      <ComprarContenido key={activa.id} companyId={activa.id} puedeDirecta={puedeDirecta} puedePedir={puedePedir}
-        puedeCrear={editaProveedores(esDueno, activa.roles)} />
+      <ComprarContenido key={activa.id} companyId={activa.id} permitidos={permitidos} puedeCrear={editaProveedores(esDueno, activa.roles)} />
     </Suspense>
   );
 }

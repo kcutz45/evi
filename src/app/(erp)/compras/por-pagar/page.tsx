@@ -17,16 +17,14 @@
 import { useRouter } from 'next/navigation';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { PantallaPorPagar } from '@/components/erp/compras/porPagar/PantallaPorPagar';
-import { usePorPagar } from '@/hooks/usePorPagar';
+import { useLoQueDebo } from '@/hooks/usePorPagar';
 import { rutaCuentaProveedor } from '@/lib/routes';
 
 function Contenido({ companyId }: { companyId: string }) {
   const router = useRouter();
-  const c = usePorPagar(companyId);
+  const deuda = useLoQueDebo(companyId);
   return (
-    <PantallaPorPagar companyId={companyId} deudas={c.data} totales={c.totales}
-      isLoading={c.isLoading} error={c.error} sinPermiso={c.sinPermiso}
-      onAbrir={(id) => router.push(rutaCuentaProveedor(id))} onRecargar={c.recargar} />
+    <PantallaPorPagar companyId={companyId} deuda={deuda} onAbrir={(id) => router.push(rutaCuentaProveedor(id))} />
   );
 }
 

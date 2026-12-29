@@ -9,6 +9,7 @@
  * USADO EN:   HistorialCompras.tsx, ResumenCliente.tsx, ResumenProveedor.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { enPlural } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { ProductoComprado } from '@/types/historialCompras';
@@ -29,7 +30,7 @@ export function ProductosPrincipales({ titulo, productos, maximo = MAX_PRODUCTOS
                 {p.cantidad.toLocaleString('es-GT')} {enPlural(p.cantidad, p.presentacion.toLowerCase())} · en {p.veces} {enPlural(p.veces, 'compra')}
               </span>
             </span>
-            <span className="tabular flex-none font-semibold">{formatCurrency(p.total)}</span>
+            <span className="flex-none font-semibold"><CifraTabla monto={p.total} /></span>
           </li>
         ))}
       </ol>

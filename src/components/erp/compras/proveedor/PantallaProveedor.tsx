@@ -35,7 +35,7 @@ const PESTANAS: SeccionFicha<PestanaProveedor>[] = [
   { valor: 'resumen', texto: 'Resumen', corto: 'Resumen', Icon: ClipboardList },
   { valor: 'compras', texto: 'Historial de compras', corto: 'Compras', Icon: ShoppingCart },
   { valor: 'precios', texto: 'Precios que cobra', corto: 'Precios', Icon: BadgeDollarSign },
-  { valor: 'por-pagar', texto: 'Compras por pagar', corto: 'Por pagar', Icon: Banknote },
+  { valor: 'por-pagar', texto: 'Saldo por pagar', corto: 'Saldo', Icon: Banknote },
 ];
 
 const CON_COSTOS: PestanaProveedor[] = ['compras', 'precios'];

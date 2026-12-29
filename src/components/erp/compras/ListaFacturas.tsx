@@ -1,14 +1,10 @@
 /**
  * ListaFacturas.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Pantalla de Compras registradas: arriba el resumen (debés,
- *            vencido, papeles), la alerta de papeles que faltan y la lista
- *            con buscador y filtro (TablaCompras), pagar, anotar número y
- *            anular una compra mal registrada.
+ * PROPÓSITO: Historial de compras: lo comprado en el mes, los papeles que faltan y la lista; anotar número y anular.
  *
- * POR QUÉ EXISTE: Lo que se le debe a cada proveedor y para cuándo, y
- *            pagarlo desde aquí. Solo pinta: los datos y las acciones
- *            vienen de hooks/useFacturas.ts.
+ * POR QUÉ EXISTE: La deuda y sus pagos viven aparte, en «Créditos activos» (docs/PROPUESTA_COMPRAS.md).
+ *            Solo pinta: los datos vienen de hooks/useFacturas.ts.
  *
  * USADO EN:   app/(erp)/compras/facturas/page.tsx
  * ---------------------------------------------------------------
@@ -20,15 +16,14 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { resumenCompras } from '@/lib/comprasRegistradas';
-import { RUTA_PROVEEDORES } from '@/lib/routes';
+import { RUTA_COMPRAS } from '@/lib/routes';
 import type { Recepcion } from '@/types/compras';
-import type { CuentaDinero, DatosPago, Factura, FacturaAnulada } from '@/types/facturas';
+import type { Factura, FacturaAnulada } from '@/types/facturas';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { VacioErp } from '../VacioErp';
 import { HojaAnular } from './anular/HojaAnular';
 import { HojaAnularEntrega } from './anular/HojaAnularEntrega';
 import { HojaNumero } from './HojaNumero';
-import { HojaPago } from './HojaPago';
 import { PapelesPendientes } from './registradas/PapelesPendientes';
 import { ResumenCompras } from './registradas/ResumenCompras';
 import { TablaCompras, type FiltroLista } from './registradas/TablaCompras';
@@ -37,7 +32,6 @@ interface ListaFacturasProps {
   facturas: Factura[];
   anuladas: FacturaAnulada[];
   sinRegistrar: Recepcion[];
-  cuentas: CuentaDinero[];
   isLoading: boolean;
   error: string | null;
   puedeEditar: boolean;
@@ -49,11 +43,12 @@ interface ListaFacturasProps {
   onAnular: (f: Factura, motivo: string, quedaMercaderia: boolean) => Promise<number | null>;
   onAnularEntrega: (r: Recepcion, motivo: string) => Promise<boolean>;
   onLimpiarAnular: () => void;
-  onPagar: (f: Factura, monto: number, pago: DatosPago) => Promise<boolean>;
+  // Sin permiso de pagar, no se ofrece.
+  onVerDeuda?: (f: Factura) => void;
   onAnotar: (f: Factura, serie: string, numero: string) => Promise<boolean>;
 }
 
-type Abierta = { hoja: 'pagar' | 'numero' | 'anular'; factura: Factura } | { hoja: 'entrega'; entrega: Recepcion } | null;
+type Abierta = { hoja: 'numero' | 'anular'; factura: Factura } | { hoja: 'entrega'; entrega: Recepcion } | null;
 type Abrir = (a: Abierta) => void;
 
 function ErrorCarga({ error, onReintentar }: { error: string; onReintentar: () => void }) {
@@ -71,14 +66,9 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
   const [filtro, setFiltro] = useState<FiltroLista>('todas');
   if (isLoading && facturas.length === 0) return <EsqueletoLista />;
   if (error) return <ErrorCarga error={error} onReintentar={props.onReintentar} />;
-  // Un cuadro del resumen cambia el filtro y baja hasta la lista.
-  const verFiltro = (f: FiltroLista) => {
-    setFiltro(f);
-    document.getElementById('lista-compras')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
   return (
     <>
-      <ResumenCompras r={resumenCompras(facturas, sinRegistrar)} puedeEditar={puedeEditar} onFiltro={verFiltro} />
+      <ResumenCompras r={resumenCompras(facturas, sinRegistrar)} puedeEditar={puedeEditar} />
       <PapelesPendientes sinRegistrar={sinRegistrar} sinNumero={facturas.filter((f) => f.sinNumero)} puedeEditar={puedeEditar}
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
@@ -86,7 +76,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         <VacioErp Icon={FileText} mensaje="Todavía no hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
-          onPagar={(f) => onAbrir({ hoja: 'pagar', factura: f })} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
+          onVerDeuda={props.onVerDeuda} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
           onAnular={(f) => onAbrir({ hoja: 'anular', factura: f })} />
       )}
     </>
@@ -102,15 +92,11 @@ export function ListaFacturas(props: ListaFacturasProps) {
       {/* Con datos, el título va en la cabecera (ResumenCompras). */}
       {((props.isLoading && props.facturas.length === 0) || props.error) && (
         <header>
-          <Link href={RUTA_PROVEEDORES} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Proveedores</Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Compras registradas</h1>
+          <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-dark lg:min-h-0"><ArrowLeft size={14} aria-hidden /> Resumen de compras</Link>
+          <h1 className="text-2xl font-semibold tracking-tight">Historial de compras</h1>
         </header>
       )}
       <Cuerpo {...props} onAbrir={abrir} />
-      {abierta?.hoja === 'pagar' && (
-        <HojaPago factura={abierta.factura} cuentas={props.cuentas} enviando={props.enviando} onCerrar={cerrar}
-          onPagar={(monto, pago) => props.onPagar(abierta.factura, monto, pago)} />
-      )}
       {abierta?.hoja === 'numero' && (
         <HojaNumero factura={abierta.factura} enviando={props.enviando} onCerrar={cerrar}
           onGuardar={(serie, numero) => props.onAnotar(abierta.factura, serie, numero)} />

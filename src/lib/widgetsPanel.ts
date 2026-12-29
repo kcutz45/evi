@@ -30,7 +30,7 @@ export const WIDGETS = definir({
   recibido: { nombre: 'Recibido hoy', que: 'Entregas de proveedores', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   caja: { nombre: 'Caja', que: 'Efectivo de la empresa', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   bancos: { nombre: 'Bancos', que: 'Saldo de cada cuenta', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
-  por_pagar: { nombre: 'Por pagar', que: 'Lo que debe a proveedores', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
+  por_pagar: { nombre: 'Saldo por pagar', que: 'Lo que debe a proveedores', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   por_cobrar: { nombre: 'Por cobrar', que: 'Lo que le deben los clientes', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   ventas_mes: { nombre: 'Ventas del mes', que: 'Gráfica por día', grupo: 'Dinero', tamanos: ['chico', 'mediano', 'grande'] },
   rep_ganancia: { nombre: 'Ganancia', que: 'Lo vendido menos su costo', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },

@@ -17,6 +17,7 @@ import { ArrowRightLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { nombreSabor, type LineaCobro } from '@/lib/lineasMadre';
 import type { ProductoMadre } from '@/lib/madreSchemas';
+import type { PrecioAMano } from '@/lib/precioManual';
 import type { Pedido, Trato } from '@/lib/ticketMadre';
 import { CampoCantidad } from './CampoCantidad';
 
@@ -29,7 +30,9 @@ export interface AccionesTicket {
   onCambiarTodas: (ids: number[], presentacionId: string) => boolean;
   onPonerCantidad: (ids: number[], productoId: string, pedido: Pedido) => boolean;
   // Claves de lib/precioManual.ts; null = volver al precio de lista.
-  onPonerPrecio: (productoId: string, claves: string[], precio: number | null) => void;
+  onPonerPrecio: (productoId: string, claves: string[], precio: PrecioAMano | null) => void;
+  // Se cobra por debajo de lo que costó: no se puede vender.
+  esBajoCosto: (l: LineaCobro) => boolean;
 }
 
 const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-3.5 text-xs font-medium text-dark ring-1 ring-line transition-colors hover:bg-track lg:h-8 lg:min-h-0 lg:px-3';

@@ -19,7 +19,8 @@ import { CancelarConAviso } from '@/components/erp/CancelarConAviso';
 import { cn } from '@/lib/cn';
 import { RUTA_COMPRAS } from '@/lib/routes';
 
-export type ModoComprar = 'ahora' | 'pedido';
+// 'ruta': se compra fuera y se recibe al llegar (60_compra_en_ruta.sql).
+export type ModoComprar = 'ahora' | 'ruta' | 'pedido';
 
 interface ElegirTipoCompraProps {
   puedeDirecta: boolean;

@@ -54,5 +54,5 @@ export function avisoSueltas(pres: PresentacionProducto, precio: number | undefi
   if (suelta === null) return null;
   const sueltas = Math.round(suelta * pres.factor * 100) / 100;
   if (sueltas >= precio) return null;
-  return `${pres.factor} ${enPlural(pres.factor, base.nombre.toLowerCase())} sueltas salen a ${formatCurrency(sueltas)}: más barato que la ${pres.nombre.toLowerCase()} (${formatCurrency(precio)}).`;
+  return `${pres.factor} ${enPlural(pres.factor, base.nombre.toLowerCase())} sueltas salen a ${formatCurrency(sueltas)}: menor precio que la ${pres.nombre.toLowerCase()} (${formatCurrency(precio)}).`;
 }

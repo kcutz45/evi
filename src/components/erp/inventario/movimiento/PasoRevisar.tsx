@@ -13,6 +13,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ArrowRight } from 'lucide-react';
 import type { FormaMovimiento } from '@/hooks/useMovimientoInventario';
 import { enPlural } from '@/lib/catalogo';
@@ -63,7 +64,7 @@ function Fila({ f, origen, destino }: { f: FilaResumen; origen: string; destino:
         </div>
         <p className="text-xs font-normal text-muted">En {enPlural(2, nombreBase(f.producto).toLowerCase())}</p>
       </div>
-      <p className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(f.valor)}</p>
+      <p className="flex-none font-semibold"><CifraTabla monto={f.valor} /></p>
     </li>
   );
 }

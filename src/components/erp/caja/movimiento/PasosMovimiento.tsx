@@ -15,6 +15,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Input } from '@/components/ui/Input';
@@ -81,7 +82,7 @@ export function PasoMonto({ cuenta, destinos, d, cambiar }: PasoMontoProps) {
           {destinos.map((c) => (
             <button key={c.id} type="button" aria-pressed={d.destinoId === c.id} onClick={() => cambiar({ destinoId: c.id })}
               className={cn('flex min-h-11 items-center justify-between rounded-tile p-3 text-left ring-1', d.destinoId === c.id ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface ring-line hover:ring-dark')}>
-              <span className="font-semibold">{c.nombre}</span><span className="tabular whitespace-nowrap text-sm font-medium">{formatCurrency(c.saldo)}</span>
+              <span className="font-semibold">{c.nombre}</span><span className="text-sm font-medium"><CifraTabla monto={c.saldo} /></span>
             </button>
           ))}
         </div>

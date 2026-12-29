@@ -14,6 +14,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Clock, Gift, PackagePlus } from 'lucide-react';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import type { SugerenciasProveedor as SugerenciasProveedorData } from '@/hooks/useSugerenciasProveedor';
@@ -121,7 +122,7 @@ export function FilaResumen({ l, porId }: { l: LineaRecepcion; porId: Map<string
     <li className="flex flex-col gap-1 px-4 py-2.5 text-sm">
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 font-medium">{l.cantidad} {p && presentacionDe(l, p)?.nombre.toLowerCase()} · {p ? nombreConSabor(p, l.varianteId) : ''}{!pedir && p && lotePendiente(l, p) && PENDIENTE}</span>
-        <span className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(subtotalRecepcion(l))}</span>
+        <span className="flex-none font-semibold"><CifraTabla monto={subtotalRecepcion(l)} /></span>
       </div>
       {unidades && <p className="text-xs font-medium text-primary">{pedir ? 'Son' : 'Entran'} {unidades}</p>}
       {l.bonificaciones.map((b) => {

@@ -17,7 +17,7 @@ import { TEMAS_AYUDA, type TemaAyuda } from './ayudaTemas';
 import { sinTildes } from './catalogo';
 import {
   RUTA_BANCOS, RUTA_CAJA, RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_COMPRA_DIRECTA, RUTA_COMPRAS, RUTA_CUENTAS_DINERO, RUTA_EN_CAMINO, RUTA_ETIQUETAS, RUTA_FACTURAS, RUTA_FORMATO_DATOS,
-  RUTA_INVENTARIO, RUTA_INVENTARIO_INICIAL, RUTA_LISTAS_PRECIOS, RUTA_LOTES_PENDIENTES, RUTA_MOVIMIENTOS, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PRODUCTOS, RUTA_PROVEEDORES,
+  RUTA_INVENTARIO, RUTA_INVENTARIO_INICIAL, RUTA_LISTAS_PRECIOS, RUTA_LOTES_PENDIENTES, RUTA_MOVIMIENTOS, RUTA_PAGOS_HECHOS, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PRODUCTOS, RUTA_PROVEEDORES,
   RUTA_UBICACIONES,
 } from './routes';
 
@@ -44,7 +44,8 @@ const QUE_PANTALLA: Record<string, string> = {
   [RUTA_COMPRAS]: 'Cuánto ha comprado y qué falta por hacer.',
   [RUTA_PROVEEDORES]: 'Sus datos y su historial.',
   [RUTA_FACTURAS]: 'Todas las compras con su comprobante.',
-  [RUTA_POR_PAGAR]: 'Lo que debe y cuándo vence.',
+  [RUTA_POR_PAGAR]: 'Créditos activos, vencidos y por vencer.',
+  [RUTA_PAGOS_HECHOS]: 'Lo que ya pagó y de qué cuenta salió.',
   [RUTA_PRODUCTOS]: 'Crear, buscar y editar.',
   [RUTA_COMBOS]: 'Promociones y regalos.',
   [RUTA_LISTAS_PRECIOS]: 'Precios por tipo de cliente.',

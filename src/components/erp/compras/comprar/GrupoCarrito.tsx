@@ -14,7 +14,6 @@ import type { ReactNode } from 'react';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import { contenidoDe, presentacionesLibres, totalDelGrupo, type GrupoLineas } from '@/lib/carritoCompra';
 import { nombrePresentable } from '@/lib/catalogo';
-import type { UltimaCompra } from '@/services/erp/costoPapelService';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
 import { FilaRecepcion } from '../recepcion/FilaRecepcion';
@@ -25,16 +24,15 @@ interface GrupoCarritoProps {
   grupo: GrupoLineas;
   producto: Producto;
   productos: Producto[];
-  forma: FormaLineas & { proveedorId: string };
-  precios: UltimaCompra[];
+  forma: FormaLineas;
 }
 
-function Renglon({ l, seguido, otras, producto, productos, forma, precios }: Omit<GrupoCarritoProps, 'grupo'> & { l: LineaRecepcion; seguido: boolean; otras: ReactNode }) {
+function Renglon({ l, seguido, otras, producto, productos, forma }: Omit<GrupoCarritoProps, 'grupo'> & { l: LineaRecepcion; seguido: boolean; otras: ReactNode }) {
   const falta = forma.marcar ? forma.faltas.get(l.clave) ?? null : null;
   const avisos = forma.avisos.get(l.clave) ?? [];
   if (forma.abierta !== l.clave) {
     return (
-      <FilaCarrito linea={l} producto={producto} seguido={seguido} otras={otras} proveedorId={forma.proveedorId} precios={precios} falta={falta} hayAviso={avisos.length > 0}
+      <FilaCarrito linea={l} producto={producto} seguido={seguido} otras={otras} falta={falta} hayAviso={avisos.length > 0}
         onAbrir={() => forma.abrir(l.clave)} onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} onQuitar={() => forma.quitar(l.clave)}
         onCosto={(costo) => forma.cambiar(l.clave, { costo })} bonificacion={<BonificacionCarrito linea={l} producto={producto} productos={productos} forma={forma} />} />
     );
@@ -49,7 +47,7 @@ function Renglon({ l, seguido, otras, producto, productos, forma, precios }: Omi
   );
 }
 
-function OtrasPresentaciones({ producto, lineas, forma }: Pick<GrupoCarritoProps, 'producto' | 'forma'> & { lineas: LineaRecepcion[] }) {
+export function OtrasPresentaciones({ producto, lineas, forma }: Pick<GrupoCarritoProps, 'producto' | 'forma'> & { lineas: LineaRecepcion[] }) {
   const libres = presentacionesLibres(producto, lineas);
   const ultima = lineas[lineas.length - 1];
   if (!ultima || libres.length === 0) return null;

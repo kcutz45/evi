@@ -21,7 +21,7 @@ export type FormaPrecio = 'fijo' | 'cantidad' | 'cliente';
 
 export const FORMAS_PRECIO: { valor: FormaPrecio; titulo: string; texto: string }[] = [
   { valor: 'fijo', titulo: 'Un solo precio', texto: 'Todos pagan lo mismo.' },
-  { valor: 'cantidad', titulo: 'Más barato por cantidad', texto: 'Baja el precio al llevar más.' },
+  { valor: 'cantidad', titulo: 'Menor precio por cantidad', texto: 'Baja el precio al llevar más.' },
   { valor: 'cliente', titulo: 'Según el cliente', texto: 'Público, Mayorista u otro.' },
 ];
 

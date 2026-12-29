@@ -17,7 +17,7 @@ import { hoyGT } from '@/lib/dates';
 import type { CompraArmada } from './useLineasHeredadas';
 
 export interface CompraPendiente extends CompraArmada {
-  modo: 'ahora' | 'pedido';
+  modo: 'ahora' | 'ruta' | 'pedido';
   proveedor: string;
   total: number;
   fecha: string;

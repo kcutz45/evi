@@ -46,7 +46,7 @@ export function PasoTipoCompra({ tipo, onTipo }: PasoTipoCompraProps) {
         <TarjetaOpcion
           Icon={Truck}
           titulo="Va en ruta"
-          ayuda="Queda «En ruta» hasta que se recibe."
+          ayuda="Queda en «Por recibir» hasta que llega."
           ejemplo="Compra realizada al proveedor cuyo envío o traslado llega después"
           elegida={tipo === 'en_ruta'}
           onElegir={() => onTipo('en_ruta')}

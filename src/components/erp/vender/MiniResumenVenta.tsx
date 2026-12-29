@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Check, ChevronDown, Copy, Maximize2 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
@@ -38,7 +39,7 @@ function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
             <span className="min-w-0 break-words font-medium text-dark">{it.titulo}</span>
             {!it.renglones && (
               <span className="tabular flex-none font-semibold text-dark">
-                {it.monto !== null ? formatCurrency(it.monto) : 'Sin precio'}
+                {it.monto !== null ? <CifraTabla monto={it.monto} ancho="min-w-[4.5rem]" /> : 'Sin precio'}
               </span>
             )}
           </div>

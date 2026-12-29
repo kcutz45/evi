@@ -21,6 +21,7 @@ import { APARECE_CHECK, enCascada } from '../../movimiento';
 
 const TEXTOS: Record<ResumenProceso['tipo'], { guardando: string; listo: string }> = {
   compra: { guardando: 'Guardando la compra…', listo: 'Compra guardada' },
+  ruta: { guardando: 'Guardando la compra…', listo: 'Compra guardada' },
   pedido: { guardando: 'Guardando el pedido…', listo: 'Pedido guardado' },
   recepcion: { guardando: 'Guardando la recepción…', listo: 'Mercadería recibida' },
 };
@@ -28,7 +29,7 @@ const RENGLONES_ESPERA = [0, 1, 2, 3];
 const EXTREMO = 'grid size-12 flex-none place-items-center rounded-full bg-primary-soft text-primary dark:text-dark';
 
 function Guardando({ tipo }: { tipo: ResumenProceso['tipo'] }) {
-  const Llega = tipo === 'pedido' ? Truck : Warehouse;
+  const Llega = tipo === 'pedido' || tipo === 'ruta' ? Truck : Warehouse;
   return (
     <div role="status" className="flex flex-col gap-8 py-8">
       <div className="flex items-center gap-3">
@@ -55,7 +56,7 @@ function Listo({ proceso }: { proceso: ProcesoCompra }) {
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-col items-center gap-1 pt-4 text-center">
         <span className={cn('mb-2 grid size-16 place-items-center rounded-full bg-mint text-mint-ink', APARECE_CHECK)}><Check size={32} strokeWidth={2.5} aria-hidden /></span>
-        <p className="tabular text-3xl font-semibold tracking-tight text-dark">{formatCurrency(r.total)}</p>
+        {r.total !== null && <p className="tabular text-3xl font-semibold tracking-tight text-dark">{formatCurrency(r.total)}</p>}
         <p className="break-words text-sm text-muted">{r.proveedor}</p>
       </div>
       <dl className="flex flex-col divide-y divide-line rounded-card px-4 ring-1 ring-line">

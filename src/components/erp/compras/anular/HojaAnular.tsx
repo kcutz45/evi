@@ -58,14 +58,16 @@ function Mercaderia({ queda, onCambiar }: { queda: boolean; onCambiar: (q: boole
   );
 }
 
-function Resultado({ devuelto, queda, onCerrar }: { devuelto: number; queda: boolean; onCerrar: () => void }) {
+// enCamino: compra en ruta que no ha traído nada; no hay mercadería que decidir.
+function Resultado({ devuelto, queda, enCamino, onCerrar }: { devuelto: number; queda: boolean; enCamino: boolean; onCerrar: () => void }) {
+  const destino = queda ? 'La entrega quedó en «Documentos pendientes» para registrarla bien.' : 'La mercadería salió del inventario y la entrega quedó anulada.';
   return (
     <ListoAnular titulo="Compra anulada correctamente." onCerrar={onCerrar}>
       {devuelto > 0 && <p className={PUNTO_ANULAR}>{formatCurrency(devuelto)} volvieron a la cuenta de donde salieron.</p>}
       <p className={PUNTO_ANULAR}>
-        {queda ? 'La entrega quedó en «Documentos pendientes» para registrarla bien.' : 'La mercadería salió del inventario y la entrega quedó anulada.'}
+        {enCamino ? 'Ya no aparece en Por recibir.' : destino}
       </p>
-      {queda && <Link href={RUTA_NUEVA_FACTURA} className={`${BOTON_ANULAR} bg-fuerte text-fuerte-ink hover:bg-fuerte-soft`}>Registrar la compra correcta</Link>}
+      {queda && !enCamino && <Link href={RUTA_NUEVA_FACTURA} className={`${BOTON_ANULAR} bg-fuerte text-fuerte-ink hover:bg-fuerte-soft`}>Registrar la compra correcta</Link>}
     </ListoAnular>
   );
 }
@@ -75,6 +77,7 @@ export function HojaAnular({ factura, anulando, error, onAnular, onCerrar }: Hoj
   const [queda, setQueda] = useState(true);
   const [intento, setIntento] = useState(false);
   const [devuelto, setDevuelto] = useState<number | null>(null);
+  const enCamino = factura.porRecibir === 'todo';
   const enviar = () => {
     setIntento(true);
     if (motivoCorto(motivo) || anulando || devuelto !== null) return;
@@ -82,17 +85,17 @@ export function HojaAnular({ factura, anulando, error, onAnular, onCerrar }: Hoj
   };
   const subtitulo = `${factura.numero || 'Sin número'} · ${factura.proveedor} · ${formatCurrency(factura.total)}`;
   if (devuelto !== null) {
-    return <Hoja titulo="Compra anulada" subtitulo={subtitulo} onCerrar={onCerrar}><Resultado devuelto={devuelto} queda={queda} onCerrar={onCerrar} /></Hoja>;
+    return <Hoja titulo="Compra anulada" subtitulo={subtitulo} onCerrar={onCerrar}><Resultado devuelto={devuelto} queda={queda} enCamino={enCamino} onCerrar={onCerrar} /></Hoja>;
   }
   return (
     <Hoja titulo="Anular esta compra" subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={enviar}>
       <p className={PUNTO_ANULAR}>Sale del libro de compras y de lo que le debe al proveedor. Queda en «Anuladas» con su motivo.</p>
       {factura.pagado > 0 && (
         <p className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">
-          Ya pagaste {formatCurrency(factura.pagado)}: ese pago también se anula y el dinero vuelve a la cuenta de donde salió.
+          Ya pagó {formatCurrency(factura.pagado)}: ese pago también se anula y el dinero vuelve a la cuenta de donde salió.
         </p>
       )}
-      <Mercaderia queda={queda} onCambiar={setQueda} />
+      {!enCamino && <Mercaderia queda={queda} onCambiar={setQueda} />}
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={anulando}
         placeholder={queda ? 'Se registró con otro total' : 'La mercadería no fue entregada'} textoBoton="Anular compra" />
     </Hoja>

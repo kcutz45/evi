@@ -11,6 +11,7 @@
  * USADO EN:   Ticket80mm, VistaTicketPantalla, HojaDetalleVenta, MiniResumenVenta, HojaResumenVenta
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { RenglonVenta } from '@/lib/textoVenta';
 
@@ -22,7 +23,7 @@ export function RenglonesVenta({ renglones }: { renglones: RenglonVenta[] }) {
         <span key={i} className="block">
           <span className="flex items-baseline justify-between gap-3">
             <span className="tabular min-w-0 break-words">{r.texto}</span>
-            {r.monto !== null && <span className="tabular flex-none whitespace-nowrap">{formatCurrency(r.monto)}</span>}
+            {r.monto !== null && <span className="flex-none"><CifraTabla monto={r.monto} ancho="min-w-[4.5rem]" /></span>}
           </span>
           {r.detalles.map((d) => <span key={d} className="block break-words pl-2.5 opacity-80">{d}</span>)}
         </span>

@@ -14,6 +14,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronDown, Clock, Gift } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -66,7 +67,7 @@ export function TicketRecepcion({ linea, producto, falta, onAbrir }: TicketRecep
           {sinCosto ? (
             <span className={cn(ETIQUETA, 'flex-none whitespace-nowrap bg-gold-soft text-gold-ink')}>Falta costo</span>
           ) : (
-            <span className="tabular whitespace-nowrap flex-none font-semibold">{formatCurrency(subtotalRecepcion(linea))}</span>
+            <span className="flex-none font-semibold"><CifraTabla monto={subtotalRecepcion(linea)} /></span>
           )}
         </span>
         {falta && <span className="pl-7 text-xs font-medium text-gold-dark">{falta}</span>}

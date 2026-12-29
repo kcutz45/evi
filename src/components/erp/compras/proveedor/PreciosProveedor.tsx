@@ -11,6 +11,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Tag } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -40,7 +41,7 @@ function Fila({ p }: { p: PrecioProveedor }) {
         <span className="block text-xs text-muted">{p.presentacion} · {fechaConAnio(p.fecha)}</span>
         {p.masBarato && <span className="mt-0.5 block text-xs font-medium text-gold-ink">{p.masBarato.proveedor}: {formatCurrency(p.masBarato.costo)}</span>}
       </span>
-      <span className="flex flex-none flex-col items-end gap-1"><span className="tabular font-semibold">{formatCurrency(p.costo)}</span><Cambio p={p} /></span>
+      <span className="flex flex-none flex-col items-end gap-1"><span className="font-semibold"><CifraTabla monto={p.costo} /></span><Cambio p={p} /></span>
     </li>
   );
 }

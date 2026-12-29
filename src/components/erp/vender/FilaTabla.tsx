@@ -13,6 +13,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronDown, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
@@ -98,6 +99,14 @@ function datosDeFila(l: LineaCobro) {
   };
 }
 
+// Lo que hay que saber del precio puesto. Bajo el costo no deja cobrar; más caro, solo avisa.
+function AvisoPrecio({ l, esBajo }: { l: LineaCobro; esBajo: boolean }) {
+  if (l.precio === null || l.precioLista === null) return null;
+  const normal = `Su precio normal es ${formatCurrency(l.precioLista)}.`;
+  if (esBajo) return <p role="alert" className="text-sm font-medium text-gold-ink">Queda por debajo del costo: no se puede vender así.{l.precioLista > l.precio && ` ${normal}`}</p>;
+  return l.precio > l.precioLista ? <p className="text-sm text-muted">{normal}</p> : null;
+}
+
 export function FilaTabla(props: FilaTablaProps) {
   const { linea: l, libres } = props;
   const [panel, setPanel] = useState<Panel>(null);
@@ -105,7 +114,7 @@ export function FilaTabla(props: FilaTablaProps) {
   const d = datosDeFila(l);
   const lista = l.precioLista;
   const alternar = (x: string) => { setAviso(null); setPanel((a) => (a === x ? null : x)); };
-  const poner = (precio: number | null) => { setAviso(null); props.onPonerPrecio(l.producto.productoId, d.claves, precio); };
+  const poner = (precio: number) => { setAviso(null); props.onPonerPrecio(l.producto.productoId, d.claves, precio === lista || lista === null ? null : { precio, sube: precio > lista }); };
   return (
     <li className="flex flex-col gap-2 border-b border-line py-3">
       <div className={cn(COLUMNAS_VENTA, 'items-center')}>
@@ -113,15 +122,15 @@ export function FilaTabla(props: FilaTablaProps) {
         <CeldaDescripcion l={l} libres={libres} sabor={d.sabor} onCambiar={d.puedeCambiar ? () => alternar('cambiar') : null} />
         <div>
           {l.precio === null || lista === null ? <span className="block text-right text-sm font-semibold text-gold-ink">Sin precio</span> : (
-            <CampoPrecio etiqueta={l.producto.nombre} precio={l.precio} precioLista={lista}
-              onPoner={poner} onMayor={() => setAviso(`El precio normal es ${formatCurrency(lista)}. Por ahora solo puede bajarlo.`)} />
+            <CampoPrecio etiqueta={l.producto.nombre} precio={l.precio} onPoner={poner} />
           )}
         </div>
-        <span className="tabular whitespace-nowrap text-right text-base font-semibold text-dark">{formatCurrency(totalDeLineas([l]))}</span>
+        <span className="pl-4 text-base font-semibold text-dark"><CifraTabla monto={totalDeLineas([l])} /></span>
         <button type="button" tabIndex={-1} aria-label={`Quitar ${l.producto.nombre}`} onClick={() => props.onQuitarTodas(l.piezas.map((x) => x.id))}
           className="grid size-9 place-items-center rounded-tile text-muted transition-colors hover:bg-track hover:text-dark"><Trash2 size={16} aria-hidden /></button>
       </div>
       {d.unico === null && <ChipsSabores p={l.producto} factor={l.presentacion.factor} sabores={d.sabores} abierto={panel === 'cambiar' ? null : panel} onElegir={alternar} />}
+      <AvisoPrecio l={l} esBajo={props.esBajoCosto(l)} />
       {aviso && <p role="alert" className="text-sm font-medium text-gold-ink">{aviso}</p>}
       <Desplegado {...props} panel={panel} unico={d.unico} onHecho={() => setPanel(null)} />
     </li>

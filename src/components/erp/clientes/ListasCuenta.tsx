@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/clientes/PantallaCuentaCliente.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Badge } from '@/components/ui/Badge';
 import { estaVencida, fechaCuenta, FORMAS_PAGO } from '@/lib/fiado';
@@ -39,7 +40,7 @@ function Venta({ v }: { v: VentaPendiente }) {
           <p className="tabular mt-0.5 text-xs text-muted">De {formatCurrency(v.total)} · abonado {formatCurrency(v.pagado)}</p>
         )}
       </div>
-      <p className="tabular flex-none text-base font-semibold text-dark">{formatCurrency(v.pendiente)}</p>
+      <p className="flex-none text-base font-semibold text-dark"><CifraTabla monto={v.pendiente} /></p>
     </li>
   );
 }
@@ -74,7 +75,7 @@ function FilaAbono({ a }: { a: Abono }) {
         {a.referencia && <p className="mt-0.5 text-xs text-muted">Ref. {a.referencia}</p>}
       </div>
       {a.monto !== null
-        ? <p className="tabular flex-none text-sm font-semibold text-mint-dark">+{formatCurrency(a.monto)}</p>
+        ? <p className="flex-none text-sm font-semibold text-mint-dark"><CifraTabla monto={a.monto} prefijo="+" /></p>
         : <Badge tone="neutral">Registrado</Badge>}
     </li>
   );

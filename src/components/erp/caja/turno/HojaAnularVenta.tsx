@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -52,7 +53,7 @@ function ResumenVentaAnular({ venta }: { venta: VentaTurno }) {
       </div>
       <div className="flex items-baseline justify-between gap-3 py-2">
         <dt className="text-xs font-medium text-muted">Total · {venta.formas.map(nombreFormaPago).join(', ')}</dt>
-        <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
+        <dd className="text-sm font-semibold text-dark"><CifraTabla monto={venta.total} /></dd>
       </div>
     </dl>
   );
@@ -71,7 +72,7 @@ function AnulacionLista({ venta, motivo, onCerrar }: { venta: VentaTurno; motivo
         </div>
         <div className="flex items-baseline justify-between gap-3 py-2">
           <dt className="text-xs font-medium text-muted">Monto revertido</dt>
-          <dd className="tabular text-sm font-semibold text-dark">{formatCurrency(venta.total)}</dd>
+          <dd className="text-sm font-semibold text-dark"><CifraTabla monto={venta.total} /></dd>
         </div>
         <div className="py-2">
           <dt className="text-xs font-medium text-muted">Motivo registrado</dt>

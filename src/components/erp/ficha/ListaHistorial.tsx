@@ -11,6 +11,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
@@ -33,7 +34,7 @@ export function RenglonesCompra({ c }: { c: CompraHistorial }) {
       {c.renglones.map((r) => (
         <li key={r.id} className="flex items-baseline justify-between gap-3">
           <span className="min-w-0"><span className="tabular">{r.cantidad.toLocaleString('es-GT')}</span> {enPlural(r.cantidad, r.presentacion.toLowerCase())} · {r.descripcion}</span>
-          {r.bonificacion ? <Badge tone="mint">Bonificación</Badge> : <span className="tabular flex-none">{formatCurrency(r.total)}</span>}
+          {r.bonificacion ? <Badge tone="mint">Bonificación</Badge> : <span className="flex-none"><CifraTabla monto={r.total} /></span>}
         </li>
       ))}
     </ul>
@@ -49,7 +50,7 @@ function Compra({ c }: { c: CompraHistorial }) {
             <span className="flex flex-wrap items-center gap-2 font-semibold">{fechaConAnio(c.fecha)}{c.pendiente > 0 && <Badge tone="gold">Debe {formatCurrency(c.pendiente)}</Badge>}</span>
             <span className="block text-xs text-muted">{c.numero ?? 'Sin número'} · {c.renglones.length} {enPlural(c.renglones.length, 'producto')}</span>
           </span>
-          <span className="tabular flex-none font-semibold">{formatCurrency(c.total)}</span>
+          <span className="flex-none font-semibold"><CifraTabla monto={c.total} /></span>
           <ChevronDown size={16} aria-hidden className="flex-none text-muted transition-transform group-open:rotate-180" />
         </summary>
         <RenglonesCompra c={c} />

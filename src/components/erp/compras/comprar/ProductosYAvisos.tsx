@@ -55,7 +55,7 @@ function costosPorRevisar(forma: FormaLineas, porId: Map<string, Producto>) {
 export function ProductosYAvisos({ props, porId }: { props: PasoConfirmarCompraProps; porId: Map<string, Producto> }) {
   const { forma } = props;
   const revisar = props.onRevisar ?? props.onAtras;
-  if (props.yaGuardada) return <p className="rounded-tile bg-mint-soft px-3 py-2 text-sm font-medium text-mint-dark">La mercadería ya está en el inventario. Falta registrar la compra o el pago.</p>;
+  if (props.yaGuardada) return <p className="rounded-tile bg-mint-soft px-3 py-2 text-sm font-medium text-mint-dark">{props.pedido ? 'La compra ya quedó guardada. Falta registrar el pago.' : 'La mercadería ya está en el inventario. Falta registrar la compra o el pago.'}</p>;
   return (
     <>
       <ListaPlegable forma={forma} porId={porId} />

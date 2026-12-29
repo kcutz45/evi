@@ -10,10 +10,11 @@
  */
 'use client';
 
-import { PackageCheck, PencilLine } from 'lucide-react';
+import { CifraTabla } from '@/components/erp/CifraTabla';
+import { ClipboardCheck, PackageCheck, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
-import { esAtrasadaRuta, type CompraEnRuta, type ProductoEnRuta } from '@/lib/comprasEnRuta';
+import { esAtrasadaRuta, TEXTO_PAGO_RUTA, type CompraEnRuta, type ProductoEnRuta } from '@/lib/comprasEnRuta';
 import { fechaCorta } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { SeguimientoRuta } from './SeguimientoRuta';
@@ -27,7 +28,7 @@ function FilaProducto({ p }: { p: ProductoEnRuta }) {
     <li className="flex flex-col gap-1.5 py-3">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="min-w-0 break-words font-semibold text-dark">{p.nombre}{p.bonificacion && <span className="font-medium text-mint-dark"> · Bonificación</span>}</span>
-        <span className="tabular flex-none font-semibold text-dark">{p.bonificacion ? 'Sin costo' : formatCurrency(p.cantidadPedida * p.costoUnitario)}</span>
+        <span className="tabular flex-none font-semibold text-dark">{p.bonificacion ? 'Sin costo' : <CifraTabla monto={p.cantidadPedida * p.costoUnitario} />}</span>
       </div>
       <p className="text-xs text-muted">Recibido: {p.cantidadRecibida.toLocaleString('es-GT')} de {p.cantidadPedida.toLocaleString('es-GT')} {enPlural(p.cantidadPedida, nombrePresentable(p.presentacion).toLowerCase())}</p>
       {parte > 0 && (
@@ -39,9 +40,42 @@ function FilaProducto({ p }: { p: ProductoEnRuta }) {
   );
 }
 
-interface DetalleEnRutaProps { compra: CompraEnRuta; hoy: string; onRecibir: ((id: string, distinto: boolean) => void) | null }
+// Lo que el rol puede hacer con una entrega.
+export interface AccionesRuta {
+  recibe: boolean;
+  revisa: boolean;
+  // Dar por perdido lo que no va a llegar. Solo de una compra pagada: al crédito, la base no baja la deuda.
+  cierra: boolean;
+  onAbrir: (id: string, distinto: boolean) => void;
+  onCerrar: (id: string) => void;
+}
 
-export function DetalleEnRuta({ compra, hoy, onRecibir }: DetalleEnRutaProps) {
+function Acciones({ compra, a }: { compra: CompraEnRuta; a: AccionesRuta }) {
+  const comprada = compra.origen === 'compra_directa';
+  if (!comprada && a.recibe) {
+    return (
+      <div className="flex flex-col gap-2">
+        <Button className="w-full" icon={<PackageCheck size={17} aria-hidden />} onClick={() => a.onAbrir(compra.id, false)}>Recibir pedido completo</Button>
+        <Button variant="soft" className="w-full" icon={<PencilLine size={16} aria-hidden />} onClick={() => a.onAbrir(compra.id, true)}>Recibir con diferencias</Button>
+      </div>
+    );
+  }
+  if (!a.revisa) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <Button className="w-full" icon={<ClipboardCheck size={17} aria-hidden />} onClick={() => a.onAbrir(compra.id, false)}>Revisar lo que llegó</Button>
+      {comprada && a.cierra && compra.etapa === 2 && compra.estadoPago === 'pagada' && <Button variant="soft" className="w-full" onClick={() => a.onCerrar(compra.id)}>Lo que falta no va a llegar</Button>}
+    </div>
+  );
+}
+
+function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null }) {
+  if (!valor) return null;
+  return <div className="min-w-0"><dt className="text-xs text-muted">{etiqueta}</dt><dd className="break-words font-semibold">{valor}</dd></div>;
+}
+
+export function DetalleEnRuta({ compra, hoy, acciones }: { compra: CompraEnRuta; hoy: string; acciones: AccionesRuta }) {
+  const comprada = compra.origen === 'compra_directa';
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -50,19 +84,17 @@ export function DetalleEnRuta({ compra, hoy, onRecibir }: DetalleEnRutaProps) {
       </div>
       <SeguimientoRuta actual={compra.etapa} tarde={esAtrasadaRuta(compra, hoy)} conTextos />
       <dl className="grid grid-cols-2 gap-3 rounded-card bg-light p-3.5 text-sm">
-        <div><dt className="text-xs text-muted">Fecha del pedido</dt><dd className="font-semibold">{fechaCorta(compra.fechaCompra, hoy)}</dd></div>
-        <div><dt className="text-xs text-muted">Entrega esperada</dt><dd className="font-semibold">{fechaCorta(compra.fechaEsperada, hoy)}</dd></div>
+        <Dato etiqueta={comprada ? 'Fecha de la compra' : 'Fecha del pedido'} valor={fechaCorta(compra.fechaCompra, hoy)} />
+        <Dato etiqueta="Entrega esperada" valor={fechaCorta(compra.fechaEsperada, hoy)} />
+        <Dato etiqueta={comprada ? 'Compró' : 'Pidió'} valor={compra.compro} />
+        <Dato etiqueta="Pago" valor={TEXTO_PAGO_RUTA[compra.estadoPago]} />
+        <Dato etiqueta="Revisó lo que ya llegó" valor={compra.revisaron} />
       </dl>
-      <section aria-label="Productos del pedido">
+      <section aria-label="Productos de la entrega">
         <h3 className="text-sm font-semibold">Productos</h3>
         <ul className="divide-y divide-line">{compra.productos.map((p) => <FilaProducto key={p.id} p={p} />)}</ul>
       </section>
-      {onRecibir && (
-        <div className="flex flex-col gap-2">
-          <Button className="w-full" icon={<PackageCheck size={17} aria-hidden />} onClick={() => onRecibir(compra.id, false)}>Recibir pedido completo</Button>
-          <Button variant="soft" className="w-full" icon={<PencilLine size={16} aria-hidden />} onClick={() => onRecibir(compra.id, true)}>Recibir con diferencias</Button>
-        </div>
-      )}
+      <Acciones compra={compra} a={acciones} />
     </div>
   );
 }

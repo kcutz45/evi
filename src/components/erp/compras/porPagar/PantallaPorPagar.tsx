@@ -1,84 +1,89 @@
 /**
  * PantallaPorPagar.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Pantalla «Por pagar» (/compras/por-pagar): totales de deuda,
- *            vencido y por vencer esta semana, lista ordenada de
- *            proveedores y hoja «Pagar a …» al tocar Pagar.
+ * PROPÓSITO: Pantalla «Créditos activos» (/compras/por-pagar): cuánto se debe, vencido y por vencer, vista por
+ *            proveedor o por vencimiento, y la hoja de pago.
  *
- * POR QUÉ EXISTE: Punto 22 de docs/ANTIGRAVITY_TAREAS.md. Cubre estados
- *            de carga, vacío, error con Reintentar y SIN_PERMISO sin
- *            botón de reintento.
+ * POR QUÉ EXISTE: Punto 22 de docs/ANTIGRAVITY_TAREAS.md; separada de las compras el 28-dic-2026
+ *            (docs/PROPUESTA_COMPRAS.md): es el único lugar donde se ve y se paga la deuda.
  *
- * DEPENDE DE: CabeceraPantalla, EsqueletoLista, EstadoErp, ListaPorPagar,
- *             HojaPagarProveedor, lib/dates.ts, lib/porPagar.ts,
- *             lib/routes.ts
+ * DEPENDE DE: CabeceraPantalla, ListaPorPagar, ListaCreditos, HojaPagarProveedor, lib/porPagar.ts
  * USADO EN:   app/(erp)/compras/por-pagar/page.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { AlertTriangle, CalendarClock, HandCoins, Wallet } from 'lucide-react';
+import { AlertTriangle, CalendarClock, HandCoins, ReceiptText, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { CabeceraPantalla, type NumeroCabecera } from '@/components/erp/CabeceraPantalla';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { EstadoErp } from '@/components/erp/EstadoErp';
+import { Segmentado } from '@/components/erp/Segmentado';
 import { VacioErp } from '@/components/erp/VacioErp';
-import { Button } from '@/components/ui/Button';
+import type { useLoQueDebo } from '@/hooks/usePorPagar';
 import { hoyGT } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
+import type { CreditoAPagar } from '@/lib/pagoProveedor';
 import type { TotalesPorPagar } from '@/lib/porPagar';
-import { RUTA_PROVEEDORES } from '@/lib/routes';
-import type { DeudaProveedor } from '@/types/porPagar';
+import { RUTA_INICIO } from '@/lib/routes';
+import { PestanasProveedores } from '../PestanasProveedores';
 import { HojaPagarProveedor } from './HojaPagarProveedor';
+import { ListaCreditos } from './ListaCreditos';
 import { ListaPorPagar } from './ListaPorPagar';
+
+type Vista = 'proveedor' | 'vencimiento';
+interface APagar { id: string; nombre: string; credito?: CreditoAPagar }
 
 interface PantallaPorPagarProps {
   companyId: string;
-  deudas: DeudaProveedor[];
-  totales: TotalesPorPagar;
-  isLoading: boolean;
-  error: string | null;
-  sinPermiso: boolean;
+  deuda: ReturnType<typeof useLoQueDebo>;
   onAbrir: (id: string) => void;
-  onRecargar: () => void;
 }
 
-function numerosCabecera(t: TotalesPorPagar): NumeroCabecera[] {
+function numerosCabecera(t: TotalesPorPagar, creditos: number, verVencimientos: () => void): NumeroCabecera[] {
   return [
-    { Icon: Wallet, valor: formatCurrency(t.debe), texto: 'Por pagar' },
-    { Icon: AlertTriangle, valor: formatCurrency(t.vencido), texto: 'Vencido', alerta: t.vencido > 0 },
-    { Icon: CalendarClock, valor: formatCurrency(t.venceEstaSemana), texto: 'Vence esta semana' },
+    { Icon: Wallet, valor: formatCurrency(t.debe), texto: 'Saldo por pagar' },
+    { Icon: AlertTriangle, valor: formatCurrency(t.vencido), texto: 'Vencido', alerta: t.vencido > 0, onClick: verVencimientos },
+    { Icon: CalendarClock, valor: formatCurrency(t.venceEstaSemana), texto: 'Vence esta semana', onClick: verVencimientos },
+    { Icon: ReceiptText, valor: String(creditos), texto: creditos === 1 ? 'Compra con saldo' : 'Compras con saldo', onClick: verVencimientos },
   ];
 }
 
-export function PantallaPorPagar({
-  companyId, deudas, totales, isLoading, error, sinPermiso, onAbrir, onRecargar,
-}: PantallaPorPagarProps) {
-  const [aPagar, setAPagar] = useState<DeudaProveedor | null>(null);
-  if (sinPermiso) {
-    return <EstadoErp tipo="error" titulo="No tiene permiso para ver esto" mensaje={error ?? undefined} />;
-  }
+function Listas({ p, vista, onVista, onPagar }: { p: PantallaPorPagarProps; vista: Vista; onVista: (v: Vista) => void; onPagar: (a: APagar) => void }) {
+  const { deudas, creditos } = p.deuda.data;
   const hoy = hoyGT();
+  const nombres = new Map(deudas.map((d) => [d.id, d.nombre]));
+  return (
+    <>
+      <Segmentado etiqueta="Cómo ver lo que debe" valor={vista} onCambiar={onVista} opciones={[
+        { valor: 'proveedor', texto: `Por proveedor (${deudas.length})` }, { valor: 'vencimiento', texto: `Por vencimiento (${creditos.length})` },
+      ]} />
+      {vista === 'proveedor'
+        ? <ListaPorPagar deudas={deudas} hoy={hoy} onAbrir={p.onAbrir} onPagar={onPagar} />
+        : <ListaCreditos creditos={creditos} nombres={nombres} hoy={hoy}
+          onPagar={(c) => onPagar({ id: c.proveedorId, nombre: nombres.get(c.proveedorId) ?? 'proveedor', credito: c })} />}
+    </>
+  );
+}
+
+export function PantallaPorPagar(p: PantallaPorPagarProps) {
+  const { data, totales, isLoading, error, sinPermiso, recargar } = p.deuda;
+  const [aPagar, setAPagar] = useState<APagar | null>(null);
+  const [vista, setVista] = useState<Vista>('proveedor');
+  if (sinPermiso) return <EstadoErp tipo="error" titulo="No tiene permiso para ver esto" mensaje={error ?? undefined} />;
+  const hay = data.deudas.length > 0;
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_PROVEEDORES, texto: 'Proveedores' }} Icon={HandCoins} titulo="Por pagar"
-        frase="Deuda por proveedor y vencimientos." numeros={numerosCabecera(totales)} />
-      {isLoading && deudas.length === 0 && <EsqueletoLista />}
-      {!isLoading && error && (
-        <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
-          <p className="font-semibold">{error}</p>
-          <Button variant="soft" onClick={onRecargar}>Reintentar</Button>
-        </div>
-      )}
-      {!isLoading && !error && deudas.length === 0 && (
-        <VacioErp Icon={HandCoins} mensaje="No le debe nada a ningún proveedor." />
-      )}
-      {!error && deudas.length > 0 && (
-        <ListaPorPagar deudas={deudas} hoy={hoy} onAbrir={onAbrir} onPagar={setAPagar} />
-      )}
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={HandCoins} titulo="Créditos activos"
+        frase="Lo que debe a sus proveedores." numeros={hay ? numerosCabecera(totales, data.creditos.length, () => setVista('vencimiento')) : []} />
+      <PestanasProveedores />
+      {isLoading && !hay && <EsqueletoLista />}
+      {!isLoading && error && <EstadoErp tipo="error" titulo="No fue posible cargar lo que debe" mensaje={error} onReintentar={recargar} />}
+      {!isLoading && !error && !hay && <VacioErp Icon={HandCoins} mensaje="No le debe nada a ningún proveedor." />}
+      {!error && hay && <Listas p={p} vista={vista} onVista={setVista} onPagar={setAPagar} />}
       {aPagar && (
-        <HojaPagarProveedor companyId={companyId} proveedorId={aPagar.id} nombre={aPagar.nombre}
-          onCerrar={() => setAPagar(null)} onPagado={onRecargar} />
+        <HojaPagarProveedor companyId={p.companyId} proveedorId={aPagar.id} nombre={aPagar.nombre} credito={aPagar.credito}
+          onCerrar={() => setAPagar(null)} onPagado={recargar} />
       )}
     </div>
   );

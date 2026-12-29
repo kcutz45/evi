@@ -183,3 +183,15 @@ export type PaymentAllocationRow = {
   sale_id: string | null;
   amount: number;
 };
+
+// Lo que tienen de más los pagos a proveedores (06_compras.sql).
+export type PaymentTablaRow = PaymentRow & {
+  direction: 'entrante' | 'saliente';
+  supplier_id: string | null;
+  money_account_id: string;
+  payment_date: string;
+  void_reason: string | null;
+  created_at: string;
+};
+
+export type PaymentAllocationTablaRow = PaymentAllocationRow & { supplier_invoice_id: string | null };

@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { useMemo, useRef, type KeyboardEvent } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -77,7 +78,7 @@ function FilaDeudor({ c, onElegir, onSubirAlBuscador, esPrimero }: {
           <span className="block truncate font-mono text-xs text-muted">{nitTexto}</span>
         </span>
         <span className="flex flex-none items-center gap-1.5">
-          <span className="tabular text-sm font-semibold text-gold-ink">{formatCurrency(c.debe)}</span>
+          <span className="text-sm font-semibold text-gold-ink"><CifraTabla monto={c.debe} /></span>
           <ChevronRight size={15} className="text-muted" aria-hidden />
         </span>
       </button>

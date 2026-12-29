@@ -21,6 +21,7 @@ import { useBancosVenta } from '@/hooks/useBancosVenta';
 import { useBuscadorVenta } from '@/hooks/useBuscadorVenta';
 import { useCaja } from '@/hooks/useCaja';
 import { useCobroVenta, type ContextoVenta } from '@/hooks/useCobroVenta';
+import { useCostosVenta } from '@/hooks/useCostosVenta';
 import type { PedidoValido } from '@/lib/pedidosCliente';
 import { useClienteDeVenta } from '@/hooks/useClienteDeVenta';
 import { useCombosVenta } from '@/hooks/useCombosVenta';
@@ -91,6 +92,7 @@ export function useVender(companyId: string) {
   const ventana = useVentanaProducto(ticket, sueltas);
   const combos = useCombosVenta(companyId, datosCaja?.id ?? null, ticket, lista);
   const bancos = useBancosVenta(companyId);
+  const costos = useCostosVenta(companyId, ticket.grupos);
   const seleccionarCliente = (c: ClienteVenta | null) => { void deVenta.seleccionar(c, buscador.limpiar); };
   const alEnter = (leido?: string) => resolverEnter(buscador, ticket, ventana, sueltas, setAviso, leido);
   const elegirPresentacion = (p: ProductoMadre, pId: string) => {
@@ -106,7 +108,7 @@ export function useVender(companyId: string) {
     buscador.limpiar();
   };
   return {
-    companyId, caja, turno, ticket, sueltas, buscador, cobro, combos, bancos, cliente, cambiandoPrecios: deVenta.cambiando,
+    companyId, costos, puedeCobrar: ticket.puedeCobrar && !costos.frena && !deVenta.cambiando, caja, turno, ticket, sueltas, buscador, cobro, combos, bancos, cliente, cambiandoPrecios: deVenta.cambiando,
     seleccionarCliente, alEnter, elegir, elegirPresentacion, ...accionesDeVenta(cobro, turno?.id, { ticket: ticket.ticket, clienteId: cliente?.id, lista }),
     aviso, cerrarAviso: () => setAviso(null), abierta: ventana.abierta, cerrarVentana: ventana.cerrar, agregarDesdeVentana: ventana.agregar,
     terminarVenta: () => { ticket.vaciar(); deVenta.soltar(); buscador.limpiar(); cobro.cerrarError(); combos.recargar(); caja.recargar(); },

@@ -47,7 +47,7 @@ function useMandar() {
 function Pedidos() {
   const { activa, esDueno } = useEmpresaActual();
   const calendario = useCalendarioPedidos(activa?.id ?? null);
-  const pedidos = usePedidos(activa?.id ?? null, calendario.proveedores);
+  const pedidos = usePedidos(activa?.id ?? null, calendario.proveedores, true);
   const listo = useSearchParams().get('listo');
   const mandar = useMandar();
   const [editando, setEditando] = useState<Proveedor | null>(null);

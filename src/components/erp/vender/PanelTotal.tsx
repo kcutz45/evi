@@ -24,10 +24,14 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import type { ResumenPedido } from '@/lib/resumenVenta';
 import { MiniResumenVenta } from './MiniResumenVenta';
 
+const REVISAR = 'Revise las líneas marcadas antes de cobrar.';
+
 interface PanelTotalProps {
   total: number;
   resumen: ResumenPedido;
   puedeCobrar: boolean;
+  // Por qué no se puede cobrar; null = lo dicen los renglones marcados.
+  motivo: string | null;
   hayLineas: boolean;
   clienteSlot: ReactNode;
   // Lo que suele llevar el cliente.
@@ -59,13 +63,13 @@ function BotonVaciar({ onVaciar }: { onVaciar: () => void }) {
   );
 }
 
-function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot' | 'extraSlot'>) {
+function BarraCarritoMovil({ total, resumen, puedeCobrar, motivo, hayLineas, onCobrar, onAbrirResumen }: Omit<PanelTotalProps, 'onVaciar' | 'clienteSlot' | 'extraSlot'>) {
   const n = resumen.items.length;
   return (
     <div className="flex flex-col gap-1.5 lg:hidden">
       {hayLineas && !puedeCobrar && (
         <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">
-          Revise las líneas marcadas antes de cobrar.
+          {motivo ?? REVISAR}
         </p>
       )}
       <div className="flex items-center justify-between gap-3 rounded-sheet bg-surface py-2.5 pl-4 pr-2.5 shadow-float [@media(max-height:480px)]:py-1.5">
@@ -86,14 +90,14 @@ function BarraCarritoMovil({ total, resumen, puedeCobrar, hayLineas, onCobrar, o
   );
 }
 
-function PieCobro({ total, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'puedeCobrar' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
+function PieCobro({ total, puedeCobrar, motivo, hayLineas, onCobrar, onVaciar }: Pick<PanelTotalProps, 'total' | 'puedeCobrar' | 'motivo' | 'hayLineas' | 'onCobrar' | 'onVaciar'>) {
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-3.5">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-dark">Total a cobrar</span>
         <MontoGrande monto={total} className="text-2xl text-dark xl:text-3xl" />
       </div>
-      {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">Revise las líneas marcadas antes de cobrar.</p>}
+      {hayLineas && !puedeCobrar && <p className="text-xs font-medium text-gold-ink">{motivo ?? REVISAR}</p>}
       <div className="flex items-center gap-2">
         {hayLineas && <BotonVaciar onVaciar={onVaciar} />}
         <Button size="lg" fullWidth className="text-base font-semibold" disabled={!puedeCobrar} onClick={onCobrar}>
@@ -104,10 +108,10 @@ function PieCobro({ total, puedeCobrar, hayLineas, onCobrar, onVaciar }: Pick<Pa
   );
 }
 
-export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot, extraSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
+export function PanelTotal({ total, resumen, puedeCobrar, motivo, hayLineas, clienteSlot, extraSlot, onCobrar, onAbrirResumen, onVaciar }: PanelTotalProps) {
   return (
     <aside aria-label="Total" className="lg:h-full lg:min-h-0">
-      <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} hayLineas={hayLineas}
+      <BarraCarritoMovil total={total} resumen={resumen} puedeCobrar={puedeCobrar} motivo={motivo} hayLineas={hayLineas}
         onCobrar={onCobrar} onAbrirResumen={onAbrirResumen} />
       <div className="hidden h-full min-h-0 flex-col justify-between gap-2 overflow-hidden rounded-sheet bg-surface p-4 ring-1 ring-line lg:flex xl:p-5">
         <div className="border-b border-line pb-2">{clienteSlot}</div>
@@ -115,7 +119,7 @@ export function PanelTotal({ total, resumen, puedeCobrar, hayLineas, clienteSlot
           <MiniResumenVenta resumen={resumen} total={total} onAmpliar={onAbrirResumen} />
           <div className="min-h-0 flex-initial overflow-y-auto empty:hidden">{extraSlot}</div>
         </div>
-        <PieCobro total={total} puedeCobrar={puedeCobrar} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
+        <PieCobro total={total} puedeCobrar={puedeCobrar} motivo={motivo} hayLineas={hayLineas} onCobrar={onCobrar} onVaciar={onVaciar} />
       </div>
     </aside>
   );

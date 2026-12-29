@@ -32,7 +32,7 @@ const REPORTES: readonly Reporte[] = [
   { id: 'clientes', titulo: 'Clientes frecuentes', detalle: 'Cada cuánto le compran', href: `${NEGOCIO}#clientes`, palabras: 'clientes frecuentes frecuencia compran mejores' },
   { id: 'proveedores', titulo: 'Compras a proveedores', detalle: 'Cada cuánto les compra', href: `${NEGOCIO}#proveedores`, palabras: 'proveedores compras frecuencia' },
   { id: 'cobrar', titulo: 'Clientes con saldo por cobrar', detalle: 'Quién le debe y cuánto', href: RUTA_CLIENTES, palabras: 'clientes deben deuda credito cobrar saldo fiado vencidos abonos' },
-  { id: 'pagar', titulo: 'Cuentas por pagar', detalle: 'A qué proveedor le debe y cuándo vence', href: RUTA_POR_PAGAR, palabras: 'pagar cuentas proveedores deuda debo saldo vencimientos facturas' },
+  { id: 'pagar', titulo: 'Créditos activos', detalle: 'A qué proveedor le debe y cuándo vence', href: RUTA_POR_PAGAR, palabras: 'creditos activos pagar cuentas proveedores deuda debo saldo vencimientos facturas' },
   { id: 'compras', titulo: 'Resumen de compras', detalle: 'Cuánto ha comprado y a crédito', href: RUTA_COMPRAS, palabras: 'compras comprado gastos resumen mercaderia recibida' },
   { id: 'iva', titulo: 'Compras, ventas e IVA del mes', detalle: 'Para el contador', href: CONTADOR, palabras: 'iva impuestos sat contador contabilidad mensual' },
   { id: 'libro', titulo: 'Libro de compras', detalle: 'Para el contador', href: `${CONTADOR}#libro`, palabras: 'libro compras facturas iva contador' },

@@ -38,7 +38,8 @@ import { CamposSaldo, ElegirModalidad } from '../compraInstante/ModalidadPago';
 
 const TIPOS_DOC = (Object.keys(TEXTO_TIPO) as TipoDocumento[]).map((t) => ({ valor: t, texto: TEXTO_TIPO[t] }));
 
-export function EditorUbicacion({ ubicaciones, valor, onElegir }: { ubicaciones: Ubicacion[]; valor: string; onElegir: (id: string) => void }) {
+// puedeAgregar false: quien solo revisa (Cajero) no crea bodegas.
+export function EditorUbicacion({ ubicaciones, valor, onElegir, puedeAgregar = true }: { ubicaciones: Ubicacion[]; valor: string; onElegir: (id: string) => void; puedeAgregar?: boolean }) {
   return (
     <div role="radiogroup" aria-label="Dónde se guarda" className="flex flex-wrap gap-2">
       {ubicaciones.map((u) => {
@@ -52,9 +53,9 @@ export function EditorUbicacion({ ubicaciones, valor, onElegir }: { ubicaciones:
           </button>
         );
       })}
-      <Link href={RUTA_UBICACIONES} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary hover:bg-track dark:text-dark">
+      {puedeAgregar && <Link href={RUTA_UBICACIONES} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary hover:bg-track dark:text-dark">
         <Plus size={16} aria-hidden /> Agregar bodega o tienda
-      </Link>
+      </Link>}
     </div>
   );
 }

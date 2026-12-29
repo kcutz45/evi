@@ -16,6 +16,7 @@
  * USADO EN:   lib/lineasMadre.ts, lib/ticketCombo.ts, hooks/useTicketMadre.ts
  * ---------------------------------------------------------------
  */
+import type { PrecioAMano } from '@/lib/precioManual';
 import type { Combo, RolCombo } from '@/lib/comboSchemas';
 import type { Presentacion, ProductoMadre, Ubicacion, Variante } from '@/lib/madreSchemas';
 import type { ModoEntrada } from '@/types/ventas';
@@ -45,7 +46,7 @@ export interface Ticket {
   combos: InstanciaCombo[];
   siguiente: number;
   // Precio puesto a mano: producto → «presentación:sabor» → precio (lib/precioManual.ts).
-  precios: Record<string, Record<string, number>>;
+  precios: Record<string, Record<string, PrecioAMano>>;
 }
 
 export interface Falta { variante: string; hay: number; lleva: number }

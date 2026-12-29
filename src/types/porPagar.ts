@@ -84,3 +84,30 @@ export interface NuevoPagoProveedor {
   /** Vacío = la base reparte de la que vence antes a la que vence después. */
   reparto: { documentoId: string; monto: number }[];
 }
+
+/** Una compra a crédito con saldo, de cualquier proveedor. */
+export interface CreditoActivo {
+  id: string;
+  proveedorId: string;
+  numero: string;
+  fecha: string;
+  vence: string;
+  total: number;
+  pagado: number;
+  pendiente: number;
+}
+
+/** Un pago a proveedor, para «Pagos realizados». */
+export interface PagoDelMes {
+  id: string;
+  proveedorId: string;
+  proveedor: string;
+  fecha: string;
+  monto: number;
+  forma: string;
+  referencia: string | null;
+  cuenta: string;
+  anulado: boolean;
+  motivo: string | null;
+  documentos: string[];
+}

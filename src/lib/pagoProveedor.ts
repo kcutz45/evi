@@ -5,8 +5,7 @@
  *            escrito (monto, cuenta, boleta, reparto), armar el pedido para
  *            pay_supplier y leer si la base pide permiso del Dueño.
  *
- * POR QUÉ EXISTE: La hoja «Pagar a …» y HojaPago de Facturas validan igual
- *            antes de enviar; la base vuelve a validar todo.
+ * POR QUÉ EXISTE: La hoja «Pagar a …» valida antes de enviar; la base vuelve a validar todo.
  *
  * DEPENDE DE: lib/formatCurrency.ts, lib/erpErrores.ts, lib/porPagar.ts,
  *             types/facturas.ts, types/porPagar.ts
@@ -25,6 +24,18 @@ export interface FormaPagoProveedor {
   pago: DatosPago;
   /** null = repartir solo, de la que vence antes; si no, monto escrito por factura. */
   reparto: Record<string, string> | null;
+}
+
+/** Pago de un solo crédito: ya viene con su saldo. */
+export interface CreditoAPagar { id: string; pendiente: number }
+
+// Si paga más que ese crédito, el resto se reparte solo entre los demás.
+export const repartoDe = (credito: CreditoAPagar | undefined, monto: string): FormaPagoProveedor['reparto'] =>
+  (credito && (leerMonto(monto) ?? 0) <= credito.pendiente ? { [credito.id]: monto } : null);
+
+export function formaInicial(credito?: CreditoAPagar): FormaPagoProveedor {
+  const monto = credito ? montoTexto(credito.pendiente) : '';
+  return { monto, pago: { cuentaId: '', metodo: 'efectivo', referencia: '' }, reparto: repartoDe(credito, monto) };
 }
 
 type Resultado = { ok: true; datos: NuevoPagoProveedor } | { ok: false; error: string };

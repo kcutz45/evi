@@ -10,6 +10,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -48,11 +49,11 @@ function Fila({ p, puesto }: { p: ProductoNegocio; puesto: number }) {
           <Link href={rutaProducto(p.id)} className="break-words text-sm font-semibold text-dark underline-offset-2 hover:underline">{p.producto}</Link>
           <p className="text-xs text-muted">{p.categoria}<span className="lg:hidden"> · {cantidadConUnidad(p.unidades, p.unidad)} · {p.ventas} {enPlural(p.ventas, 'venta')}</span></p>
         </div>
-        <span className="tabular flex-none text-sm font-semibold lg:hidden">{formatCurrency(p.total)}</span>
+        <span className="flex-none text-sm font-semibold lg:hidden"><CifraTabla monto={p.total} /></span>
       </div>
       <span className="tabular hidden text-sm text-muted lg:block">{cantidadConUnidad(p.unidades, p.unidad)}</span>
       <span className="tabular hidden text-sm text-muted lg:block">{p.ventas} {enPlural(p.ventas, 'venta')}</span>
-      <span className="tabular hidden text-right text-sm font-semibold lg:block">{formatCurrency(p.total)}</span>
+      <span className="hidden text-sm font-semibold lg:block"><CifraTabla monto={p.total} /></span>
       <span className="tabular hidden text-right text-sm font-semibold text-mint-dark lg:block">{ganancia}</span>
       <div className="flex items-center gap-3 pl-11 lg:block lg:pl-0">
         <div className="min-w-0 flex-1"><Margen valor={margenDe(p)} /></div>

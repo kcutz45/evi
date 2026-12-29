@@ -34,7 +34,7 @@ function FilaAnulada({ f, className }: { f: FacturaAnulada; className: string })
         <p className="truncate text-sm font-medium text-dark/80">{f.proveedor}</p>
         <span className="inline-block w-fit rounded-full bg-surface px-2 py-0.5 text-xs font-medium ring-1 ring-line">Anulada</span>
       </div>
-      <p className="tabular whitespace-nowrap text-sm font-semibold line-through lg:hidden">{formatCurrency(f.total)}</p>
+      <p className="text-sm font-semibold line-through lg:hidden"><CifraTabla monto={f.total} /></p>
       <div className="hidden text-sm font-semibold line-through lg:block"><CifraTabla monto={f.total} /></div>
       <div className="col-span-2 min-w-0 lg:col-span-1">
         <p className="truncate text-sm font-medium text-dark" title={f.motivo}>«{f.motivo}»</p>

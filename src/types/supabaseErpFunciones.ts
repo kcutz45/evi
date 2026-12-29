@@ -19,11 +19,12 @@ import type { FuncionesCatalogo } from './supabaseErpCatalogo';
 import type { FuncionesPanel } from './supabaseErpPanel';
 import type { FuncionesPedidosCliente } from './supabaseErpPedidosCliente';
 import type { FuncionesPorPagar } from './supabaseErpPorPagar';
+import type { FuncionesRuta } from './supabaseErpRuta';
 import type { FuncionesTransferencias } from './supabaseErpTransferencias';
 import type { Json } from './supabaseErp';
 
 // Las de cada módulo viven en su archivo: supabaseErpEquipo.ts, supabaseErpFiado.ts, supabaseErpPanel.ts…
-export type FuncionesErp = FuncionesCatalogo & FuncionesEquipo & FuncionesFiado & FuncionesPanel & FuncionesPedidosCliente & FuncionesPorPagar & FuncionesTransferencias & {
+export type FuncionesErp = FuncionesCatalogo & FuncionesEquipo & FuncionesFiado & FuncionesPanel & FuncionesPedidosCliente & FuncionesPorPagar & FuncionesRuta & FuncionesTransferencias & {
   // 13_arranque.sql: empresa lista para vender (solo el Dueño).
   create_company: {
     Args: { p_code: string; p_name: string; p_nit: string; p_business_line: Rubro; p_legal_name?: string };
@@ -130,7 +131,6 @@ export type FuncionesErp = FuncionesCatalogo & FuncionesEquipo & FuncionesFiado 
   };
   save_variant: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
   set_estimated_cost: { Args: { p_company: string; p_product: string; p_cost: number }; Returns: undefined };
-  // 30_pedidos.sql: pedido al proveedor (PE-000001) y cerrar lo que ya no llega.
   confirm_purchase_order: {
     Args: { p_company: string; p_key: string; p_payload: Json };
     Returns: string;

@@ -35,8 +35,8 @@ export function CifraTabla({ monto, className, tonoQ, prefijo, ancho = 'min-w-[5
   const etiqueta = `${signo}${formatCurrency(Math.abs(limpio))}`;
 
   return (
-    <span className={cn('tabular inline-flex w-full items-baseline justify-between gap-1 whitespace-nowrap', ancho, className)}>
-      {/* Un aria-label en un <span> no se anuncia en todos los lectores: el monto completo va como texto oculto. */}
+    <span className={cn('tabular relative inline-flex w-full items-baseline justify-between gap-1 whitespace-nowrap', ancho, className)}>
+      {/* `relative` contiene el texto oculto: sin él, alarga la página y aparece otra barra de desplazamiento. Un aria-label en un <span> no se anuncia en todos los lectores: el monto completo va como texto oculto. */}
       <span className="sr-only">{etiqueta}</span>
       <span aria-hidden className={cn('flex-none font-normal text-muted', tonoQ)}>
         {signo}Q

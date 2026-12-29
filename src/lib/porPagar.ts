@@ -14,8 +14,9 @@
  *             components/erp/compras/porPagar/*
  * ---------------------------------------------------------------
  */
-import { CENTAVOS } from './constants';
-import type { DeudaProveedor, DocumentoPorPagar } from '@/types/porPagar';
+import { CENTAVOS, DIAS_POR_SEMANA } from './constants';
+import { enDiasGT } from './dates';
+import type { CreditoActivo, DeudaProveedor, DocumentoPorPagar } from '@/types/porPagar';
 
 /** Lo que se muestra cuando la base dice SIN_PERMISO (ni Dueño ni «Pagar a proveedor»). */
 export const SIN_PERMISO_POR_PAGAR =
@@ -81,3 +82,21 @@ export function repartirPago(docs: DocumentoPorPagar[], monto: number): LineaRep
 }
 
 export const sumaReparto = (lineas: { monto: number }[]): number => sumar(lineas.map((l) => l.monto));
+
+export interface GrupoCreditos {
+  clave: 'vencidos' | 'semana' | 'despues';
+  titulo: string;
+  creditos: CreditoActivo[];
+  total: number;
+}
+
+/** Los créditos en el orden en que hay que pagarlos; un grupo vacío no sale. */
+export function creditosPorVencer(creditos: CreditoActivo[], hoy: string, limite: string = enDiasGT(DIAS_POR_SEMANA)): GrupoCreditos[] {
+  const orden = [...creditos].sort((a, b) => a.vence.localeCompare(b.vence));
+  const grupos: Omit<GrupoCreditos, 'total'>[] = [
+    { clave: 'vencidos', titulo: 'Vencidos', creditos: orden.filter((c) => c.vence < hoy) },
+    { clave: 'semana', titulo: 'Vencen esta semana', creditos: orden.filter((c) => c.vence >= hoy && c.vence <= limite) },
+    { clave: 'despues', titulo: 'Vencen después', creditos: orden.filter((c) => c.vence > limite) },
+  ];
+  return grupos.filter((g) => g.creditos.length > 0).map((g) => ({ ...g, total: sumar(g.creditos.map((c) => c.pendiente)) }));
+}

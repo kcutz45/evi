@@ -5,35 +5,31 @@
  *
  * POR QUÉ EXISTE: El dueño pidió que comprar se sintiera como un carrito; el detalle (lote, bonificación, sabor) se abre solo si hace falta.
  *
- * DEPENDE DE: lib/recepcion.ts, lib/unidadesRecepcion.ts, ./PreciosAnteriores.tsx
- * USADO EN:   components/erp/compras/comprar/PasoArmarCompra.tsx
+ * DEPENDE DE: lib/recepcion.ts, lib/unidadesRecepcion.ts
+ * USADO EN:   components/erp/compras/comprar/{GrupoCarrito,LineaTicketCompra}.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { nombrePresentable } from '@/lib/catalogo';
 import { contenidoDe } from '@/lib/carritoCompra';
 import { cn } from '@/lib/cn';
-import { formatCurrency } from '@/lib/formatCurrency';
 import { lotePendiente, presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
 import { nombreConSabor } from '@/lib/sabores';
-import type { UltimaCompra } from '@/services/erp/costoPapelService';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
 import { IconoProducto } from '../../productos/lista/ComunProductos';
 import { useAlPedir } from '../recepcion/modoLineas';
-import { PreciosAnteriores } from './PreciosAnteriores';
 
 interface FilaCarritoProps {
   linea: LineaRecepcion;
   producto: Producto;
-  proveedorId: string;
-  precios: UltimaCompra[];
   falta: string | null;
   hayAviso: boolean;
-  // Segundo renglón del mismo producto: no repite el nombre ni los precios anteriores.
+  // Segundo renglón del mismo producto: no repite el nombre.
   seguido: boolean;
   // Botones para llevarlo también en otra presentación (solo en el último renglón).
   otras: ReactNode;
@@ -48,11 +44,12 @@ interface FilaCarritoProps {
 const SUAVE = 'text-dark hover:bg-track';
 const BOTON = 'grid size-11 flex-none place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 lg:size-9';
 
-function Cantidad({ nombre, valor, onCantidad }: { nombre: string; valor: string; onCantidad: (v: string) => void }) {
+// minimo 0: al revisar una entrega, «no llegó».
+export function CantidadCompra({ nombre, valor, minimo = 1, onCantidad }: { nombre: string; valor: string; minimo?: 0 | 1; onCantidad: (v: string) => void }) {
   const n = Number(valor) || 0;
   return (
     <div role="group" aria-label={`Cantidad de ${nombre}`} className="flex w-fit items-center rounded-full bg-surface p-0.5 ring-1 ring-line">
-      <button type="button" className={cn(BOTON, SUAVE)} disabled={n <= 1} onClick={() => onCantidad(String(n - 1))} aria-label="Quitar uno"><Minus size={16} aria-hidden /></button>
+      <button type="button" className={cn(BOTON, SUAVE)} disabled={n <= minimo} onClick={() => onCantidad(String(Math.max(minimo, n - 1)))} aria-label="Quitar uno"><Minus size={16} aria-hidden /></button>
       <input inputMode="decimal" value={valor} onChange={(e) => onCantidad(e.target.value)} placeholder="0" aria-label={`Cantidad de ${nombre}`}
         className="tabular h-9 w-12 rounded-tile bg-transparent text-center text-base lg:text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <button type="button" className={cn(BOTON, 'bg-primary text-white hover:bg-primary-dark')} onClick={() => onCantidad(String(n + 1))} aria-label="Agregar uno"><Plus size={16} aria-hidden /></button>
@@ -99,11 +96,10 @@ export function FilaCarrito(p: FilaCarritoProps) {
             className={cn('tabular h-11 w-24 rounded-tile bg-surface px-2.5 text-right text-base font-semibold text-dark ring-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:text-sm', sinCosto ? 'ring-gold-dark' : 'ring-line')} />
         </label>
         {p.otras}
-        {!p.seguido && p.precios.length > 0 && <div className="order-1 md:order-2 md:basis-full md:pl-14"><PreciosAnteriores precios={p.precios} proveedorId={p.proveedorId} factor={pres?.factor ?? 1} /></div>}
       </div>
-      <Cantidad nombre={nombre} valor={linea.cantidad} onCantidad={p.onCantidad} />
+      <CantidadCompra nombre={nombre} valor={linea.cantidad} onCantidad={p.onCantidad} />
       <div className="flex items-center justify-end gap-1 md:contents">
-        <span className="tabular whitespace-nowrap text-right font-semibold">{sinCosto ? '—' : formatCurrency(subtotalRecepcion(linea))}</span>
+        <span className="tabular whitespace-nowrap text-right font-semibold">{sinCosto ? '—' : <CifraTabla monto={subtotalRecepcion(linea)} />}</span>
         <button type="button" onClick={p.onQuitar} aria-label={`Quitar ${nombre}`} className={cn(BOTON, 'text-muted hover:bg-track')}><Trash2 size={16} aria-hidden /></button>
       </div>
       <div className="col-span-full md:pl-14">{p.bonificacion}</div>

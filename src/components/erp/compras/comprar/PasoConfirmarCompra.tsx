@@ -49,7 +49,7 @@ export interface PasoConfirmarCompraProps {
   recibe?: string;
   /** Solo cuando la persona puede registrar compra y pago (null para Bodeguero). */
   compra?: FormaCompraDirecta | null;
-  /** Solo en pedido. */
+  /** En pedido y en compra en ruta: cuándo llega. */
   pedido?: { llega: string; notas: string; onFecha: (f: string) => void; onNotas: (n: string) => void };
   sugerencias?: SugerenciasProveedor;
   /** Entregas de hoy: avisa si parece repetida. */
@@ -96,7 +96,7 @@ function RenglonesResumen({ props, abierto, alternar }: {
   const ubicacion = props.datos.ubicaciones.find((u) => u.id === props.ubicacionId)?.nombre ?? 'Elija dónde se guarda';
   return (
     <div className="flex flex-col gap-2">
-      {props.pedido && (
+      {props.pedido && !props.yaGuardada && (
         <RenglonConfirmar etiqueta="Llega el" valor={textoDia(props.pedido.llega)} abierto={abierto === 'fecha'} onAlternar={() => alternar('fecha')}>
           <EditorFechaPedido proveedor={props.proveedor} llega={props.pedido.llega} notas={props.pedido.notas}
             onFecha={props.pedido.onFecha} onNotas={props.pedido.onNotas} />

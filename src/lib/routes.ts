@@ -90,8 +90,9 @@ export const rutaPedidoDistinto = (pedidoId: string) => `${rutaRecibirPedido(ped
 export const RUTA_FACTURAS = '/compras/facturas';
 export const RUTA_NUEVA_FACTURA = '/compras/facturas/nueva';
 export const RUTA_POR_PAGAR = '/compras/por-pagar';
+export const RUTA_PAGOS_HECHOS = '/compras/pagos';
 export const rutaProveedor = (id: string) => `${RUTA_PROVEEDORES}/${id}`;
-// La cuenta vive en la ficha del proveedor, en su pestaña «Por pagar».
+// La cuenta vive en la ficha del proveedor, en su pestaña «Saldo por pagar».
 export const VER_POR_PAGAR = 'por-pagar';
 export const rutaCuentaProveedor = (id: string) => `${rutaProveedor(id)}?ver=${VER_POR_PAGAR}`;
 export const RUTA_CLIENTES = '/clientes';

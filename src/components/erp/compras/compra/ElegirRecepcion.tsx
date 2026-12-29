@@ -12,6 +12,7 @@
  * USADO EN:   app/(erp)/compras/facturas/nueva/page.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { CheckCircle2, ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { VacioErp } from '@/components/erp/VacioErp';
@@ -45,7 +46,7 @@ export function ElegirRecepcion({ recepciones }: { recepciones: Recepcion[] }) {
                   <span className="block font-semibold">{r.proveedor}</span>
                   <span className="block text-sm font-normal text-muted">{fechaCorta(r.fecha)} · {r.numero} · {r.ubicacion} · {r.lineas} producto{r.lineas === 1 ? '' : 's'}</span>
                 </span>
-                <span className="tabular whitespace-nowrap font-semibold">{formatCurrency(r.valor)}</span>
+                <span className="font-semibold"><CifraTabla monto={r.valor} /></span>
                 <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
               </Link>
             </li>

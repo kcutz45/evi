@@ -6,6 +6,7 @@
  * DEPENDE DE: lib/actividadCliente.ts
  * USADO EN:   components/erp/clientes/ficha/ResumenCliente.tsx
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronDown, HandCoins, ShoppingBag } from 'lucide-react';
 import type { Actividad } from '@/lib/actividadCliente';
 import { cn } from '@/lib/cn';
@@ -26,7 +27,7 @@ function Dato({ a }: { a: Actividad }) {
         <span className="block text-sm font-semibold text-dark">{a.titulo}</span>
         <span className="block text-xs text-muted">{fechaCuenta(a.fecha)}{debe > 0 && <span className="font-medium text-gold-ink"> · Debe {formatCurrency(debe)}</span>}</span>
       </span>
-      {a.monto !== null && <span className={cn('tabular flex-none text-sm font-semibold', abono ? 'text-mint-dark' : 'text-dark')}>{abono ? '+' : ''}{formatCurrency(a.monto)}</span>}
+      {a.monto !== null && <span className={cn('tabular flex-none text-sm font-semibold', abono ? 'text-mint-dark' : 'text-dark')}><CifraTabla monto={a.monto} prefijo={abono ? '+' : undefined} /></span>}
     </>
   );
 }

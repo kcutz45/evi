@@ -17,6 +17,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { AlertTriangle, CheckCircle2, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -78,7 +79,7 @@ function ResultadoCiego({ contado, onListo }: { contado: number; onListo: () => 
       <dl className="rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Efectivo contado</dt>
-          <dd className="tabular font-semibold text-dark">{formatCurrency(contado)}</dd>
+          <dd className="font-semibold text-dark"><CifraTabla monto={contado} /></dd>
         </div>
       </dl>
       <div className="flex justify-end">
@@ -107,11 +108,11 @@ function PasoResultado({ resultado, onListo }: { resultado: CierreCaja; onListo:
       <dl className="divide-y divide-line rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Saldo esperado</dt>
-          <dd className="tabular font-semibold text-dark">{formatCurrency(comparativo.esperado)}</dd>
+          <dd className="font-semibold text-dark"><CifraTabla monto={comparativo.esperado} /></dd>
         </div>
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="text-muted">Efectivo contado</dt>
-          <dd className="tabular font-semibold text-dark">{formatCurrency(resultado.contado)}</dd>
+          <dd className="font-semibold text-dark"><CifraTabla monto={resultado.contado} /></dd>
         </div>
         <div className="flex items-baseline justify-between py-2.5">
           <dt className="font-medium text-dark">Diferencia</dt>

@@ -99,7 +99,7 @@ function BotonLapiz({ abierto, nombre, onClick }: { abierto: boolean; nombre: st
   );
 }
 
-function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: { p: ProductoMadre; linea: LineaCobro; simple: boolean } & Omit<LineaMadreProps, 'producto' | 'lineas' | 'abierta' | 'onAlternar' | 'onPonerPrecio'>) {
+function Fila({ p, linea, simple, esBajoCosto, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: { p: ProductoMadre; linea: LineaCobro; simple: boolean } & Omit<LineaMadreProps, 'producto' | 'lineas' | 'abierta' | 'onAlternar' | 'onPonerPrecio'>) {
   const [panel, setPanel] = useState<'fila' | string | null>(null);
   const [sinStock, setSinStock] = useState(false);
   const sabores = Object.entries(linea.sabores).filter(([, n]) => n > 0);
@@ -124,6 +124,7 @@ function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, o
           {puedeCambiar && <BotonLapiz abierto={panel === 'fila'} nombre={linea.presentacion.nombre} onClick={() => alternar('fila')} />}
         </div>
       </div>
+      {esBajoCosto(linea) && <span className="text-xs font-medium text-gold-ink">Queda por debajo del costo.</span>}
       {sinStock && <span role="alert" className="text-xs font-medium text-gold-ink">No alcanza la existencia para esa cantidad.</span>}
       {!directo && <ChipsSabores p={p} factor={linea.presentacion.factor} sabores={sabores} abierto={panel === 'fila' ? null : panel} onElegir={alternar} />}
       {panel === 'fila' && directo && sabores[0] && (
@@ -138,7 +139,7 @@ function Fila({ p, linea, simple, onQuitar, onQuitarTodas, onSumar, onCambiar, o
   );
 }
 
-export function LineaMadre({ producto: p, lineas, abierta, onAlternar, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad }: LineaMadreProps) {
+export function LineaMadre({ producto: p, lineas, abierta, onAlternar, onQuitar, onQuitarTodas, onSumar, onCambiar, onCambiarTodas, onPonerCantidad, esBajoCosto }: LineaMadreProps) {
   const todasIds = lineas.flatMap((l) => l.piezas.map((x) => x.id));
   const filas = porPresentacion(lineas);
   const simple = filas.length === 1 && p.variantes.length === 1;
@@ -147,7 +148,7 @@ export function LineaMadre({ producto: p, lineas, abierta, onAlternar, onQuitar,
       <CabeceraLinea p={p} filas={filas} abierta={abierta} onAlternar={onAlternar} onEliminar={() => onQuitarTodas(todasIds)} />
       <ul className={cn('divide-y divide-line/70 md:block', abierta ? ENTRA_PASO : 'hidden')}>
         {filas.map((l, i) => (
-          <Fila key={`${l.presentacion.id}:${l.precio ?? 'x'}:${i}`} p={p} linea={l} simple={simple}
+          <Fila key={`${l.presentacion.id}:${l.precio ?? 'x'}:${i}`} p={p} linea={l} simple={simple} esBajoCosto={esBajoCosto}
             onQuitar={onQuitar} onQuitarTodas={onQuitarTodas} onSumar={onSumar} onCambiar={onCambiar} onCambiarTodas={onCambiarTodas} onPonerCantidad={onPonerCantidad} />
         ))}
       </ul>

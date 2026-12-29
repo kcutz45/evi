@@ -34,7 +34,7 @@ import { useAlPedir } from './modoLineas';
 import { TicketRecepcion } from './TicketRecepcion';
 
 // Producto | Presentación | Cantidad | Costo de cada una | Subtotal | quitar
-const COLUMNAS = 'xl:grid-cols-[minmax(0,1.45fr)_minmax(7.25rem,1fr)_5.5rem_minmax(7.5rem,0.9fr)_6.25rem_2.25rem]';
+const COLUMNAS = '2xl:grid-cols-[minmax(0,1.45fr)_minmax(7.25rem,1fr)_5.5rem_minmax(7.5rem,0.9fr)_6.25rem_2.25rem]';
 
 interface FilaRecepcionProps {
   linea: LineaRecepcion;
@@ -112,17 +112,17 @@ export function FilaRecepcion(props: FilaRecepcionProps) {
   return (
     <li className={cn('flex flex-col gap-2 rounded-card bg-surface p-3 ring-1', falta ? 'ring-gold' : 'ring-line')}>
       <div className={cn(COLUMNAS, 'grid grid-cols-2 items-end gap-2')}>
-        <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:h-11">
+        <div className="col-span-2 flex items-center justify-between gap-2 2xl:col-span-1 2xl:h-11">
           <button type="button" onClick={props.onCerrar} aria-label={`Cerrar ${producto.nombre}`} className="flex min-h-11 min-w-0 items-center gap-1.5 text-left font-semibold leading-tight hover:text-primary lg:min-h-0">
             <ChevronUp size={16} className="flex-none text-muted" aria-hidden /> {producto.nombre}
           </button>
-          <span className="xl:hidden">{quitar}</span>
+          <span className="2xl:hidden">{quitar}</span>
         </div>
         <Campos linea={linea} producto={producto} onCambiar={onCambiar} />
         <p className="tabular whitespace-nowrap flex h-11 items-center justify-end text-lg font-semibold">{formatCurrency(subtotalRecepcion(linea))}</p>
-        <span className="hidden h-11 items-center xl:flex">{quitar}</span>
+        <span className="hidden h-11 items-center 2xl:flex">{quitar}</span>
       </div>
-      <div className="xl:max-w-xs"><SelectorSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>
+      <div className="2xl:max-w-xs"><SelectorSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} /></div>
       <NotaPedido linea={linea} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Extras {...props} />

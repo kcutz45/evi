@@ -62,10 +62,11 @@ function useCerrar(companyId: string | null, recargar: () => void) {
   return { cerrar, cerrando, errorCerrar, limpiarErrorCerrar: () => setErrorCerrar(null) };
 }
 
-export function usePedidos(companyId: string | null, proveedores: Proveedor[]) {
+// sinCompradas: la pantalla Pedidos no lleva las compras en ruta (están en Por recibir e Historial).
+export function usePedidos(companyId: string | null, proveedores: Proveedor[], sinCompradas = false) {
   const carga = useAsyncData<DatosPedidos>(() => (companyId ? cargar(companyId) : Promise.resolve(VACIO)), VACIO, companyId ?? '');
   const nombres = new Map(proveedores.map((p) => [p.id, p.nombre]));
-  const pedidos = carga.data.pedidos.map((p) => ({ ...p, proveedor: nombres.get(p.proveedorId) ?? '' }));
+  const pedidos = carga.data.pedidos.filter((p) => !sinCompradas || !p.seguimiento?.factura).map((p) => ({ ...p, proveedor: nombres.get(p.proveedorId) ?? '' }));
   const hoy = hoyGT();
   return {
     isLoading: carga.isLoading, error: carga.error, recargar: carga.recargar,

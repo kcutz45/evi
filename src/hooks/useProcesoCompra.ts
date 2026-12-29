@@ -14,9 +14,10 @@ import { useState } from 'react';
 
 export interface ResumenProceso {
   // Qué se guarda: «Compra», «Pedido», «Recepción».
-  tipo: 'compra' | 'pedido' | 'recepcion';
+  tipo: 'compra' | 'ruta' | 'pedido' | 'recepcion';
   proveedor: string;
-  total: number;
+  // null: no se muestra (quien revisa no ve montos sueltos).
+  total: number | null;
   renglones: [etiqueta: string, valor: string][];
 }
 
