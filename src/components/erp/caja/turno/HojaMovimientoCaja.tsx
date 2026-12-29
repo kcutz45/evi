@@ -9,7 +9,8 @@
  *            entra o sale fuera de ventas queda registrado en el turno
  *            para que el cierre a ciegas cuadre al centavo.
  *
- * DEPENDE DE: Hoja, Button, CampoMonto, Input, lib/movimientoCaja.ts
+ * DEPENDE DE: Hoja, Button, CampoMonto, Input, lib/movimientoCaja.ts,
+ *             fondos/SolicitarFondos.tsx
  * USADO EN:   components/erp/caja/turno/PantallaCaja.tsx
  * ---------------------------------------------------------------
  */
@@ -21,8 +22,9 @@ import { Button } from '@/components/ui/Button';
 import { CampoMonto } from '@/components/ui/CampoMonto';
 import { Hoja } from '@/components/ui/Hoja';
 import { Input } from '@/components/ui/Input';
+import { SolicitarFondos } from '@/components/erp/fondos/SolicitarFondos';
 import { cn } from '@/lib/cn';
-import { escribirMonto } from '@/lib/formatCurrency';
+import { escribirMonto, leerMonto } from '@/lib/formatCurrency';
 import {
   OPCIONES_MOVIMIENTO_CAJA, validarMovimientoCaja, type MovimientoCajaValido,
 } from '@/lib/movimientoCaja';
@@ -31,6 +33,8 @@ import type { TipoMovimientoCaja } from '@/types/ventas';
 interface HojaMovimientoCajaProps {
   guardando: boolean;
   errorServidor: string | null;
+  /** La cuenta de la caja, si el movimiento no se guardó por falta de saldo. */
+  sinFondosEn: string | null;
   onGuardar: (mov: MovimientoCajaValido) => Promise<boolean>;
   onCerrar: () => void;
 }
@@ -64,7 +68,7 @@ function SelectorTipo({ tipo, onElegir }: { tipo: TipoMovimientoCaja; onElegir: 
   );
 }
 
-export function HojaMovimientoCaja({ guardando, errorServidor, onGuardar, onCerrar }: HojaMovimientoCajaProps) {
+export function HojaMovimientoCaja({ guardando, errorServidor, sinFondosEn, onGuardar, onCerrar }: HojaMovimientoCajaProps) {
   const [tipo, setTipo] = useState<TipoMovimientoCaja>('retiro_boveda');
   const [montoTexto, setMontoTexto] = useState('');
   const [motivo, setMotivo] = useState('');
@@ -88,6 +92,7 @@ export function HojaMovimientoCaja({ guardando, errorServidor, onGuardar, onCerr
       <Input label="Motivo (obligatorio)" placeholder={opcion?.placeholderMotivo ?? ''} value={motivo}
         onChange={(e) => { setErrorLocal(null); setMotivo(e.target.value); }} />
       {alerta && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-xs font-medium text-gold-ink ring-1 ring-gold-dark/20">{alerta}</p>}
+      {sinFondosEn && tipo === 'salida' && motivo.trim() && <SolicitarFondos cuentaId={sinFondosEn} monto={leerMonto(montoTexto) ?? 0} motivo={motivo.trim()} />}
       <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
         <Button variant="ghost" onClick={onCerrar} disabled={guardando}>Cancelar</Button>
         <Button type="submit" variant="primary" disabled={guardando}>

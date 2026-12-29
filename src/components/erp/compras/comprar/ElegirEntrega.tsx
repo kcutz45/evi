@@ -15,9 +15,9 @@ import { cn } from '@/lib/cn';
 import type { ModoComprar } from './ElegirTipoCompra';
 
 const OPCIONES: { valor: ModoComprar; texto: string; ayuda: string; Icon: LucideIcon }[] = [
-  { valor: 'ahora', texto: 'Registrar una compra', ayuda: 'La mercadería ya está en su negocio.', Icon: PackageCheck },
-  { valor: 'ruta', texto: 'Realizar una compra', ayuda: 'Compra fuera y la recibe al llegar.', Icon: Truck },
-  { valor: 'pedido', texto: 'Realizar un pedido', ayuda: 'El proveedor la entregará después.', Icon: CalendarClock },
+  { valor: 'ahora', texto: 'Compra en el negocio', ayuda: 'La mercadería ya está aquí.', Icon: PackageCheck },
+  { valor: 'ruta', texto: 'Compra en ruta', ayuda: 'Se compra fuera y viene en camino.', Icon: Truck },
+  { valor: 'pedido', texto: 'Pedido a proveedor', ayuda: 'El proveedor lo entregará después.', Icon: CalendarClock },
 ];
 
 // Lo que el rol puede hacer; pronto: la base todavía no tiene ese tipo (falta correr el SQL 60).
@@ -39,7 +39,7 @@ export function ElegirEntrega({ entrega, onListo }: { entrega: EntregaCompra; on
           <button key={valor} type="button" role="radio" aria-checked={elegida} disabled={pronto} onClick={() => { onListo(); if (!elegida) entrega.onCambiar(valor); }}
             className={cn('flex min-w-0 items-center gap-2.5 rounded-card px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               elegida ? 'bg-primary-soft ring-2 ring-primary' : 'bg-surface ring-1 ring-line enabled:hover:ring-dark', pronto && 'cursor-not-allowed bg-light')}>
-            <span className={cn('grid size-9 flex-none place-items-center sm:hidden 2xl:grid rounded-full', elegida ? 'bg-primary text-white' : 'bg-light text-muted')}><Icon size={18} aria-hidden /></span>
+            <Icon size={18} className={cn('flex-none sm:hidden 2xl:block', elegida ? 'text-primary' : 'text-muted')} aria-hidden />
             <span className="min-w-0">
               <span className={cn('block text-sm font-semibold', pronto ? 'text-muted' : 'text-dark')}>{texto}</span>
               <span className="block text-xs text-muted">{pronto ? 'Próximamente.' : ayuda}</span>

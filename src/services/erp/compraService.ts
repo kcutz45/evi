@@ -15,7 +15,7 @@
  */
 import { mensajeErp } from '@/lib/erpErrores';
 import { aProveedor, separaIva, type ProveedorValido } from '@/lib/proveedores';
-import { factorIva } from '@/lib/recepcion';
+import { factorGuardado } from '@/lib/recepcion';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Proveedor, PurchaseReceiptLineRow, Recepcion } from '@/types/compras';
 import type { Json } from '@/types/supabaseErp';
@@ -56,7 +56,8 @@ export async function archivarProveedor(companyId: string, id: string, archivar:
   if (error) falla(error, 'No fue posible archivar el proveedor.');
 }
 
-const valor = (ls: PurchaseReceiptLineRow[]) => Math.round(ls.reduce((t, l) => t + l.quantity * l.unit_cost, 0) * 100) / 100;
+const valor = (ls: PurchaseReceiptLineRow[], general = false) =>
+  Math.round(ls.reduce((t, l) => t + l.quantity * l.unit_cost * factorGuardado(general, l.cost_as_paid), 0) * 100) / 100;
 
 interface EstadoCompras {
   conCompra: Set<string>;
@@ -87,7 +88,7 @@ export async function anularEntrega(companyId: string, recepcionId: string, moti
 }
 
 // Recepciones confirmadas, la más nueva arriba, con su valor y si ya tienen factura.
-// costo = lo guardado (sin IVA); valor = como en el papel (con IVA si es régimen general).
+// costo = lo guardado; valor = como en el documento (distintos solo en lo anterior al SQL 65).
 export async function listarRecepciones(companyId: string, proveedores: Proveedor[]): Promise<Recepcion[]> {
   const [recepciones, ubicaciones] = await Promise.all([
     supabaseErp.from('purchase_receipts').select('id, company_id, supplier_id, location_id, number, status, business_date, confirmed_at, confirmed_by')
@@ -97,7 +98,7 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
   if (recepciones.error ?? ubicaciones.error) falla(recepciones.error ?? ubicaciones.error, 'No fue posible cargar las compras.');
   const ids = (recepciones.data ?? []).map((r) => r.id);
   const [lineas, facturas] = await Promise.all([
-    supabaseErp.from('purchase_receipt_lines').select('receipt_id, quantity, unit_cost, is_bonus').in('receipt_id', ids),
+    supabaseErp.from('purchase_receipt_lines').select('receipt_id, quantity, unit_cost, cost_as_paid, is_bonus').in('receipt_id', ids),
     supabaseErp.from('supplier_invoice_receipts').select('invoice_id, receipt_id').in('receipt_id', ids),
   ]);
   if (lineas.error ?? facturas.error) falla(lineas.error ?? facturas.error, 'No fue posible cargar las compras.');
@@ -107,11 +108,10 @@ export async function listarRecepciones(companyId: string, proveedores: Proveedo
   return (recepciones.data ?? []).map((r) => {
     const suyas = (lineas.data ?? []).filter((l) => l.receipt_id === r.id);
     const prov = provs.get(r.supplier_id);
-    const costo = valor(suyas);
     return {
       id: r.id, numero: r.number ?? '', fecha: r.confirmed_at ?? r.business_date,
       proveedorId: r.supplier_id, proveedor: prov?.nombre ?? '', recibioId: r.confirmed_by, ubicacion: ubis.get(r.location_id) ?? '',
-      lineas: suyas.length, costo, valor: Math.round(costo * factorIva(separaIva(prov)) * 100) / 100, facturada: compras.conCompra.has(r.id),
+      lineas: suyas.length, costo: valor(suyas), valor: valor(suyas, separaIva(prov)), talCual: suyas.every((l) => l.cost_as_paid), facturada: compras.conCompra.has(r.id),
       compraAnulada: compras.conCompra.has(r.id) ? null : compras.anuladaEl.get(r.id) ?? null,
     };
   });

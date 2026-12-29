@@ -21,5 +21,9 @@ export type FuncionesPorPagar = {
     Args: { p_company: string; p_key: string; p_payload: Json; p_reason?: string };
     Returns: string | null;
   };
+  // 67_solicitar_fondos.sql.
+  money_account_available: { Args: { p_company: string }; Returns: { money_account_id: string; available: number }[] };
+  request_funds: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  approve_funds: { Args: { p_id: string; p_from: string; p_note?: string }; Returns: string };
   void_supplier_payment: { Args: { p_company: string; p_payment: string; p_reason: string }; Returns: number };
 };

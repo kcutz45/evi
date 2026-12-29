@@ -20,6 +20,7 @@ import { useResolverFaltante, type FormaFaltantes } from '@/hooks/useFaltantes';
 import { MOTIVO_MAXIMO } from '@/lib/constants';
 import { faltaEnCantidad, type LineaFaltante } from '@/lib/faltantes';
 import type { Producto } from '@/types/catalogo';
+import type { Rubro } from '@/types/erp';
 import type { Pedido } from '@/types/pedidos';
 import { CantidadCompra } from '../comprar/FilaCarrito';
 import { ListoFaltante } from './ListoFaltante';
@@ -38,7 +39,7 @@ function Fila({ l, onCantidad }: { l: LineaFaltante; onCantidad: (v: string) => 
   );
 }
 
-function Formulario({ f }: { f: FormaFaltantes }) {
+function Formulario({ f, rubro }: { f: FormaFaltantes; rubro: Rubro }) {
   return (
     <>
       <section aria-labelledby="faltan-productos" className="flex flex-col gap-2">
@@ -47,22 +48,24 @@ function Formulario({ f }: { f: FormaFaltantes }) {
           {f.lineas.map((l) => <Fila key={l.linea.id} l={l} onCantidad={(v) => f.cambiarCantidad(l.linea.id, v)} />)}
         </ul>
       </section>
-      <OpcionesFaltante f={f} />
-      <Input label="Motivo" value={f.datos.motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. El camión no lo traía"
-        onChange={(e) => f.cambiar({ motivo: e.target.value })} />
+      <OpcionesFaltante f={f} rubro={rubro} />
+      {f.datos.como !== 'despues' && <Input label="Motivo" value={f.datos.motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. El camión no lo traía"
+        onChange={(e) => f.cambiar({ motivo: e.target.value })} />}
     </>
   );
 }
 
 interface HojaFaltantesProps {
   companyId: string;
+  // Ordena las respuestas: cada rubro acostumbra una distinta.
+  rubro: Rubro;
   pedido: Pedido;
   porVariante: Map<string, Producto>;
   onGuardado: () => void;
   onCerrar: () => void;
 }
 
-export function HojaFaltantes({ companyId, pedido, porVariante, onGuardado, onCerrar }: HojaFaltantesProps) {
+export function HojaFaltantes({ companyId, rubro, pedido, porVariante, onGuardado, onCerrar }: HojaFaltantesProps) {
   const f = useResolverFaltante(companyId, pedido, porVariante);
   const [intento, setIntento] = useState(false);
   const subtitulo = `${pedido.numero} · ${pedido.proveedor}`;
@@ -71,15 +74,17 @@ export function HojaFaltantes({ companyId, pedido, porVariante, onGuardado, onCe
     return <Hoja titulo="Faltante registrado" subtitulo={subtitulo} onCerrar={cerrar}><ListoFaltante como={f.datos.como} resuelto={f.listo.resuelto} onCerrar={cerrar} /></Hoja>;
   }
   const enviar = () => {
+    // Lo entregan después: no hay nada que guardar.
+    if (f.datos.como === 'despues') return cerrar();
     setIntento(true);
     if (!f.falta && !f.enviando) void f.guardar();
   };
   const aviso = f.error ?? (intento ? f.falta : null);
   return (
     <Hoja titulo="Faltantes de la entrega" subtitulo={subtitulo} tamano="medio" onCerrar={cerrar} onEnviar={enviar}>
-      <Formulario f={f} />
+      <Formulario f={f} rubro={rubro} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{aviso}</p>}
-      <Button type="submit" disabled={f.enviando}>{f.enviando ? 'Guardando…' : 'Registrar'}</Button>
+      <Button type="submit" disabled={f.enviando}>{f.enviando ? 'Guardando…' : f.datos.como === 'despues' ? 'Dejar en Por recibir' : 'Registrar'}</Button>
     </Hoja>
   );
 }

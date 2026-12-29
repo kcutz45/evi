@@ -67,7 +67,7 @@ export function Documento({ forma }: { forma: FormaCompra }) {
     <Bloque titulo="Comprobante de compra">
       <Segmentado etiqueta="Documento" opciones={TIPOS} valor={datos.tipo} onCambiar={(tipo) => cambiar({ tipo })} />
       {datos.tipo === 'sin_documento' ? (
-        <p className="text-sm font-normal text-muted">Se registra con el número de la recepción, sin IVA.</p>
+        <p className="text-sm font-normal text-muted">Se registra con el número de la recepción.</p>
       ) : (
         <div className={cn('grid gap-3', datos.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {datos.tipo === 'factura' && <Input label="Serie (opcional)" value={datos.serie} onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} autoComplete="off" />}

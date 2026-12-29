@@ -47,6 +47,8 @@ interface ModalesCajaProps {
   hoja: HojaCaja;
   companyId: string;
   nombreCaja: string;
+  cuentaId: string;
+  sinFondos: boolean;
   empresa: EmpresaTicket;
   turno: TurnoCaja | null;
   puedeAnular: boolean;
@@ -68,7 +70,7 @@ export function ModalesCaja(p: ModalesCajaProps) {
     return <HojaAbrirCaja nombreCaja={p.nombreCaja} abriendo={p.ocupado} error={p.errorAccion} onAbrir={p.onAbrir} onCerrar={p.onCerrarHoja} />;
   }
   if (p.hoja.tipo === 'movimiento' && p.turno) {
-    return <HojaMovimientoCaja guardando={p.ocupado} errorServidor={p.errorAccion} onGuardar={p.onMoverEfectivo} onCerrar={p.onCerrarHoja} />;
+    return <HojaMovimientoCaja guardando={p.ocupado} errorServidor={p.errorAccion} sinFondosEn={p.sinFondos ? p.cuentaId : null} onGuardar={p.onMoverEfectivo} onCerrar={p.onCerrarHoja} />;
   }
   if (p.hoja.tipo === 'abono' && p.turno) {
     return <HojaElegirAbono companyId={p.companyId} onElegir={(id) => { p.onCerrarHoja(); p.onElegirAbono(id); }} onCerrar={p.onCerrarHoja} />;

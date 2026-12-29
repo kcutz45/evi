@@ -16,6 +16,7 @@ import { leerNumero } from '@/lib/formatCurrency';
 import { pendienteDe } from '@/lib/pedidos';
 import { nombreConSabor } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
+import type { Rubro } from '@/types/erp';
 import type { FaltanteResuelto, FormaFaltante } from '@/types/faltantes';
 import type { LineaPedido, Pedido } from '@/types/pedidos';
 import type { Json } from '@/types/supabaseErp';
@@ -30,8 +31,21 @@ export interface LineaFaltante {
   porPeso: boolean;
 }
 
+// 'despues': el proveedor lo trae en otra entrega. No se guarda nada: sigue en Por recibir.
+export type RespuestaFaltante = FormaFaltante | 'despues';
+
+// Primero lo que más se acostumbra en cada rubro (docs/ESTUDIO_FALTANTES_POR_RUBRO.md, paso 2).
+const HABITUAL: RespuestaFaltante[] = ['descuento', 'despues', 'dinero', 'perdida'];
+export const RESPUESTAS_POR_RUBRO: Record<Rubro, RespuestaFaltante[]> = {
+  abarroteria: HABITUAL,
+  farmacia: HABITUAL,
+  otro: HABITUAL,
+  granos: ['descuento', 'dinero', 'despues', 'perdida'],
+  calzado: ['despues', 'descuento', 'dinero', 'perdida'],
+};
+
 export interface DatosFaltante {
-  como: FormaFaltante | null;
+  como: RespuestaFaltante | null;
   cuentaId: string;
   serie: string;
   numero: string;
@@ -40,7 +54,8 @@ export interface DatosFaltante {
 
 export const DATOS_FALTANTE: DatosFaltante = { como: null, cuentaId: '', serie: '', numero: '', motivo: '' };
 
-export const NOMBRE_FORMA: Record<FormaFaltante, string> = {
+export const NOMBRE_FORMA: Record<RespuestaFaltante, string> = {
+  despues: 'Entrega posterior',
   descuento: 'Descuento en la compra', dinero: 'Reembolso', perdida: 'Pérdida',
 };
 
@@ -90,8 +105,8 @@ export function montosFaltante(pedido: Pedido, lineas: LineaFaltante[]): MontosF
 }
 
 // Por qué no se puede elegir una forma; null = sí se puede.
-export function impedimento(como: FormaFaltante, m: MontosFaltante): string | null {
-  if (como === 'perdida') return null;
+export function impedimento(como: RespuestaFaltante, m: MontosFaltante): string | null {
+  if (como === 'perdida' || como === 'despues') return null;
   if (m.reconoce <= 0) return 'Lo marcado no tiene costo.';
   if (como === 'dinero' && m.reconoce > m.devolvible) return m.devolvible > 0 ? 'Supera lo pagado al proveedor.' : 'Sin pagos registrados.';
   return null;
@@ -100,6 +115,7 @@ export function impedimento(como: FormaFaltante, m: MontosFaltante): string | nu
 const MOTIVO_CORTO = 5;
 
 export function faltaEnFaltante(lineas: LineaFaltante[], d: DatosFaltante, m: MontosFaltante): string | null {
+  if (d.como === 'despues') return null;
   if (lineas.some(faltaEnCantidad)) return 'Revise las cantidades marcadas.';
   if (lineas.every((l) => cantidadDe(l) === 0)) return 'Indique al menos un producto faltante.';
   if (!d.como) return 'Elija qué hizo el proveedor.';

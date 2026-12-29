@@ -40,6 +40,7 @@ export type PurchaseOrderLineRow = {
   quantity: number;
   unit_cost: number;
   qty_received: number;
+  cost_as_paid: boolean;
   is_bonus: boolean;
   bonus_of: string | null;
 };
@@ -54,7 +55,7 @@ export interface LineaPedido {
   recibido: number;
   // Lo que no llegó y ya se resolvió con el proveedor (61_faltantes_proveedor.sql).
   resuelto: number;
-  // Por presentación, sin IVA: lo que se espera pagar (0 si es bonificación).
+  // Por presentación, como lo da el proveedor: lo que se espera pagar (0 si es bonificación).
   costo: number;
   bonificacion: boolean;
   // La línea pagada de la que cuelga la bonificación.

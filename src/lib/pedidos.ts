@@ -6,18 +6,16 @@
  *            se repite en el pedido nuevo y el payload de
  *            confirm_purchase_order (con sus bonificaciones).
  *
- * POR QUÉ EXISTE: docs/ERP_PEDIDOS.md, paso D. El precio se anota como
- *            en la recepción (con IVA si el proveedor es régimen
- *            general) y a la base va sin IVA, igual que lib/recepcion.ts.
+ * POR QUÉ EXISTE: docs/ERP_PEDIDOS.md, paso D. El precio se anota y se
+ *            guarda tal como lo da el proveedor, igual que lib/recepcion.ts.
  *
- * DEPENDE DE: lib/recepcion.ts, lib/calendarioPedidos.ts, lib/formatCurrency.ts
+ * DEPENDE DE: lib/calendarioPedidos.ts, lib/formatCurrency.ts
  * USADO EN:   hooks/usePedidos.ts, hooks/usePedidoNuevo.ts,
  *             lib/recepcionPedido.ts, components/erp/compras/pedidos/*
  * ---------------------------------------------------------------
  */
 import { sumarDias } from '@/lib/calendarioPedidos';
 import { leerMonto, leerNumero } from '@/lib/formatCurrency';
-import { factorIva } from '@/lib/recepcion';
 import { varianteDe } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion, Proveedor } from '@/types/compras';
@@ -42,11 +40,11 @@ export const faltanPagadas = (p: Pedido) => p.lineas.filter((l) => !l.bonificaci
 // Cuándo llega lo que se pide hoy, según los días del proveedor.
 export const llegadaSugerida = (p: Proveedor | undefined, hoy: string) => sumarDias(hoy, p?.pedido.entregaEn ?? 1);
 
-// Lo que se espera pagar (sin IVA), con 2 decimales.
+// Lo que se espera pagar, con 2 decimales.
 export const valorPedido = (p: Pedido) =>
   Math.round(p.lineas.reduce((t, l) => t + l.cantidad * l.costo, 0) * 100) / 100;
 
-// Lo comprado que no ha llegado, al costo (sin IVA).
+// Lo comprado que no ha llegado, al costo.
 export const valorPendiente = (p: Pedido) => Math.round(p.lineas.reduce((t, l) => t + pendienteDe(l) * l.costo, 0) * 100) / 100;
 
 const leerCantidad = leerNumero;
@@ -62,10 +60,8 @@ export function presentacionRepetida(lineas: LineaRecepcion[]): string | null {
   return null;
 }
 
-const DECIMALES_COSTO = 10_000;
-
 // Cada línea pagada con sus bonificaciones (a Q0) colgadas, como en el ticket.
-export function aPayloadPedido(proveedorId: string, llega: string, notas: string, lineas: LineaRecepcion[], productos: Producto[], conIva: boolean): Json {
+export function aPayloadPedido(proveedorId: string, llega: string, notas: string, lineas: LineaRecepcion[], productos: Producto[]): Json {
   const porId = new Map(productos.map((p) => [p.id, p]));
   const base = (l: { productoId: string; presentacionId: string; cantidad: string; varianteId?: string }) => ({
     presentation_id: l.presentacionId,
@@ -78,7 +74,8 @@ export function aPayloadPedido(proveedorId: string, llega: string, notas: string
     notes: notas.trim() || null,
     lines: lineas.map((l) => ({
       ...base(l),
-      unit_cost: Math.round(((leerMonto(l.costo) ?? 0) / factorIva(conIva)) * DECIMALES_COSTO) / DECIMALES_COSTO,
+      unit_cost: leerMonto(l.costo) ?? 0,
+      cost_as_paid: true,
       bonuses: l.bonificaciones.map(base),
     })),
   };

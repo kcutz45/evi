@@ -15,9 +15,10 @@
 import { useState } from 'react';
 import { aPayloadFaltante, DATOS_FALTANTE, faltaEnFaltante, lineasFaltantes, montosFaltante, saldoAFavor, type DatosFaltante } from '@/lib/faltantes';
 import { listarFaltantes, resolverFaltante } from '@/services/erp/faltantesService';
+import { listarNotasPendientes } from '@/services/erp/notaCreditoService';
 import { listarCuentas } from '@/services/erp/pagoService';
 import type { Producto } from '@/types/catalogo';
-import type { FaltanteResuelto } from '@/types/faltantes';
+import type { FaltanteResuelto, NotaPendiente } from '@/types/faltantes';
 import type { CuentaDinero } from '@/types/facturas';
 import type { Pedido } from '@/types/pedidos';
 import { useAsyncData } from './useAsyncData';
@@ -25,6 +26,7 @@ import { useEnvio } from './useEnvio';
 
 const SIN_CUENTAS: CuentaDinero[] = [];
 const NINGUNO: FaltanteResuelto[] = [];
+const SIN_NOTAS: NotaPendiente[] = [];
 
 // Lo guardado, tal como quedó en la base; null si no se pudo volver a leer.
 async function leerResuelto(companyId: string, id: string): Promise<FaltanteResuelto | null> {
@@ -60,7 +62,12 @@ export function useResolverFaltante(companyId: string, pedido: Pedido, porVarian
 export type FormaFaltantes = ReturnType<typeof useResolverFaltante>;
 
 export function useFaltantesProveedor(companyId: string, proveedorId: string, puede: boolean) {
+  const clave = `${companyId}|${proveedorId}|${puede}`;
   const carga = useAsyncData<FaltanteResuelto[]>(
-    async () => (puede ? (await listarFaltantes(companyId)).filter((f) => f.proveedorId === proveedorId) : NINGUNO), NINGUNO, `${companyId}|${proveedorId}|${puede}`);
-  return { ...carga, saldo: saldoAFavor(carga.data) };
+    async () => (puede ? (await listarFaltantes(companyId)).filter((f) => f.proveedorId === proveedorId) : NINGUNO), NINGUNO, clave);
+  const notas = useAsyncData<NotaPendiente[]>(async () => (puede ? listarNotasPendientes(companyId) : SIN_NOTAS), SIN_NOTAS, clave);
+  return {
+    ...carga, saldo: saldoAFavor(carga.data), notas: new Map(notas.data.map((n) => [n.id, n])), errorNotas: notas.error,
+    recargar: () => { carga.recargar(); notas.recargar(); },
+  };
 }

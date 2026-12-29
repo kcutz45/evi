@@ -26,7 +26,9 @@ export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
   if (empresas.error) throw new Error(mensajeErp(empresas.error, 'No fue posible cargar sus empresas.'), { cause: empresas.error });
   if (membresias.error) throw new Error(mensajeErp(membresias.error, 'No fue posible cargar sus roles.'), { cause: membresias.error });
 
-  return empresas.data.map((e) => ({
+  // Solo donde la persona figura en el equipo (66_cada_quien_su_negocio.sql lo exige también en la base).
+  const suyas = new Set(membresias.data.map((m) => m.company_id));
+  return empresas.data.filter((e) => suyas.has(e.id)).map((e) => ({
     id: e.id,
     codigo: e.code,
     nombre: e.name,

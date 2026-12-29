@@ -85,7 +85,7 @@ const MENSAJES: Record<string, string> = {
   CUENTA_INVALIDA: 'Revise la cuenta: {detalle}.',
   CUENTA_DUPLICADA: 'Ya tiene una cuenta llamada «{detalle}».',
   MOVIMIENTO_INVALIDO: 'Revise el movimiento: {detalle}.',
-  SALDO_INSUFICIENTE: 'Saldo insuficiente en {detalle}. Verifique el monto o registre un ingreso.',
+  SALDO_INSUFICIENTE: 'Saldo insuficiente en {detalle} para este monto.',
   UBICACION_NO_VENDIBLE: 'Desde esa ubicación no se vende.',
   // Punto de venta y caja (10_rpc_ventas_caja.sql, 31_punto_venta.sql).
   CAJA_INVALIDA: 'Esa caja no existe o está archivada.',

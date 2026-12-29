@@ -14,14 +14,13 @@ import { CampoSelect } from '@/components/ui/CampoSelect';
 import { Input } from '@/components/ui/Input';
 import type { FormaFaltantes } from '@/hooks/useFaltantes';
 import { cn } from '@/lib/cn';
-import { impedimento, NOMBRE_FORMA, type MontosFaltante } from '@/lib/faltantes';
+import { impedimento, NOMBRE_FORMA, RESPUESTAS_POR_RUBRO, type MontosFaltante, type RespuestaFaltante } from '@/lib/faltantes';
 import { formatCurrency } from '@/lib/formatCurrency';
-import type { FormaFaltante } from '@/types/faltantes';
+import type { Rubro } from '@/types/erp';
 import { CifraTabla } from '../../CifraTabla';
 
-const FORMAS: FormaFaltante[] = ['descuento', 'dinero', 'perdida'];
-
-function efecto(como: FormaFaltante, m: MontosFaltante): string {
+function efecto(como: RespuestaFaltante, m: MontosFaltante): string {
+  if (como === 'despues') return 'Continúa en Por recibir. La deuda no cambia.';
   if (como === 'dinero') return 'Ingreso a caja o banco.';
   if (como === 'perdida') return 'Se registra como pérdida. La deuda no cambia.';
   if (m.aFavor <= 0) return 'Reduce el saldo pendiente de esta compra.';
@@ -29,7 +28,7 @@ function efecto(como: FormaFaltante, m: MontosFaltante): string {
   return `Reduce ${formatCurrency(m.bajaDeuda)} del saldo y quedan ${formatCurrency(m.aFavor)} a su favor.`;
 }
 
-function Opcion({ como, f }: { como: FormaFaltante; f: FormaFaltantes }) {
+function Opcion({ como, f }: { como: RespuestaFaltante; f: FormaFaltantes }) {
   const no = impedimento(como, f.montos);
   const elegida = f.datos.como === como;
   return (
@@ -39,7 +38,7 @@ function Opcion({ como, f }: { como: FormaFaltante; f: FormaFaltantes }) {
         <span className="block text-sm font-semibold text-dark">{NOMBRE_FORMA[como]}</span>
         <span className="block text-xs text-muted">{no ?? efecto(como, f.montos)}</span>
       </span>
-      <span className="flex-none text-sm font-semibold text-dark"><CifraTabla monto={como === 'perdida' ? f.montos.costo : f.montos.reconoce} /></span>
+      {como !== 'despues' && <span className="flex-none text-sm font-semibold text-dark"><CifraTabla monto={como === 'perdida' ? f.montos.costo : f.montos.reconoce} /></span>}
     </label>
   );
 }
@@ -61,13 +60,13 @@ function DatosForma({ f }: { f: FormaFaltantes }) {
   );
 }
 
-export function OpcionesFaltante({ f }: { f: FormaFaltantes }) {
+export function OpcionesFaltante({ f, rubro }: { f: FormaFaltantes; rubro: Rubro }) {
   return (
     <>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold text-dark">Resolución del proveedor</legend>
         <div className="divide-y divide-line overflow-hidden rounded-tile ring-1 ring-line">
-          {FORMAS.map((como) => <Opcion key={como} como={como} f={f} />)}
+          {RESPUESTAS_POR_RUBRO[rubro].map((como) => <Opcion key={como} como={como} f={f} />)}
         </div>
       </fieldset>
       <DatosForma f={f} />

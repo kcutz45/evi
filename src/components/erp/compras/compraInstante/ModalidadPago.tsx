@@ -28,9 +28,9 @@ export function ElegirModalidad({ valor, onElegir }: { valor: ModalidadPago; onE
         return (
           <button key={op.valor} type="button" role="radio" aria-checked={activa} onClick={() => onElegir(op.valor)}
             className={cn('flex min-h-11 flex-col gap-0.5 rounded-tile p-3 text-left ring-1 transition-colors',
-              activa ? 'bg-fuerte text-fuerte-ink ring-fuerte' : 'bg-surface text-dark ring-line hover:bg-light')}>
+              activa ? 'bg-primary-soft text-dark ring-2 ring-primary' : 'bg-surface text-dark ring-line hover:bg-light')}>
             <span className="text-sm font-semibold">{op.titulo}</span>
-            <span className={cn('text-xs', activa ? 'opacity-85' : 'text-muted')}>{op.ayuda}</span>
+            <span className="text-xs text-muted">{op.ayuda}</span>
           </button>
         );
       })}
@@ -48,7 +48,7 @@ interface SaldoProps {
 export function CamposSaldo({ doc, saldo, onCambiar }: SaldoProps) {
   if (doc.modalidad === 'contado') return null;
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-tile bg-light/80 p-3 ring-1 ring-line sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 border-t border-line pt-3 sm:grid-cols-2">
       {doc.modalidad === 'parcial' && (
         <div className="flex flex-col gap-1">
           <Input label="Pago de hoy" inputMode="decimal" value={doc.abono} placeholder="Ej. 1000.00"

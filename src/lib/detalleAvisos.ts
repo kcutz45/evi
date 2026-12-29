@@ -48,5 +48,5 @@ export const renglonesDeBajos = (existencias: Existencia[]): RenglonAviso[] => e
 
 export const renglonesDeAutorizaciones = (lista: Autorizacion[]): RenglonAviso[] => lista.filter((a) => a.estado === 'pendiente').map((a) => {
   const monto = a.monto ?? a.total;
-  return { id: a.id, titulo: a.cliente ?? a.pidio, href: RUTA_PENDIENTES, detalle: [`La pide ${a.pidio}`, monto === null ? '' : formatCurrency(monto)].filter(Boolean).join(' · ') };
+  return { id: a.id, titulo: a.cuenta ? `Fondos para ${a.cuenta}` : a.cliente ?? a.pidio, href: RUTA_PENDIENTES, detalle: [`La pide ${a.pidio}`, monto === null ? '' : formatCurrency(monto)].filter(Boolean).join(' · ') };
 });

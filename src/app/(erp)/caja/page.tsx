@@ -74,7 +74,7 @@ function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, puedeCob
   return (
     <>
       <PantallaCaja companyId={companyId} empresa={empresa} resumen={caja.data} isLoading={caja.isLoading} error={caja.error} onReintentar={caja.recargar}
-        ocupado={caja.ocupado} errorAccion={caja.errorAccion} onLimpiarError={caja.cerrarError}
+        ocupado={caja.ocupado} errorAccion={caja.errorAccion} sinFondos={caja.sinFondos} onLimpiarError={caja.cerrarError}
         onAbrir={abrir} onMoverEfectivo={mover} onCerrarCaja={caja.cerrar} onCuadrar={cuadrar} onAnularVenta={anular}
         verCuentas={verCuentas} verTurnos={verTurnos} puedeAnular={puedeAnular} puedeCobrar={puedeCobrar} esDueno={esDueno}
         transferencias={verTurnos ? { cola: tr.cola, isLoading: tr.isLoading, error: tr.error, guardando: tr.guardando,

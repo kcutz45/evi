@@ -17,16 +17,17 @@ import { PantallaPendientes } from '@/components/erp/pendientes/PantallaPendient
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAutorizaciones } from '@/hooks/useAutorizaciones';
 
-function Pendientes({ companyId }: { companyId: string }) {
-  const a = useAutorizaciones(companyId);
+function Pendientes({ companyId, esDueno }: { companyId: string; esDueno: boolean }) {
+  const a = useAutorizaciones(companyId, esDueno);
   return (
     <PantallaPendientes datos={a.data} isLoading={a.isLoading} error={a.error} decidiendo={a.decidiendo}
-      onRecargar={a.recargar} onDecidir={a.decidir} />
+      onRecargar={a.recargar} onDecidir={a.decidir}
+      fondos={{ esDueno, cuentas: a.cuentas, errorCuentas: a.errorCuentas, onEntregar: a.entregar }} />
   );
 }
 
 export default function PendientesPage() {
-  const { activa } = useEmpresaActual();
+  const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
-  return <Pendientes key={activa.id} companyId={activa.id} />;
+  return <Pendientes key={activa.id} companyId={activa.id} esDueno={esDueno} />;
 }

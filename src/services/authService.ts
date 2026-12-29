@@ -122,7 +122,7 @@ export async function obtenerUsuarioActual(): Promise<AuthUser | null> {
   return toAuthUser(data.user);
 }
 
-// RLS (user_profiles_read) deja leer solo el perfil propio (o todos, al Dueño).
+// RLS (user_profiles_read) deja leer solo el perfil propio (y los del equipo, al Dueño de la empresa).
 export async function obtenerPerfil(userId: string): Promise<Profile | null> {
   const { data, error } = await supabaseErp
     .from('user_profiles')

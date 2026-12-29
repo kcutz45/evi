@@ -17,14 +17,17 @@ import { sumarDias } from '@/lib/calendarioPedidos';
 import { DIAS_POR_SEMANA } from '@/lib/constants';
 import { hoyGT } from '@/lib/dates';
 import { renglonesDeAutorizaciones, renglonesDeBajos, renglonesDeDias, saleDelCalendario, type RenglonAviso } from '@/lib/detalleAvisos';
+import { CLAVE_NOTAS, renglonesDeNotas } from '@/lib/notasCredito';
 import { listarAutorizaciones } from '@/services/erp/autorizacionService';
 import { cargarCalendario } from '@/services/erp/calendarioService';
 import { cargarInventario } from '@/services/erp/inventarioService';
+import { listarNotasPendientes } from '@/services/erp/notaCreditoService';
 import { useAsyncData } from './useAsyncData';
 
 async function cargar(companyId: string, clave: string, tipos: TipoCalendario[]): Promise<RenglonAviso[]> {
   if (clave === 'autorizaciones') return renglonesDeAutorizaciones((await listarAutorizaciones(companyId)).lista);
   if (clave === 'bajo-minimo') return renglonesDeBajos((await cargarInventario(companyId)).existencias);
+  if (clave === CLAVE_NOTAS) return renglonesDeNotas(await listarNotasPendientes(companyId), hoyGT());
   if (!saleDelCalendario(clave)) return [];
   const hoy = hoyGT();
   const datos = await cargarCalendario(companyId, { desde: hoy, hasta: sumarDias(hoy, DIAS_POR_SEMANA) }, tipos);

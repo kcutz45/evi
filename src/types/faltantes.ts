@@ -29,3 +29,17 @@ export interface FaltanteResuelto {
   resolvio: string | null;
   sePuedeDeshacer: boolean;
 }
+
+// 64_nota_credito_pendiente.sql: el proveedor debe la nota de crédito de un faltante.
+export interface NotaPendiente {
+  // El faltante al que corresponde.
+  id: string;
+  proveedorId: string;
+  proveedor: string;
+  pedido: string;
+  factura: string | null;
+  monto: number;
+  limite: string;
+  // El proveedor avisó que no la entregará.
+  noLaDara: boolean;
+}

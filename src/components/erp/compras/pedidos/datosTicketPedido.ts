@@ -18,7 +18,6 @@
 import { textoDiaLargo } from '@/lib/calendarioPedidos';
 import { hoyGT } from '@/lib/dates';
 import { pendienteDe } from '@/lib/pedidos';
-import { factorIva } from '@/lib/recepcion';
 import { nombreConSabor } from '@/lib/sabores';
 import { enPlural } from '@/lib/catalogo';
 import type { Producto } from '@/types/catalogo';
@@ -42,7 +41,6 @@ export interface DatosTicket {
 function unaLinea(
   l: LineaPedido,
   porVariante: Map<string, Producto>,
-  iva: number,
 ): LineaTicketPedido | null {
   const falta = pendienteDe(l);
   if (falta <= 0) return null;
@@ -50,7 +48,7 @@ function unaLinea(
   const presBase = p?.presentaciones.find((x) => x.id === l.presentacionId)?.nombre.toLowerCase() ?? 'unidad';
   const nombre = p ? nombreConSabor(p, l.variantId) : 'Producto';
   const producto = l.bonificacion ? `${nombre} (bonificación)` : nombre;
-  const precio = l.bonificacion ? 0 : Math.round(falta * l.costo * iva * 100) / 100;
+  const precio = l.bonificacion ? 0 : Math.round(falta * l.costo * 100) / 100;
   return {
     cantidad: falta.toLocaleString('es-GT'),
     presentacion: enPlural(falta, presBase),
@@ -63,19 +61,17 @@ function unaLinea(
 export function armarDatosTicket(
   pedido: Pedido,
   porVariante: Map<string, Producto>,
-  conIva: boolean,
 ): DatosTicket {
-  const iva = factorIva(conIva);
   const bonos = pedido.lineas.filter((l) => l.bonificacion);
   const lineas = pedido.lineas
     .filter((l) => !l.bonificacion)
     .flatMap((l) => {
-      const pagada = unaLinea(l, porVariante, iva);
+      const pagada = unaLinea(l, porVariante);
       if (!pagada) return [];
       const extras = bonos
         .filter((b) => b.de === l.id)
         .flatMap((b) => {
-          const x = unaLinea(b, porVariante, iva);
+          const x = unaLinea(b, porVariante);
           return x ? [x] : [];
         });
       return [pagada, ...extras];

@@ -21,7 +21,6 @@
 import { useState } from 'react';
 import { hoyGT } from '@/lib/dates';
 import { aPayloadPedido, llegadaSugerida, presentacionRepetida } from '@/lib/pedidos';
-import { separaIva } from '@/lib/proveedores';
 import { confirmarPedido } from '@/services/erp/pedidoService';
 import type { Proveedor } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
@@ -51,7 +50,7 @@ function faltaDelPaso(paso: PasoPedido, proveedorId: string, llega: string, l: L
   return null;
 }
 
-// A quién y cuándo. Otro proveedor: otra fecha sugerida y otro IVA; lo anotado se queda.
+// A quién y cuándo. Otro proveedor: otra fecha sugerida; lo anotado se queda.
 function useProveedorPedido(proveedores: Proveedor[], inicial: string) {
   const [proveedorId, setProveedorId] = useState(inicial);
   // null = la fecha sugerida por el proveedor; texto = la que eligió la persona.
@@ -70,8 +69,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
   const [[paso, hecho], setAvance] = useState([inicio, inicio]);
   const [marcar, setMarcar] = useState(false);
   const [notas, setNotas] = useState('');
-  const quien = useProveedorPedido(proveedores, inicial), { proveedor, proveedorId, llega } = quien;
-  const conIva = Boolean(proveedor) && separaIva(proveedor);
+  const quien = useProveedorPedido(proveedores, inicial), { proveedorId, llega } = quien;
   const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos), true);
   const envio = useEnvio();
   useAvisoAlSalir(l.lineas.length > 0);
@@ -91,7 +89,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
     }
     setMarcar(false);
     if (!esFinalPedido(actual)) { setAvance([paso + 1, Math.max(hecho, paso + 1)]); return null; }
-    const payload = aPayloadPedido(proveedorId, llega, notas, l.lineas, datos.productos, conIva);
+    const payload = aPayloadPedido(proveedorId, llega, notas, l.lineas, datos.productos);
     let id = '';
     const ok = await envio.enviar(async (clave) => { id = await guardar(companyId, clave, payload); });
     if (!ok) return null;
@@ -99,7 +97,7 @@ export function usePedidoNuevo(companyId: string, datos: DatosInventario, provee
     return id;
   };
   return {
-    ...l, ...envio, ...quien, pasos, paso, hecho, actual, final: esFinalPedido(actual), falta, marcar, notas, conIva, irA, seguir,
+    ...l, ...envio, ...quien, pasos, paso, hecho, actual, final: esFinalPedido(actual), falta, marcar, notas, irA, seguir,
     atras: () => irA(Math.max(0, paso - 1)),
     escribirNotas: setNotas,
   };

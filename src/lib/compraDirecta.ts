@@ -61,8 +61,9 @@ export const comoDatosCompra = (d: DocumentoPago, total: string): DatosCompra =>
   credito: d.modalidad !== 'contado', vence: d.vence, venceAuto: false,
 });
 
-export const montosDirecta = (d: DocumentoPago, total: string, separa: boolean): MontosCompra =>
-  montosCompra(comoDatosCompra(d, total), separa);
+// El total va tal como lo dice el documento: el IVA lo trabaja el contador.
+export const montosDirecta = (d: DocumentoPago, total: string): MontosCompra =>
+  montosCompra(comoDatosCompra(d, total), false);
 
 // Cuánto sale hoy de la cuenta.
 export function pagoDeHoy(d: DocumentoPago, total: number): number {
@@ -71,10 +72,10 @@ export function pagoDeHoy(d: DocumentoPago, total: number): number {
   return leerMonto(d.abono) ?? 0;
 }
 
-// La base deja pagar más de lo que hay: se avisa para que la cuenta no quede en negativo sin saberlo.
+// La base no deja pagar más de lo que hay (67_solicitar_fondos.sql): se avisa antes de guardar.
 export function avisoSaldo(cuenta: CuentaDinero | undefined, pago: number): string | null {
   if (cuenta?.saldo === undefined || pago <= 0 || pago <= cuenta.saldo) return null;
-  return `Saldo insuficiente en ${cuenta.nombre}: ${formatCurrency(cuenta.saldo)}. Registre un ingreso, elija otra cuenta o seleccione «Crédito». Si continúa, la cuenta quedará en ${formatCurrency(cuenta.saldo - pago)}.`;
+  return `Saldo insuficiente en ${cuenta.nombre}: ${formatCurrency(cuenta.saldo)}. Elija otra cuenta o seleccione «Crédito».`;
 }
 
 function faltaEnAbono(d: DocumentoPago, total: number): string | null {

@@ -61,6 +61,7 @@ export type PurchaseReceiptLineRow = {
   receipt_id: string;
   quantity: number;
   unit_cost: number;
+  cost_as_paid: boolean;
   is_bonus: boolean;
 };
 
@@ -112,10 +113,12 @@ export interface Recepcion {
   ubicacion: string;
   fecha: string;
   lineas: number;
-  // Como en el papel (con IVA si el proveedor es régimen general).
+  // Como en el documento.
   valor: number;
-  // Lo que guarda la base: costo sin IVA. Contra esto cuadra la factura.
+  // Lo que guarda la base. Contra esto cuadra la factura.
   costo: number;
+  // false: anterior a 65_costo_como_factura.sql, guardada sin IVA.
+  talCual: boolean;
   facturada: boolean;
   // Su compra se anuló y la mercadería se quedó: cuándo (para explicar por qué volvió).
   compraAnulada: string | null;

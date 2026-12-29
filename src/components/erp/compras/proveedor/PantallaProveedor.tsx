@@ -72,7 +72,7 @@ function PorPagar({ p }: { p: PantallaProveedorProps }) {
 }
 
 function Contenido({ p, activa }: { p: PantallaProveedorProps; activa: PestanaProveedor }) {
-  const comun = { companyId: p.companyId, proveedorId: p.proveedor.id, conIva: p.proveedor.documento === 'general' };
+  const comun = { companyId: p.companyId, proveedorId: p.proveedor.id };
   if (activa === 'compras') return <ComprasProveedor {...comun} />;
   if (activa === 'precios') return <PreciosProveedor {...comun} />;
   if (activa === 'por-pagar') return <PorPagar p={p} />;

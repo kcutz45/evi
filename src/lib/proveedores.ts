@@ -87,12 +87,11 @@ export function aForma(p: Proveedor): FormaProveedorDatos {
   };
 }
 
-// Solo la factura de régimen general trae IVA que se descuenta: ahí el
-// costo que se anota con IVA se guarda sin IVA.
+// Antes del SQL 65, el costo de estos proveedores se guardaba sin IVA.
 export const separaIva = (p: Pick<Proveedor, 'documento'> | undefined) => !p || p.documento === 'general';
 
 export const TEXTO_DOCUMENTO: Record<Proveedor['documento'], { nombre: string; ayuda: string }> = {
-  general: { nombre: 'Factura', ayuda: 'Factura normal, con IVA.' },
+  general: { nombre: 'Factura', ayuda: 'Entrega factura normal.' },
   pequeno: { nombre: 'Pequeño contribuyente', ayuda: 'Dice «no genera derecho a crédito fiscal».' },
   sin_factura: { nombre: 'Sin factura', ayuda: 'No da factura: notas, recibos o nada.' },
 };

@@ -6,7 +6,7 @@
  * POR QUÉ EXISTE: La lista por marcar no debe repetir un producto ni ofrecer lo que ya está en el ticket.
  *
  * DEPENDE DE: lib/recomendacionCompras.ts, lib/regularesProveedor.ts
- * USADO EN:   components/erp/compras/comprar/SugeridosCompra.tsx
+ * USADO EN:   hooks/useSugeridosCompra.ts, components/erp/compras/comprar/FilaSugerida.tsx
  * ---------------------------------------------------------------
  */
 import type { ProductoRecomendado } from './recomendacionCompras';

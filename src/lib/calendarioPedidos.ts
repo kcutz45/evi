@@ -102,7 +102,8 @@ export function textoSemana(lunes: string): string {
   return a.mes === b.mes ? `del ${a.dia} al ${b.dia} de ${b.mes}` : `del ${a.dia} de ${a.mes} al ${b.dia} de ${b.mes}`;
 }
 
+const fechaValida = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso);
 // «martes 8».
-export const textoDia = (iso: string) => `${DIAS_LARGOS[diaISO(iso) - 1]} ${diaMes(iso).dia}`;
+export const textoDia = (iso: string) => (fechaValida(iso) ? `${DIAS_LARGOS[diaISO(iso) - 1]} ${diaMes(iso).dia}` : 'Sin fecha');
 // «martes 8 de diciembre», para un mensaje que se lee fuera de EVI.
-export const textoDiaLargo = (iso: string) => `${textoDia(iso)} de ${diaMes(iso).mes}`;
+export const textoDiaLargo = (iso: string) => (fechaValida(iso) ? `${textoDia(iso)} de ${diaMes(iso).mes}` : 'Sin fecha');

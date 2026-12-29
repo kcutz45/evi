@@ -67,7 +67,7 @@ export function FlujoRuta(p: FlujoProps) {
             titulo="Ticket de compra" textoSeguir="Continuar al pago" efectivo={efectivoDe(compra)}
             precios={comun.precios} cotizar={comun.cotizar} entrega={entregaDe('ruta', p, true, forma)} />
         ) : (
-          <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={forma.proveedor} compra={compra} yaGuardada={compra.yaGuardada}
+          <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={forma.proveedor} recibe={comun.usuario} compra={compra} yaGuardada={compra.yaGuardada}
             pedido={{ llega: forma.llega, notas: forma.notas, onFecha: forma.elegirFecha, onNotas: forma.escribirNotas }} sugerencias={comun.sugerencias}
             textoGuardar={textoGuardarAhora(compra.yaGuardada, compra.doc.modalidad, pagoDeHoy(compra.doc, compra.montos.total))}
             error={forma.error ?? compra.error} enviando={forma.enviando || compra.enviando} onGuardar={seguir} onAtras={forma.atras} />

@@ -23,11 +23,12 @@ import { useProveedores } from '@/hooks/useProveedores';
 import { comprasEnRutaDe } from '@/lib/enRutaDesdePedidos';
 import { anulaCompras, pideCompras, recibeCompras, revisaCompras } from '@/lib/proveedores';
 import { rutaPedidoDistinto, rutaRecibirPedido } from '@/lib/routes';
+import type { Rubro } from '@/types/erp';
 import type { Pedido } from '@/types/pedidos';
 
 type Permisos = { recibe: boolean; revisa: boolean; cierra: boolean; pide: boolean };
 
-function Pantalla({ companyId, permisos }: { companyId: string; permisos: Permisos }) {
+function Pantalla({ companyId, rubro, permisos }: { companyId: string; rubro: Rubro; permisos: Permisos }) {
   const router = useRouter();
   const proveedores = useProveedores(companyId);
   const pedidos = usePedidos(companyId, proveedores.data);
@@ -45,7 +46,7 @@ function Pantalla({ companyId, permisos }: { companyId: string; permisos: Permis
       <PantallaEnRuta compras={compras} hoy={pedidos.hoy} isLoading={pedidos.isLoading} error={pedidos.error}
         acciones={acciones} puedePedir={permisos.pide} onReintentar={pedidos.recargar} />
       {cerrando?.seguimiento?.resuelveFaltantes && (
-        <HojaFaltantes companyId={companyId} pedido={cerrando} porVariante={pedidos.porVariante} onGuardado={pedidos.recargar} onCerrar={() => setCerrando(null)} />
+        <HojaFaltantes companyId={companyId} rubro={rubro} pedido={cerrando} porVariante={pedidos.porVariante} onGuardado={pedidos.recargar} onCerrar={() => setCerrando(null)} />
       )}
       {cerrando && !cerrando.seguimiento?.resuelveFaltantes && (
         <HojaCerrarPedido pedido={cerrando} cerrando={pedidos.cerrando} error={pedidos.errorCerrar}
@@ -60,6 +61,6 @@ export default function EnCaminoPage() {
   if (!activa) return null;
   const { roles } = activa;
   const pide = pideCompras(esDueno, roles);
-  return <Pantalla key={activa.id} companyId={activa.id}
+  return <Pantalla key={activa.id} companyId={activa.id} rubro={activa.rubro}
     permisos={{ recibe: recibeCompras(esDueno, roles), revisa: revisaCompras(esDueno, roles), cierra: pide && anulaCompras(esDueno, roles), pide }} />;
 }

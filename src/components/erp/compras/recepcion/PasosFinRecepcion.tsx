@@ -42,7 +42,7 @@ interface PasoProps {
   proveedorClave?: string;
 }
 
-const AYUDA_RECIBIR = 'Ingrese presentación, cantidad y costo unitario tal como figura en el comprobante (con IVA incluido); ya viene sugerido el último costo. Si incluye producto sin costo, agréguelo con «Agregar bonificación». Presione cualquier línea resumida para volver a editarla.';
+const AYUDA_RECIBIR = 'Ingrese presentación, cantidad y costo unitario tal como figura en el comprobante; ya viene sugerido el último costo. Si incluye producto sin costo, agréguelo con «Agregar bonificación». Presione cualquier línea resumida para volver a editarla.';
 const AYUDA_PEDIR = 'Seleccione presentación, cantidad y costo pactado según lista de precios del proveedor (ya viene sugerido el último costo). Si incluye producto sin costo, agréguelo con «Agregar bonificación». Presione cualquier línea resumida para editarla.';
 
 export function Total({ forma }: { forma: FormaLineas }) {
@@ -51,7 +51,7 @@ export function Total({ forma }: { forma: FormaLineas }) {
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-tile bg-light px-4 py-3">
       <span className="text-sm font-medium text-muted">
-        {n} producto{n === 1 ? '' : 's'} · {forma.conIva ? 'total con IVA' : 'total'}
+        {n} producto{n === 1 ? '' : 's'} · total
         {sinCosto > 0 && <span className="font-semibold text-gold-ink"> · falta costo en {sinCosto}</span>}
       </span>
       <span className="tabular whitespace-nowrap text-xl font-semibold">{formatCurrency(forma.total)}</span>

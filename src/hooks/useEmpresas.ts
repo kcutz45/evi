@@ -52,20 +52,19 @@ export function useEmpresas() {
     userId ? `empresas|${userId}` : undefined,
   );
 
-  // Sin elección previa: primero una empresa propia (el dueño general ve también las ajenas).
   const activa = useMemo(
-    () => empresas.find((e) => e.id === empresaId) ?? empresas.find((e) => e.roles.length > 0) ?? empresas[0] ?? null,
+    () => empresas.find((e) => e.id === empresaId) ?? empresas[0] ?? null,
     [empresas, empresaId],
   );
 
   const { crear, registrar } = useAltaEmpresa(elegir, recargar);
-  // Dueño general: ve todas las empresas. Dueño de empresa: manda solo en la suya.
+  // El dueño general crea empresas, pero manda solo donde figura como Dueño (66_cada_quien_su_negocio.sql).
   const esDuenoGeneral = perfil?.esDueno ?? false;
   return {
     empresas,
     activa,
     esDuenoGeneral,
-    esDueno: esDuenoGeneral || Boolean(activa?.roles.includes('dueno')),
+    esDueno: Boolean(activa?.roles.includes('dueno')),
     isLoading: cargandoSesion || isLoading,
     error,
     elegir,

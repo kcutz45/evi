@@ -54,9 +54,9 @@ export const presentacionDe = (l: { presentacionId: string }, p: Producto): Pres
 const masGrande = (p: Producto) => [...p.presentaciones].sort((a, b) => b.factor - a.factor)[0]?.id ?? '';
 
 // Lo que se anota trae IVA si el proveedor es régimen general.
-export const factorIva = (conIva: boolean) => (conIva ? 1 + TASA_IVA : 1);
-// La base guarda el costo por presentación con 4 decimales.
-const DECIMALES_COSTO = 10_000;
+// Solo para leer lo guardado antes de 65_costo_como_factura.sql: al régimen general se le
+// quitaba el IVA. Lo nuevo (talCual) ya está como lo dice el documento.
+export const factorGuardado = (general: boolean, talCual: boolean) => (general && !talCual ? 1 + TASA_IVA : 1);
 
 // Costo por unidad base para comparar con lo que se anota: el del último
 // comprobante (papel) o, sin compras, el promedio tal cual. No se le suma
@@ -146,18 +146,17 @@ const lineaDelPedido = (l: Pick<LineaRecepcion, 'pedido' | 'presentacionId' | 'v
     ? { order_line_id: l.pedido.lineaId } : {});
 
 // Cada línea pagada y cada bonificación (a Q0) van como líneas de la recepción.
-// La base recibe cantidad y costo POR PRESENTACIÓN, sin IVA, y hace la conversión.
+// La base recibe cantidad y costo POR PRESENTACIÓN, tal como lo dice el documento.
 // pedidoId: la entrega es de ese pedido (las bonificaciones no cuentan para él).
-export function aPayloadRecepcion(proveedorId: string, ubicacionId: string, lineas: LineaRecepcion[], productos: Producto[], conIva: boolean, pedidoId: string | null = null): Json {
+export function aPayloadRecepcion(proveedorId: string, ubicacionId: string, lineas: LineaRecepcion[], productos: Producto[], pedidoId: string | null = null): Json {
   const porId = new Map(productos.map((p) => [p.id, p]));
-  const sinIva = (costo: string) => Math.round(((leerMonto(costo) ?? 0) / factorIva(conIva)) * DECIMALES_COSTO) / DECIMALES_COSTO;
   return {
     supplier_id: proveedorId,
     location_id: ubicacionId,
     ...(pedidoId ? { order_id: pedidoId } : {}),
     lines: lineas.flatMap((l) => [
-      { ...aLineaBase(l, porId), unit_cost: sinIva(l.costo), is_bonus: false, ...(pedidoId ? lineaDelPedido(l) : {}) },
-      ...l.bonificaciones.map((b) => ({ ...aLineaBase(b, porId), unit_cost: 0, is_bonus: true, ...(pedidoId ? lineaDelPedido(b) : {}) })),
+      { ...aLineaBase(l, porId), unit_cost: leerMonto(l.costo) ?? 0, cost_as_paid: true, is_bonus: false, ...(pedidoId ? lineaDelPedido(l) : {}) },
+      ...l.bonificaciones.map((b) => ({ ...aLineaBase(b, porId), unit_cost: 0, cost_as_paid: true, is_bonus: true, ...(pedidoId ? lineaDelPedido(b) : {}) })),
     ]),
   };
 }

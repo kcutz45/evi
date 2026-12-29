@@ -42,7 +42,7 @@ export function plazoInicial(hoy: string, dias: number, acordado?: string | null
 }
 
 const sumar = (xs: number[]) => Math.round(xs.reduce((t, x) => t + x, 0) * CENTAVOS) / CENTAVOS;
-// Como en el papel (con IVA si toca) y lo guardado sin IVA.
+// Como en el documento.
 export const valorDe = (recepciones: Recepcion[]) => sumar(recepciones.map((r) => r.valor));
 export const sinFactura = (recepciones: Recepcion[], proveedorId?: string) =>
   recepciones.filter((r) => !r.facturada && (!proveedorId || r.proveedorId === proveedorId));
@@ -65,8 +65,8 @@ export interface MontosCompra {
   total: number;
 }
 
-// Del papel (con IVA) a lo que guarda la base. Solo la factura de régimen
-// general trae IVA que se separa; recibos y pequeño contribuyente, no.
+// Del documento a lo que guarda la base, sin separar IVA (dueño, 29-dic-2026).
+// separa: solo para entregas anteriores al SQL 65, que se guardaron sin IVA.
 export function montosCompra(d: DatosCompra, separa: boolean): MontosCompra {
   const total = Math.round((leerMonto(d.total) ?? 0) * CENTAVOS);
   const descuentoPapel = d.tipo === 'factura' ? Math.round((leerMonto(d.descuento) ?? 0) * CENTAVOS) : 0;

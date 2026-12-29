@@ -51,6 +51,8 @@ interface PantallaCajaProps {
   onReintentar: () => void;
   ocupado: boolean;
   errorAccion: string | null;
+  /** El último movimiento no se guardó porque la caja no alcanza. */
+  sinFondos: boolean;
   onLimpiarError: () => void;
   onAbrir: (conteo: Conteo) => Promise<boolean>;
   onMoverEfectivo: (mov: MovimientoCajaValido) => Promise<boolean>;
@@ -153,7 +155,7 @@ export function PantallaCaja(props: PantallaCajaProps) {
         <CuerpoPestanas props={props} pestana={pestana} turno={turno} verTurnos={verTurnos} verVentas={verVentas} verArqueos={verArqueos}
           listaRef={listaRef} onCuadrar={cuadrar} onHoja={abrirHoja} />
       </div>
-      <ModalesCaja hoja={hoja} companyId={props.companyId} nombreCaja={caja.nombre} empresa={props.empresa} turno={turno}
+      <ModalesCaja hoja={hoja} companyId={props.companyId} nombreCaja={caja.nombre} cuentaId={caja.cuentaId} sinFondos={props.sinFondos} empresa={props.empresa} turno={turno}
         puedeAnular={props.puedeAnular} ocupado={props.ocupado} errorAccion={props.errorAccion} onAbrir={props.onAbrir}
         onMoverEfectivo={props.onMoverEfectivo} onCerrarCaja={props.onCerrarCaja} onAnularVenta={anular}
         onElegirAbono={(id) => router.push(rutaAbonarCliente(id))} onCambiarHoja={abrirHoja} onCerrarHoja={cerrarHoja} />

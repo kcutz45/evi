@@ -15,7 +15,7 @@ import { RUTA_PENDIENTES } from '@/lib/routes';
 export interface GrupoAvisos { titulo: string; urgente: boolean; avisos: TareaHoy[] }
 
 // De más a menos urgente: lo que detiene a alguien, dinero vencido, mercadería que falta.
-const PRIORIDAD = ['autorizaciones', 'pagos', 'cobros', 'atrasados', 'bajo-minimo', 'llegan-hoy'];
+const PRIORIDAD = ['autorizaciones', 'pagos', 'cobros', 'atrasados', 'notas-credito', 'bajo-minimo', 'llegan-hoy'];
 // Quedarse corto de un producto avisa con tiempo: no es urgente como una deuda vencida.
 const PUEDE_ESPERAR = ['bajo-minimo'];
 

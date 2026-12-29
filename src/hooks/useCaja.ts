@@ -10,7 +10,7 @@
  *            en movimientos y recarga el resumen tras cada cambio.
  *
  * DEPENDE DE: hooks/useAsyncData.ts, services/erp/cajaService.ts,
- *             lib/conteoCaja.ts
+ *             lib/conteoCaja.ts, lib/pagoProveedor.ts
  * USADO EN:   app/(erp)/caja/page.tsx, hooks/useVender.ts
  * ---------------------------------------------------------------
  */
@@ -19,6 +19,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { conteoParaEnviar } from '@/lib/conteoCaja';
+import { faltanFondos } from '@/lib/pagoProveedor';
 import type { CierreCaja, ResumenCaja } from '@/lib/ventaSchemas';
 import {
   abrirCaja, cargarResumenCaja, cerrarCaja, cuadrarCaja, registrarMovimientoCaja,
@@ -32,7 +33,8 @@ const VACIO: ResumenCaja = { caja: null, turno: null, porCuadrar: [] };
 function useAccionCaja(recargar: () => void) {
   const [ocupado, setOcupado] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
-  const cerrarError = useCallback(() => setErrorAccion(null), []);
+  const [sinFondos, setSinFondos] = useState(false);
+  const cerrarError = useCallback(() => { setErrorAccion(null); setSinFondos(false); }, []);
   // Un doble Enter dispararía la acción dos veces: la segunda daría «caja ya cerrada» y
   // taparía el éxito de la primera. Mientras una corre, las demás se ignoran.
   const enCurso = useRef(false);
@@ -40,12 +42,13 @@ function useAccionCaja(recargar: () => void) {
     if (enCurso.current) return null;
     enCurso.current = true;
     setOcupado(true);
-    setErrorAccion(null);
+    cerrarError();
     try {
       const res = await fn();
       recargar();
       return res;
     } catch (err) {
+      setSinFondos(faltanFondos(err));
       setErrorAccion(err instanceof Error ? err.message : mensaje);
       return null;
     } finally {
@@ -53,12 +56,12 @@ function useAccionCaja(recargar: () => void) {
       setOcupado(false);
     }
   };
-  return { ocupado, errorAccion, cerrarError, ejecutar };
+  return { ocupado, errorAccion, sinFondos, cerrarError, ejecutar };
 }
 
 export function useCaja(companyId: string) {
   const resumen = useAsyncData(() => cargarResumenCaja(companyId), VACIO, companyId);
-  const { ocupado, errorAccion, cerrarError, ejecutar } = useAccionCaja(resumen.recargar);
+  const { ocupado, errorAccion, sinFondos, cerrarError, ejecutar } = useAccionCaja(resumen.recargar);
   const intentoMov = useRef({ firma: '', clave: '' });
   const { caja, turno } = resumen.data;
 
@@ -89,6 +92,6 @@ export function useCaja(companyId: string) {
 
   return {
     ...resumen, abrir, abriendo: ocupado, errorAbrir: errorAccion,
-    moverEfectivo, cerrar, cuadrar, anular, ocupado, errorAccion, cerrarError,
+    moverEfectivo, cerrar, cuadrar, anular, ocupado, errorAccion, sinFondos, cerrarError,
   };
 }

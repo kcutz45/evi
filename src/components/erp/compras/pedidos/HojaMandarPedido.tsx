@@ -28,7 +28,6 @@ import { useCompartirTicket } from '@/hooks/useCompartirTicket';
 import { Interruptor } from '@/components/ui/Interruptor';
 import { cn } from '@/lib/cn';
 import { ayudaNumero, enlaceWhatsApp, textoPedido } from '@/lib/mensajePedido';
-import { separaIva } from '@/lib/proveedores';
 import type { Producto } from '@/types/catalogo';
 import type { Proveedor } from '@/types/compras';
 import type { Pedido } from '@/types/pedidos';
@@ -98,7 +97,7 @@ export function HojaMandarPedido({ pedido, proveedor, porVariante, empresa, nuev
   const [conPrecios, setConPrecios] = useState(false);
   const { copiado, copiar, olvidar } = useCopiar(texto);
   const ticket = useCompartirTicket(`Pedido ${pedido.numero}`);
-  const datos = useMemo(() => armarDatosTicket(pedido, porVariante, separaIva(proveedor)), [pedido, porVariante, proveedor]);
+  const datos = useMemo(() => armarDatosTicket(pedido, porVariante), [pedido, porVariante]);
   const ayuda = ayudaNumero(telefono);
   return (
     <Hoja titulo={nuevo ? 'Pedido guardado: envíelo' : 'Enviar pedido'} subtitulo={`${pedido.numero} · ${pedido.proveedor}`} onCerrar={onCerrar}>

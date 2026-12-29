@@ -12,7 +12,6 @@
 'use client';
 
 import { CalendarClock, Truck, UserRound } from 'lucide-react';
-import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import type { AcuerdoEnCurso } from '@/hooks/useAcuerdoPedido';
 import { textoDia, textoDiaLargo } from '@/lib/calendarioPedidos';
@@ -32,8 +31,10 @@ export interface DatosPedidoConfirmar {
   acuerdo?: AcuerdoEnCurso;
 }
 
+const conMayuscula = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
 const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-3.5 py-2 text-left text-sm font-semibold ring-1 transition-colors lg:min-h-9',
-  activa ? 'bg-primary text-white ring-primary' : 'bg-light text-dark ring-line hover:ring-dark');
+  activa ? 'bg-primary-soft text-primary ring-primary' : 'bg-light text-dark ring-line hover:ring-dark');
 
 function EditorVisitador({ a, onListo }: { a: AcuerdoEnCurso; onListo: () => void }) {
   const elegir = (id: string | null) => { a.elegirVisitador(id); onListo(); };
@@ -67,22 +68,34 @@ function EditorFechaPago({ a, proveedor, llega }: { a: AcuerdoEnCurso; proveedor
   );
 }
 
-export function RenglonesPedido({ pedido, proveedor }: { pedido: DatosPedidoConfirmar; proveedor: Proveedor | undefined }) {
-  const [abierto, setAbierto] = useState<'fecha' | 'visitador' | 'pago' | null>(null);
-  const alternar = (k: 'fecha' | 'visitador' | 'pago') => setAbierto((x) => (x === k ? null : k));
+export type SeccionPedido = 'fecha' | 'visitador' | 'fechaPago';
+
+interface RenglonesPedidoProps {
+  pedido: DatosPedidoConfirmar;
+  proveedor: Proveedor | undefined;
+  abierto: string | null;
+  onAlternar: (k: SeccionPedido) => void;
+  recibe?: string;
+}
+
+export function RenglonesPedido({ pedido, proveedor, abierto, onAlternar, recibe }: RenglonesPedidoProps) {
   const a = pedido.acuerdo;
+  const detallesEntrega: [string, string][] = [
+    ...(recibe ? [['Registra', recibe] as [string, string]] : []),
+    ...(pedido.notas.trim() ? [['Nota', pedido.notas.trim()] as [string, string]] : []),
+  ];
   return (
     <>
-      <TarjetaRevision Icon={Truck} titulo="Fecha de entrega" valor={textoDiaLargo(pedido.llega)} detalles={pedido.notas.trim() ? [['Nota', pedido.notas.trim()]] : []} abierto={abierto === 'fecha'} onAlternar={() => alternar('fecha')}>
+      <TarjetaRevision Icon={Truck} titulo="Fecha de entrega" valor={conMayuscula(textoDiaLargo(pedido.llega))} detalles={detallesEntrega} abierto={abierto === 'fecha'} onAlternar={() => onAlternar('fecha')}>
         <EditorFechaPedido proveedor={proveedor} llega={pedido.llega} notas={pedido.notas} onFecha={pedido.onFecha} onNotas={pedido.onNotas} />
       </TarjetaRevision>
       {a && a.visitadores.length > 0 && (
-        <TarjetaRevision Icon={UserRound} titulo="Visitador" valor={a.visitador ?? 'Sin visitador'} abierto={abierto === 'visitador'} onAlternar={() => alternar('visitador')}>
-          <EditorVisitador a={a} onListo={() => setAbierto(null)} />
+        <TarjetaRevision Icon={UserRound} titulo="Visitador" valor={a.visitador ?? 'Sin visitador'} abierto={abierto === 'visitador'} onAlternar={() => onAlternar('visitador')}>
+          <EditorVisitador a={a} onListo={() => onAlternar('visitador')} />
         </TarjetaRevision>
       )}
       {a && (
-        <TarjetaRevision Icon={CalendarClock} titulo="Fecha de pago" valor={textoPago(a.paga)} abierto={abierto === 'pago'} onAlternar={() => alternar('pago')}>
+        <TarjetaRevision Icon={CalendarClock} titulo="Fecha de pago" valor={conMayuscula(textoPago(a.paga))} abierto={abierto === 'fechaPago'} onAlternar={() => onAlternar('fechaPago')}>
           <EditorFechaPago a={a} proveedor={proveedor} llega={pedido.llega} />
         </TarjetaRevision>
       )}

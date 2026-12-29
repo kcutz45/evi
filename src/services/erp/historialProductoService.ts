@@ -9,14 +9,14 @@
  *            quién y a cuánto lo ha comprado. Va aparte de precioService
  *            porque solo se carga al abrir cada pestaña.
  *
- * DEPENDE DE: lib/supabaseErp.ts, lib/recepcion.ts (factorIva), lib/dates.ts
+ * DEPENDE DE: lib/supabaseErp.ts, lib/recepcion.ts (factorGuardado), lib/dates.ts
  * USADO EN:   hooks/useHistorialProducto.ts, hooks/useFichaProducto.ts
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
 import { hoyGT } from '@/lib/dates';
 import { mensajeErp } from '@/lib/erpErrores';
-import { factorIva } from '@/lib/recepcion';
+import { factorGuardado } from '@/lib/recepcion';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { CambioPrecio, CompraProducto } from '@/types/historialProducto';
 
@@ -30,24 +30,24 @@ function falla(error: unknown, texto: string): never {
 
 const compraSchema = z.object({
   id: z.string(), variant_id: z.string(), presentation_id: z.string(),
-  quantity: z.coerce.number(), factor: z.coerce.number(), unit_cost: z.coerce.number(), is_bonus: z.boolean(),
+  quantity: z.coerce.number(), factor: z.coerce.number(), unit_cost: z.coerce.number(), cost_as_paid: z.boolean(), is_bonus: z.boolean(),
   purchase_receipts: z.object({
     number: z.string().nullable(), business_date: z.string(), supplier_id: z.string(),
     suppliers: z.object({ name: z.string(), tax_regime: z.string() }).nullable(),
   }),
 });
 
-// Costos como los cobró el proveedor: con IVA si da factura de régimen general.
+// Costos como los cobró el proveedor.
 export async function listarComprasProducto(companyId: string, variantes: string[]): Promise<CompraProducto[]> {
   const { data, error } = await supabaseErp.from('purchase_receipt_lines')
-    .select('id, variant_id, presentation_id, quantity, factor, unit_cost, is_bonus, purchase_receipts!inner(company_id, status, number, business_date, supplier_id, suppliers(name, tax_regime))')
+    .select('id, variant_id, presentation_id, quantity, factor, unit_cost, cost_as_paid, is_bonus, purchase_receipts!inner(company_id, status, number, business_date, supplier_id, suppliers(name, tax_regime))')
     .in('variant_id', variantes).eq('purchase_receipts.company_id', companyId).eq('purchase_receipts.status', 'confirmada')
     // Ordena las líneas por la fecha de su compra: si se llega al tope, se pierden las más viejas.
     .order('purchase_receipts(business_date)', { ascending: false }).limit(MAX_COMPRAS);
   if (error) falla(error, 'No fue posible cargar las compras del producto.');
   return z.array(compraSchema).parse(data ?? []).map((l) => {
     const r = l.purchase_receipts;
-    const costo = l.unit_cost * factorIva(r.suppliers?.tax_regime === 'general');
+    const costo = l.unit_cost * factorGuardado(r.suppliers?.tax_regime === 'general', l.cost_as_paid);
     return {
       id: l.id, fecha: r.business_date, numero: r.number, proveedorId: r.supplier_id, proveedor: r.suppliers?.name ?? 'Sin proveedor',
       varianteId: l.variant_id, presentacionId: l.presentation_id, cantidad: l.quantity, unidades: l.quantity * l.factor,

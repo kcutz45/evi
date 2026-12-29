@@ -82,7 +82,7 @@ export function HojaProductoRapido({ r }: { r: Rapido }) {
       </div>
       {modo === 'caja' && <BloqueEmpaque forma={forma} falta={falta} cambiar={cambiar} />}
       <div className="grid grid-cols-2 items-start gap-3">
-        <Input label={`Costo por ${empaque}`} inputMode="decimal" value={forma.costo} error={falta('costo')} icon={QUETZAL} hint="Con IVA"
+        <Input label={`Costo por ${empaque}`} inputMode="decimal" value={forma.costo} error={falta('costo')} icon={QUETZAL} hint="Como en la factura"
           onChange={(e) => cambiar({ costo: escribirMonto(e.target.value, forma.costo) })} />
         <Input label="Precio de venta" inputMode="decimal" value={forma.precio} error={falta('precio')} icon={QUETZAL} hint="Por unidad, opcional"
           onChange={(e) => cambiar({ precio: escribirMonto(e.target.value, forma.precio) })} />
