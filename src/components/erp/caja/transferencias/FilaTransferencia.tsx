@@ -7,7 +7,7 @@
  *            despliegan su detalle en línea.
  *
  * POR QUÉ EXISTE: En celular evita tarjetas altas con botones repetidos
- *            de «Llegó» / «No llegó» y muestra la lista limpia en 1 fila.
+ *            de «Llegó» / «No recibida» y muestra la lista limpia en 1 fila.
  *
  * DEPENDE DE: lib/transferencias.ts, lib/dates.ts, lib/formatCurrency.ts
  * USADO EN:   components/erp/caja/transferencias/PanelTransferencias.tsx
@@ -35,7 +35,7 @@ function Estado({ t }: { t: TransferenciaEntrante }) {
   const llego = t.estado === 'confirmada';
   return (
     <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', llego ? 'bg-mint-soft text-mint-ink dark:text-mint-dark' : 'bg-gold-soft text-gold-ink')}>
-      {llego ? 'Llegó' : 'No llegó'}
+      {llego ? 'Llegó' : 'No recibida'}
     </span>
   );
 }

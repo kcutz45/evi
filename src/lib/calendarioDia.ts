@@ -20,7 +20,7 @@ import { DIAS_POR_SEMANA } from '@/lib/constants';
 import { festivoDe } from '@/lib/festivos';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { TareasDeHoy } from '@/lib/panelHoy';
-import { rutaAbonarCliente, RUTA_COMPRA_DIRECTA, rutaCuentaProveedor, rutaPedidoNuevo, rutaProducto, rutaRecibirPedido } from '@/lib/routes';
+import { rutaAbonarCliente, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, rutaCuentaProveedor, rutaPedidoNuevo, rutaProducto, rutaRecibirPedido } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 
 export const TIPOS_CALENDARIO = ['llega', 'pedir', 'pagar', 'cobrar', 'vence'] as const;
@@ -35,7 +35,8 @@ export const TEXTO_TIPO: Record<TipoCalendario, { filtro: string; que: string; a
   vence: { filtro: 'Vencimientos', que: 'Vence', accion: 'Ver producto' },
 };
 
-export interface PedidoCalendario { id: string; proveedorId: string; numero: string; llega: string; creado: string; abierto: boolean }
+// paga: la fecha acordada, mientras no llega nada; al recibir ya la lleva la compra.
+export interface PedidoCalendario { id: string; proveedorId: string; numero: string; llega: string; creado: string; abierto: boolean; paga: string | null }
 // Una factura por pagar o una venta al crédito por cobrar.
 export interface SaldoCalendario { quienId: string; quien: string; vence: string; saldo: number }
 export interface LoteCalendario { productoId: string; producto: string; vence: string; cantidad: number }
@@ -100,7 +101,7 @@ function porPedir(d: DatosCalendario, fecha: string): EventoCalendario[] {
   const conVisita = new Set(visitas.map((v) => v.proveedorId));
   const deVisitas = visitas.map((v): EventoCalendario => ({
     id: `visita-${v.id}`, tipo: 'pedir', titulo: activos.get(v.proveedorId) ?? '', detalle: ['Pasa ' + v.nombre, v.linea].filter(Boolean).join(' · '),
-    atrasadoDesde: null, hecho: pedidos.has(v.proveedorId), href: rutaPedidoNuevo(v.proveedorId), accion: TEXTO_TIPO.pedir.accion,
+    atrasadoDesde: null, hecho: pedidos.has(v.proveedorId), href: rutaPedidoNuevo(v.proveedorId, v.id), accion: TEXTO_TIPO.pedir.accion,
   }));
   const deProveedores = eventosDelDia(d.proveedores, fecha).filter((e) => e.tipo === 'pedir' && !conVisita.has(e.proveedorId)).map((e): EventoCalendario => {
     const mercado = e.forma === 'mercado';
@@ -132,6 +133,14 @@ function saldos(tipo: 'pagar' | 'cobrar', lista: SaldoCalendario[], fecha: strin
   });
 }
 
+function pagosAcordados(d: DatosCalendario, fecha: string): EventoCalendario[] {
+  const nombre = new Map(d.proveedores.map((p) => [p.id, p.nombre]));
+  return d.pedidos.filter((p) => p.paga === fecha).map((p) => ({
+    id: `acordado-${p.id}`, tipo: 'pagar', titulo: nombre.get(p.proveedorId) ?? 'Proveedor', detalle: `Pedido ${p.numero}, sin recibir`,
+    atrasadoDesde: null, hecho: false, href: RUTA_EN_CAMINO, accion: 'Ver por recibir',
+  }));
+}
+
 function vencimientos(lotes: LoteCalendario[], fecha: string, hoy: string): EventoCalendario[] {
   const grupos = new Map<string, LoteCalendario>();
   for (const l of lotes) {
@@ -155,7 +164,7 @@ export function semanaCalendario(d: DatosCalendario, desde: string, hoy: string,
     fecha,
     festivo: festivoDe(fecha),
     eventos: [
-      ...entregas(d, fecha, hoy), ...porPedir(d, fecha), ...saldos('pagar', d.pagos, fecha, hoy),
+      ...entregas(d, fecha, hoy), ...porPedir(d, fecha), ...saldos('pagar', d.pagos, fecha, hoy), ...pagosAcordados(d, fecha),
       ...saldos('cobrar', d.cobros, fecha, hoy), ...vencimientos(d.lotes, fecha, hoy),
     ].sort((a, b) => peso(a) - peso(b) || a.titulo.localeCompare(b.titulo)),
   }));

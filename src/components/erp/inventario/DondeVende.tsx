@@ -1,7 +1,7 @@
 /**
  * DondeVende.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: «¿Desde dónde vende?»: un interruptor por ubicación
+ * PROPÓSITO: «Ubicación de venta»: un interruptor por ubicación
  *            (Tienda, Bodega…).
  *
  * POR QUÉ EXISTE: La compra entraba a Bodega y en Vender decía «Sin
@@ -36,8 +36,8 @@ export function DondeVende({ ubicaciones, onCambiar }: DondeVendeProps) {
     setGuardando(false);
   };
   return (
-    <section aria-label="Desde dónde vende" className="flex flex-col gap-1 rounded-sheet bg-surface px-4 py-2.5 shadow-card ring-1 ring-line sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-      <p className="inline-flex items-center gap-2 text-sm font-semibold text-dark"><Store size={16} className="text-primary" aria-hidden /> ¿Desde dónde vende?</p>
+    <section aria-label="Ubicación de venta" className="flex flex-col gap-1 rounded-sheet bg-surface px-4 py-2.5 shadow-card ring-1 ring-line sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+      <p className="inline-flex items-center gap-2 text-sm font-semibold text-dark"><Store size={16} className="text-primary" aria-hidden /> Ubicación de venta</p>
       <div className="-ml-2 flex flex-wrap gap-x-3 sm:ml-0">
         {ubicaciones.map((u) => (
           // Al menos una queda encendida: sin ninguna no se podría vender.

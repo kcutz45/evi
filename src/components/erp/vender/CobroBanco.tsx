@@ -51,7 +51,7 @@ export function CobroBanco({ modo, bancos, cuentaId, referencia, onCuenta, onRef
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted">¿A qué cuenta de banco entra?</span>
+        <span className="text-xs font-medium text-muted">Cuenta de destino</span>
         <div role="radiogroup" aria-label="Cuenta de banco" className="flex flex-wrap gap-2">
           {bancos.map((b) => (
             <button key={b.id} type="button" role="radio" aria-checked={b.id === cuentaId} onClick={() => onCuenta(b.id)}

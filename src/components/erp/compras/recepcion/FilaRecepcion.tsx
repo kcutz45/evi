@@ -84,7 +84,7 @@ function Campos({ linea, producto, onCambiar }: Pick<FilaRecepcionProps, 'linea'
 function NotaPedido({ linea }: { linea: LineaRecepcion }) {
   if (!linea.pedido) return null;
   if (linea.pedido.presentacionId !== linea.presentacionId) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">Cambió la presentación: entra al inventario, pero no cuenta como recibido del pedido.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-1.5 text-xs font-medium text-gold-ink">Presentación distinta a la del pedido: se registra en el inventario, sin descontarse del pedido.</p>;
   }
   return <p className="text-xs font-medium text-primary">Del pedido: solicitó {linea.pedido.pedidas}.</p>;
 }

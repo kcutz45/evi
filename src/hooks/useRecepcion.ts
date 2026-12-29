@@ -21,7 +21,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { aPayloadRecepcion, avisosRecepcion, bonificacionNueva, costoSugerido, faltaEnRecepcion, lineaRecepcion, totalRecepcion } from '@/lib/recepcion';
-import { agregarAlLado, sumarSiYaEsta } from '@/lib/carritoCompra';
+import { agregarAlLado, agregarSabor, sumarSiYaEsta } from '@/lib/carritoCompra';
+import { nuevoUuid } from '@/lib/uuid';
 import { separaIva } from '@/lib/proveedores';
 import { esPasoFinal, faltaDelPasoRecepcion, pasoInicialDesdePedido, PASOS_RECEPCION } from '@/lib/pasosCompra';
 import { lineasDesdePedido } from '@/lib/recepcionPedido';
@@ -67,9 +68,9 @@ export function useLineasRecepcion(datos: DatosInventario, papel: Map<string, nu
       setLineas((ls) => [nueva, ...ls]);
       setAbierta(nueva.clave);
     },
-    // Como en un carrito: entra con cantidad 1 y solo se abre si falta algo que elegir.
-    alCarrito: (p: Producto, presentacionId?: string) => {
-      const nueva = { ...lineaRecepcion(p, existencia.get(p.id), papel.get(p.id), presentacionId), cantidad: '1' };
+    // Como en un carrito: entra con cantidad 1 (o la sugerida) y solo se abre si falta algo que elegir.
+    alCarrito: (p: Producto, presentacionId?: string, cantidad = 1) => {
+      const nueva = { ...lineaRecepcion(p, existencia.get(p.id), papel.get(p.id), presentacionId), cantidad: String(cantidad) };
       const sumadas = sumarSiYaEsta(lineas, p, nueva);
       setLineas((ls) => sumarSiYaEsta(ls, p, nueva) ?? [nueva, ...ls]);
       setAbierta(!sumadas && faltaEnRecepcion(nueva, porId, pedir) ? nueva.clave : null);
@@ -77,6 +78,7 @@ export function useLineasRecepcion(datos: DatosInventario, papel: Map<string, nu
     // Del mismo producto, también en otra presentación: 2 cajas y 5 sueltas.
     otraPresentacion: (clave: string, presentacionId: string) =>
       setLineas((ls) => agregarAlLado(ls, clave, porId, (p) => lineaRecepcion(p, existencia.get(p.id), papel.get(p.id), presentacionId))),
+    otroSabor: (clave: string) => { const nueva = nuevoUuid(); setLineas((ls) => agregarSabor(ls, clave, nueva)); setAbierta(nueva); },
     cambiar: (clave: string, cambio: Partial<LineaRecepcion>) => setLineas((ls) => ls.map((l) => (l.clave === clave ? ajustar(l, cambio) : l))),
     quitar: (clave: string) => setLineas((ls) => ls.filter((l) => l.clave !== clave)),
     ...accionesBonificacion(setLineas),

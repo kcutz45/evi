@@ -42,7 +42,7 @@ export function CostoEstimado({ base, actual, onGuardar }: CostoEstimadoProps) {
       <div className="min-w-0 flex-1">
         <Input label={`Costo estimado por ${base}`} inputMode="decimal" value={texto} error={error ?? undefined}
           onChange={(e) => setTexto(e.target.value)} icon={<span className="text-sm font-medium text-muted">Q</span>}
-          hint="Todavía no hay existencia. La primera compra lo reemplaza por el costo real." />
+          hint="Sin existencia. La primera compra lo reemplaza por el costo real." />
       </div>
       <Button type="submit" variant="soft" disabled={enviando} className="sm:mb-6">{enviando ? 'Guardando…' : 'Guardar costo'}</Button>
     </form>

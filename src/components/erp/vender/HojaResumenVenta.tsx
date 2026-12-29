@@ -79,6 +79,7 @@ function FilaChequeo({ item, marcado, onAlternar }: { item: ItemResumen; marcado
           {item.detalles.map((d, i) => (
             <span key={i} className="mt-0.5 block text-xs text-muted">{d}</span>
           ))}
+          {item.tomar && <span className="mt-0.5 block break-words text-xs font-medium text-dark">{item.tomar}</span>}
         </span>
         {!item.renglones && (
           <span className="tabular flex-none text-sm font-semibold text-dark">

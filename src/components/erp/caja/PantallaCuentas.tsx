@@ -29,7 +29,7 @@ export function PantallaCuentas({ companyId, clase, embebida }: { companyId: str
     return ok;
   };
   const archivar = (c: CuentaConSaldo) => {
-    void cuentas.archivar(c).then((ok) => ok && setAviso(c.archivada ? 'Cuenta recuperada.' : 'Cuenta archivada: ya no aparece para pagar.'));
+    void cuentas.archivar(c).then((ok) => ok && setAviso(c.archivada ? 'Cuenta recuperada.' : 'Cuenta archivada.'));
   };
   return (
     <>
@@ -37,7 +37,7 @@ export function PantallaCuentas({ companyId, clase, embebida }: { companyId: str
         enviando={cuentas.enviando} onCrear={crear}
         moviendo={cuentas.moviendo} errorMovimiento={cuentas.errorMovimiento} onMover={cuentas.mover} onArchivar={archivar} />
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
-      <AvisoErp texto={cuentas.errorEnvio} onCerrar={cuentas.cerrarError} />
+      <AvisoErp error texto={cuentas.errorEnvio} onCerrar={cuentas.cerrarError} />
     </>
   );
 }

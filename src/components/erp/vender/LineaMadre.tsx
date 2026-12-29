@@ -77,7 +77,7 @@ function NombreFila({ linea, sabor, directo, puedeCambiar, onAbrir }: {
   linea: LineaCobro; sabor: string | null; directo: boolean; puedeCambiar: boolean; onAbrir: () => void;
 }) {
   const { presentacion: pres, precio } = linea;
-  const detalle = [precio === null ? '' : `${formatCurrency(precio)} cada ${pres.factor === 1 ? 'una' : 'uno'}`, pres.factor > 1 ? `trae ${pres.factor}` : '', linea.trato === 'aparte' ? 'aparte / consumo' : ''].filter(Boolean).join(' · ');
+  const detalle = [precio === null ? '' : `${formatCurrency(precio)} cada ${pres.factor === 1 ? 'una' : 'uno'}`, pres.factor > 1 ? `contiene ${pres.factor}` : '', linea.trato === 'aparte' ? 'aparte / consumo' : ''].filter(Boolean).join(' · ');
   return (
     <button type="button" tabIndex={-1} disabled={!puedeCambiar} onClick={onAbrir}
       className={cn('flex min-w-0 flex-col items-start gap-0.5 text-left', puedeCambiar && 'group min-h-11 justify-center')}>

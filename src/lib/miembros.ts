@@ -70,6 +70,6 @@ export type ResultadoNuevoMiembro =
 export function validarNuevoMiembro(correo: string, rol: string): ResultadoNuevoMiembro {
   const c = correoSchema.safeParse(correo);
   if (!c.success) return { ok: false, error: 'Ingrese el correo completo, por ejemplo ana@gmail.com.' };
-  if (!rol) return { ok: false, error: 'Seleccione qué va a hacer en la empresa.' };
+  if (!rol) return { ok: false, error: 'Seleccione el rol en la empresa.' };
   return { ok: true, correo: c.data, rol };
 }

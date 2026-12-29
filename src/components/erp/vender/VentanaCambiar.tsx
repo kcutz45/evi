@@ -57,7 +57,7 @@ function Columna({ titulo, opciones, elegida, onElegir }: { titulo: string; opci
 
 const presentacionesDe = (p: ProductoMadre, varianteId: string): Opcion[] => p.presentaciones.map((x) => {
   const precio = precioDe(p, x, varianteId, 1);
-  return { id: x.id, nombre: nombrePresentable(x.nombre), detalle: [precio === null ? 'Sin precio' : formatCurrency(precio), x.factor > 1 ? `trae ${x.factor}` : ''].filter(Boolean).join(' · ') };
+  return { id: x.id, nombre: nombrePresentable(x.nombre), detalle: [precio === null ? 'Sin precio' : formatCurrency(precio), x.factor > 1 ? `contiene ${x.factor}` : ''].filter(Boolean).join(' · ') };
 });
 
 const variantesDe = (p: ProductoMadre): Opcion[] => p.variantes.map((v) => (

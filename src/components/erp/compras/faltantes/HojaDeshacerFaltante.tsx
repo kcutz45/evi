@@ -40,8 +40,8 @@ export function HojaDeshacerFaltante({ companyId, resuelto, onDeshecho, onCerrar
   };
   return (
     <Hoja titulo="Deshacer" subtitulo={resuelto.pedido} onCerrar={envio.enviando ? () => undefined : onCerrar} onEnviar={() => void enviar()}>
-      <p className="rounded-tile bg-light px-3.5 py-2.5 text-sm text-dark">{queVuelve(resuelto)} y los productos vuelven a Por recibir.</p>
-      <Input label="Motivo" value={motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. Sí lo van a entregar" hint={`Mínimo ${MOTIVO_MINIMO} letras.`} onChange={(e) => setMotivo(e.target.value)} />
+      <p className="rounded-tile bg-light px-3.5 py-2.5 text-sm text-dark">{queVuelve(resuelto)} y los productos regresan a Por recibir.</p>
+      <Input label="Motivo" value={motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. El proveedor confirmó la entrega" hint={`Mínimo ${MOTIVO_MINIMO} letras.`} onChange={(e) => setMotivo(e.target.value)} />
       {envio.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">{envio.error}</p>}
       <Button type="submit" disabled={corto || envio.enviando}>{envio.enviando ? 'Guardando…' : 'Deshacer'}</Button>
     </Hoja>

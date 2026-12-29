@@ -51,6 +51,7 @@ function ListaCompacta({ items }: { items: ResumenPedido['items'] }) {
               ))}
             </ul>
           )}
+          {it.tomar && <p className="mt-0.5 break-words text-xs font-medium text-dark">{it.tomar}</p>}
         </li>
       ))}
     </ul>

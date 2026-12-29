@@ -48,7 +48,7 @@ export function DeQueRecepcion({ forma }: { forma: FormaCompra }) {
           </button>
         ))}
         {forma.otras.filter((r) => !forma.ids.includes(r.id)).map((r) => (
-          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Si vienen en el mismo comprobante" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
+          <button key={r.id} type="button" onClick={() => forma.alternar(r.id)} title="Incluidas en el mismo comprobante" className={cn(chip, 'bg-surface text-muted ring-line hover:text-dark')}>
             <Plus size={15} aria-hidden /> {r.numero} · {formatCurrency(r.valor)}
           </button>
         ))}
@@ -67,12 +67,12 @@ export function Documento({ forma }: { forma: FormaCompra }) {
     <Bloque titulo="Comprobante de compra">
       <Segmentado etiqueta="Documento" opciones={TIPOS} valor={datos.tipo} onCambiar={(tipo) => cambiar({ tipo })} />
       {datos.tipo === 'sin_documento' ? (
-        <p className="text-sm font-normal text-muted">Queda registrada con el número de la recepción. No lleva IVA que descontar.</p>
+        <p className="text-sm font-normal text-muted">Se registra con el número de la recepción, sin IVA.</p>
       ) : (
         <div className={cn('grid gap-3', datos.tipo === 'factura' && 'sm:grid-cols-[9rem_1fr]')}>
           {datos.tipo === 'factura' && <Input label="Serie (opcional)" value={datos.serie} onChange={(e) => cambiar({ serie: e.target.value.toUpperCase() })} autoComplete="off" />}
           <Input label={datos.tipo === 'factura' ? 'Número de factura' : 'Número de recibo (si son varios: 101, 102, 103)'} value={datos.numero}
-            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Opcional: puede anotarlo después." />
+            onChange={(e) => cambiar({ numero: e.target.value })} autoComplete="off" hint="Opcional: puede registrarse después." />
         </div>
       )}
     </Bloque>
@@ -86,13 +86,13 @@ export function Monto({ forma }: { forma: FormaCompra }) {
     <Bloque titulo="Total y fecha del comprobante">
       <div className="grid gap-3 sm:grid-cols-2">
         <Input label="Total a pagar" inputMode="decimal" value={datos.total} onChange={(e) => cambiar({ total: e.target.value })}
-          hint={forma.separa && montos.iva > 0 ? `Trae ${formatCurrency(montos.iva)} de IVA incluido.` : undefined} />
+          hint={forma.separa && montos.iva > 0 ? `Incluye ${formatCurrency(montos.iva)} de IVA.` : undefined} />
         <Input label="Fecha del comprobante" type="date" value={datos.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
       <ComparaBodega bodega={valorDe(forma.elegidas)} papel={leerMonto(datos.total)} />
       {datos.tipo === 'factura' && (descuento
-        ? <Input label="Descuento que trae la factura" inputMode="decimal" value={datos.descuento} onChange={(e) => cambiar({ descuento: e.target.value })} hint="El total de arriba ya lo trae restado." />
-        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex min-h-11 w-fit items-center gap-1 text-xs font-medium text-muted hover:text-dark lg:min-h-0"><Plus size={14} aria-hidden /> La factura trae descuento</button>)}
+        ? <Input label="Descuento de la factura" inputMode="decimal" value={datos.descuento} onChange={(e) => cambiar({ descuento: e.target.value })} hint="El total ya lo incluye." />
+        : <button type="button" onClick={() => setDescuento(true)} className="inline-flex min-h-11 w-fit items-center gap-1 text-xs font-medium text-muted hover:text-dark lg:min-h-0"><Plus size={14} aria-hidden /> La factura incluye descuento</button>)}
     </Bloque>
   );
 }

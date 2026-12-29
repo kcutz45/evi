@@ -32,7 +32,7 @@ const ACCESOS = [
   { href: RUTA_POR_PAGAR, texto: 'Pagar', Icon: Receipt },
 ];
 
-const cuantas = (n: number) => (n === 0 ? 'Todavía sin ventas' : `${n} ${n === 1 ? 'venta' : 'ventas'}`);
+const cuantas = (n: number) => (n === 0 ? 'Sin ventas hoy' : `${n} ${n === 1 ? 'venta' : 'ventas'}`);
 
 function Monto({ ventas }: { ventas: VentasHoy }) {
   const { ocultos, alternar } = useMontosOcultos();

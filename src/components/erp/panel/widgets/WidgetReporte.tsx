@@ -45,8 +45,8 @@ function Contenido({ r, w }: { r: ReporteNegocio; w: WidgetPuesto }) {
     case 'rep_categorias': return <CategoriasNegocio r={r} />;
     case 'rep_invertir': return <DondeInvertir r={r} />;
     case 'rep_sin_ventas': return <SinVentas r={r} />;
-    case 'rep_clientes': return <Frecuentes titulo="Clientes frecuentes" detalle="Cada cuánto le compran" lista={r.clientes} tipo="cliente" />;
-    case 'rep_proveedores': return <Frecuentes titulo="Compras a proveedores" detalle="Cada cuánto les compra" lista={r.proveedores} tipo="proveedor" />;
+    case 'rep_clientes': return <Frecuentes titulo="Clientes frecuentes" detalle="Frecuencia de compra de clientes" lista={r.clientes} tipo="cliente" />;
+    case 'rep_proveedores': return <Frecuentes titulo="Compras a proveedores" detalle="Frecuencia de compra a proveedores" lista={r.proveedores} tipo="proveedor" />;
     default: return null;
   }
 }

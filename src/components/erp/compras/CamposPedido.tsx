@@ -32,7 +32,7 @@ const ETIQUETA = 'mb-1.5 text-sm font-medium text-dark';
 const opcion = (activa: boolean) => cn('min-h-11 rounded-tile px-1.5 py-2 text-center text-xs font-semibold leading-tight ring-1 transition lg:min-h-10',
   activa ? 'bg-primary text-white ring-primary' : 'bg-surface ring-line hover:ring-dark');
 const PREGUNTA_DIAS: Record<FormaPedido, string> = {
-  preventista: '¿Qué días pasa?', mensaje: '¿Qué días le pide?', mercado: '¿Qué días compra?',
+  preventista: 'Días de visita', mensaje: 'Días de pedido', mercado: 'Días de compra',
 };
 
 export function SelectorDias({ dias, pregunta, onCambiar }: { dias: number[]; pregunta: string; onCambiar: (d: number[]) => void }) {
@@ -53,7 +53,7 @@ export function SelectorDias({ dias, pregunta, onCambiar }: { dias: number[]; pr
 function Entrega({ valor, onCambiar }: { valor: number; onCambiar: (n: number) => void }) {
   return (
     <label className="flex flex-col">
-      <span className={ETIQUETA}>¿Cuándo llega?</span>
+      <span className={ETIQUETA}>Días de entrega</span>
       <select value={valor} onChange={(e) => onCambiar(Number(e.target.value))}
         className="h-12 rounded-tile bg-surface px-3 font-medium ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-primary">
         {Array.from({ length: MAX_DIAS_ENTREGA + 1 }, (_, n) => (
@@ -70,7 +70,7 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
   const cada = (n: number) => onCambiar({ ...valor, cadaSemanas: n, desde: n > 1 ? valor.desde ?? lunes : null });
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className={ETIQUETA}>¿Cada cuánto?</legend>
+      <legend className={ETIQUETA}>Frecuencia</legend>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Array.from({ length: MAX_CADA_SEMANAS }, (_, i) => i + 1).map((n) => (
           <button key={n} type="button" role="radio" aria-checked={valor.cadaSemanas === n} onClick={() => cada(n)}
@@ -78,11 +78,11 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
         ))}
       </div>
       {valor.cadaSemanas > 1 && (
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="¿Esta semana le toca?">
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Semana de inicio">
           <button type="button" role="radio" aria-checked={tocaEsta} onClick={() => onCambiar({ ...valor, desde: lunes })}
-            className={opcion(tocaEsta)}>Le toca esta semana</button>
+            className={opcion(tocaEsta)}>Esta semana</button>
           <button type="button" role="radio" aria-checked={!tocaEsta} onClick={() => onCambiar({ ...valor, desde: sumarDias(lunes, DIAS_POR_SEMANA) })}
-            className={opcion(!tocaEsta)}>Le toca la otra</button>
+            className={opcion(!tocaEsta)}>La siguiente</button>
         </div>
       )}
     </fieldset>
@@ -91,9 +91,9 @@ function Frecuencia({ valor, onCambiar }: { valor: DiasPedido; onCambiar: (p: Di
 
 export function CamposPedido({ valor, error, onCambiar }: CamposPedidoProps) {
   return (
-    <section aria-label="Cómo le pide" className="flex flex-col gap-4">
+    <section aria-label="Medio de pedido" className="flex flex-col gap-4">
       <fieldset>
-        <legend className={ETIQUETA}>¿Cómo le pide?</legend>
+        <legend className={ETIQUETA}>Medio de pedido</legend>
         <div className="grid grid-cols-3 gap-2">
           {FORMAS.map((f) => (
             <button key={f} type="button" role="radio" aria-checked={valor.forma === f} onClick={() => onCambiar({ ...valor, forma: f })}

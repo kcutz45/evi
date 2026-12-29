@@ -47,7 +47,7 @@ type FaseAbono = 'formulario' | 'listo';
 const sinCerrar = () => undefined;
 
 const textosAbono = (nombre: string, debe: number): TextosAbono => ({
-  titulo: `Abono de ${nombre}`, subtitulo: `Debe ${formatCurrency(debe)}. Paga primero la venta más vieja.`, etiqueta: '¿Cuánto abona?', boton: 'Registrar abono',
+  titulo: `Abono de ${nombre}`, subtitulo: `Debe ${formatCurrency(debe)}. Paga primero la venta más vieja.`, etiqueta: 'Monto del abono', boton: 'Registrar abono',
 });
 
 function FormularioAbono({ textos, debe, f, cuentas, errorCuentas, error, enviando, onCambiar, onEnviar, onCerrar }: {

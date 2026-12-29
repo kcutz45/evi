@@ -35,7 +35,7 @@ export function CampoNit({ valor, onCambiar }: { valor: string; onCambiar: (nit:
       <CampoSelect label="Factura" value={conNit ? 'nit' : 'cf'} opciones={OPCIONES} onChange={elegir} />
       {conNit && (
         <Input label="NIT" value={valor} onChange={(e) => onCambiar(e.target.value)} placeholder="Ej. 1234567K" autoComplete="off"
-          hint="Sin guiones. Si lo deja vacío, sale como Consumidor final." />
+          hint="Sin guiones. Vacío se registra como Consumidor final." />
       )}
     </div>
   );

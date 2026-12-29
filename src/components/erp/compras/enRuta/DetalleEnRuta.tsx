@@ -65,8 +65,8 @@ function Acciones({ compra, a }: { compra: CompraEnRuta; a: AccionesRuta }) {
   if (!a.revisa) return null;
   return (
     <div className="flex flex-col gap-2">
-      <Button className="w-full" icon={<ClipboardCheck size={17} aria-hidden />} onClick={() => a.onAbrir(compra.id, false)}>Revisar lo que llegó</Button>
-      {comprada && a.cierra && sePuedeResolver(compra) && <Button variant="soft" className="w-full" onClick={() => a.onCerrar(compra.id)}>Lo que falta no va a llegar</Button>}
+      <Button className="w-full" icon={<ClipboardCheck size={17} aria-hidden />} onClick={() => a.onAbrir(compra.id, false)}>Revisar la entrega</Button>
+      {comprada && a.cierra && sePuedeResolver(compra) && <Button variant="soft" className="w-full" onClick={() => a.onCerrar(compra.id)}>Cerrar los faltantes</Button>}
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function DetalleEnRuta({ compra, hoy, acciones }: { compra: CompraEnRuta;
         <Dato etiqueta="Entrega esperada" valor={fechaCorta(compra.fechaEsperada, hoy)} />
         <Dato etiqueta={comprada ? 'Compró' : 'Pidió'} valor={compra.compro} />
         <Dato etiqueta="Pago" valor={TEXTO_PAGO_RUTA[compra.estadoPago]} />
-        <Dato etiqueta="Revisó lo que ya llegó" valor={compra.revisaron} />
+        <Dato etiqueta="Entregas revisadas" valor={compra.revisaron} />
       </dl>
       <section aria-label="Productos de la entrega">
         <h3 className="text-sm font-semibold">Productos</h3>

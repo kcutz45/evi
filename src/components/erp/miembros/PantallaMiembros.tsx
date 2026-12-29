@@ -95,7 +95,7 @@ export function PantallaMiembros(props: PantallaMiembrosProps) {
   return (
     <div className="flex flex-col gap-3.5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={UserCog} titulo="Miembros"
-        frase="Quién entra y qué puede hacer." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]}
+        frase="Accesos y permisos." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]}
         accion={<Button variant="primary" icon={<UserPlus size={16} aria-hidden />} onClick={() => setAgregando(true)} disabled={isLoading}>Agregar</Button>} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{aviso}</p>}
       {isLoading && equipo.miembros.length === 0 ? <EsqueletoLista /> : error ? (
@@ -103,7 +103,7 @@ export function PantallaMiembros(props: PantallaMiembrosProps) {
           <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
         </div>
       ) : equipo.miembros.length === 0 ? (
-        <VacioErp Icon={UserCog} mensaje="Todavía no hay nadie más en el equipo. Agregue a su primer cajero." />
+        <VacioErp Icon={UserCog} mensaje="No hay otros miembros registrados." />
       ) : <Lista equipo={equipo} onCambiar={(u, r, a) => void cambiar(u, r, a)} onAbrir={setHoja} />}
       {agregando && <HojaAgregarMiembro roles={equipo.roles} enviando={props.enviando || props.personal.enviando}
         onAgregar={props.onAgregar} onAgregarPersonal={props.personal.agregar} onCerrar={() => setAgregando(false)} />}

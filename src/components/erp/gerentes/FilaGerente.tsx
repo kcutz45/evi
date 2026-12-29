@@ -41,7 +41,7 @@ export function FilaGerente({ gerente: g, enviando, onPin, onAcceso }: FilaGeren
       </div>
       {seguro ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">¿Suspender? Pierde el acceso ya.</span>
+          <span className="text-sm font-medium">¿Suspender el acceso?</span>
           <button type="button" disabled={enviando} onClick={() => { setSeguro(false); onAcceso(false); }} className={cn(ACCION, 'bg-gold text-carbon hover:bg-gold/85')}>Sí, suspender</button>
           <button type="button" autoFocus onClick={() => setSeguro(false)} className={ACCION}>No</button>
         </div>

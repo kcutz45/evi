@@ -59,7 +59,7 @@ function ResumenConteo({ nombreCaja, conteo, total }: { nombreCaja: string; cont
           <FilaResumen texto="Total" monto={total} total />
         </ul>
       )}
-      <p className="text-sm text-muted">{total > 0 ? 'Debe ser el dinero que tiene ahora en la caja. Al cerrar se compara con lo vendido.' : 'No tendrá para dar vuelto. Si hay dinero en la caja, vuelva y cuéntelo.'}</p>
+      <p className="text-sm text-muted">{total > 0 ? 'Debe coincidir con el efectivo en la caja. Al cerrar se compara con las ventas.' : 'La caja se abre sin fondo para cambio. Si hay efectivo, regístrelo.'}</p>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function HojaAbrirCaja({ nombreCaja, abriendo, error, onAbrir, onCerrar }
   };
   return (
     <Hoja tamano={confirmando ? 'normal' : 'medio'} titulo="Abrir caja" onCerrar={onCerrar} onEnviar={enviar}
-      subtitulo={confirmando ? undefined : 'Cuente el efectivo que hay en la caja para empezar a vender.'}>
+      subtitulo={confirmando ? undefined : 'Registre el efectivo inicial de la caja.'}>
       {confirmando
         ? <ResumenConteo nombreCaja={nombreCaja} conteo={conteo} total={total} />
         : <ContadorBilletes conteo={conteo} onPoner={poner} onSumar={sumar} />}

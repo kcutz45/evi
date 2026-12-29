@@ -1,36 +1,35 @@
 /**
  * LineaTicketCompra.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Un producto en el ticket de compra: presentación, cantidad, costo, con qué compararlo, bonificación y subtotal.
+ * PROPÓSITO: Un producto en el ticket de compra, en tres niveles: qué es y cuánto suma; cuántas y a qué costo; notas.
  *
- * POR QUÉ EXISTE: El ticket es angosto: el renglón va en columna y el detalle (lote, sabor) se abre a la izquierda.
+ * POR QUÉ EXISTE: El dueño no entendía qué estaba comprando (29-dic-2026): todo tenía el mismo peso y se repetía en otro cuadro. Aquí se completa todo.
  *
- * DEPENDE DE: FilaCarrito, GrupoCarrito, CostosLinea, BonificacionCarrito, lib/carritoCompra.ts
- * USADO EN:   components/erp/compras/comprar/TicketCompra.tsx
+ * DEPENDE DE: QueSeCompra, OpcionesLinea, CostosLinea, CotizarLinea, lib/carritoCompra.ts
+ * USADO EN:   TicketCompra
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronDown, Gift, Plus, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import type { Cotizar } from '@/hooks/useCotizar';
 import type { FormaLineas } from '@/hooks/useRecepcion';
-import { contenidoDe, totalDelGrupo, type GrupoLineas } from '@/lib/carritoCompra';
-import { nombrePresentable } from '@/lib/catalogo';
+import { totalDelGrupo, type GrupoLineas } from '@/lib/carritoCompra';
 import { cn } from '@/lib/cn';
 import { leerMonto } from '@/lib/formatCurrency';
-import { lotePendiente, presentacionDe, subtotalRecepcion } from '@/lib/recepcion';
-import { nombreConSabor } from '@/lib/sabores';
+import { lotePendiente, presentacionDe, subtotalRecepcion, totalRecepcion } from '@/lib/recepcion';
+import { conSabores, nombreConSabor } from '@/lib/sabores';
 import type { CostoProveedor } from '@/services/erp/costoPapelService';
 import type { Producto } from '@/types/catalogo';
 import type { LineaRecepcion } from '@/types/compras';
 import { CifraTabla } from '../../CifraTabla';
 import { useAlPedir } from '../recepcion/modoLineas';
-import { BonificacionCarrito } from './BonificacionCarrito';
 import { CostosLinea } from './CostosLinea';
-import { BotonCotizar, CotizadoPorOtros } from './CotizarLinea';
+import { CotizadoPorOtros } from './CotizarLinea';
 import { CantidadCompra } from './FilaCarrito';
-import { OtrasPresentaciones } from './GrupoCarrito';
+import { OpcionesLinea } from './OpcionesLinea';
+import { QueSeCompra } from './QueSeCompra';
 
 export type FormaTicket = FormaLineas & { proveedorId: string; falta: string | null };
 
@@ -43,63 +42,85 @@ interface LineaTicketCompraProps {
   cotizar: Cotizar;
 }
 
-function CostoYCantidad({ l, nombre, forma }: { l: LineaRecepcion; nombre: string; forma: FormaTicket }) {
+type RenglonProps = Omit<LineaTicketCompraProps, 'grupo'> & { l: LineaRecepcion; lineas: LineaRecepcion[] };
+
+// Segundo nivel: cuántas y a qué costo. El monto propio solo si el producto lleva varios renglones.
+function CantidadYCosto({ l, lineas, producto, forma }: RenglonProps) {
+  const nombre = nombreConSabor(producto, l.varianteId);
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-      <CantidadCompra nombre={nombre} valor={l.cantidad} onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} />
-      <label className="flex items-center gap-1.5 text-xs text-muted">
+      <CantidadCompra discreto nombre={nombre} valor={l.cantidad} onCantidad={(cantidad) => forma.cambiar(l.clave, { cantidad })} />
+      <label className="flex items-center gap-1.5 text-sm text-muted">
         <span>× Q</span>
         <input inputMode="decimal" value={l.costo} onChange={(e) => forma.cambiar(l.clave, { costo: e.target.value })} placeholder="0.00" aria-label={`Costo de ${nombre}`}
-          className={cn('tabular h-11 w-24 rounded-tile bg-surface px-2.5 text-right text-base font-semibold text-dark ring-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:text-sm', l.costo.trim() ? 'ring-line' : 'ring-gold-dark')} />
+          className={cn('tabular h-11 w-24 rounded-tile bg-surface px-2.5 text-right text-base font-medium text-dark ring-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:text-sm', l.costo.trim() ? 'ring-line' : 'ring-gold')} />
       </label>
+      {lineas.length > 1 && <span className="ml-auto text-sm text-dark"><CifraTabla monto={subtotalRecepcion(l)} ancho="min-w-[3.5rem]" /></span>}
     </div>
   );
 }
 
-function Renglon({ l, ...p }: { l: LineaRecepcion; otras: ReactNode } & Omit<LineaTicketCompraProps, 'grupo'>) {
-  const { producto, forma } = p;
+// Tercer nivel: con qué comparar el costo y lo que conviene revisar. Nada de esto detiene la compra.
+function Notas({ l, producto, forma, precios, cotizar, abierta, onAlternar }: RenglonProps & { abierta: boolean; onAlternar: () => void }) {
   const pedir = useAlPedir();
-  const pres = presentacionDe(l, producto);
-  // «Caja de 100» ya dice cuántas trae.
-  const contenido = pres && !pres.nombre.includes(String(pres.factor)) ? contenidoDe(producto, pres) : null;
-  const presentacion = pres ? `${nombrePresentable(pres.nombre)}${contenido ? ` (${contenido})` : ''}` : '';
-  const nombre = `${nombreConSabor(producto, l.varianteId)}, ${presentacion}`;
-  const falta = forma.marcar ? forma.faltas.get(l.clave) ?? null : null;
-  const aviso = falta ?? forma.avisos.get(l.clave)?.[0] ?? null;
+  const bonos = l.bonificaciones.length;
   return (
-    <li className={cn('flex flex-col gap-1', falta && 'rounded-tile bg-gold-soft/40 p-2 ring-1 ring-gold')}>
-      <div className="flex items-center gap-2">
-        <button type="button" onClick={() => forma.abrir(l.clave)} aria-label={`Editar ${nombre}`} className="min-h-11 min-w-0 flex-1 text-left text-xs text-muted hover:text-dark hover:underline lg:min-h-7">
-          {presentacion}{!pedir && lotePendiente(l, producto) && ' · Lote pendiente'}
+    <>
+      {(forma.avisos.get(l.clave) ?? []).map((a) => (
+        <p key={a} className="flex gap-1.5 text-xs text-gold-ink"><TriangleAlert size={14} className="mt-px flex-none" aria-hidden /> <span className="min-w-0">{a}</span></p>
+      ))}
+      <CotizadoPorOtros cotizar={cotizar} linea={l} producto={producto} />
+      {!abierta && bonos > 0 && <p className="flex items-center gap-1.5 text-xs text-mint-dark"><Gift size={14} aria-hidden /> {bonos} {bonos === 1 ? 'bonificación' : 'bonificaciones'}</p>}
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <CostosLinea precios={precios} proveedorId={forma.proveedorId} factor={presentacionDe(l, producto)?.factor ?? 1} costoActual={leerMonto(l.costo)} />
+          {!pedir && !abierta && lotePendiente(l, producto) && <p className="text-xs text-muted">Lote pendiente</p>}
+        </div>
+        <button type="button" onClick={onAlternar} aria-expanded={abierta} aria-label={`Opciones de ${nombreConSabor(producto, l.varianteId)}`}
+          className="-mr-1 inline-flex min-h-11 flex-none items-center gap-1 rounded-full px-2 text-xs font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark lg:min-h-7">
+          Opciones <ChevronDown size={14} className={cn('transition-transform', abierta && 'rotate-180')} aria-hidden />
         </button>
-        <span className="flex-none text-sm font-semibold text-dark">{l.costo.trim() ? <CifraTabla monto={subtotalRecepcion(l)} /> : 'Sin costo'}</span>
-        <button type="button" onClick={() => forma.quitar(l.clave)} aria-label={`Quitar ${nombre}`} className="-mr-1.5 grid size-11 flex-none place-items-center rounded-full text-muted hover:bg-track lg:size-8"><Trash2 size={15} aria-hidden /></button>
       </div>
-      <CostoYCantidad l={l} nombre={nombre} forma={forma} />
-      {aviso && <p className="text-xs font-semibold text-gold-ink">{aviso}</p>}
-      <CostosLinea precios={p.precios} proveedorId={forma.proveedorId} factor={pres?.factor ?? 1} costoActual={leerMonto(l.costo)} />
-      <CotizadoPorOtros cotizar={p.cotizar} linea={l} producto={producto} />
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 [&>div]:ml-0">
-        {p.otras}
-        <BonificacionCarrito linea={l} producto={producto} productos={p.productos} forma={forma} />
-      </div>
+    </>
+  );
+}
+
+function Renglon(p: RenglonProps) {
+  const { l, forma } = p;
+  const [abierta, setAbierta] = useState(false);
+  const falta = forma.marcar ? forma.faltas.get(l.clave) ?? null : null;
+  return (
+    <li data-linea={l.clave} className={cn('flex scroll-my-4 flex-col gap-1.5', falta && 'border-l-4 border-gold pl-3')}>
+      {falta && <p className="text-sm font-semibold text-gold-ink">{falta}</p>}
+      <QueSeCompra {...p} />
+      <CantidadYCosto {...p} />
+      <Notas {...p} abierta={abierta} onAlternar={() => setAbierta(!abierta)} />
+      {abierta && <OpcionesLinea linea={l} {...p} />}
     </li>
   );
 }
 
 export function LineaTicketCompra({ grupo, ...p }: LineaTicketCompraProps) {
   const { lineas } = grupo;
-  const otras = (
-    <>
-      <OtrasPresentaciones producto={p.producto} lineas={lineas} forma={p.forma} />
-      <BotonCotizar cotizar={p.cotizar} lineas={lineas} producto={p.producto} />
-    </>
-  );
+  const { producto, forma } = p;
+  const ultima = lineas[lineas.length - 1];
+  const conSabor = conSabores(producto);
   return (
-    <li className="flex flex-col gap-1.5 py-3">
-      <h3 className="break-words text-sm font-semibold text-dark">{nombreConSabor(p.producto, lineas[0]?.varianteId)}</h3>
-      <ul aria-label={p.producto.nombre} className="flex flex-col gap-2">{lineas.map((l, i) => <Renglon key={l.clave} l={l} {...p} otras={i === lineas.length - 1 && otras} />)}</ul>
-      {lineas.length > 1 && <p className="tabular text-xs text-muted">Total: <span className="font-semibold text-dark">{totalDelGrupo(p.producto, lineas)}</span></p>}
+    <li className="flex flex-col gap-2 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="min-w-0 break-words text-base font-semibold leading-tight text-dark">{producto.nombre}</h3>
+        <span className="flex-none text-base font-semibold text-dark"><CifraTabla monto={totalRecepcion(lineas)} ancho="min-w-[4rem]" /></span>
+      </div>
+      <ul aria-label={producto.nombre} className="flex flex-col gap-3">{lineas.map((l) => <Renglon key={l.clave} l={l} lineas={lineas} {...p} />)}</ul>
+      {(conSabor || lineas.length > 1) && (
+        <div className="flex min-h-8 items-center justify-between gap-3 text-xs text-muted">
+          <span className="tabular">Recibe {totalDelGrupo(producto, lineas)}</span>
+          {conSabor && ultima?.varianteId && lineas.length < producto.sabores.length && (
+            <button type="button" onClick={() => forma.otroSabor(ultima.clave)}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-primary-soft px-3 font-semibold text-primary hover:ring-1 hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark lg:min-h-8"><Plus size={14} aria-hidden /> Otro sabor</button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

@@ -92,8 +92,8 @@ export function faltaEnMovimiento(l: LineaMovimiento, p: Producto | undefined, c
     const hoy = hoyGT();
     const hayVencidos = !l.loteId && c.lotes.some((x) => x.variantId === varianteDe(p, l.varianteId) && x.ubicacionId === c.origen
       && (x.bloqueado || (!!x.vence && x.vence < hoy)));
-    const vencidos = hayVencidos ? ' sin contar lo vencido (para sacarlo, seleccione su lote)' : '';
-    return `Desea sacar ${base} ${enPlural(base, nombreBase(p).toLowerCase())}, pero en ${c.nombreOrigen} hay ${hay > 0 ? conBase(hay, p) : 'nada'}${vencidos}.`;
+    const vencidos = hayVencidos ? ' sin incluir lo vencido (para retirarlo, seleccione su lote)' : '';
+    return `Solicitó retirar ${base} ${enPlural(base, nombreBase(p).toLowerCase())}, pero en ${c.nombreOrigen} hay ${hay > 0 ? conBase(hay, p) : '0'}${vencidos}.`;
   }
   return null;
 }

@@ -25,7 +25,7 @@ export function ListaMovimientos({ movimientos }: { movimientos: Movimiento[] })
     <section aria-labelledby="movimientos" className="flex flex-col gap-2">
       <h2 id="movimientos" className="text-lg font-semibold">Últimos movimientos</h2>
       {movimientos.length === 0 ? (
-        <VacioErp Icon={ArrowLeftRight} mensaje="Todavía no hay movimientos." />
+        <VacioErp Icon={ArrowLeftRight} mensaje="No hay movimientos registrados." />
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-sheet bg-surface shadow-card ring-1 ring-line">
           {movimientos.map((m) => (

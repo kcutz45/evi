@@ -28,6 +28,6 @@ export interface PedidoSeguimientoMuestra {
 export const TEXTO_SEGUIMIENTO_RUTA: Record<EstadoLlamadaRuta, { label: string; tono: 'neutral' | 'primary' | 'mint' | 'gold' }> = {
   sin_llamar: { label: 'Sin revisar', tono: 'neutral' },
   ya_llame: { label: 'Ya llamé', tono: 'primary' },
-  viene_bien: { label: 'Viene bien', tono: 'mint' },
+  viene_bien: { label: 'En curso', tono: 'mint' },
   con_problema: { label: 'Con problema', tono: 'gold' },
 };

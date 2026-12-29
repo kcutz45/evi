@@ -94,7 +94,7 @@ export function validarNuevoPersonal(p: Omit<NuevoPersonal, 'companyId'>): Resul
   if (!normalizarTelefono(p.telefono)) return { ok: false, error: 'El teléfono lleva 8 dígitos, por ejemplo 5555 1234.' };
   if (!pinValido(p.pin)) return { ok: false, error: `El PIN lleva ${DIGITOS_PIN} números.` };
   if (pinFacil(p.pin)) return { ok: false, error: 'Ese PIN es muy fácil de adivinar. Presione «Otro» para generar uno.' };
-  if (!p.rol) return { ok: false, error: 'Seleccione qué va a hacer en la empresa.' };
+  if (!p.rol) return { ok: false, error: 'Seleccione el rol en la empresa.' };
   return { ok: true };
 }
 

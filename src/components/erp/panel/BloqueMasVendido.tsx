@@ -23,10 +23,10 @@ export function BloqueMasVendido({ top, tamano }: { top: VentasHoy['top']; taman
   const { forma } = useFormaWidget('mas_vendido', FORMAS.mas_vendido);
   const partes = top.slice(0, MAXIMO).map((t) => ({ id: t.producto, nombre: t.producto, detalle: cantidadConUnidad(t.unidades, t.unidad), monto: t.total }));
   const [primero] = partes;
-  if (tamano === 'chico') return <TarjetaChica titulo="Lo más vendido hoy" esNombre valor={primero?.nombre ?? 'Sin ventas'} detalle={primero?.detalle ?? 'Todavía no hay ventas hoy'} Icon={Trophy} href={RUTA_REPORTE_VENTAS} />;
+  if (tamano === 'chico') return <TarjetaChica titulo="Lo más vendido hoy" esNombre valor={primero?.nombre ?? 'Sin ventas'} detalle={primero?.detalle ?? 'Sin ventas hoy'} Icon={Trophy} href={RUTA_REPORTE_VENTAS} />;
   return (
     <MarcoBloquePanel titulo="Lo más vendido" detalle="Productos con más venta hoy" nombreAccesible="Lo más vendido hoy" enlace={{ href: RUTA_REPORTE_VENTAS }}>
-      {partes.length === 0 ? <p className="text-sm text-muted">Todavía no hay ventas hoy.</p> : <Reparto partes={partes} forma={forma} />}
+      {partes.length === 0 ? <p className="text-sm text-muted">Sin ventas hoy.</p> : <Reparto partes={partes} forma={forma} />}
     </MarcoBloquePanel>
   );
 }

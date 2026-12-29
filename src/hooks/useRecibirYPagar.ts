@@ -25,9 +25,9 @@ import type { FormaRecepcion } from './useRecepcion';
 /** recibido: solo entró la mercadería; pagada / parcial / credito: también quedó la compra. */
 export type ResultadoRecibir = 'recibido' | 'pagada' | 'parcial' | 'credito' | null;
 
-export function useRecibirYPagar(companyId: string, forma: FormaRecepcion, proveedor: Proveedor | undefined, puedePagar: boolean) {
+export function useRecibirYPagar(companyId: string, forma: FormaRecepcion, proveedor: Proveedor | undefined, puedePagar: boolean, acordado?: string | null) {
   // Documento y pago empiezan como siempre con ese proveedor: a crédito si da días, si no de contado.
-  const compra = useCompraDirecta(companyId, proveedor, forma.total);
+  const compra = useCompraDirecta(companyId, proveedor, forma.total, false, acordado);
   const guardar = async (): Promise<ResultadoRecibir> => {
     if (!puedePagar) return (await forma.seguir()) ? 'recibido' : null;
     return compra.guardar(forma.seguir);

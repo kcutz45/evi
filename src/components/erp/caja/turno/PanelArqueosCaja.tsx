@@ -44,7 +44,7 @@ interface PanelArqueosCajaProps {
 
 const FILTROS: { id: FiltroDiferenciaTurno; label: string }[] = [
   { id: 'todos', label: 'Todos' },
-  { id: 'exactos', label: 'Cuadre exacto' },
+  { id: 'exactos', label: 'Sin diferencia' },
   { id: 'con_diferencia', label: 'Con diferencia' },
 ];
 

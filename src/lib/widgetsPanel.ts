@@ -23,23 +23,23 @@ const definir = <K extends string>(w: Record<K, Definicion>) => w;
 
 export const WIDGETS = definir({
   ventas_hoy: { nombre: 'Ventas de hoy', que: 'Lo vendido y los accesos', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'] },
-  importante: { nombre: 'Lo importante', que: 'Lo que hay que atender', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'], grandeSoloPc: true },
+  importante: { nombre: 'Lo importante', que: 'Pendientes de atención', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'], grandeSoloPc: true },
   calendario: { nombre: 'Calendario', que: 'Pendientes por día', grupo: 'Hoy', tamanos: ['chico', 'mediano', 'grande'] },
   mas_vendido: { nombre: 'Lo más vendido', que: 'Productos con más venta hoy', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   por_agotarse: { nombre: 'Por agotarse', que: 'Productos bajo el mínimo', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   recibido: { nombre: 'Recibido hoy', que: 'Entregas de proveedores', grupo: 'Hoy', tamanos: ['chico', 'mediano'] },
   caja: { nombre: 'Caja', que: 'Efectivo de la empresa', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   bancos: { nombre: 'Bancos', que: 'Saldo de cada cuenta', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
-  por_pagar: { nombre: 'Saldo por pagar', que: 'Lo que debe a proveedores', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
-  por_cobrar: { nombre: 'Por cobrar', que: 'Lo que le deben los clientes', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
+  por_pagar: { nombre: 'Saldo por pagar', que: 'Saldo con proveedores', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
+  por_cobrar: { nombre: 'Por cobrar', que: 'Saldo de clientes', grupo: 'Dinero', tamanos: ['chico', 'mediano'] },
   ventas_mes: { nombre: 'Ventas del mes', que: 'Gráfica por día', grupo: 'Dinero', tamanos: ['chico', 'mediano', 'grande'] },
   rep_ganancia: { nombre: 'Ganancia', que: 'Lo vendido menos su costo', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
   rep_horarios: { nombre: 'Horarios de venta', que: 'Días y horas que más vende', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano', 'grande'], grandeSoloPc: true },
   rep_categorias: { nombre: 'Categorías', que: 'Las que más se venden', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
-  rep_invertir: { nombre: 'Dónde invertir', que: 'Dejan ganancia y se agotan', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_invertir: { nombre: 'Inversión sugerida', que: 'Dejan ganancia y se agotan', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
   rep_sin_ventas: { nombre: 'Sin ventas', que: 'Mercadería detenida', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
-  rep_clientes: { nombre: 'Clientes frecuentes', que: 'Cada cuánto le compran', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
-  rep_proveedores: { nombre: 'Compras a proveedores', que: 'Cada cuánto les compra', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_clientes: { nombre: 'Clientes frecuentes', que: 'Frecuencia de compra de clientes', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
+  rep_proveedores: { nombre: 'Compras a proveedores', que: 'Frecuencia de compra a proveedores', grupo: 'Reportes de 30 días', tamanos: ['chico', 'mediano'] },
 });
 
 export type ClaveWidget = keyof typeof WIDGETS;

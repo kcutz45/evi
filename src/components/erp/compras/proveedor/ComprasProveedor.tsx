@@ -15,6 +15,6 @@ import { useComprasProveedor } from '@/hooks/useComprasProveedor';
 import { HistorialCompras } from '../../ficha/HistorialCompras';
 
 export function ComprasProveedor({ companyId, proveedorId, conIva }: { companyId: string; proveedorId: string; conIva: boolean }) {
-  return <HistorialCompras c={useComprasProveedor(companyId, proveedorId)} tituloProductos="Productos que más le compra"
+  return <HistorialCompras c={useComprasProveedor(companyId, proveedorId)} tituloProductos="Productos más comprados"
     nota={conIva ? 'Montos con IVA incluido.' : undefined} />;
 }

@@ -46,7 +46,7 @@ export interface HojaPagarProveedorProps {
   onPagado: () => void;
 }
 
-const TITULOS = ['¿Cuánto le paga?', '¿De dónde sale?', '¿Qué facturas cubre?', 'Revisar y pagar'];
+const TITULOS = ['Monto del pago', 'Cuenta de origen', 'Facturas a pagar', 'Revisar y pagar'];
 const ULTIMO = TITULOS.length - 1;
 
 function Aviso({ texto }: { texto: string | null }) {
@@ -113,10 +113,10 @@ function Cuerpo({ p, paso, forma, docs, hoy, validado, credito, onCambiar, onCam
   hoy: string; validado: Validado; credito?: CreditoAPagar; onCambiar: (c: Partial<FormaPagoProveedor>) => void; onCambiarPago: (c: Partial<DatosPago>) => void;
 }) {
   if (p.isLoading && !p.data.cuenta) {
-    return <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted"><Loader2 size={18} className="animate-spin" aria-hidden /> Cargando lo que se le debe…</p>;
+    return <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted"><Loader2 size={18} className="animate-spin" aria-hidden /> Cargando el saldo…</p>;
   }
   if (p.error) return <div className="flex flex-col gap-2"><Aviso texto={p.error} /><Button variant="soft" onClick={p.recargar}>Reintentar</Button></div>;
-  if (docs.length === 0) return <VacioErp compacto mensaje="No le debe nada a este proveedor." />;
+  if (docs.length === 0) return <VacioErp compacto mensaje="Este proveedor no tiene saldo pendiente." />;
   if (paso === 0) return <PasoMonto monto={forma.monto} debe={p.debe} vencido={totalVencido(docs, hoy)} onMonto={(monto) => onCambiar({ monto, reparto: repartoDe(credito, monto) })} />;
   if (paso === 1) return <PasoCuenta cuentas={p.data.cuentas} pago={forma.pago} onCambiar={onCambiarPago} />;
   if (paso === 2) {

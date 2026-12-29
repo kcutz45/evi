@@ -85,13 +85,13 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
   if (lista.length === 0) {
     return (
       <VacioErp Icon={props.proveedores.length === 0 ? Truck : Search}
-        mensaje={props.proveedores.length === 0 ? 'Todavía no hay proveedores. Agregue el primero.' : 'Nada coincide con su búsqueda.'} />
+        mensaje={props.proveedores.length === 0 ? 'No hay proveedores registrados.' : 'Nada coincide con su búsqueda.'} />
     );
   }
   return (
     <div className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <div className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', columnasProveedor(props.deudas !== null))} aria-hidden>
-        <span>Proveedor</span><span>Crédito y doc.</span><span>Contacto</span>{props.deudas && <span className="text-right">Le debe</span>}<span />
+        <span>Proveedor</span><span>Crédito y doc.</span><span>Contacto</span>{props.deudas && <span className="text-right">Saldo pendiente</span>}<span />
       </div>
       <ul className="divide-y divide-line">
         {lista.map((p, i) => (

@@ -73,7 +73,7 @@ function Cuerpo(props: ListaFacturasProps & { onAbrir: Abrir }) {
         puedeAnular={puedeAnular} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}
         onAnularEntrega={(r) => onAbrir({ hoja: 'entrega', entrega: r })} />
       {facturas.length === 0 && anuladas.length === 0 ? (
-        <VacioErp Icon={FileText} mensaje="Todavía no hay compras registradas." />
+        <VacioErp Icon={FileText} mensaje="No hay compras registradas." />
       ) : (
         <TablaCompras facturas={facturas} anuladas={anuladas} filtro={filtro} onFiltro={setFiltro} puedeEditar={puedeEditar} puedeAnular={puedeAnular}
           onVerDeuda={props.onVerDeuda} onAnotar={(f) => onAbrir({ hoja: 'numero', factura: f })}

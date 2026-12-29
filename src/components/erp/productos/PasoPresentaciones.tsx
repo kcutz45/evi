@@ -38,7 +38,7 @@ interface PasoPresentacionesProps {
 
 const AYUDA = [
   { titulo: 'Presentación', texto: 'Cada forma en que vende o compra el producto: unidad, caja, fardo, docena.' },
-  { titulo: 'Trae', texto: 'Cuántas unidades contiene. Una caja con 12 frascos trae 12; la unidad suelta trae 1.' },
+  { titulo: 'Trae', texto: 'Unidades que contiene. Una caja con 12 frascos contiene 12; la unidad, 1.' },
   { titulo: 'Código de barras', texto: 'Escanéelo del empaque. Si no tiene, puede dejarlo vacío y agregarlo después.' },
 ];
 
@@ -74,7 +74,7 @@ function Fila({ tipo, fila, errores, unidad, puedeQuitar, indice, ...acciones }:
 export function PasoPresentaciones({ tipo, filas, errores, unidad, onCambiar, onAgregar, onQuitar }: PasoPresentacionesProps) {
   return (
     <SeccionErp Icon={Barcode} titulo="Presentaciones y códigos"
-      ayuda={`El inventario se cuenta en ${enPlural(2, unidad)}. Cada presentación dice cuántas trae.`}>
+      ayuda={`El inventario se cuenta en ${enPlural(2, unidad)}. Indique cuántas contiene cada presentación.`}>
       <Ayuda puntos={AYUDA} />
       <ul className="flex flex-col gap-2">
         {filas.map((f, i) => (

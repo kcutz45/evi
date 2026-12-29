@@ -38,7 +38,7 @@ const Vacia = ({ children }: { children: string }) => <p className="py-6 text-ce
 export function DondeInvertir({ r }: { r: ReporteNegocio }) {
   const lista = dondeInvertir(r);
   return (
-    <MarcoBloquePanel id="invertir" titulo="Dónde conviene invertir" detalle="Dejan ganancia y su existencia no cubre 15 días" enlace={{ href: RUTA_COMPRA_DIRECTA, texto: 'Comprar' }}>
+    <MarcoBloquePanel id="invertir" titulo="Inversión sugerida" detalle="Dejan ganancia y su existencia no cubre 15 días" enlace={{ href: RUTA_COMPRA_DIRECTA, texto: 'Comprar' }}>
       {lista.length === 0 ? <Vacia>La existencia cubre las ventas de este período.</Vacia> : (
         <ul className="divide-y divide-line">
           {lista.map(({ p, ganancia, diasDeExistencia: d }) => (
@@ -66,7 +66,7 @@ export function SinVentas({ r }: { r: ReporteNegocio }) {
 
 function frecuencia(f: Frecuente): string {
   const cada = cadaCuantosDias(f);
-  return `${cada === null ? 'Sin frecuencia todavía' : cada === 1 ? 'Cada día' : `Cada ${cada} días`} · Última: ${fechaConAnio(f.ultima)}`;
+  return `${cada === null ? 'Sin frecuencia registrada' : cada === 1 ? 'Cada día' : `Cada ${cada} días`} · Última: ${fechaConAnio(f.ultima)}`;
 }
 
 export function Frecuentes({ titulo, detalle, lista, tipo }: { titulo: string; detalle: string; lista: Frecuente[]; tipo: 'cliente' | 'proveedor' }) {

@@ -126,5 +126,5 @@ export function armarPedidos(p: ProductoMadre, textos: Record<string, string>, m
     if (c && c.cantidad > 0) pedidos.push({ varianteId: v.id, presentacionId: c.presentacionId ?? marcada, cantidad: c.cantidad });
   }
   if (pedidos.length === 0 && Object.values(textos).every((t) => !t.trim())) pedidos.push({ varianteId: primero, presentacionId: marcada, cantidad: 1 });
-  return { pedidos, error: pedidos.length ? null : 'Ingrese cuántas desea agregar.' };
+  return { pedidos, error: pedidos.length ? null : 'Ingrese la cantidad.' };
 }

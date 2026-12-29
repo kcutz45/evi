@@ -39,7 +39,7 @@ export function agregarCombo(t0: Ticket, c: Combo, productos: ProductoMadre[], p
   const f = faltanEnCombo(c, veces, pedidos);
   if (veces < 1 || f.paga !== 0 || f.regalo !== 0) return { ticket: t0, falta: null, error: 'El combo no está completo.' };
   const max = maxVecesCombo(t0, c);
-  if (max !== null && veces > max) return { ticket: t0, falta: null, error: max === 0 ? 'Ya no caben más de este combo en la venta.' : `Caben ${max} más de este combo.` };
+  if (max !== null && veces > max) return { ticket: t0, falta: null, error: max === 0 ? 'Se alcanzó el máximo de este combo en la venta.' : `Caben ${max} más de este combo.` };
   const r = ponerPiezas(t0, c, productos, pedidos, veces);
   if (r.error || r.falta) return r;
   const g = lineasDeCombos(r.ticket).find((x) => x.instancia.no === t0.siguiente);
@@ -55,7 +55,7 @@ function ponerPiezas(t0: Ticket, c: Combo, productos: ProductoMadre[], pedidos: 
   for (const x of pedidos) {
     // La copia del ticket puede ser más nueva (vino de una búsqueda); la del combo, solo si no hay otra.
     const p = t.productos[x.productoId] ?? productos.find((y) => y.productoId === x.productoId);
-    if (!p) return { ticket: t0, falta: null, error: 'Un producto del combo ya no está. Vuelva a abrir el combo.' };
+    if (!p) return { ticket: t0, falta: null, error: 'Un producto del combo no está disponible. Abra el combo de nuevo.' };
     t = conProducto(t, p);
     for (let i = 0; i < x.cantidad; i++) {
       const r = agregarPieza(t, p, x.varianteId, x.presentacionId, 'busqueda', null, { no, rol: x.rol });

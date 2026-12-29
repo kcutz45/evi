@@ -4,7 +4,7 @@
  * PROPÓSITO: Un módulo en la guía: qué es, sus pantallas (con enlace) y
  *            cómo se hace cada cosa, en pasos que se despliegan.
  *
- * POR QUÉ EXISTE: «Dónde está» y «cómo se hace» juntos, para no buscar en
+ * POR QUÉ EXISTE: «Ubicación» y «cómo se hace» juntos, para no buscar en
  *            dos listas (dueño, 27-dic-2026).
  *
  * DEPENDE DE: lib/mapaGuia.ts, lib/ayudaTemas.ts
@@ -60,7 +60,7 @@ export function ModuloGuia({ m }: { m: ModuloMapa }) {
         <div className="min-w-0"><h3 id={`guia-${m.id}-titulo`} className="text-base font-semibold leading-tight">{m.label}</h3><p className="mt-0.5 text-sm text-muted">{m.que}</p></div>
       </header>
       <div className="grid divide-y divide-line lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:divide-x lg:divide-y-0">
-        <div className="pb-2"><p className={TITULO}>Dónde está</p><ul>{m.pantallas.map((p) => <Pantalla key={p.href} p={p} />)}</ul></div>
+        <div className="pb-2"><p className={TITULO}>Ubicación</p><ul>{m.pantallas.map((p) => <Pantalla key={p.href} p={p} />)}</ul></div>
         {m.temas.length > 0 && <div className="pb-2"><p className={TITULO}>Cómo se hace</p><ul>{m.temas.map((t) => <Tema key={t.id} t={t} />)}</ul></div>}
       </div>
     </section>

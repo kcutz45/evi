@@ -7,12 +7,14 @@
  * POR QUÉ EXISTE: docs/ERP_PEDIDOS.md, paso D. types/compras.ts ya está
  *            cerca del tope de líneas; los pedidos van aparte.
  *
- * DEPENDE DE: nada
+ * DEPENDE DE: types/pedidoArmado.ts
  * USADO EN:   types/supabaseErp.ts, services/erp/pedidoService.ts,
  *             lib/pedidos.ts, hooks/usePedidos.ts, hooks/useRecepcion.ts,
  *             components/erp/compras/pedidos/*
  * ---------------------------------------------------------------
  */
+
+import type { AcuerdoPedido } from './pedidoArmado';
 
 export type EstadoPedido = 'borrador' | 'confirmada' | 'recibida_parcial' | 'recibida' | 'cerrada' | 'anulada';
 
@@ -82,5 +84,7 @@ export interface Pedido {
   notas: string | null;
   motivoCierre: string | null;
   seguimiento: SeguimientoPedido | null;
+  // Con quién y cuándo se paga (63_pedido_visitador.sql); null: no se acordó nada.
+  acuerdo: AcuerdoPedido | null;
   lineas: LineaPedido[];
 }

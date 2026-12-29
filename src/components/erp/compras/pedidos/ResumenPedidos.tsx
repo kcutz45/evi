@@ -33,7 +33,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 // «Hoy le pedís a 2 proveedores y te llega 1.»
 function frase(n: NumerosPedidos): string {
   const partes = [
-    n.pedir > 0 && `le pide a ${plural(n.pedir, 'proveedor', 'proveedores')}`,
+    n.pedir > 0 && `corresponde pedir a ${plural(n.pedir, 'proveedor', 'proveedores')}`,
     n.llegan > 0 && `${n.llegan === 1 ? 'llega' : 'llegan'} ${n.llegan}`,
   ].filter(Boolean);
   if (partes.length === 0) return 'Hoy no toca pedir ni recibir.';

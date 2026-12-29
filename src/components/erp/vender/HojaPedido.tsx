@@ -48,7 +48,7 @@ const sinCerrar = () => undefined;
 
 // Lo que impide guardarlo todavía, dicho antes de que lo diga la base.
 function impedimento(p: HojaPedidoProps): string | null {
-  if (p.resumen.items.some((i) => i.tipo === 'combo')) return 'Los pedidos todavía no llevan combos. Quite el combo del ticket o cóbrelo ahora.';
+  if (p.resumen.items.some((i) => i.tipo === 'combo')) return 'Los pedidos no admiten combos. Quite el combo del ticket o cóbrelo ahora.';
   return esConsumidorFinal(p.cliente) ? 'Elija al cliente del pedido.' : null;
 }
 

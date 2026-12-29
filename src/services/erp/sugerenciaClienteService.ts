@@ -23,7 +23,7 @@ const COMPRAS_RECIENTES = 20;
 const MAXIMO = 12;
 
 function falla(error: unknown): never {
-  throw new Error('No fue posible cargar lo que suele llevar.', { cause: error });
+  throw new Error('No fue posible cargar sus compras habituales.', { cause: error });
 }
 
 async function renglonesDe(ventas: string[]) {

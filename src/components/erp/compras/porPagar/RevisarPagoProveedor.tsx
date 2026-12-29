@@ -29,7 +29,7 @@ export function ResumenPago({ datos, docs, cuenta }: { datos: NuevoPagoProveedor
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-card bg-light px-4 py-4 text-center ring-1 ring-line">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">Le paga</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Proveedor</p>
         <p className="tabular text-3xl font-semibold text-dark">{formatCurrency(datos.monto)}</p>
         <p className="mt-1 text-sm text-muted">
           {TEXTO_METODO[datos.metodo]} · {cuenta}{datos.referencia ? ` · Ref. ${datos.referencia}` : ''}
@@ -57,7 +57,7 @@ export function PedirPermisoPago({ enviando, onPedir }: { enviando: boolean; onP
   return (
     <div className="flex flex-col gap-3 rounded-tile bg-gold-soft px-4 py-3.5 text-gold-ink ring-1 ring-gold-dark/20">
       <p className="text-sm font-semibold">Este pago pasa de su límite: hace falta el permiso del Dueño.</p>
-      <Input label="¿Por qué? (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} autoComplete="off" />
+      <Input label="Motivo (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} autoComplete="off" />
       <Button onClick={() => onPedir(motivo)} disabled={enviando}>{enviando ? 'Pidiendo…' : 'Pedir permiso al Dueño'}</Button>
     </div>
   );
@@ -68,7 +68,7 @@ export function EsperandoPermiso() {
     <div className="flex items-start gap-2.5 rounded-tile bg-gold-soft px-4 py-3.5 text-sm text-gold-ink ring-1 ring-gold-dark/20">
       <Clock size={16} className="mt-0.5 flex-none" aria-hidden />
       <div>
-        <p className="font-semibold">Le pedimos permiso al Dueño.</p>
+        <p className="font-semibold">Se solicitó autorización al Dueño.</p>
         <p>Cuando lo apruebe en Pendientes, presione «Ya aprobó: pagar». No modifique el pago mientras tanto.</p>
       </div>
     </div>

@@ -23,7 +23,6 @@ import { pagoDeHoy } from '@/lib/compraDirecta';
 import { RUTA_COMPRAS, RUTA_EN_CAMINO, RUTA_FACTURAS } from '@/lib/routes';
 import { confirmarCompraEnRuta } from '@/services/erp/rutaService';
 import type { Json } from '@/types/supabaseErp';
-import { AvisoErp } from '../../AvisoErp';
 import { EstadoErp } from '../../EstadoErp';
 import { HojaProductoRapido } from '../directa/HojaProductoRapido';
 import { ModoLineasContext } from '../recepcion/modoLineas';
@@ -71,12 +70,11 @@ export function FlujoRuta(p: FlujoProps) {
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={forma.proveedor} compra={compra} yaGuardada={compra.yaGuardada}
             pedido={{ llega: forma.llega, notas: forma.notas, onFecha: forma.elegirFecha, onNotas: forma.escribirNotas }} sugerencias={comun.sugerencias}
             textoGuardar={textoGuardarAhora(compra.yaGuardada, compra.doc.modalidad, pagoDeHoy(compra.doc, compra.montos.total))}
-            enviando={forma.enviando || compra.enviando} onGuardar={seguir} onAtras={forma.atras} />
+            error={forma.error ?? compra.error} enviando={forma.enviando || compra.enviando} onGuardar={seguir} onAtras={forma.atras} />
         )}
       </MarcoComprar>
       {rapido.abierta && <HojaProductoRapido r={rapido} />}
       <PanelProceso proceso={comun.proceso} />
-      <AvisoErp texto={forma.error ?? compra.error} onCerrar={forma.error ? forma.cerrarError : compra.cerrarError} />
     </ModoLineasContext.Provider>
   );
 }

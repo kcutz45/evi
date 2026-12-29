@@ -53,7 +53,7 @@ function TarjetaEmpresa({ empresa, enviando, onNuevo, onPin, onAcceso }: {
         </div>
         <Button variant="soft" icon={<Plus size={16} aria-hidden />} onClick={onNuevo}>Gerente</Button>
       </div>
-      {empresa.gerentes.length === 0 ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Sin gerente todavía.</p> : (
+      {empresa.gerentes.length === 0 ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Sin gerente asignado.</p> : (
         <ul className="mt-2 divide-y divide-line border-t border-line">
           {empresa.gerentes.map((g) => <FilaGerente key={g.userId} gerente={g} enviando={enviando} onPin={() => onPin(g)} onAcceso={(a) => onAcceso(g, a)} />)}
         </ul>
@@ -79,7 +79,7 @@ export function PantallaGerentes(props: PantallaGerentesProps) {
         <div role="alert" className="flex flex-col items-center gap-3 rounded-card bg-gold-soft px-6 py-10 text-center text-gold-ink">
           <p className="font-semibold">{error}</p><Button variant="soft" onClick={props.onReintentar}>Reintentar</Button>
         </div>
-      ) : empresas.length === 0 ? <VacioErp Icon={ShieldCheck} mensaje="Todavía no hay empresas. Cree la primera desde el Dashboard." /> : (
+      ) : empresas.length === 0 ? <VacioErp Icon={ShieldCheck} mensaje="No hay empresas registradas. Cree la primera desde el Dashboard." /> : (
         <div className="grid items-start gap-3 xl:grid-cols-2">
           {empresas.map((e) => (
             <TarjetaEmpresa key={e.id} empresa={e} enviando={enviando} onNuevo={() => setAbierta({ empresa: e })}

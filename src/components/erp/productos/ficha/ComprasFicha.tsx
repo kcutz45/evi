@@ -101,7 +101,7 @@ export function ComprasFicha({ companyId, ficha }: { companyId: string; ficha: F
   const base = nombreBase(ficha.producto).toLowerCase();
   if (c.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las compras" mensaje={c.error} onReintentar={c.recargar} />;
   if (c.isLoading) return <EstadoErp tipo="cargando" />;
-  if (c.data.length === 0) return <VacioErp Icon={Truck} mensaje="Este producto todavía no tiene compras." />;
+  if (c.data.length === 0) return <VacioErp Icon={Truck} mensaje="Este producto no tiene compras." />;
   return (
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
       <Proveedores lista={compararProveedores(c.data)} base={base} />

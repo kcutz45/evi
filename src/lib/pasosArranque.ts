@@ -36,7 +36,7 @@ export interface PasoArranque extends PasoArranqueBase {
 
 export const PASOS_ARRANQUE: readonly PasoArranqueBase[] = [
   { id: 'productos', titulo: 'Registre su primer producto', texto: 'Nombre, código y precio de venta.', href: RUTA_PRODUCTO_NUEVO, accion: 'Crear producto' },
-  { id: 'inventario', titulo: 'Registre una compra', texto: 'La mercadería entra al inventario.', href: RUTA_COMPRA_DIRECTA, accion: 'Registrar compra',
+  { id: 'inventario', titulo: 'Registre una compra', texto: 'La mercadería se registra en el inventario.', href: RUTA_COMPRA_DIRECTA, accion: 'Registrar compra',
     otra: { texto: 'Ya tengo mercadería', href: RUTA_INVENTARIO_INICIAL } },
   { id: 'caja', titulo: 'Abra la caja', texto: 'Indique el efectivo con el que inicia el turno.', href: RUTA_CAJA, accion: 'Abrir caja' },
   { id: 'venta', titulo: 'Realice su primera venta', texto: 'Escanee o busque un producto y cobre.', href: RUTA_VENDER, accion: 'Ir a vender' },

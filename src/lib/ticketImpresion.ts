@@ -20,7 +20,8 @@ import { ANULAN_VENTAS, APP_TIME_ZONE, CENTAVOS, MOTIVO_MAXIMO, MOTIVO_MINIMO } 
 import { nombreFormaPago } from '@/lib/formasPago';
 import type { ResumenPedido } from '@/lib/resumenVenta';
 import { lineaVendida, partirDescripcion, saborVendido } from '@/lib/textoVenta';
-import { agruparGuardadas, type LineaGuardada, type LineaTicket80mm } from '@/lib/ticketAgrupado';
+import { repartirSalidas } from '@/lib/tomarDe';
+import { agruparGuardadas, baseDeLinea, type LineaGuardada, type LineaTicket80mm, type LugaresGuardados } from '@/lib/ticketAgrupado';
 import type {
   ClienteVenta, PagoVentaPayload, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
 } from '@/types/ventas';
@@ -109,6 +110,7 @@ export function armarTicketDesdeCobro(params: {
       detallePrecio: it.precio,
       sabores: it.detalles,
       renglones: it.renglones,
+      tomar: it.tomar,
       subtotal: it.monto ?? 0,
     })),
     descuento: 0,
@@ -167,8 +169,10 @@ export function armarTicketDesdeDetalle(params: {
   nombresVariantes: Map<string, string>;
   asignaciones: PaymentAllocationRow[];
   pagos: PaymentRow[];
+  lugares: LugaresGuardados;
 }): DatosTicket80mm {
-  const { empresa, venta, lineas, componentes, nombresVariantes, asignaciones, pagos } = params;
+  const { empresa, venta, lineas, componentes, nombresVariantes, asignaciones, pagos, lugares } = params;
+  const salidasDe = repartirSalidas(lugares.salidas);
   const compsPorLinea = new Map<string, SaleLineComponentRow[]>();
   for (const c of componentes) compsPorLinea.set(c.sale_line_id, [...(compsPorLinea.get(c.sale_line_id) ?? []), c]);
   const ordenadas = [...lineas].sort((a, b) => a.line_no - b.line_no);
@@ -184,7 +188,8 @@ export function armarTicketDesdeDetalle(params: {
     lineas: agruparGuardadas(ordenadas.map((linea): LineaGuardada => ({
       linea, sabor: saborDeLinea(linea, nombresVariantes),
       sabores: saboresDeLineaDetalle(linea, compsPorLinea.get(linea.id) ?? [], nombresVariantes),
-    }))),
+      salidas: baseDeLinea(linea, compsPorLinea.get(linea.id) ?? []).flatMap(([v, n]) => salidasDe(v, n)),
+    })), { ubicaciones: lugares.ubicaciones, sabor: (v) => nombresVariantes.get(v) ?? '' }),
     descuento: Number(venta.discount),
     total: Number(venta.total),
     pagos: pagosDeDetalle(venta, asignaciones, pagos),

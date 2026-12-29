@@ -30,10 +30,10 @@ export const COLUMNAS = [
   { id: 'marca', titulo: 'Marca', ayuda: '', alias: [] },
   { id: 'unidad', titulo: 'Se vende por', ayuda: 'Unidad, Libra, Litro. Vacío es Unidad.', alias: ['unidad', 'unidaddemedida', 'medida'] },
   { id: 'sku', titulo: 'Código interno', ayuda: 'Vacío: se asigna solo.', alias: ['sku', 'codigo', 'referencia'] },
-  { id: 'minimo', titulo: 'Existencia mínima', ayuda: 'Avisa cuando queden pocas.', alias: ['minimo', 'stockminimo'] },
+  { id: 'minimo', titulo: 'Existencia mínima', ayuda: 'Existencia mínima para el aviso.', alias: ['minimo', 'stockminimo'] },
   { id: 'vence', titulo: 'Controla vencimiento', ayuda: 'Sí o No.', alias: ['vence', 'vencimiento'] },
   { id: 'presNombre', titulo: 'También se vende por', ayuda: 'Fardo, Caja, Quintal.', alias: ['presentacion', 'empaque'] },
-  { id: 'presTrae', titulo: 'Trae', ayuda: 'Cuántas unidades trae el fardo o la caja.', alias: ['factor', 'contenido', 'unidadesporcaja'] },
+  { id: 'presTrae', titulo: 'Trae', ayuda: 'Unidades que contiene el fardo o la caja.', alias: ['factor', 'contenido', 'unidadesporcaja'] },
   { id: 'presPrecio', titulo: 'Precio de esa presentación', ayuda: '', alias: ['preciocaja', 'preciofardo', 'preciopresentacion'] },
   { id: 'presCodigo', titulo: 'Código de barras de esa presentación', ayuda: '', alias: ['codigocaja', 'codigofardo'] },
 ] as const;

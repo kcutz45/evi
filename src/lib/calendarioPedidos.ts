@@ -22,7 +22,7 @@ export const PEDIDO_VACIO: DiasPedido = { forma: 'mensaje', dias: [], entregaEn:
 
 export const TEXTO_FORMA: Record<FormaPedido, { nombre: string; ayuda: string; pedir: string }> = {
   preventista: { nombre: 'Pasa el vendedor', ayuda: 'El preventista llega a tomar el pedido.', pedir: 'Pasa a tomar el pedido' },
-  mensaje: { nombre: 'Le escribo o llamo', ayuda: 'Le pide por teléfono o WhatsApp.', pedir: 'Toca pedirle' },
+  mensaje: { nombre: 'Mensaje o llamada', ayuda: 'Pedido por teléfono o WhatsApp.', pedir: 'Toca pedirle' },
   mercado: { nombre: 'Voy al mercado', ayuda: 'Se compra en el lugar; no hay pedido.', pedir: 'Toca ir a comprar' },
 };
 

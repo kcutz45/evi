@@ -69,7 +69,7 @@ const queEsSchema = z.object({
 
 const filaSchema = z.object({
   nombre: z.string().trim().min(1, 'Nombre de la presentación.').max(40, 'Máximo 40 letras.'),
-  factor: z.string().refine((t) => numero(t) > 0, '¿Cuántas trae? Mayor que 0.'),
+  factor: z.string().refine((t) => numero(t) > 0, 'Unidades que contiene, mayor que 0.'),
   codigo: z.string().trim().refine((t) => t === '' || /^[A-Za-z0-9-]{4,64}$/.test(t), 'Código de 4 a 64 letras o números.'),
 });
 

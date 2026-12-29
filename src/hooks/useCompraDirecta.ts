@@ -41,12 +41,12 @@ interface Guardado {
 }
 
 // El papel y la forma de pago; vuelven a lo de siempre al cambiar de proveedor.
-function useDocumento(proveedor: Proveedor | undefined, cuentas: CuentaDinero[], totalLineas: number) {
-  const [doc, setDoc] = useState<DocumentoPago>(() => documentoInicial(proveedor));
+function useDocumento(proveedor: Proveedor | undefined, cuentas: CuentaDinero[], totalLineas: number, acordado?: string | null) {
+  const [doc, setDoc] = useState<DocumentoPago>(() => documentoInicial(proveedor, acordado));
   // null = el total sigue a los productos; al escribirlo queda fijo.
   const [totalEscrito, setTotalEscrito] = useState<string | null>(null);
   const [pago, setPago] = useState<DatosPago>(() => pagoInicial(cuentas));
-  useEffect(() => setDoc(documentoInicial(proveedor)), [proveedor]);
+  useEffect(() => setDoc(documentoInicial(proveedor, acordado)), [proveedor, acordado]);
   useEffect(() => { if (cuentas.length > 0) setPago((p) => (p.cuentaId ? p : pagoInicial(cuentas))); }, [cuentas]);
   return {
     doc, pago, totalEscrito, setTotalEscrito,
@@ -59,7 +59,7 @@ function useDocumento(proveedor: Proveedor | undefined, cuentas: CuentaDinero[],
 type Documento = ReturnType<typeof useDocumento>;
 
 // Compra (con su comprobante) y pago, sobre una recepción ya guardada.
-function useGuardarCompra(companyId: string, proveedor: Proveedor | undefined, d: Documento, separa: boolean, enRuta: boolean) {
+function useGuardarCompra(companyId: string, proveedor: Proveedor | undefined, d: Documento, separa: boolean) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cerrarError = useCallback(() => setError(null), []);
@@ -82,8 +82,7 @@ function useGuardarCompra(companyId: string, proveedor: Proveedor | undefined, d
       await pagarProveedor(companyId, claves.pago, aPagoFactura(proveedor.id, factura, pagoDeHoy(d.doc, total), d.pago));
       return d.doc.modalidad === 'parcial' ? 'parcial' : 'pagada';
     } catch (err) {
-      const texto = err instanceof Error ? err.message : 'No se pudo guardar.';
-      setError(factura ? `${enRuta ? 'La compra quedó guardada' : 'La mercadería y la compra quedaron guardadas'}, pero el pago no: ${texto}` : `La mercadería entró al inventario, pero la compra no se guardó: ${texto}`);
+      setError(err instanceof Error ? err.message : 'No fue posible completar el registro.');
       return null;
     } finally {
       setEnviando(false);
@@ -94,18 +93,19 @@ function useGuardarCompra(companyId: string, proveedor: Proveedor | undefined, d
   return { enviando, error, setError, cerrarError, hecho, setHecho, compraYPago, payloadRuta };
 }
 
+// acordado: la fecha de pago fijada en el pedido.
 // enRuta: lo que se guarda primero ya es la compra (con su pedido), no una recepción.
-export function useCompraDirecta(companyId: string, proveedor: Proveedor | undefined, totalLineas: number, enRuta = false) {
+export function useCompraDirecta(companyId: string, proveedor: Proveedor | undefined, totalLineas: number, enRuta = false, acordado?: string | null) {
   const cuentas = useAsyncData<CuentaDinero[]>(() => listarCuentasParaPagar(companyId), [], companyId);
-  const d = useDocumento(proveedor, cuentas.data, totalLineas);
+  const d = useDocumento(proveedor, cuentas.data, totalLineas, acordado);
   const [marcar, setMarcar] = useState(false);
   const separa = d.doc.tipo === 'factura' && separaIva(proveedor);
-  const g = useGuardarCompra(companyId, proveedor, d, separa, enRuta);
+  const g = useGuardarCompra(companyId, proveedor, d, separa);
   const falta = faltaEnDocumentoPago(d.doc, d.total, d.pago);
 
   // guardarRecepcion: el guardado del asistente (devuelve el id o null si no se pudo).
   const guardar = async (guardarRecepcion: () => Promise<string | null>): Promise<ResultadoDirecta> => {
-    if (falta || !proveedor) { setMarcar(true); g.setError(falta ? `Revise «Documento y pago»: ${falta}` : null); return null; }
+    if (falta || !proveedor) { setMarcar(true); g.setError(null); return null; }
     let { recepcion, factura } = g.hecho;
     if (!recepcion) {
       const id = await guardarRecepcion();
@@ -122,6 +122,8 @@ export function useCompraDirecta(companyId: string, proveedor: Proveedor | undef
     ...d, cuentas, separa, montos: montosDirecta(d.doc, d.total, separa), falta, marcar, guardar,
     enviando: g.enviando, error: g.error, cerrarError: g.cerrarError,
     payloadRuta: g.payloadRuta, marcarFaltas: () => setMarcar(true), yaGuardada: Boolean(g.hecho.recepcion),
+    // La compra ya está registrada y solo falta el pago: queda en Créditos activos.
+    faltaSoloPago: Boolean(g.hecho.factura),
   };
 }
 

@@ -69,5 +69,5 @@ export async function cerrarCaja(companyId: string, turnoId: string, conteo: Con
 // Lleva la diferencia (faltante o sobrante) al libro y deja el turno cuadrado.
 export async function cuadrarCaja(companyId: string, turnoId: string): Promise<void> {
   const { error } = await supabaseErp.rpc('review_cash_session', { p_company: companyId, p_session: turnoId });
-  if (error) falla(error, 'No fue posible cuadrar la caja.');
+  if (error) falla(error, 'No fue posible conciliar la caja.');
 }

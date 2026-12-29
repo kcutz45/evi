@@ -40,7 +40,7 @@ export function MapaGuia({ modulos }: { modulos: EntradaNav[] }) {
   const visibles = buscarEnMapa(mapa, texto);
   return (
     <section aria-labelledby="mapa-guia" className="flex flex-col gap-3">
-      <h2 id="mapa-guia" className="text-lg font-semibold tracking-tight">Todo lo que tiene EVI</h2>
+      <h2 id="mapa-guia" className="text-lg font-semibold tracking-tight">Módulos de EVI</h2>
       <Input type="search" aria-label="Buscar en la guía" placeholder="¿Qué necesita hacer?" icon={<Search size={17} aria-hidden />} value={texto} onChange={(e) => setTexto(e.target.value)} />
       {!texto.trim() && <Indice mapa={mapa} />}
       {visibles.length === 0 && <p className="rounded-sheet bg-surface px-4 py-8 text-center text-sm text-muted shadow-card ring-1 ring-line">Nada coincide. Intente con otra palabra.</p>}

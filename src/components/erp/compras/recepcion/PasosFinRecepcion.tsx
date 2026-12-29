@@ -1,7 +1,7 @@
 /**
  * PasosFinRecepcion.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: El paso «¿Qué llegó?» de la recepción (buscar o escanear,
+ * PROPÓSITO: El paso «Productos recibidos» de la recepción (buscar o escanear,
  *            cuántas y a qué costo), el total y el renglón de resumen que
  *            usan Revisar (RevisarRecepcion.tsx) y el pedido.
  *
@@ -90,7 +90,7 @@ export function PasoProductosRecepcion({ forma, datos, onProductoNuevo, sugerenc
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">{pedir ? '¿Qué le pide?' : '¿Qué llegó?'}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{pedir ? 'Productos del pedido' : 'Productos recibidos'}</h2>
         <p className="text-sm font-normal text-muted">{pedir ? AYUDA_PEDIR : AYUDA_RECIBIR}</p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">

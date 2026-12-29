@@ -51,9 +51,9 @@ export function HojaCuenta({ tipo, enviando, onGuardar, onCerrar }: HojaCuentaPr
       )}
       <Input label={banco ? 'Nombre (opcional)' : 'Nombre'} placeholder={banco ? nombreSugerido({ ...d, nombre: '' }) || 'Se arma con el banco' : 'Caja chica'}
         value={d.nombre} error={errores.nombre} onChange={(e) => cambiar({ nombre: e.target.value })} autoComplete="off" autoFocus={!banco} />
-      <Input label="¿Cuánto tiene hoy? (opcional)" inputMode="decimal" placeholder="0.00" value={d.saldoInicial} error={errores.saldoInicial}
+      <Input label="Saldo actual (opcional)" inputMode="decimal" placeholder="0.00" value={d.saldoInicial} error={errores.saldoInicial}
         onChange={(e) => cambiar({ saldoInicial: e.target.value })} autoComplete="off" />
-      <p className="text-xs font-normal text-muted">El saldo de hoy entra como dinero que ya tenía el negocio; de aquí en adelante, EVI le suma y le resta lo que paga o cobra con esta cuenta.</p>
+      <p className="text-xs font-normal text-muted">Se registra como saldo inicial. Los cobros y pagos con esta cuenta lo actualizan.</p>
       <Button type="submit" size="lg" fullWidth disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar cuenta'}</Button>
     </Hoja>
   );

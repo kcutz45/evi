@@ -45,7 +45,7 @@ export function faltasProductoRapido(f: FormaProductoRapido): Faltas {
   if (f.nombre.trim().length < LARGO_MINIMO_NOMBRE) faltas.nombre = 'Ingrese el nombre del producto.';
   if (f.presentacion.trim()) {
     const n = leerNumero(f.factor);
-    if (!n || !Number.isInteger(n) || n < FACTOR_MINIMO) faltas.factor = 'Ingrese cuántas unidades trae (2 o más).';
+    if (!n || !Number.isInteger(n) || n < FACTOR_MINIMO) faltas.factor = 'Ingrese las unidades que contiene (2 o más).';
   }
   if (!leerMonto(f.costo)) faltas.costo = 'Ingrese el costo.';
   if (f.precio.trim() && !leerMonto(f.precio)) faltas.precio = 'Ingrese un precio como 12.50.';

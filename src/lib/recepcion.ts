@@ -34,12 +34,12 @@ import { nuevoUuid } from '@/lib/uuid';
 // Lo que dice el riel de pasos.
 export const TITULO_PASO_RECEPCION: Record<PasoRecepcion, { nombre: string; ayuda: string }> = {
   proveedor: { nombre: 'Proveedor', ayuda: 'Quién vendió la mercadería' },
-  donde: { nombre: '¿Dónde la guarda?', ayuda: 'Tienda o bodega' },
-  productos: { nombre: '¿Qué llegó?', ayuda: 'Cuántas y a qué costo' },
+  donde: { nombre: 'Lugar de recepción', ayuda: 'Tienda o bodega' },
+  productos: { nombre: 'Productos recibidos', ayuda: 'Cantidades y costos' },
   pago: { nombre: 'Documento y pago', ayuda: 'Comprobante y forma de pago' },
-  revisar: { nombre: 'Revisar y guardar', ayuda: 'Entra al inventario' },
+  revisar: { nombre: 'Revisar y guardar', ayuda: 'Ingreso al inventario' },
   armar: { nombre: 'Armar', ayuda: 'Proveedor y productos' },
-  confirmar: { nombre: 'Confirmar', ayuda: 'Dónde, pago y guardar' },
+  confirmar: { nombre: 'Confirmar', ayuda: 'Recepción, pago y confirmación' },
 };
 
 // Lote y fecha: lo que comparten la línea pagada y la bonificación.
@@ -91,8 +91,8 @@ function faltaComun(l: ConLote, producto: Producto, sinCantidad: string): string
   if (conSabores(producto) && !producto.sabores.some((s) => s.id === l.varianteId)) return 'Seleccione qué sabor es.';
   if (comaMalPuesta(l.cantidad)) return AVISO_COMA;
   if (cantidad === null) return sinCantidad;
-  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se reciben enteras: si vienen sueltas, utilice la presentación más chica.';
-  if (producto.vence && !l.lote.trim() !== !l.vence) return 'Anote lote y vencimiento juntos, o deje los dos vacíos para completarlos después.';
+  if (producto.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Solo cantidades enteras. Para unidades sueltas, use la presentación menor.';
+  if (producto.vence && !l.lote.trim() !== !l.vence) return 'Ingrese lote y vencimiento, o deje ambos vacíos para completarlos después.';
   if (l.vence && l.vence < hoyGT()) return 'Esa fecha ya pasó: lo vencido no entra al inventario.';
   return null;
 }
@@ -103,13 +103,13 @@ export function faltaEnRecepcion(l: LineaRecepcion, porId: Map<string, Producto>
   const producto = porId.get(l.productoId);
   if (!producto) return 'Ese producto ya no existe.';
   const costo = leerMonto(l.costo);
-  const propia = faltaComun(l, producto, pedir ? 'Ingrese cuántas le pide.' : 'Ingrese cuántas llegaron.')
+  const propia = faltaComun(l, producto, pedir ? 'Ingrese la cantidad.' : 'Ingrese la cantidad recibida.')
     ?? (comaMalPuesta(l.costo) ? AVISO_COMA : null)
     ?? (costo === null || costo <= 0 ? 'Ingrese un costo mayor a Q0.00 (lo gratis va en Bonificación).' : null);
   if (propia) return propia;
   for (const b of l.bonificaciones) {
     const p = porId.get(b.productoId);
-    const falta = p ? faltaComun(b, p, pedir ? 'Ingrese cuántas entrega de bonificación.' : 'Ingrese cuántas vinieron de bonificación.') : 'Ese producto ya no existe.';
+    const falta = p ? faltaComun(b, p, pedir ? 'Ingrese la cantidad de bonificación.' : 'Ingrese la cantidad de bonificación recibida.') : 'Ese producto ya no existe.';
     if (falta) return `Bonificación${p ? ` (${p.nombre})` : ''}: ${falta}`;
   }
   return null;
@@ -123,9 +123,9 @@ export function avisosRecepcion(l: LineaRecepcion, producto: Producto, existenci
   const avisos: string[] = [];
   const antes = costoBase(existencia, papel) * pres.factor;
   if (antes > 0 && Math.abs(costo - antes) / antes > CAMBIO_COSTO_AVISO) {
-    avisos.push(`Antes costaba ${formatCurrency(antes)} por ${nombrePresentable(pres.nombre).toLowerCase()} y ahora ${formatCurrency(costo)}. ¿Está bien?`);
+    avisos.push(`El costo por ${nombrePresentable(pres.nombre).toLowerCase()} cambió de ${formatCurrency(antes)} a ${formatCurrency(costo)}.`);
   }
-  if (pres.precio && costo >= pres.precio) avisos.push(`Le cuesta ${formatCurrency(costo)} y lo vende en ${formatCurrency(pres.precio)}: no genera ganancia.`);
+  if (pres.precio && costo >= pres.precio) avisos.push(`El costo (${formatCurrency(costo)}) iguala o supera el precio de venta (${formatCurrency(pres.precio)}).`);
   return avisos;
 }
 

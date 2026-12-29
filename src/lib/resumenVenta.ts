@@ -19,7 +19,8 @@
 import { CENTAVOS } from '@/lib/constants';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { porPresentacion, type LineaCobro } from '@/lib/lineasMadre';
-import type { ProductoMadre } from '@/lib/madreSchemas';
+import type { ProductoMadre, Ubicacion } from '@/lib/madreSchemas';
+import { salidasDe, textoTomarDe, type Salida } from '@/lib/tomarDe';
 import type { GrupoCombo, LineaCombo } from '@/lib/ticketCombo';
 import { cantidadConUnidad, lineaVendida, precioConUnidad, renglonVendido, saborVendido, type PresentacionVendida, type RenglonVenta } from '@/lib/textoVenta';
 import { varianteDe } from '@/lib/ticketMadre';
@@ -34,6 +35,8 @@ export interface ItemResumen {
   detalles: string[];
   // Varias presentaciones o precios: cada una en su renglón y con su monto.
   renglones?: RenglonVenta[];
+  // De qué bodega o tienda se toma; solo si se vende desde varias.
+  tomar?: string;
   monto: number | null;
   unidades: number;
 }
@@ -64,7 +67,25 @@ function textoRolCombo(lineas: LineaCombo[], rol: 'paga' | 'regalo'): string | n
   return partes.length > 0 ? `${rol === 'paga' ? 'Pagadas' : 'Regalo'}: ${partes.join(', ')}` : null;
 }
 
-function itemDeCombo(g: GrupoCombo): ItemResumen {
+function tomarDe(p: ProductoMadre, salidas: Salida[], ubicaciones: Ubicacion[]) {
+  const base = p.presentaciones.find((x) => x.factor === 1) ?? { nombre: 'Unidad', factor: 1 };
+  return textoTomarDe(salidas, ubicaciones, { cantidad: (n) => cantidadConUnidad(n, base), sabor: (id) => varianteDe(p, id)?.nombre ?? p.nombre });
+}
+
+// Un combo lleva varios productos: cada uno dice su lugar.
+function tomarCombo(lineas: LineaCombo[], ubicaciones: Ubicacion[]): string | undefined {
+  const porProducto = new Map<string, { p: ProductoMadre; salidas: Salida[] }>();
+  for (const l of lineas) {
+    const ya = porProducto.get(l.producto.productoId) ?? { p: l.producto, salidas: [] };
+    ya.salidas.push(...salidasDeLineas([l]));
+    porProducto.set(l.producto.productoId, ya);
+  }
+  const textos = [...porProducto.values()].map((x) => ({ nombre: x.p.nombre, texto: tomarDe(x.p, x.salidas, ubicaciones) }));
+  if (new Set(textos.map((x) => x.texto)).size === 1) return textos[0]?.texto;
+  return textos.flatMap((x) => (x.texto ? [`${x.nombre}: ${x.texto.charAt(0).toLowerCase()}${x.texto.slice(1)}`] : [])).join('. ') || undefined;
+}
+
+function itemDeCombo(g: GrupoCombo, ubicaciones: Ubicacion[]): ItemResumen {
   const { instancia, lineas, centavos } = g;
   const detalles = [textoRolCombo(lineas, 'paga'), textoRolCombo(lineas, 'regalo')].filter((x): x is string => x !== null);
   const unidades = lineas.reduce((a, l) => a + l.cantidad * l.presentacion.factor, 0);
@@ -73,7 +94,7 @@ function itemDeCombo(g: GrupoCombo): ItemResumen {
     tipo: 'combo',
     titulo: `${instancia.veces} u de ${instancia.combo.nombre}`,
     subtitulo: `${unidades.toLocaleString('en-US')} u`,
-    detalles,
+    detalles, tomar: tomarCombo(lineas, ubicaciones),
     monto: centavos / CENTAVOS,
     unidades,
   };
@@ -120,13 +141,16 @@ function itemsDeProducto(producto: ProductoMadre, lineas: LineaCobro[]): ItemRes
   }];
 }
 
+const salidasDeLineas = (lineas: (LineaCobro | LineaCombo)[]) => lineas.flatMap((l) => Object.entries(l.componentes).flatMap(([v, lugares]) => salidasDe(v, lugares)));
+
 export function construirResumen(
   grupos: { producto: ProductoMadre; lineas: LineaCobro[] }[],
   combos: GrupoCombo[],
+  ubicaciones: Ubicacion[],
 ): ResumenPedido {
   const items: ItemResumen[] = [
-    ...combos.map(itemDeCombo),
-    ...grupos.flatMap((g) => itemsDeProducto(g.producto, g.lineas)),
+    ...combos.map((g) => itemDeCombo(g, ubicaciones)),
+    ...grupos.flatMap((g) => itemsDeProducto(g.producto, g.lineas).map((it) => ({ ...it, tomar: tomarDe(g.producto, salidasDeLineas(g.lineas), ubicaciones) }))),
   ];
   const totalUnidades = items.reduce((a, it) => a + it.unidades, 0);
   return { items, totalUnidades };

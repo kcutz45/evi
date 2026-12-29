@@ -94,7 +94,7 @@ function ConCompras({ companyId, proveedor, puedeEditar }: ResumenProveedorProps
         </p>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {productos.length > 0 && <ProductosPrincipales titulo="Productos que más le compra" productos={productos} maximo={PRINCIPALES} />}
+        {productos.length > 0 && <ProductosPrincipales titulo="Productos más comprados" productos={productos} maximo={PRINCIPALES} />}
         <PorLlegar companyId={companyId} proveedorId={proveedor.id} />
         <div className={cn('grid min-w-0', productos.length > 0 && 'lg:col-span-2')}><Visitadores companyId={companyId} proveedor={proveedor} puedeEditar={puedeEditar} /></div>
       </div>

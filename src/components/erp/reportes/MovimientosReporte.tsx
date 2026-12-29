@@ -1,7 +1,7 @@
 /**
  * MovimientosReporte.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Movimientos de dinero del mes: totales por motivo y debajo
+ * PROPÓSITO: Movimientos de efectivo y bancos del mes: totales por motivo y debajo
  *            el detalle (fecha, cuenta, motivo, nota y monto).
  *
  * POR QUÉ EXISTE: El contador cuadra el dinero que entró y salió; primero
@@ -24,10 +24,10 @@ const cifra = (total: number, entra: boolean, neutro: boolean) => (neutro ? form
 export function MovimientosReporte({ dinero, movimientos }: Pick<ReporteMes, 'dinero' | 'movimientos'>) {
   return (
     <section aria-labelledby="movs" className="flex flex-col gap-2">
-      <h2 id="movs" className="text-lg font-semibold">Movimientos de dinero</h2>
+      <h2 id="movs" className="text-lg font-semibold">Movimientos de efectivo y bancos</h2>
       {movimientos.length === 0 ? (
         <p className="rounded-sheet bg-surface px-6 py-8 text-center text-sm font-medium text-muted shadow-card ring-1 ring-line print:bg-white print:text-black print:ring-black/20">
-          Este mes no hubo movimientos de dinero.
+          Sin movimientos en el mes.
         </p>
       ) : (
         <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line print:bg-white print:text-black print:ring-black/20">

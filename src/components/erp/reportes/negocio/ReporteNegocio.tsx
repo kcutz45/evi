@@ -62,8 +62,8 @@ export function ContenidoNegocio({ r }: { r: Reporte }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <DondeInvertir r={r} />
         <SinVentas r={r} />
-        <Frecuentes titulo="Clientes frecuentes" detalle="Cada cuánto le compran" lista={r.clientes} tipo="cliente" />
-        <Frecuentes titulo="Compras a proveedores" detalle="Cada cuánto les compra" lista={r.proveedores} tipo="proveedor" />
+        <Frecuentes titulo="Clientes frecuentes" detalle="Frecuencia de compra de clientes" lista={r.clientes} tipo="cliente" />
+        <Frecuentes titulo="Compras a proveedores" detalle="Frecuencia de compra a proveedores" lista={r.proveedores} tipo="proveedor" />
       </div>
     </>
   );

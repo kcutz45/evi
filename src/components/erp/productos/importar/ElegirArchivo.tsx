@@ -73,13 +73,13 @@ function ZonaArchivo({ leyendo, onElegir }: { leyendo: boolean; onElegir: (f: Fi
 export function ElegirArchivo({ leyendo, error, onElegir }: { leyendo: boolean; error: string | null; onElegir: (f: File) => void }) {
   return (
     <ol className="divide-y divide-line rounded-sheet bg-surface shadow-card ring-1 ring-line">
-      <Paso numero={1} titulo="Descargue la plantilla" texto="Trae los títulos listos y una hoja con ejemplos.">
+      <Paso numero={1} titulo="Descargue la plantilla" texto="Incluye los encabezados y una hoja de ejemplos.">
         <a href={PLANTILLA} download className="inline-flex min-h-11 items-center gap-2 rounded-tile px-4 text-sm font-semibold text-dark ring-1 ring-line hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-10">
           <Download size={16} aria-hidden /> Descargar plantilla
         </a>
       </Paso>
       <Paso numero={2} titulo="Llene una fila por producto" texto="Solo el nombre es obligatorio. También puede usar su propio Excel si tiene títulos."><QueLleva /></Paso>
-      <Paso numero={3} titulo="Suba el archivo" texto="Antes de guardar verá qué está listo y qué falta corregir.">
+      <Paso numero={3} titulo="Suba el archivo" texto="Antes de guardar se muestran los renglones por corregir.">
         {error && <p role="alert" className="mb-3 rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">{error}</p>}
         <ZonaArchivo leyendo={leyendo} onElegir={onElegir} />
       </Paso>

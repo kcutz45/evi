@@ -66,10 +66,10 @@ export function HojaDespues(p: HojaDespuesProps) {
     <Hoja titulo={p.marco.titulo} sinEntrada={p.marco.sinEntrada} onCerrar={p.guardando ? sinCerrar : p.onCerrar} onEnviar={() => void guardar()}>
       <TotalYCliente total={p.total} cliente={p.cliente} ocupado={p.guardando} onCambiar={p.onCambiarCliente} />
       {p.marco.momento}
-      <Input label={sinCliente ? '¿A quién se le entrega?' : 'Nota (opcional)'} placeholder="Ej. Don Luis, del taller" value={nota} maxLength={MAX_NOTA_PEDIDO}
-        autoFocus autoComplete="off" error={falta ? 'Escriba a quién se le entrega o elija un cliente.' : undefined}
+      <Input label={sinCliente ? 'Entregar a' : 'Nota (opcional)'} placeholder="Ej. Don Luis, del taller" value={nota} maxLength={MAX_NOTA_PEDIDO}
+        autoFocus autoComplete="off" error={falta ? 'Ingrese quién recibe o elija un cliente.' : undefined}
         onChange={(e) => { setFalta(false); setNota(e.target.value); }} />
-      <p className="text-sm text-muted">La mercadería sale ahora. El dinero no se cuenta en su caja hasta que lo reciba.</p>
+      <p className="text-sm text-muted">La mercadería se entrega ahora. El cobro se registra en su caja al recibirlo.</p>
       {p.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{p.error}</p>}
       <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6">
         <Button type="submit" size="lg" fullWidth className="text-base font-semibold" disabled={p.guardando}>

@@ -13,22 +13,22 @@
 'use client';
 
 import { PackagePlus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Hoja } from '@/components/ui/Hoja';
 import type { Cotizar } from '@/hooks/useCotizar';
 import type { PreciosProveedores } from '@/hooks/usePreciosProveedores';
 import type { useProveedores } from '@/hooks/useProveedores';
 import type { RegularesProveedor } from '@/hooks/useRegularesProveedor';
 import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
-import { agruparLineas } from '@/lib/carritoCompra';
+import { agruparPorProducto } from '@/lib/carritoCompra';
 import { llevaExistencia } from '@/lib/inventario';
 import type { Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
 import type { Pedido } from '@/types/pedidos';
 import { AvisoErp } from '../../AvisoErp';
 import { BuscadorProducto } from '../../inventario/BuscadorProducto';
-import { FilaRecepcion } from '../recepcion/FilaRecepcion';
 import { BarraResumenFija } from './BarraResumenFija';
+import type { GuardarDespues } from './BotonDespues';
 import type { EntregaCompra } from './ElegirEntrega';
 import { ListaDelDia } from './ListaDelDia';
 import type { FormaTicket } from './LineaTicketCompra';
@@ -51,6 +51,7 @@ interface PasoPuntoCompraProps {
   efectivo?: EfectivoDisponible | null;
   entrega?: EntregaCompra;
   textoSeguir: string;
+  despues?: GuardarDespues;
   onProductoNuevo?: () => void;
   onSeguir: () => void;
 }
@@ -71,36 +72,21 @@ function Buscar({ datos, forma, onProductoNuevo }: Pick<PasoPuntoCompraProps, 'd
   );
 }
 
-// El renglón que se está completando: sabor, lote, vencimiento y bonificación.
-function Editor({ datos, forma }: Pick<PasoPuntoCompraProps, 'datos' | 'forma'>) {
-  const ref = useRef<HTMLUListElement>(null);
-  const l = forma.lineas.find((x) => x.clave === forma.abierta);
-  const producto = datos.productos.find((p) => p.id === l?.productoId);
-  const clave = l?.clave;
-  useEffect(() => { if (clave) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [clave]);
-  if (!l || !producto) return null;
-  return (
-    <ul ref={ref} aria-label="Detalle del producto" className="shadow-card">
-      <FilaRecepcion linea={l} producto={producto} productos={datos.productos} falta={forma.marcar ? forma.faltas.get(l.clave) ?? null : null} avisos={forma.avisos.get(l.clave) ?? []} abierta
-        onAbrir={() => forma.abrir(l.clave)} onCerrar={() => forma.abrir(null)} onCambiar={(c) => forma.cambiar(l.clave, c)} onQuitar={() => forma.quitar(l.clave)}
-        onAgregarBonificacion={(p, pres, sabor) => forma.agregarBonificacion(l.clave, p, pres, sabor)}
-        onCambiarBonificacion={(b, c) => forma.cambiarBonificacion(l.clave, b, c)} onQuitarBonificacion={(b) => forma.quitarBonificacion(l.clave, b)} />
-    </ul>
-  );
-}
+const enColumna = () => window.matchMedia('(min-width: 1024px)').matches;
 
 export function PasoPuntoCompra(props: PasoPuntoCompraProps) {
   const { forma, datos, proveedores } = props;
   const [verTicket, setVerTicket] = useState(false);
-  // Completar un renglón se hace en la pantalla, no dentro del ticket.
-  useEffect(() => { if (forma.abierta) setVerTicket(false); }, [forma.abierta]);
-  const conProveedor = proveedores.data.some((p) => p.id === forma.proveedorId);
+  // Al agregar algo que hay que completar, en el celular se abre el ticket: ahí se elige.
+  useEffect(() => { if (forma.abierta && !enColumna()) setVerTicket(true); }, [forma.abierta]);
+  const proveedor = proveedores.data.find((p) => p.id === forma.proveedorId);
+  const conProveedor = Boolean(proveedor);
   const seguir = () => {
     // Lo que falta está en un renglón: en el celular se abre el ticket para verlo.
     if (forma.falta && conProveedor && forma.lineas.length > 0) setVerTicket(true);
     props.onSeguir();
   };
-  const ticket = { forma, productos: datos.productos, precios: props.precios, cotizar: props.cotizar, efectivo: props.efectivo, textoSeguir: props.textoSeguir };
+  const ticket = { forma, productos: datos.productos, precios: props.precios, cotizar: props.cotizar, efectivo: props.efectivo, textoSeguir: props.textoSeguir, despues: props.despues };
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
       <div className="flex min-w-0 flex-col gap-2.5">
@@ -108,15 +94,14 @@ export function PasoPuntoCompra(props: PasoPuntoCompraProps) {
           puedeCrearProveedor={props.puedeCrearProveedor} recientes={props.recientes} abiertos={props.abiertos} onProveedor={forma.elegirProveedor} />
         {forma.marcar && forma.falta && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink lg:hidden">{forma.falta}</p>}
         <Buscar datos={datos} forma={forma} onProductoNuevo={props.onProductoNuevo} />
-        <Editor datos={datos} forma={forma} />
         <ListaDelDia cotizar={props.cotizar} precios={props.precios} proveedorId={forma.proveedorId} />
         {conProveedor && (
-          <SugeridosCompra key={forma.proveedorId} sugerencias={props.sugerencias} regulares={props.regulares}
-            puestos={new Set(forma.lineas.map((l) => l.productoId))} onAgregar={(p, pres) => forma.alCarrito(p, pres)} />
+          <SugeridosCompra key={forma.proveedorId} proveedor={proveedor?.nombre ?? ''} datos={datos} sugerencias={props.sugerencias} regulares={props.regulares}
+            puestos={new Set(forma.lineas.map((l) => l.productoId))} onAgregar={(p, pres, cuantas) => forma.alCarrito(p, pres, cuantas)} />
         )}
       </div>
       <TicketCompra titulo={props.titulo} {...ticket} onSeguir={props.onSeguir} />
-      <BarraResumenFija cantidad={agruparLineas(forma.lineas).length} total={forma.total} onSeguir={seguir} onVer={() => setVerTicket(true)} />
+      <BarraResumenFija cantidad={agruparPorProducto(forma.lineas).length} total={forma.total} onSeguir={seguir} onVer={() => setVerTicket(true)} />
       <AvisoErp texto={props.cotizar.aviso} onCerrar={props.cotizar.cerrarAviso} />
       {verTicket && (
         <div className="lg:hidden">

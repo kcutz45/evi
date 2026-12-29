@@ -32,7 +32,7 @@ function SelectorCuentasVisual({ pregunta, cuentas, cuentaId, errorCuentas, onEl
   pregunta: string; cuentas: CuentaDinero[]; cuentaId: string; errorCuentas: string | null; onElegir: (id: string) => void;
 }) {
   if (errorCuentas) return <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">{errorCuentas}</p>;
-  if (cuentas.length === 0) return <p className="rounded-tile bg-light px-3 py-2.5 text-xs text-muted ring-1 ring-line">Todavía no hay cajas ni bancos en la empresa.</p>;
+  if (cuentas.length === 0) return <p className="rounded-tile bg-light px-3 py-2.5 text-xs text-muted ring-1 ring-line">No hay cajas ni bancos registrados.</p>;
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-muted">{pregunta}</span>
@@ -85,9 +85,9 @@ interface CamposDineroProps {
 export function CamposDinero({ f, cuentas, errorCuentas, onCambiar, sale = false }: CamposDineroProps) {
   return (
     <>
-      <Segmentado<FormaPago> etiqueta={sale ? '¿Cómo se devuelve?' : '¿Cómo pagó?'} opciones={FORMAS_PAGO} valor={f.forma} onCambiar={(forma) => onCambiar({ forma })} />
-      {f.forma === 'efectivo' ? <p className="text-sm text-muted">{sale ? 'Sale de su caja abierta.' : 'Entra a su caja abierta y se cuenta en su arqueo.'}</p>
-        : <CamposNoEfectivo f={f} cuentas={cuentas} errorCuentas={errorCuentas} onCambiar={onCambiar} pregunta={sale ? '¿De qué cuenta sale?' : '¿A qué cuenta entró?'} />}
+      <Segmentado<FormaPago> etiqueta={sale ? 'Medio de devolución' : 'Medio de pago'} opciones={FORMAS_PAGO} valor={f.forma} onCambiar={(forma) => onCambiar({ forma })} />
+      {f.forma === 'efectivo' ? <p className="text-sm text-muted">{sale ? 'Egreso de su caja abierta.' : 'Ingreso a su caja abierta, incluido en su arqueo.'}</p>
+        : <CamposNoEfectivo f={f} cuentas={cuentas} errorCuentas={errorCuentas} onCambiar={onCambiar} pregunta={sale ? 'Cuenta de origen' : 'Cuenta de destino'} />}
     </>
   );
 }

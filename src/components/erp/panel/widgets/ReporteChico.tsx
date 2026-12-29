@@ -57,7 +57,7 @@ function datoDe(r: ReporteNegocio, clave: ClaveWidget, monto: (n: number) => str
     case 'rep_ganancia': return ganancia(r, monto);
     case 'rep_horarios': return horario(r);
     case 'rep_categorias': return { titulo: 'Categoría principal', valor: r.categorias[0]?.categoria ?? 'Sin ventas', detalle: r.categorias[0] ? monto(r.categorias[0].total) : NADA, esNombre: true, Icon: Shapes, ancla: '#categorias' };
-    case 'rep_invertir': return { titulo: 'Dónde invertir', valor: dondeInvertir(r)[0]?.p.producto ?? 'Nada por ahora', detalle: dondeInvertir(r)[0] ? 'Se vende y se agota' : 'La existencia alcanza', esNombre: true, Icon: ShoppingCart, ancla: '#invertir' };
+    case 'rep_invertir': return { titulo: 'Inversión sugerida', valor: dondeInvertir(r)[0]?.p.producto ?? 'Nada por ahora', detalle: dondeInvertir(r)[0] ? 'Se vende y se agota' : 'La existencia alcanza', esNombre: true, Icon: ShoppingCart, ancla: '#invertir' };
     case 'rep_sin_ventas': return sinVentas(r, monto);
     case 'rep_clientes': return frecuente('Cliente frecuente', r.clientes, Users, '#clientes');
     case 'rep_proveedores': return frecuente('Proveedor frecuente', r.proveedores, Truck, '#proveedores');

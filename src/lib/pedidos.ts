@@ -27,7 +27,7 @@ import type { Json } from '@/types/supabaseErp';
 export const TEXTO_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
   borrador: 'Borrador',
   confirmada: 'Pedido',
-  recibida_parcial: 'Llegó una parte',
+  recibida_parcial: 'Recibido parcialmente',
   recibida: 'Recibido',
   cerrada: 'Cerrado',
   anulada: 'Anulado',
@@ -56,7 +56,7 @@ export function presentacionRepetida(lineas: LineaRecepcion[]): string | null {
   const vistas = new Set<string>();
   for (const l of lineas) {
     const llave = `${l.presentacionId}:${l.varianteId ?? ''}`;
-    if (vistas.has(llave)) return 'Un producto está dos veces con la misma presentación y sabor: súmelo en una sola línea.';
+    if (vistas.has(llave)) return 'Producto duplicado con la misma presentación y sabor. Déjelo en una sola línea.';
     vistas.add(llave);
   }
   return null;

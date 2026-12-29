@@ -43,7 +43,7 @@ const INCOMPLETO = 'Los datos llegaron incompletos. Vuelva a cargar.';
 
 export async function listarDeudas(companyId: string): Promise<DeudaProveedor[]> {
   const { data, error } = await supabaseErp.rpc('supplier_payables', { p_company: companyId });
-  if (error) fallaLectura(error, 'No fue posible cargar lo que se debe a proveedores.');
+  if (error) fallaLectura(error, 'No fue posible cargar los saldos con proveedores.');
   const r = deudasSchema.safeParse(data);
   if (!r.success) throw new Error(INCOMPLETO, { cause: r.error });
   return r.data;

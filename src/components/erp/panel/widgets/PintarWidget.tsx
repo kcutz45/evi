@@ -49,7 +49,7 @@ export function widgetsPermitidos({ data, calendario }: DatosWidgets, veReportes
 const REPETIDOS: Partial<Record<ClaveWidget, ClaveImportante>> = { por_pagar: 'pagar', por_cobrar: 'cobrar', por_agotarse: 'bajos', recibido: 'recibido' };
 
 function PorAgotarse({ n }: { n: number }) {
-  return <TarjetaChica titulo="Por agotarse" valor={String(n)} detalle={n === 0 ? 'Todo sobre el mínimo' : 'Bajo el mínimo'} atender={n > 0} Icon={Boxes} href={`${RUTA_INVENTARIO}?bajos=1`} />;
+  return <TarjetaChica titulo="Por agotarse" valor={String(n)} detalle={n === 0 ? 'Existencias sobre el mínimo' : 'Bajo el mínimo'} atender={n > 0} Icon={Boxes} href={`${RUTA_INVENTARIO}?bajos=1`} />;
 }
 
 export function PintarWidget({ w, puestos, datos }: { w: WidgetPuesto; puestos: ClaveWidget[]; datos: DatosWidgets }) {

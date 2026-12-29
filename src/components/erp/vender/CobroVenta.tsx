@@ -1,7 +1,7 @@
 /**
  * CobroVenta.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Terminar una venta: pregunta «¿Cuándo se cobra?» (ahora, después
+ * PROPÓSITO: Terminar una venta: pregunta «Momento del cobro» (ahora, después
  *            o como pedido) y abre la hoja que toca. Con un cliente con
  *            nombre ofrece también darle crédito.
  *
@@ -62,8 +62,8 @@ function marcoDe(p: CobroVentaProps, sinEntrada: boolean, elegir: (m: MomentoCob
   ];
   const momento = opciones.length < 2 ? null : (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-sm font-medium text-dark">¿Cuándo se cobra?</span>
-      <Segmentado etiqueta="¿Cuándo se cobra?" opciones={opciones} valor={p.momento} onCambiar={elegir} />
+      <span className="text-sm font-medium text-dark">Momento del cobro</span>
+      <Segmentado etiqueta="Momento del cobro" opciones={opciones} valor={p.momento} onCambiar={elegir} />
     </div>
   );
   return { titulo: p.titulo, sinEntrada, seguir: p.seguir, momento };

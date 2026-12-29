@@ -57,12 +57,12 @@ const crear = (id: string, titulo: string, detalle: string, href: string, claves
 export const ACCIONES_CREAR: ResultadoBusqueda[] = [
   crear('venta', 'Nueva venta', 'Abre el punto de venta', RUTA_VENDER, 'vender cobrar caja'),
   crear('recepcion', 'Recibir mercadería', 'Entrada de producto de un proveedor', RUTA_RECIBIR, 'compra factura ingreso'),
-  crear('factura', 'Factura de compra', 'Registrar lo que le debe a un proveedor', RUTA_NUEVA_FACTURA, 'compra gasto'),
+  crear('factura', 'Factura de compra', 'Registrar una compra a crédito', RUTA_NUEVA_FACTURA, 'compra gasto'),
   crear('pedido', 'Pedido a proveedor', 'Mercadería por encargar', RUTA_PEDIDO_NUEVO, 'orden compra'),
   crear('producto', 'Producto', 'Agregar al catálogo', RUTA_PRODUCTO_NUEVO, 'item articulo'),
   crear('movimiento', 'Ajuste de inventario', 'Merma, traslado o conteo', RUTA_MOVIMIENTO, 'merma traslado conteo'),
   crear('cliente', 'Cliente', 'Con o sin NIT, para darle crédito', `${RUTA_CLIENTES}?nuevo=1`, 'credito fiado contacto'),
-  crear('proveedor', 'Proveedor', 'A quién le compra', `${RUTA_PROVEEDORES}?nuevo=1`, 'contacto'),
+  crear('proveedor', 'Proveedor', 'Datos y condiciones de compra', `${RUTA_PROVEEDORES}?nuevo=1`, 'contacto'),
 ];
 
 export const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

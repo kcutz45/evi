@@ -52,7 +52,7 @@ function Listo({ producto, conPrecios }: Pick<PasoRevisarProps, 'producto' | 'co
     <div className={cn('flex flex-col gap-3 rounded-card p-4', completo ? 'bg-mint-soft' : 'bg-gold-soft')}>
       <p className={cn('flex items-center gap-2 text-sm font-semibold', completo ? 'text-mint-dark' : 'text-gold-ink')}>
         <Icon size={18} aria-hidden />
-        {completo ? 'Listo para vender en cuanto tenga existencia' : 'A alguna presentación le falta precio'}
+        {completo ? 'Disponible para la venta al registrar existencia' : 'Hay presentaciones sin precio'}
       </p>
       <div className="grid grid-cols-3 gap-2">
         <Cifra titulo="Presentaciones" valor={String(producto.presentaciones.length)} />
@@ -74,7 +74,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
 
 export function PasoRevisar({ producto, vista, unidad, categoria, conPrecios, costo, errorServidor }: PasoRevisarProps) {
   return (
-    <SeccionErp Icon={ClipboardList} titulo="Revise antes de crear" ayuda="Después puede archivarlo, pero no borrarlo: queda en la bitácora.">
+    <SeccionErp Icon={ClipboardList} titulo="Revise antes de crear" ayuda="Puede archivarse después, pero no eliminarse.">
       <dl className="grid grid-cols-2 gap-4 rounded-tile bg-light p-4 sm:grid-cols-3">
         <Dato titulo="Nombre" valor={vista.nombre} />
         <Dato titulo="Tipo" valor={NOMBRE_TIPO[producto.tipo]} />
@@ -83,7 +83,7 @@ export function PasoRevisar({ producto, vista, unidad, categoria, conPrecios, co
         <Dato titulo="Categoría" valor={categoria ?? 'Sin categoría'} />
         <Dato titulo="Código interno" valor={vista.codigo ?? 'Automático'} />
         <Dato titulo="Vencimiento" valor={producto.controlaVencimiento ? 'Lleva lote y fecha' : 'No controla'} />
-        {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo todavía' : `${formatCosto(costo)} por ${unidad.toLowerCase()}`} />}
+        {conPrecios && <Dato titulo="Costo estimado" valor={costo === null ? 'Sin costo registrado' : `${formatCosto(costo)} por ${unidad.toLowerCase()}`} />}
       </dl>
       <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
         {producto.presentaciones.map((p) => (

@@ -38,7 +38,7 @@ export function HojaNuevoGerente({ empresa, enviando, onCrear, onCerrar }: HojaN
   };
   if (creado) return <HojaDatosAcceso datos={datos} onCerrar={onCerrar} />;
   return (
-    <Hoja titulo="Nuevo gerente" subtitulo={`Va a manejar ${empresa} y a su equipo. No ve ninguna otra empresa.`} onCerrar={onCerrar} onEnviar={() => void guardar()}>
+    <Hoja titulo="Nuevo gerente" subtitulo={`Administrará ${empresa} y a su equipo. Sin acceso a otras empresas.`} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <CamposPersonal datos={datos} onCambiar={(d) => { setDatos(d); setError(null); }} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <div className="flex justify-end gap-2">

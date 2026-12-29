@@ -160,6 +160,8 @@ export interface DatosMovimiento {
   motivo: MotivoMovimiento | null;
   monto: string;
   destinoId: string;
+  // Solo en gasto operativo: uno de GASTOS.
+  gasto: string;
   nota: string;
 }
 

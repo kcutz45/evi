@@ -34,14 +34,14 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
   const cuenta = cuentas.find((c) => c.id === pago.cuentaId);
   const metodos = metodosDe(cuenta);
   if (cuentas.length === 0) {
-    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">No hay de dónde pagar: falta la cuenta del Cajón. Solicite al Dueño que la revise.</p>;
+    return <p className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">No hay cuentas disponibles para el pago. Solicite al Dueño que registre una.</p>;
   }
   return (
     <div className="flex flex-col gap-3">
       {cuentas.length > 1 ? (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted">Cuenta de origen (efectivo o banco)</span>
-          <Segmentado etiqueta="De dónde sale el dinero" valor={pago.cuentaId} onCambiar={(cuentaId) => onCambiar({ cuentaId })}
+          <Segmentado etiqueta="Cuenta de origen" valor={pago.cuentaId} onCambiar={(cuentaId) => onCambiar({ cuentaId })}
             opciones={cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} />
         </div>
       ) : (
@@ -60,7 +60,7 @@ export function CamposPago({ cuentas, pago, onCambiar }: CamposPagoProps) {
       {metodos.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted">Medio de pago</span>
-          <Segmentado etiqueta="Cómo paga" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
+          <Segmentado etiqueta="Medio de pago" valor={pago.metodo} onCambiar={(metodo) => onCambiar({ metodo })}
             opciones={metodos.map((m) => ({ valor: m, texto: TEXTO_METODO[m] }))} />
         </div>
       )}

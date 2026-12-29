@@ -40,7 +40,7 @@ function CarritoVacio() {
   return (
     <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line px-4 py-7 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary dark:text-dark"><ShoppingCart size={22} aria-hidden /></span>
-      <p className="text-sm font-semibold text-dark">Todavía no hay productos</p>
+      <p className="text-sm font-semibold text-dark">No hay productos registrados</p>
       <p className="text-xs text-muted">Búsquelos arriba para agregarlos.</p>
     </div>
   );

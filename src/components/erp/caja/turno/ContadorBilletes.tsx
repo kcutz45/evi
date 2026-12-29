@@ -27,7 +27,7 @@ function Grupo({ titulo, lista, ...props }: ContadorBilletesProps & { titulo: st
     <section aria-label={titulo} className="min-w-0">
       <div className="grid grid-cols-[3.5rem_auto_minmax(0,1fr)] items-end gap-2 border-b border-line pb-1.5 text-xs text-muted">
         <h3 className="text-sm font-semibold text-dark">{titulo}</h3>
-        <span className="w-[9.25rem] text-center lg:w-[8.25rem]">Cuántos hay</span>
+        <span className="w-[9.25rem] text-center lg:w-[8.25rem]">Cantidad</span>
         <span className="text-right">Suman</span>
       </div>
       <ul className="divide-y divide-line/60">

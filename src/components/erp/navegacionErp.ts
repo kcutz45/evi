@@ -53,7 +53,7 @@ export const PANEL: ModuloErp = {
 
 export const MODULOS: ModuloErp[] = [
   { href: RUTA_VENDER, label: 'Vender', descripcion: 'Punto de venta con lector de código de barras', Icon: ScanBarcode, fase: 4, enBarraInferior: true },
-  { href: RUTA_CAJA, label: 'Caja', descripcion: 'Abrir, cerrar y cuadrar la caja', Icon: Wallet, fase: 4, enBarraInferior: true },
+  { href: RUTA_CAJA, label: 'Caja', descripcion: 'Apertura, cierre y conciliación', Icon: Wallet, fase: 4, enBarraInferior: true },
   { href: RUTA_PRODUCTOS, label: 'Productos', descripcion: 'Catálogo, presentaciones, códigos y precios', Icon: Package, fase: 2, enBarraInferior: true },
   { href: RUTA_INVENTARIO, label: 'Inventario', descripcion: 'Existencias, Kardex, ajustes, mermas y traslados', Icon: Boxes, fase: 3 },
   { href: RUTA_COMPRAS, label: 'Compras', descripcion: 'Proveedores, recepciones y facturas', Icon: Truck, fase: 3 },

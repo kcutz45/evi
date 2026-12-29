@@ -41,7 +41,7 @@ const TIPOS_DOC = (Object.keys(TEXTO_TIPO) as TipoDocumento[]).map((t) => ({ val
 // puedeAgregar false: quien solo revisa (Cajero) no crea bodegas.
 export function EditorUbicacion({ ubicaciones, valor, onElegir, puedeAgregar = true }: { ubicaciones: Ubicacion[]; valor: string; onElegir: (id: string) => void; puedeAgregar?: boolean }) {
   return (
-    <div role="radiogroup" aria-label="Dónde se guarda" className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label="Lugar de recepción" className="flex flex-wrap gap-2">
       {ubicaciones.map((u) => {
         const Icon = u.vendible ? Store : Warehouse;
         const activa = u.id === valor;

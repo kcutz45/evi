@@ -27,7 +27,7 @@ export function BarrasDelMes({ dias, hoy, alto }: BarrasDelMesProps) {
     clave: d.fecha, total: d.total, resaltada: d.fecha === hoy,
     titulo: `${fechaLarga(d.fecha)}: ${formatCurrency(d.total)}`,
   }));
-  const resumen = mejor ? `Mejor día: ${fechaLarga(mejor.fecha)}` : 'Sin ventas todavía';
+  const resumen = mejor ? `Mejor día: ${fechaLarga(mejor.fecha)}` : 'Sin ventas';
   return (
     <GraficaBarras valores={valores} franjas={FRANJAS_MES} alto={alto} inicio="Día 1" fin={resumen}
       descripcion={`Ventas por día del mes. ${mejor ? `${resumen}, ${formatCurrency(mejor.total)}.` : resumen}`} />

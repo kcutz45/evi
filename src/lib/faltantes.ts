@@ -41,7 +41,7 @@ export interface DatosFaltante {
 export const DATOS_FALTANTE: DatosFaltante = { como: null, cuentaId: '', serie: '', numero: '', motivo: '' };
 
 export const NOMBRE_FORMA: Record<FormaFaltante, string> = {
-  descuento: 'Lo descuenta', dinero: 'Devuelve el dinero', perdida: 'No lo repone',
+  descuento: 'Descuento en la compra', dinero: 'Reembolso', perdida: 'Pérdida',
 };
 
 const centavos = (n: number) => Math.round(n * 100) / 100;
@@ -93,7 +93,7 @@ export function montosFaltante(pedido: Pedido, lineas: LineaFaltante[]): MontosF
 export function impedimento(como: FormaFaltante, m: MontosFaltante): string | null {
   if (como === 'perdida') return null;
   if (m.reconoce <= 0) return 'Lo marcado no tiene costo.';
-  if (como === 'dinero' && m.reconoce > m.devolvible) return m.devolvible > 0 ? 'Pasa de lo que se le ha pagado.' : 'Todavía no se le ha pagado.';
+  if (como === 'dinero' && m.reconoce > m.devolvible) return m.devolvible > 0 ? 'Supera lo pagado al proveedor.' : 'Sin pagos registrados.';
   return null;
 }
 
@@ -101,12 +101,12 @@ const MOTIVO_CORTO = 5;
 
 export function faltaEnFaltante(lineas: LineaFaltante[], d: DatosFaltante, m: MontosFaltante): string | null {
   if (lineas.some(faltaEnCantidad)) return 'Revise las cantidades marcadas.';
-  if (lineas.every((l) => cantidadDe(l) === 0)) return 'Indique al menos un producto que no llegó.';
+  if (lineas.every((l) => cantidadDe(l) === 0)) return 'Indique al menos un producto faltante.';
   if (!d.como) return 'Elija qué hizo el proveedor.';
   const no = impedimento(d.como, m);
   if (no) return no;
-  if (d.como === 'dinero' && !d.cuentaId) return 'Elija a dónde entró el dinero.';
-  return d.motivo.trim().length < MOTIVO_CORTO ? 'Escriba qué pasó.' : null;
+  if (d.como === 'dinero' && !d.cuentaId) return 'Seleccione la cuenta de destino.';
+  return d.motivo.trim().length < MOTIVO_CORTO ? 'Ingrese el motivo.' : null;
 }
 
 export function aPayloadFaltante(pedidoId: string, lineas: LineaFaltante[], d: DatosFaltante): Json {

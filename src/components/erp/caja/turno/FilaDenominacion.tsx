@@ -46,7 +46,7 @@ export function FilaDenominacion({ d, piezas, subtotal, onPoner, onSumar }: Fila
       <span className="tabular text-base font-semibold text-dark">{nombre}</span>
       <div className="flex items-center gap-0.5">
         <button type="button" tabIndex={-1} aria-label={`Quitar un ${nombre}`} disabled={!hay} onClick={() => onSumar(d, -1)} className={BOTON}><Minus size={16} aria-hidden /></button>
-        <input inputMode="numeric" aria-label={`Cuántos de ${nombre}`} placeholder="0" value={hay ? String(piezas) : ''}
+        <input inputMode="numeric" aria-label={`Cantidad de ${nombre}`} placeholder="0" value={hay ? String(piezas) : ''}
           onChange={(e) => onPoner(d, Number(e.target.value.replace(/\D/g, '')))} onKeyDown={flechas} onFocus={(e) => e.currentTarget.select()}
           className="tabular h-11 w-16 rounded-tile bg-surface text-center text-base font-semibold text-dark ring-1 ring-line placeholder:text-muted-faint focus:outline-none focus:ring-2 focus:ring-fuerte lg:h-9" />
         <button type="button" tabIndex={-1} aria-label={`Agregar un ${nombre}`} onClick={() => onSumar(d, 1)} className={BOTON}><Plus size={16} aria-hidden /></button>

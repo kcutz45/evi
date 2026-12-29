@@ -67,7 +67,7 @@ function Cierre({ forma, cuentas, onGuardar }: RegistrarCompraProps) {
       <div className="flex flex-col gap-2 border-t border-line pt-5">
         <Button size="lg" fullWidth disabled={forma.enviando} onClick={onGuardar}>{textoBoton(forma)}</Button>
         <p className="text-xs font-normal text-muted">
-          {forma.datos.credito ? 'Queda la deuda con el proveedor; la paga después desde Créditos activos.' : 'Queda registrada y pagada. No se puede deshacer.'}
+          {forma.datos.credito ? 'El saldo queda pendiente en Créditos activos.' : 'Queda registrada y pagada. No se puede deshacer.'}
         </p>
       </div>
     </aside>

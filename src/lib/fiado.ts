@@ -60,7 +60,7 @@ export const formaDesdeCliente = (c: DatosCliente | null): FormaCliente => ({
 export function validarCliente(f: FormaCliente): Resultado<FormaCliente> {
   const nombre = f.nombre.trim();
   const nit = limpiarNitCliente(f.nit);
-  if (!nombre) return { ok: false, error: 'Ingrese el nombre del cliente (como le dicen en la tienda está bien).' };
+  if (!nombre) return { ok: false, error: 'Ingrese el nombre del cliente.' };
   if (nombre.length > MAX_LARGO_NOMBRE_CLIENTE) return { ok: false, error: 'Utilice un nombre más corto.' };
   if (nombre.toLowerCase() === NOMBRE_GENERICO) return { ok: false, error: 'Ese nombre es el de las ventas sin cliente. Utilice el nombre de la persona.' };
   if (!PATRON_NIT.test(nit)) return { ok: false, error: 'Revise el NIT: solo números y la K final, o déjelo vacío.' };
@@ -78,10 +78,10 @@ export interface FormaAbono {
 
 export function validarAbono(clienteId: string, debe: number, f: FormaAbono): Resultado<NuevoAbono> {
   const monto = leerMonto(f.monto);
-  if (monto === null || monto <= 0) return { ok: false, error: 'Ingrese cuánto abona.' };
+  if (monto === null || monto <= 0) return { ok: false, error: 'Ingrese el monto del abono.' };
   if (monto > debe) return { ok: false, error: `Lo más que puede abonar es ${formatCurrency(debe)}.` };
   const referencia = f.referencia.trim() || null;
-  if (f.forma !== 'efectivo' && !f.cuentaId) return { ok: false, error: 'Seleccione a qué cuenta entró el dinero.' };
+  if (f.forma !== 'efectivo' && !f.cuentaId) return { ok: false, error: 'Seleccione la cuenta de destino.' };
   if ((f.forma === 'transferencia' || f.forma === 'deposito') && !referencia) {
     return { ok: false, error: 'Ingrese el número de la boleta o de la transferencia.' };
   }

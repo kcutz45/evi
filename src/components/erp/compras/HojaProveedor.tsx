@@ -86,7 +86,7 @@ function NitRepetido({ p, texto, onUsar }: { p: Proveedor; texto: string; onUsar
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2 rounded-tile bg-gold-soft px-3 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold">
       <Copy size={16} className="flex-none" aria-hidden />
-      <span className="min-w-0 flex-1">{textoRepetido(p)} No lo registre dos veces.</span>
+      <span className="min-w-0 flex-1">{textoRepetido(p)} Verifique que no sea un duplicado.</span>
       {onUsar && (
         <button type="button" onClick={onUsar} className="min-h-11 rounded-tile bg-surface px-3 text-sm font-semibold text-dark ring-1 ring-gold hover:ring-dark lg:h-9 lg:min-h-0">{texto}</button>
       )}

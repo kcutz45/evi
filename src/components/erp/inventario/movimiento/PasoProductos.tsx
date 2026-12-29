@@ -27,8 +27,8 @@ interface PasoProductosProps {
 }
 
 const MODOS: [ModoAjuste, string, string][] = [
-  ['conteo', 'Escribo lo que conté', 'EVI calcula si sobra o falta.'],
-  ['diferencia', 'Escribo cuánto sobra o falta', 'Si ya sabe la diferencia.'],
+  ['conteo', 'Cantidad contada', 'La diferencia se calcula automáticamente.'],
+  ['diferencia', 'Diferencia', 'Si ya sabe la diferencia.'],
 ];
 
 function Modo({ forma }: { forma: FormaMovimiento }) {

@@ -93,7 +93,7 @@ export function WidgetPorPagar({ t, tamano }: { t: TareasDeHoy; tamano: TamanoWi
   const detalle = vencidas > 0 ? cuantos(vencidas, 'factura vencida', 'facturas vencidas') : semana > 0 ? `${monto(semana)} esta semana` : 'Nada esta semana';
   if (tamano === 'chico') return <TarjetaChica titulo="Saldo por pagar" valor={monto(t.deuda_total ?? 0)} detalle={detalle} atender={vencidas > 0} Icon={Receipt} href={RUTA_POR_PAGAR} />;
   return (
-    <MarcoBloquePanel titulo="Saldo por pagar" detalle="Lo que debe a proveedores" enlace={{ href: RUTA_POR_PAGAR }}>
+    <MarcoBloquePanel titulo="Saldo por pagar" detalle="Saldo con proveedores" enlace={{ href: RUTA_POR_PAGAR }}>
       <Total total={t.deuda_total ?? 0} />
       <Renglones datos={[['Esta semana', monto(semana)], ['Facturas vencidas', String(vencidas)]]} />
     </MarcoBloquePanel>
@@ -106,7 +106,7 @@ export function WidgetPorCobrar({ t, tamano }: { t: TareasDeHoy; tamano: TamanoW
   const detalle = vencidos > 0 ? cuantos(vencidos, 'plazo vencido', 'plazos vencidos') : 'Ningún plazo vencido';
   if (tamano === 'chico') return <TarjetaChica titulo="Por cobrar" valor={monto(t.fiado_total ?? 0)} detalle={detalle} atender={vencidos > 0} Icon={HandCoins} href={RUTA_CLIENTES} />;
   return (
-    <MarcoBloquePanel titulo="Por cobrar" detalle="Lo que le deben los clientes" enlace={{ href: RUTA_CLIENTES }}>
+    <MarcoBloquePanel titulo="Por cobrar" detalle="Saldo de clientes" enlace={{ href: RUTA_CLIENTES }}>
       <Total total={t.fiado_total ?? 0} />
       <Renglones datos={[['Vencido', monto(t.cobros_vencidos_monto ?? 0)], ['Clientes con plazo vencido', String(vencidos)]]} />
     </MarcoBloquePanel>

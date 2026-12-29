@@ -41,7 +41,7 @@ export function BuscadorReportes() {
   };
   return (
     <div className="relative w-full print:hidden" onBlur={alSalir} onKeyDown={tecla}>
-      <Input aria-label="Buscar un reporte" placeholder="¿Qué reporte necesita? Ej. ventas de ayer" icon={<Search size={16} aria-hidden />} autoComplete="off"
+      <Input aria-label="Buscar un reporte" placeholder="Buscar reporte. Ej. ventas de ayer" icon={<Search size={16} aria-hidden />} autoComplete="off"
         role="combobox" aria-expanded={abierto} aria-controls={ID_LISTA} aria-activedescendant={abierto && lista[activo] ? `${ID_LISTA}-${activo}` : undefined}
         value={texto} onFocus={() => setAbierto(true)} onClick={() => setAbierto(true)} onChange={(e) => { setTexto(e.target.value); setActivo(0); setAbierto(true); }} />
       {abierto && (

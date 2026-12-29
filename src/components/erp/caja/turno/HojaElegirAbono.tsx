@@ -110,7 +110,7 @@ function CuerpoDeudores({ deudores, totalCargado, isLoading, error, texto, lista
   if (deudores.length === 0) {
     return (
       <VacioErp compacto className="ring-1 ring-line"
-        mensaje={texto.trim() ? `Ningún cliente con saldo coincide con «${texto.trim()}».` : 'Nadie debe ahora.'} />
+        mensaje={texto.trim() ? `Ningún cliente con saldo coincide con «${texto.trim()}».` : 'No hay saldos pendientes.'} />
     );
   }
   return (
@@ -131,7 +131,7 @@ export function HojaElegirAbono({ companyId, onElegir, onCerrar }: HojaElegirAbo
   const enfocarPrimero = () => listaRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
 
   return (
-    <Hoja titulo="¿Quién abona?" subtitulo="Seleccione al cliente con saldo pendiente para registrar su abono." onCerrar={onCerrar}>
+    <Hoja titulo="Cliente" subtitulo="Seleccione al cliente con saldo pendiente para registrar su abono." onCerrar={onCerrar}>
       <BuscadorDeudores inputRef={inputRef} texto={texto} buscando={buscando} hayResultados={deudores.length > 0}
         onTexto={buscar} onEnter={() => { if (deudores[0]) onElegir(deudores[0].id); }} onBajar={enfocarPrimero} />
       <CuerpoDeudores deudores={deudores} totalCargado={data.length} isLoading={isLoading} error={error} texto={texto}

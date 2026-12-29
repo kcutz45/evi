@@ -47,7 +47,7 @@ export function PasoQueEs(props: PasoQueEsProps) {
   const ejemplo = useEjemplos(forma.tipo).producto;
   return (
     <div className="flex flex-col gap-7">
-      <SeccionErp Icon={Package} titulo="¿Cómo se vende?" ayuda="Elija la que más se parezca a su producto.">
+      <SeccionErp Icon={Package} titulo="Forma de venta" ayuda="Elija la que más se parezca a su producto.">
         <FormasVenta tipo={forma.tipo} error={errores.tipo} onTipo={props.onTipo} />
       </SeccionErp>
       <SeccionErp Icon={Tag} titulo="Datos del producto" ayuda="Escriba el nombre: la categoría y la marca se sugieren solas.">

@@ -178,7 +178,7 @@ export function HojaCobro({ total, empresa, resumen, cliente, bancos, cobrando, 
     const venta = await onCobrar(evalCobro.pagos);
     if (venta) setHecha(conResultado(venta, evalCobro.vuelto ?? 0, empresa, cliente, resumen));
   };
-  if (hecha) return <Hoja centrada titulo="Cobro listo" onCerrar={onTerminar}><CobroListo {...hecha} cliente={cliente} onTerminar={onTerminar} seguir={marco.seguir} /></Hoja>;
+  if (hecha) return <Hoja centrada titulo="Cobro registrado" onCerrar={onTerminar}><CobroListo {...hecha} cliente={cliente} onTerminar={onTerminar} seguir={marco.seguir} /></Hoja>;
   const etiqueta = cobrando ? 'Cobrando…' : esExacto && exactoListo ? `Confirmar cobro exacto · ${formatCurrency(total)}` : `Cobrar ${formatCurrency(total)}`;
   return (
     <Hoja titulo={marco.titulo} sinEntrada={marco.sinEntrada} onCerrar={cobrando ? sinCerrar : onCerrar} onEnviar={() => void cobrar()}>

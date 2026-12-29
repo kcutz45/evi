@@ -22,11 +22,11 @@ const BASE: Record<TipoEstado, { Icon: LucideIcon; titulo: string; texto: string
   error: {
     Icon: AlertTriangle,
     titulo: 'No fue posible cargar sus empresas',
-    texto: 'Revise el internet. Si sigue igual, puede que la base del ERP todavía no esté instalada.',
+    texto: 'Verifique su conexión a internet y vuelva a intentar.',
   },
   'sin-empresa': {
     Icon: UserX,
-    titulo: 'Todavía no tiene empresa asignada',
+    titulo: 'Sin empresa asignada',
     texto: 'Solicite al Dueño que lo agregue a una empresa con su rol.',
   },
   construccion: { Icon: Hammer, titulo: 'En construcción', texto: '' },

@@ -45,10 +45,10 @@ interface AsistentePedidoProps {
 }
 
 const TITULO_PASO: Record<PasoPedido, { titulo: string; ayuda: string }> = {
-  proveedor: { titulo: '¿A quién le pide?', ayuda: 'El proveedor' },
-  cuando: { titulo: '¿Cuándo llega?', ayuda: 'Fecha y nota' },
-  productos: { titulo: '¿Qué le pide?', ayuda: 'Cuántas, a cuánto y bonificaciones' },
-  revisar: { titulo: 'Revisar y guardar', ayuda: 'Queda por llegar' },
+  proveedor: { titulo: 'Proveedor', ayuda: 'El proveedor' },
+  cuando: { titulo: 'Fecha de entrega', ayuda: 'Fecha y nota' },
+  productos: { titulo: 'Productos', ayuda: 'Cantidades, costos y bonificaciones' },
+  revisar: { titulo: 'Revisar y guardar', ayuda: 'Queda por recibir' },
   armar: { titulo: 'Armar', ayuda: 'Proveedor y productos' },
   confirmar: { titulo: 'Confirmar', ayuda: 'Cuándo llega y guardar' },
 };
@@ -57,7 +57,7 @@ const RIEL = PASOS_PEDIDO.map((p) => TITULO_PASO[p]);
 function PasoActual({ forma, datos, proveedores, puedeCrearProveedor, abiertos, sugerencias }: Omit<AsistentePedidoProps, 'onSeguir'>) {
   if (forma.actual === 'proveedor') {
     return <PasoProveedor forma={forma} proveedores={proveedores} puedeCrear={puedeCrearProveedor}
-      titulo="¿A quién le pide?" ayuda="El proveedor al que le hace el pedido. La fecha sale de sus días." />;
+      titulo="Proveedor" ayuda="La fecha se calcula con sus días de entrega." />;
   }
   if (forma.actual === 'cuando') return <PasoCuandoPedido forma={forma} abiertos={abiertos} />;
   if (forma.actual === 'productos') return <PasoProductosRecepcion forma={forma} datos={datos} sugerencias={sugerencias} proveedorNombre={forma.proveedor?.nombre} proveedorClave={forma.proveedorId} />;
@@ -88,7 +88,7 @@ export function AsistentePedido(props: AsistentePedidoProps) {
             <div key={forma.paso} className={ENTRA_PASO}><PasoActual {...props} /></div>
             {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
             <BarraAccionesPaso textoSeguir={ultimo ? 'Guardar pedido' : 'Seguir'} puedeVolver={forma.paso > 0} enviando={forma.enviando}
-              onAtras={forma.atras} onSeguir={props.onSeguir} nota={ultimo ? 'Queda en «Por llegar»; cuando llegue, presione «Recibir».' : undefined} />
+              onAtras={forma.atras} onSeguir={props.onSeguir} nota={ultimo ? 'Permanece en «Por recibir» hasta su entrega.' : undefined} />
           </div>
         </div>
       </div>

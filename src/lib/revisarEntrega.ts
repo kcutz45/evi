@@ -67,7 +67,7 @@ function faltaEnRenglon(r: RenglonRevision, producto: Producto | undefined): str
   const cantidad = leerNumero(r.cantidad);
   if (cantidad === null) return 'Ingrese la cantidad solo con números.';
   if (producto?.tipo !== 'peso' && !Number.isInteger(cantidad)) return 'Se reciben enteras.';
-  if (producto?.vence && !r.lote.trim() !== !r.vence) return 'Anote lote y vencimiento juntos, o deje los dos vacíos.';
+  if (producto?.vence && !r.lote.trim() !== !r.vence) return 'Ingrese lote y vencimiento, o deje ambos vacíos.';
   if (r.vence && r.vence < hoyGT()) return 'Esa fecha ya pasó: lo vencido no entra al inventario.';
   return null;
 }
@@ -80,8 +80,8 @@ export function faltaEnLinea(l: LineaRevision): string | null {
 
 export function faltaEnRevision(lineas: LineaRevision[], ubicacionId: string): string | null {
   if (lineas.some(faltaEnLinea)) return 'Revise los productos marcados.';
-  if (lineas.every((l) => llegoDe(l) === 0)) return 'Indique al menos un producto que llegó. Si no llegó nada, déjelo en Por recibir.';
-  return ubicacionId ? null : 'Seleccione dónde se guarda.';
+  if (lineas.every((l) => llegoDe(l) === 0)) return 'Indique al menos un producto recibido.';
+  return ubicacionId ? null : 'Seleccione el lugar de recepción.';
 }
 
 export function aPayloadRevision(pedidoId: string, ubicacionId: string, lineas: LineaRevision[]): Json {

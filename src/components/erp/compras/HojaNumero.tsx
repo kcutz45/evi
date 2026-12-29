@@ -37,7 +37,7 @@ export function HojaNumero({ factura, enviando, onGuardar, onCerrar }: HojaNumer
     if (await onGuardar(serie, numero)) onCerrar();
   };
   return (
-    <Hoja titulo="Anotar el número" subtitulo={`${factura.proveedor} · ${formatCurrency(factura.total)}`} onCerrar={onCerrar} onEnviar={() => void guardar()}>
+    <Hoja titulo="Registrar el número" subtitulo={`${factura.proveedor} · ${formatCurrency(factura.total)}`} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       {esFactura && <Input label="Serie (opcional)" value={serie} onChange={(e) => setSerie(e.target.value.toUpperCase())} autoComplete="off" />}
       <Input label={esFactura ? 'Número de factura' : 'Número de recibo (si son varios: 101, 102)'} value={numero}
         onChange={(e) => setNumero(e.target.value)} error={falta ?? undefined} autoComplete="off" autoFocus />

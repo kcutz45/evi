@@ -33,15 +33,17 @@ interface Inicio {
   proveedores: Proveedor[];
   cuentas: CuentaDinero[];
   recepcionId: string;
+  // La fecha de pago que se acordó en su pedido.
+  acordado?: string | null;
 }
 
 export type ResultadoCompra = 'pagada' | 'credito' | null;
 
-function useDatos({ recepciones, proveedores, cuentas, recepcionId }: Inicio) {
+function useDatos({ recepciones, proveedores, cuentas, recepcionId, acordado }: Inicio) {
   const base = recepciones.find((r) => r.id === recepcionId && !r.facturada);
   const proveedor = proveedores.find((p) => p.id === base?.proveedorId);
   const [ids, setIds] = useState<string[]>(base ? [base.id] : []);
-  const [datos, setDatos] = useState<DatosCompra>(() => datosCompraIniciales(proveedor, base ? [base] : []));
+  const [datos, setDatos] = useState<DatosCompra>(() => datosCompraIniciales(proveedor, base ? [base] : [], acordado));
   const [totalAuto, setTotalAuto] = useState(true);
   const [pago, setPago] = useState<DatosPago>(() => pagoInicial(cuentas));
   const elegidas = recepciones.filter((r) => ids.includes(r.id));

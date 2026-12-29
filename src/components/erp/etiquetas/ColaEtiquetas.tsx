@@ -85,7 +85,7 @@ function Vacia() {
   return (
     <VacioErp
       Icon={Tags}
-      titulo="Todavía no hay etiquetas"
+      titulo="No hay etiquetas"
       mensaje="Agregue productos desde la lista o escanee su código."
     />
   );

@@ -41,7 +41,7 @@ export function faltaConteo(l: LineaMovimiento, p: Producto, hay: number): strin
   const n = leer(l.cantidad);
   if (n === null) return 'Ingrese la cantidad contada (0 si no hay ninguna).';
   if (p.tipo !== 'peso' && !Number.isInteger(n)) return 'Se cuentan enteras.';
-  if (diferenciaConteo(l, p, hay) === 0) return `Cuadra: EVI también dice ${hay > 0 ? conBase(hay, p) : 'que no hay'}. Quite esta línea.`;
+  if (diferenciaConteo(l, p, hay) === 0) return `Sin diferencia: el sistema registra ${hay > 0 ? conBase(hay, p) : '0 unidades'}. Quite esta línea.`;
   return null;
 }
 

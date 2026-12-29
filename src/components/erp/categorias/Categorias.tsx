@@ -70,7 +70,7 @@ function Arbol({ categorias, archivadas, editando, enviando, vista, onGuardar }:
     return (
       <VacioErp
         Icon={Layers}
-        mensaje={archivadas ? 'No hay categorías archivadas.' : `Todavía no hay categorías. ${editando ? 'Cree una o agregue las sugeridas.' : 'Agregue una sugerida o presione Editar para crear otra.'}`}
+        mensaje={archivadas ? 'No hay categorías archivadas.' : `No hay categorías registradas. ${editando ? 'Cree una o agregue las sugeridas.' : 'Agregue una sugerida o presione Editar para crear otra.'}`}
       />
     );
   }

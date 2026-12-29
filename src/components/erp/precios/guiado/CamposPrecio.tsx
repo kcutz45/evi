@@ -82,7 +82,7 @@ export function PreciosPorCliente({ p, costo, listas }: Omit<CamposProps, 'unida
         <Input key={l.id} label={l.nombre} inputMode="decimal" placeholder={p.b.normal ? `Igual que Público: ${p.b.normal}` : '0.00'} icon={Q}
           value={p.b.porLista[l.id] ?? ''} error={p.errores[l.id]} hint={gana(p.b.porLista[l.id] ?? '', costo)} onChange={(e) => p.ponerLista(l.id, e.target.value)} />
       ))}
-      {otras.length === 0 && <p className="rounded-tile bg-light p-3 text-sm text-dark">Todavía no tiene otro tipo de precio. Cree uno, por ejemplo Mayorista.</p>}
+      {otras.length === 0 && <p className="rounded-tile bg-light p-3 text-sm text-dark">No hay otro tipo de precio. Cree uno, por ejemplo Mayorista.</p>}
       <Link href={RUTA_LISTAS_PRECIOS} className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-tile px-3 text-sm font-semibold text-primary hover:bg-light dark:text-dark">
         <Plus size={16} aria-hidden /> Crear tipo de precio
       </Link>

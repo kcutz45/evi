@@ -59,7 +59,7 @@ function PantallaEtiquetas() {
         cola={etiquetas.cola} formato={etiquetas.formato} conPrecio={etiquetas.conPrecio} total={etiquetas.total} enviando={etiquetas.enviando}
         onCantidad={etiquetas.cambiarCantidad} onQuitar={etiquetas.quitar} onFormato={etiquetas.setFormato} onConPrecio={etiquetas.setConPrecio}
         onImprimir={() => void etiquetas.imprimir()} onAgregar={agregar} onGenerar={(id) => void etiquetas.generarCodigo(id)} onVaciar={etiquetas.vaciar} />
-      <AvisoErp texto={etiquetas.error} onCerrar={etiquetas.cerrarError} />
+      <AvisoErp error texto={etiquetas.error} onCerrar={etiquetas.cerrarError} />
     </>
   );
 }
