@@ -31,6 +31,14 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+### Compras, etapa 4: «Cotizar después» (28-dic-2026)
+
+- En Comprar, cada producto del ticket tiene «Cotizar después»: sale del ticket y queda en «Lista del día», con el costo escrito y su proveedor. Si nadie escribió el costo, no se guarda como cotización.
+- La lista se ve en los tres tipos de compra, aun sin proveedor elegido. «Agregar» devuelve el producto al ticket; ahí se ve «Cotizado: …», en dorado si otro proveedor dio menor costo.
+- Al guardar la compra o el pedido, el producto sale solo de la lista (lo hace la base).
+- `62_cotizar_despues.sql` corrido el 28-dic-2026. Piezas: `hooks/useCotizar.ts`, `lib/cotizar.ts`, `services/erp/cotizarService.ts`, `compras/comprar/ListaDelDia.tsx` y `CotizarLinea.tsx`.
+- Probado con respuestas simuladas en 375 y 1600 px. **Siguiente (con el sí del dueño):** la etapa 5.
+
 ### Vender, fichas, Dashboard e ingreso (28-dic-2026)
 
 - **Publicado en el PR 27 (28-dic-2026):** Vender en pantalla grande, unidades sueltas, fichas, Dashboard y ticket en columnas. **Sigue solo en local:** portada nueva y pedidos (SQL 58, sus pruebas y hooks). Las notas de abajo que dicen «local, sin commit» del 28-dic ya están publicadas.

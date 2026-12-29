@@ -1,6 +1,6 @@
 # Propuesta: Compras y Proveedores
 
-Estado: **etapas 1, 2 y 3 aprobadas y construidas el 28-dic-2026, publicadas en el PR 29.** Las etapas 4 y 5 esperan el sí del dueño.
+Estado: **etapas 1, 2 y 3 aprobadas y construidas el 28-dic-2026, publicadas en el PR 29.** La etapa 4, el mismo día, con el SQL 62. La etapa 5 espera el sí del dueño.
 
 ## El problema
 
@@ -36,7 +36,7 @@ La pregunta es una sola: **¿dónde está la mercadería?**
 3. Lo sugerido para ese proveedor aparece como lista por marcar.
 4. En cada producto: último costo, costo promedio y, si lo hay, el proveedor con menor costo.
 5. Arriba del total: efectivo disponible y cuánto queda después de esta compra.
-6. «Cotizar después» saca el producto del ticket y lo deja en la lista del día, para preguntarlo en otro proveedor.
+6. «Cotizar después» saca el producto del ticket y lo deja en la lista del día, para preguntarlo en otro proveedor. La lista la ven todos los que compran, guarda el costo que dio cada uno y muestra el menor.
 
 ## Recibir
 
@@ -60,7 +60,6 @@ Cada producto dice de qué bodega o tienda se toma. El gerente ya decide en «Bo
 1. Menús y «Créditos activos» separado de las compras. **Hecha, sin SQL nuevo.**
 2. Comprar como punto de venta. **Hecha, sin SQL nuevo.**
 3. «Realizar una compra» y Por recibir con revisión del cajero. **Hecha, con el SQL 60** (`60_compra_en_ruta.sql`), corrido el 28-dic-2026.
-4. Cotizar después y lista del día.
+4. Cotizar después y lista del día. **Hecha, con el SQL 62** (`62_cotizar_despues.sql`), corrido el 28-dic-2026.
 5. Pedido con visitador y ubicación en el ticket.
 
-Por definir al construir: si cada etapa necesita SQL nuevo (la cotización pendiente probablemente sí).
