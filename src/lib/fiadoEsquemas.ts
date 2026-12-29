@@ -60,10 +60,12 @@ const autorizacion = z.object({
   id: z.string(), tipo: z.string(), estado: z.string(), monto: numero.nullable(), porcentaje: numero.nullable(),
   motivo: texto, pedida_en: z.string(), decidida_en: texto, nota: texto, pidio: z.string(), mia: z.boolean(),
   cliente: texto, total: montoTexto,
+  // Desde 67_solicitar_fondos.sql.
+  cuenta: texto.optional(), cuenta_id: texto.optional(), proveedor: texto.optional(),
 }).transform((a) => ({
   id: a.id, tipo: a.tipo, estado: a.estado, monto: a.monto, porcentaje: a.porcentaje, motivo: a.motivo,
   pedidaEn: a.pedida_en, decididaEn: a.decidida_en, nota: a.nota, pidio: a.pidio, mia: a.mia,
-  cliente: a.cliente, total: a.total,
+  cliente: a.cliente, total: a.total, cuenta: a.cuenta ?? null, cuentaId: a.cuenta_id ?? null, proveedor: a.proveedor ?? null,
 }));
 
 export const autorizacionesSchema = z.object({

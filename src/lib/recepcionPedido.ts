@@ -2,9 +2,8 @@
  * recepcionPedido.ts (lib)
  * ---------------------------------------------------------------
  * PROPÓSITO: Pasar un pedido a líneas de recepción: lo que falta por
- *            llegar de cada producto, con el precio pedido (con IVA si
- *            el proveedor es régimen general), sus bonificaciones y el
- *            enlace a cada línea del pedido.
+ *            llegar de cada producto, con el precio pedido, sus
+ *            bonificaciones y el enlace a cada línea del pedido.
  *
  * POR QUÉ EXISTE: docs/ERP_PEDIDOS.md, paso D. Recibir contra el pedido
  *            evita volver a escribir todo: se corrige solo lo que llegó
@@ -15,7 +14,7 @@
  * ---------------------------------------------------------------
  */
 import { pendienteDe } from '@/lib/pedidos';
-import { factorIva, lineaRecepcion } from '@/lib/recepcion';
+import { lineaRecepcion } from '@/lib/recepcion';
 import { porSabor } from '@/lib/sabores';
 import type { Producto } from '@/types/catalogo';
 import type { Bonificacion, LineaRecepcion } from '@/types/compras';
@@ -36,7 +35,7 @@ function bonosDe(pedido: Pedido, lineaId: string, porVariante: Map<string, Produ
 }
 
 // Solo lo que falta; lo ya recibido en otra entrega no se vuelve a pedir.
-export function lineasDesdePedido(pedido: Pedido, productos: Producto[], existencias: Existencia[], conIva: boolean): LineaRecepcion[] {
+export function lineasDesdePedido(pedido: Pedido, productos: Producto[], existencias: Existencia[]): LineaRecepcion[] {
   const porVariante = porSabor(productos);
   const existencia = new Map(existencias.map((e) => [e.producto.id, e]));
   return pedido.lineas.filter((l) => !l.bonificacion).flatMap((l) => {
@@ -46,7 +45,7 @@ export function lineasDesdePedido(pedido: Pedido, productos: Producto[], existen
     // El costo sale del pedido (abajo), no del sugerido.
     const base = lineaRecepcion(producto, existencia.get(producto.id), undefined, l.presentacionId);
     return [{
-      ...base, varianteId: l.variantId, cantidad: String(falta), costo: (l.costo * factorIva(conIva)).toFixed(2), costoAuto: false,
+      ...base, varianteId: l.variantId, cantidad: String(falta), costo: l.costo.toFixed(2), costoAuto: false,
       bonificaciones: bonosDe(pedido, l.id, porVariante),
       pedido: { lineaId: l.id, presentacionId: l.presentacionId, varianteId: l.variantId, pedidas: l.cantidad },
     }];

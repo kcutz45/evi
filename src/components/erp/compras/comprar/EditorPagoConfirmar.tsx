@@ -47,13 +47,13 @@ export function EditorUbicacion({ ubicaciones, valor, onElegir, puedeAgregar = t
         const activa = u.id === valor;
         return (
           <button key={u.id} type="button" role="radio" aria-checked={activa} onClick={() => onElegir(u.id)}
-            className={cn('inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold ring-1 transition-colors',
-              activa ? 'bg-primary text-white ring-primary' : 'bg-light text-dark ring-line hover:ring-dark')}>
-            <Icon size={16} aria-hidden /> {u.nombre}
+            className={cn('inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-full px-3.5 text-left text-sm font-semibold ring-1 transition-colors',
+              activa ? 'bg-primary-soft text-primary ring-primary' : 'bg-light text-dark ring-line hover:ring-dark')}>
+            <Icon size={16} className="flex-none" aria-hidden /> <span className="min-w-0 break-words">{u.nombre}</span>
           </button>
         );
       })}
-      {puedeAgregar && <Link href={RUTA_UBICACIONES} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary hover:bg-track dark:text-dark">
+      {puedeAgregar && <Link href={RUTA_UBICACIONES} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-primary hover:bg-track">
         <Plus size={16} aria-hidden /> Agregar bodega o tienda
       </Link>}
     </div>
@@ -80,7 +80,7 @@ export function EditorFechaPedido({ proveedor, llega, notas, onFecha, onNotas }:
         {opciones.map((a) => (
           <button key={a.fecha} type="button" onClick={() => onFecha(a.fecha)}
             className={cn('min-h-11 rounded-full px-3.5 text-xs font-semibold ring-1 lg:h-9 lg:min-h-0',
-              llega === a.fecha ? 'bg-primary text-white ring-primary' : 'bg-light text-dark ring-line hover:ring-dark')}>
+              llega === a.fecha ? 'bg-primary-soft text-primary ring-primary' : 'bg-light text-dark ring-line hover:ring-dark')}>
             {a.texto}
           </button>
         ))}
@@ -99,14 +99,18 @@ export function EditorPago({ c }: { c: FormaCompraDirecta }) {
   return (
     <div className="flex flex-col gap-3">
       <ElegirModalidad valor={c.doc.modalidad} onElegir={(modalidad) => c.cambiar({ modalidad })} />
+      {c.faltaSoloPago && (
+        <p className="text-xs text-muted">La compra ya fue registrada; solo falta el pago o finalizar a crédito.</p>
+      )}
       {c.doc.modalidad !== 'credito' && <CamposPago cuentas={c.cuentas.data} pago={c.pago} onCambiar={c.cambiarPago} />}
-      <CamposSaldo doc={c.doc} saldo={saldo} onCambiar={c.cambiar} />
+      {!(c.faltaSoloPago && c.doc.modalidad === 'credito') && <CamposSaldo doc={c.doc} saldo={saldo} onCambiar={c.cambiar} />}
     </div>
   );
 }
 
 export function EditorDocumento({ c }: { c: FormaCompraDirecta }) {
   const { doc, cambiar } = c;
+  const distinto = c.totalEscrito !== null && Math.abs(c.montos.total - c.totalLineas) >= 0.01;
   return (
     <div className="flex flex-col gap-3">
       <Segmentado etiqueta="Documento" opciones={TIPOS_DOC} valor={doc.tipo} onCambiar={(tipo) => cambiar({ tipo })} />
@@ -117,9 +121,16 @@ export function EditorDocumento({ c }: { c: FormaCompraDirecta }) {
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Input label="Total" inputMode="decimal" value={c.total} onChange={(e) => c.setTotalEscrito(e.target.value)}
-          hint={c.separa && c.montos.iva > 0 ? `Incluye ${formatCurrency(c.montos.iva)} de IVA.` : undefined} />
-        <Input label="Fecha" type="date" value={doc.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
+        <div className="flex flex-col gap-1">
+          <Input label="Total (Q)" inputMode="decimal" value={c.total} onChange={(e) => c.setTotalEscrito(e.target.value)} />
+          {distinto && (
+            <button type="button" onClick={() => c.setTotalEscrito(null)}
+              className="min-h-11 self-start text-xs font-semibold text-primary hover:underline lg:min-h-0">
+              Usar suma de productos ({formatCurrency(c.totalLineas)})
+            </button>
+          )}
+        </div>
+        <Input label="Fecha" type="date" max={hoyGT()} value={doc.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
     </div>
   );

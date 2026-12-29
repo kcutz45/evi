@@ -10,7 +10,8 @@
  * ---------------------------------------------------------------
  */
 import { formatCurrency } from '@/lib/formatCurrency';
-import type { FaltanteResuelto, FormaFaltante } from '@/types/faltantes';
+import type { RespuestaFaltante } from '@/lib/faltantes';
+import type { FaltanteResuelto } from '@/types/faltantes';
 import { ListoAnular, PUNTO_ANULAR } from '../anular/MotivoAnular';
 
 function queQuedo(r: FaltanteResuelto): string {
@@ -22,7 +23,7 @@ function queQuedo(r: FaltanteResuelto): string {
   return r.monto > r.disponible ? `La deuda bajó ${formatCurrency(r.monto - r.disponible)}. ${favor}` : favor;
 }
 
-export function ListoFaltante({ como, resuelto, onCerrar }: { como: FormaFaltante | null; resuelto: FaltanteResuelto | null; onCerrar: () => void }) {
+export function ListoFaltante({ como, resuelto, onCerrar }: { como: RespuestaFaltante | null; resuelto: FaltanteResuelto | null; onCerrar: () => void }) {
   return (
     <ListoAnular titulo="Guardado correctamente." onCerrar={onCerrar}>
       {resuelto && <p className={PUNTO_ANULAR}>{queQuedo(resuelto)}</p>}

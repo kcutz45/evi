@@ -11,7 +11,8 @@
  *
  * DEPENDE DE: components/ui (Hoja, Button), hooks/usePagarProveedor.ts,
  *             lib/pagoProveedor.ts, lib/pagos.ts, lib/porPagar.ts,
- *             PasosPagoProveedor.tsx, RevisarPagoProveedor.tsx
+ *             PasosPagoProveedor.tsx, RevisarPagoProveedor.tsx,
+ *             fondos/SolicitarFondos.tsx
  * USADO EN:   app/(erp)/compras/por-pagar/page.tsx,
  *             app/(erp)/compras/por-pagar/[id]/page.tsx
  * ---------------------------------------------------------------
@@ -20,6 +21,7 @@
 
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { SolicitarFondos } from '@/components/erp/fondos/SolicitarFondos';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
@@ -94,7 +96,7 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, on
   return (
     <Hoja titulo={`Pagar a ${nombre}`} subtitulo={`Paso ${paso + 1} de ${TITULOS.length} · ${TITULOS[paso]}`} tamano="medio"
       onCerrar={intentarCerrar} onEnviar={p.fase === 'formulario' ? siguiente : undefined}>
-      <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoyGT()} validado={validado} credito={credito}
+      <Cuerpo p={p} nombre={nombre} paso={paso} forma={formaLista} docs={docs} hoy={hoyGT()} validado={validado} credito={credito}
         onCambiar={cambiar} onCambiarPago={cambiarPago} />
       {paso === 0 && <AvisoSaldo companyId={companyId} proveedorId={proveedorId} />}
       <Aviso texto={falta ?? p.errorPago} />
@@ -108,8 +110,8 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, on
 type EstadoHoja = ReturnType<typeof usePagarProveedor>;
 type Validado = ReturnType<typeof validarPagoProveedor>;
 
-function Cuerpo({ p, paso, forma, docs, hoy, validado, credito, onCambiar, onCambiarPago }: {
-  p: EstadoHoja; paso: number; forma: FormaPagoProveedor; docs: DocumentoPorPagar[];
+function Cuerpo({ p, nombre, paso, forma, docs, hoy, validado, credito, onCambiar, onCambiarPago }: {
+  p: EstadoHoja; nombre: string; paso: number; forma: FormaPagoProveedor; docs: DocumentoPorPagar[];
   hoy: string; validado: Validado; credito?: CreditoAPagar; onCambiar: (c: Partial<FormaPagoProveedor>) => void; onCambiarPago: (c: Partial<DatosPago>) => void;
 }) {
   if (p.isLoading && !p.data.cuenta) {
@@ -127,6 +129,7 @@ function Cuerpo({ p, paso, forma, docs, hoy, validado, credito, onCambiar, onCam
   return (
     <div className="flex flex-col gap-3">
       <ResumenPago datos={validado.datos} docs={docs} cuenta={cuenta} />
+      {p.sinFondos && <SolicitarFondos cuentaId={validado.datos.cuentaId} monto={validado.datos.monto} motivo={`Pago a ${nombre}`} proveedorId={validado.datos.proveedorId} />}
       {p.fase === 'permiso' && <PedirPermisoPago enviando={p.enviando} onPedir={(m) => void p.pedirPermiso(validado.datos, m)} />}
       {p.fase === 'esperando' && <EsperandoPermiso />}
     </div>

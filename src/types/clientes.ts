@@ -107,6 +107,10 @@ export interface Autorizacion {
   mia: boolean;
   cliente: string | null;
   total: number | null;
+  /** Solo en fondos: la cuenta que los recibe. */
+  cuenta: string | null;
+  cuentaId: string | null;
+  proveedor: string | null;
 }
 
 export interface ListaAutorizaciones {

@@ -45,11 +45,11 @@ export function Segmentado<T extends string>({ etiqueta, opciones, valor, onCamb
   };
   const hayElegida = opciones.some((o) => o.valor === valor);
   return (
-    <div role="radiogroup" aria-label={etiqueta} onKeyDown={alTeclear} className="inline-flex w-full flex-wrap gap-1 rounded-tile bg-track p-1 ring-1 ring-line sm:w-auto">
+    <div role="radiogroup" aria-label={etiqueta} onKeyDown={alTeclear} className="inline-flex w-full flex-wrap gap-1 rounded-tile bg-track p-1 ring-1 ring-line sm:w-auto sm:self-start">
       {opciones.map((o, i) => (
         <button key={o.valor} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onCambiar(o.valor)}
           tabIndex={valor === o.valor || (!hayElegida && i === 0) ? 0 : -1}
-          className={cn('min-h-11 flex-1 whitespace-nowrap rounded-[8px] px-2.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:min-h-0 lg:flex-none lg:px-3.5 lg:text-sm',
+          className={cn('min-h-11 min-w-0 max-w-full flex-1 truncate whitespace-nowrap rounded-[8px] px-2.5 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-9 lg:min-h-0 lg:flex-none lg:px-3.5 lg:text-sm',
             valor === o.valor ? 'bg-surface font-medium text-dark shadow-card ring-1 ring-line' : 'font-normal text-muted hover:text-dark')}>
           {o.texto}
         </button>

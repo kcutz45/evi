@@ -108,7 +108,7 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
             <p className="break-words text-xs text-muted">{[pedido.acuerdo.visitador, `Pago: ${textoPago(pedido.acuerdo.paga)}`].filter(Boolean).join(' · ')}</p>
           )}
         </div>
-        <p className="tabular whitespace-nowrap flex-none text-right text-sm font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-normal text-muted">sin IVA</span></p>
+        <p className="tabular whitespace-nowrap flex-none text-right text-sm font-semibold">{formatCurrency(valorPedido(pedido))}</p>
       </div>
       <div className="flex flex-col gap-1">
         <Barra parte={avance.parte} tarde={tarde} />

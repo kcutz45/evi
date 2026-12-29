@@ -25,13 +25,13 @@ export async function listarCuentas(companyId: string): Promise<CuentaDinero[]> 
   return (data ?? []).map((c) => ({ id: c.id, nombre: c.name, tipo: c.kind }));
 }
 
-// Las mismas, con lo que hay en cada una. Si el rol no ve saldos, salen sin él y se puede pagar igual.
+// Las mismas, con lo que se puede sacar hoy: en una caja abierta, lo del turno (67_solicitar_fondos.sql). Si el rol no ve saldos, salen sin él y se puede pagar igual.
 export async function listarCuentasParaPagar(companyId: string): Promise<CuentaDinero[]> {
   const [cuentas, saldos] = await Promise.all([
-    listarCuentas(companyId), supabaseErp.rpc('money_account_balances', { p_company: companyId }),
+    listarCuentas(companyId), supabaseErp.rpc('money_account_available', { p_company: companyId }),
   ]);
   if (saldos.error) return cuentas;
-  const saldo = new Map((saldos.data ?? []).map((s) => [s.money_account_id, Number(s.balance)]));
+  const saldo = new Map((saldos.data ?? []).map((s) => [s.money_account_id, Number(s.available)]));
   return cuentas.map((c) => ({ ...c, saldo: saldo.get(c.id) ?? 0 }));
 }
 

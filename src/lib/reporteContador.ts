@@ -1,9 +1,9 @@
 /**
  * reporteContador.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: La forma del reporte del mes (validada con Zod), el IVA a
- *            pagar, los totales del libro de compras y el CSV que se le
- *            manda al contador.
+ * PROPÓSITO: La forma del reporte del mes (validada con Zod), los
+ *            totales del libro de compras y el CSV que se le manda al
+ *            contador, con cada documento por su total.
  *
  * POR QUÉ EXISTE: accountant_month_report devuelve un jsonb; aquí se
  *            revisa que venga bien antes de pintarlo y se hacen las
@@ -54,25 +54,17 @@ export const TEXTO_DOCUMENTO: Record<CompraReporte['tipo'], string> = {
   factura: 'Factura', recibo: 'Recibo', sin_documento: 'Sin documento',
 };
 
-// Positivo = IVA a pagar a la SAT; negativo = remanente de crédito para el mes siguiente.
-export function ivaAPagar(r: ReporteMes): number {
-  return Math.round((r.iva.debito - r.iva.credito) * 100) / 100;
-}
-
+// Sin IVA: las compras se guardan por su total y el contador lo calcula con las facturas
+// (dueño, 29-dic-2026).
 export function totalesCompras(compras: CompraReporte[]) {
   const suma = (f: (c: CompraReporte) => number) => Math.round(compras.reduce((s, c) => s + f(c), 0) * 100) / 100;
-  return { base: suma((c) => c.base), iva: suma((c) => c.iva), total: suma((c) => c.total) };
+  return { total: suma((c) => c.total), conFactura: suma((c) => (c.tipo === 'factura' ? c.total : 0)) };
 }
 
 // Documentos del mes que todavía no tienen su número real (PEND-…) o no tienen papel.
 export function papelesPendientes(compras: CompraReporte[]): number {
   return compras.filter((c) => c.pendiente_papel || c.tipo === 'sin_documento').length;
 }
-
-// La factura quedó sin IVA aunque es factura: no da crédito fiscal (ver 26_corregir_iva_compra.sql).
-// Solo régimen general separa IVA: Pequeño Contribuyente factura sin IVA y está bien.
-export const facturaSinIva = (c: CompraReporte) =>
-  c.tipo === 'factura' && c.iva === 0 && c.total > 0 && (c.regimen ?? 'general') === 'general';
 
 // Cómo queda si se separa el IVA incluido en el total (igual que la base).
 export function ivaSeparado(c: CompraReporte): { base: number; iva: number } {
@@ -93,9 +85,8 @@ function celda(v: string | number | null): string {
 // Libro de compras en CSV (se abre en Excel). Montos sin "Q" ni comas para que sumen.
 export function csvLibroCompras(compras: CompraReporte[]): string {
   const filas: (string | number | null)[][] = [
-    ['Fecha', 'Documento', 'Serie', 'Número', 'NIT', 'Proveedor', 'Base', 'IVA', 'Total'],
-    ...compras.map((c) => [c.fecha, TEXTO_DOCUMENTO[c.tipo], c.serie, c.numero, c.nit, c.proveedor,
-      c.base.toFixed(2), c.iva.toFixed(2), c.total.toFixed(2)]),
+    ['Fecha', 'Documento', 'Serie', 'Número', 'NIT', 'Proveedor', 'Total'],
+    ...compras.map((c) => [c.fecha, TEXTO_DOCUMENTO[c.tipo], c.serie, c.numero, c.nit, c.proveedor, c.total.toFixed(2)]),
   ];
   return filas.map((f) => f.map(celda).join(',')).join('\r\n');
 }

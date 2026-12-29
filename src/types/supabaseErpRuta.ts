@@ -20,6 +20,8 @@ export type FuncionesRuta = {
   void_purchase_shortage: { Args: { p_company: string; p_shortage: string; p_reason: string }; Returns: string };
   apply_supplier_credit: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
   supplier_shortages: { Args: { p_company: string }; Returns: Json };
+  pending_credit_notes: { Args: { p_company: string }; Returns: Json };
+  set_shortage_credit_note: { Args: { p_company: string; p_shortage: string; p_payload: Json }; Returns: string };
   quote_later: { Args: { p_company: string; p_supplier: string | null; p_items: Json }; Returns: undefined };
   quote_later_remove: { Args: { p_company: string; p_quote: string }; Returns: undefined };
   quote_later_list: { Args: { p_company: string }; Returns: Json };

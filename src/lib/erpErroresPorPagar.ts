@@ -18,6 +18,8 @@ export const MENSAJES_POR_PAGAR: Record<string, string> = {
   METODO_NO_VA_CON_CUENTA: 'Del cajón solo sale efectivo; de un banco, transferencia, depósito o cheque.',
   REPARTO_INVALIDO: 'Revise las facturas elegidas: alguna no tiene saldo o el monto lo supera.',
   REPARTO_NO_CUADRA: 'Lo repartido en las facturas no da el total del pago. Revíselo.',
+  TURNO_NO_ALCANZA: 'El turno abierto de {detalle} no tiene ese efectivo. Cierre el turno para mover el resto.',
+  FONDOS_ELIJA_CUENTA: 'Seleccione de qué cuenta salen los fondos.',
   PAGO_YA_ANULADO: 'Ese pago ya estaba anulado.',
   // Confirmación de transferencias (41).
   YA_CONFIRMADA: 'Esa transferencia ya se dio por recibida. Vuelva a cargar la lista.',

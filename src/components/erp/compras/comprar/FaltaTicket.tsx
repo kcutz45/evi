@@ -6,23 +6,17 @@
  * POR QUÉ EXISTE: «Revise los marcados» no decía cuál: el producto podía estar fuera de la vista (dueño, 29-dic-2026).
  *
  * DEPENDE DE: lib/carritoCompra.ts
- * USADO EN:   TicketCompra
+ * USADO EN:   TicketCompra, ProductosCompra
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { ArrowRight } from 'lucide-react';
+import { irALinea } from '@/lib/irALinea';
 import type { Producto } from '@/types/catalogo';
 import type { FormaTicket } from './LineaTicketCompra';
 
-// El ticket se pinta en la columna y en la hoja del celular: se va al que se ve.
-function irA(clave: string) {
-  const visible = [...document.querySelectorAll<HTMLElement>(`[data-linea="${clave}"]`)].find((e) => e.offsetParent !== null);
-  visible?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  visible?.querySelector<HTMLElement>('select, input')?.focus({ preventScroll: true });
-}
-
-export function FaltaTicket({ forma, productos }: { forma: FormaTicket; productos: Producto[] }) {
+export function FaltaTicket({ forma, productos, onIr }: { forma: FormaTicket; productos: Producto[]; onIr?: () => void }) {
   if (!forma.marcar || !forma.falta) return null;
   const pendientes = forma.lineas.flatMap((l) => {
     const falta = forma.faltas.get(l.clave);
@@ -35,7 +29,7 @@ export function FaltaTicket({ forma, productos }: { forma: FormaTicket; producto
       <ul>
         {pendientes.map((x) => (
           <li key={x.clave}>
-            <button type="button" onClick={() => irA(x.clave)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-xs hover:underline lg:min-h-8">
+            <button type="button" onClick={() => { onIr?.(); irALinea(x.clave); }} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-xs hover:underline lg:min-h-8">
               <span className="min-w-0 break-words"><span className="font-semibold">{x.nombre}:</span> {x.falta}</span> <ArrowRight size={14} className="flex-none" aria-hidden />
             </button>
           </li>

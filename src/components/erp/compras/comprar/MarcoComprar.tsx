@@ -35,11 +35,11 @@ interface MarcoComprarProps {
 function IndicadorPasos({ paso }: { paso: 0 | 1 }) {
   return (
     <ol aria-label="Pasos" className="flex items-center gap-2 text-xs font-semibold">
-      <li className={cn('whitespace-nowrap rounded-full px-3 py-1', paso === 0 ? 'bg-primary text-white' : 'bg-mint-soft text-mint-dark')}>
+      <li aria-current={paso === 0 ? 'step' : undefined} className={cn('whitespace-nowrap rounded-full px-3 py-1', paso === 0 ? 'bg-primary-soft text-primary ring-1 ring-primary/30' : 'bg-mint-soft text-mint-dark')}>
         1 · <span className="hidden sm:inline">Proveedor y productos</span><span className="sm:hidden">Compra</span>
       </li>
-      <span aria-hidden className="h-px w-4 bg-line" />
-      <li className={cn('whitespace-nowrap rounded-full px-3 py-1', paso === 1 ? 'bg-primary text-white' : 'bg-light text-muted')}>
+      <li aria-hidden className="h-px w-4 bg-line" />
+      <li aria-current={paso === 1 ? 'step' : undefined} className={cn('whitespace-nowrap rounded-full px-3 py-1', paso === 1 ? 'bg-primary-soft text-primary ring-1 ring-primary/30' : 'bg-light text-muted')}>
         2 · <span className="hidden sm:inline">Revisión y datos finales</span><span className="sm:hidden">Revisión</span>
       </li>
     </ol>

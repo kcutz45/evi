@@ -1,7 +1,7 @@
 /**
  * buscadorReportes.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Encuentra el reporte que se pide con palabras: «ventas de ayer», «productos sin ventas», «IVA de compras».
+ * PROPÓSITO: Encuentra el reporte que se pide con palabras: «ventas de ayer», «productos sin ventas», «compras del mes».
  *
  * POR QUÉ EXISTE: El dueño (26-dic-2026) quiere escribir qué reporte necesita en vez de buscarlo entre pestañas.
  *
@@ -34,7 +34,7 @@ const REPORTES: readonly Reporte[] = [
   { id: 'cobrar', titulo: 'Clientes con saldo por cobrar', detalle: 'Saldos por cliente', href: RUTA_CLIENTES, palabras: 'clientes deben deuda credito cobrar saldo fiado vencidos abonos' },
   { id: 'pagar', titulo: 'Créditos activos', detalle: 'Saldos y vencimientos por proveedor', href: RUTA_POR_PAGAR, palabras: 'creditos activos pagar cuentas proveedores deuda debo saldo vencimientos facturas' },
   { id: 'compras', titulo: 'Resumen de compras', detalle: 'Compras totales y a crédito', href: RUTA_COMPRAS, palabras: 'compras comprado gastos resumen mercaderia recibida' },
-  { id: 'iva', titulo: 'Compras, ventas e IVA del mes', detalle: 'Para el contador', href: CONTADOR, palabras: 'iva impuestos sat contador contabilidad mensual' },
+  { id: 'iva', titulo: 'Compras y ventas del mes', detalle: 'Para el contador', href: CONTADOR, palabras: 'iva impuestos sat contador contabilidad mensual' },
   { id: 'libro', titulo: 'Libro de compras', detalle: 'Para el contador', href: `${CONTADOR}#libro`, palabras: 'libro compras facturas iva contador' },
   { id: 'dinero', titulo: 'Movimientos de dinero', detalle: 'Para el contador', href: `${CONTADOR}#movs`, palabras: 'movimientos dinero caja banco bancos ingresos egresos' },
   { id: 'existencias', titulo: 'Existencias', detalle: 'Cantidad disponible por producto', href: RUTA_INVENTARIO, palabras: 'existencias inventario stock disponible agotados bodega productos' },

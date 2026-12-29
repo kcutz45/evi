@@ -5,13 +5,13 @@
  *
  * POR QUÉ EXISTE: La lista general de compras no trae los productos ni filtra por proveedor.
  *
- * DEPENDE DE: lib/supabaseErp.ts, lib/recepcion.ts (factorIva), types/historialCompras.ts
+ * DEPENDE DE: lib/supabaseErp.ts, lib/recepcion.ts (factorGuardado), types/historialCompras.ts
  * USADO EN:   hooks/useComprasProveedor.ts
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
 import { mensajeErp } from '@/lib/erpErrores';
-import { factorIva } from '@/lib/recepcion';
+import { factorGuardado } from '@/lib/recepcion';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { CompraProveedor } from '@/types/historialCompras';
 
@@ -22,7 +22,7 @@ const SIN_SABOR = ['Único', 'Única', 'Estándar', 'General'];
 
 const lineaSchema = z.object({
   id: z.string(), variant_id: z.string(), presentation_id: z.string(), quantity: z.coerce.number(), factor: z.coerce.number(),
-  unit_cost: z.coerce.number(), is_bonus: z.boolean(),
+  unit_cost: z.coerce.number(), cost_as_paid: z.boolean(), is_bonus: z.boolean(),
   presentations: z.object({ name: z.string() }).nullable(),
   product_variants: z.object({ name: z.string(), product_id: z.string(), products: z.object({ name: z.string() }).nullable() }).nullable(),
 });
@@ -36,13 +36,14 @@ function nombreDe(v: z.infer<typeof lineaSchema>['product_variants']): string {
   return !v || SIN_SABOR.includes(v.name) || v.name === producto ? producto : `${producto} · ${v.name}`;
 }
 
-// Costos como los cobró el proveedor: con IVA si da factura de régimen general.
+// Costos como los cobró el proveedor.
 function mapear(c: z.infer<typeof compraSchema>): CompraProveedor {
-  const iva = factorIva(c.suppliers?.tax_regime === 'general');
+  const general = c.suppliers?.tax_regime === 'general';
+  const costoDe = (l: z.infer<typeof lineaSchema>) => l.unit_cost * factorGuardado(general, l.cost_as_paid);
   const renglones = c.purchase_receipt_lines.map((l) => ({
     id: l.id, clave: `${l.variant_id}|${l.presentation_id}`, descripcion: nombreDe(l.product_variants), presentacion: l.presentations?.name ?? '',
-    cantidad: l.quantity, total: l.quantity * l.unit_cost * iva, bonificacion: l.is_bonus,
-    productoId: l.product_variants?.product_id ?? '', varianteId: l.variant_id, factor: l.factor, costo: l.unit_cost * iva,
+    cantidad: l.quantity, total: l.quantity * costoDe(l), bonificacion: l.is_bonus,
+    productoId: l.product_variants?.product_id ?? '', varianteId: l.variant_id, factor: l.factor, costo: costoDe(l),
   }));
   return { id: c.id, numero: c.number, fecha: c.business_date, total: renglones.reduce((t, r) => t + r.total, 0), pendiente: 0, renglones };
 }
@@ -52,7 +53,7 @@ export async function listarComprasProveedor(companyId: string, proveedorId: str
   const compras: CompraProveedor[] = [];
   for (let inicio = 0; ; inicio += POR_PAGINA) {
     const { data, error } = await supabaseErp.from('purchase_receipts')
-      .select('id, number, business_date, suppliers(tax_regime), purchase_receipt_lines(id, variant_id, presentation_id, quantity, factor, unit_cost, is_bonus, presentations(name), product_variants(name, product_id, products(name)))')
+      .select('id, number, business_date, suppliers(tax_regime), purchase_receipt_lines(id, variant_id, presentation_id, quantity, factor, unit_cost, cost_as_paid, is_bonus, presentations(name), product_variants(name, product_id, products(name)))')
       .eq('company_id', companyId).eq('supplier_id', proveedorId).eq('status', 'confirmada')
       .gte('business_date', desde).lte('business_date', hasta)
       .order('business_date', { ascending: false }).order('number', { ascending: false }).order('id')

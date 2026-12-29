@@ -23,7 +23,6 @@ import { useEffect, useRef, useState } from 'react';
 import { aPayloadRecepcion, avisosRecepcion, bonificacionNueva, costoSugerido, faltaEnRecepcion, lineaRecepcion, totalRecepcion } from '@/lib/recepcion';
 import { agregarAlLado, agregarSabor, sumarSiYaEsta } from '@/lib/carritoCompra';
 import { nuevoUuid } from '@/lib/uuid';
-import { separaIva } from '@/lib/proveedores';
 import { esPasoFinal, faltaDelPasoRecepcion, pasoInicialDesdePedido, PASOS_RECEPCION } from '@/lib/pasosCompra';
 import { lineasDesdePedido } from '@/lib/recepcionPedido';
 import { confirmarRecepcion, ultimaUbicacionRecepcion } from '@/services/erp/compraService';
@@ -102,7 +101,7 @@ function accionesBonificacion(setLineas: Fijar) {
 
 export type LineasRecepcion = ReturnType<typeof useLineasRecepcion>;
 // Lo que necesitan las filas y el paso de productos, al recibir o al pedir.
-export type FormaLineas = LineasRecepcion & { marcar: boolean; conIva: boolean };
+export type FormaLineas = LineasRecepcion & { marcar: boolean };
 
 const faltaDelPaso = (paso: PasoRecepcion, proveedorId: string, ubicacionId: string, l: LineasRecepcion) =>
   faltaDelPasoRecepcion(paso, { proveedorId, ubicacionId, hayLineas: l.lineas.length > 0, hayFaltas: [...l.faltas.values()].some(Boolean) });
@@ -125,7 +124,7 @@ function useConfirmarCostos(l: LineasRecepcion) {
   const hayAvisos = [...l.avisos.values()].some((a) => a.length > 0);
   return {
     costosOk, hayAvisos, confirmarCostos: setCostosOk,
-    faltaCostos: hayAvisos && !costosOk ? 'Revise los costos marcados en dorado y confirme que están bien.' : null,
+    faltaCostos: hayAvisos && !costosOk ? 'Revise los costos señalados y confirme que son correctos.' : null,
   };
 }
 
@@ -138,8 +137,7 @@ function useDesdePedido(pedido: Pedido | null, datos: DatosInventario, proveedor
   useEffect(() => {
     if (!pedido || !listo || hecho.current) return;
     hecho.current = true;
-    const conIva = separaIva(proveedores.find((p) => p.id === pedido.proveedorId));
-    iniciar(pedido.proveedorId, lineasDesdePedido(pedido, datos.productos, datos.existencias, conIva));
+    iniciar(pedido.proveedorId, lineasDesdePedido(pedido, datos.productos, datos.existencias));
   }, [listo, pedido, proveedores, datos, iniciar]);
 }
 
@@ -151,7 +149,6 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
   const [marcar, setMarcar] = useState(false);
   const [proveedorId, setProveedorId] = useState(proveedorInicial);
   const { ubicacionId, elegirUbicacion } = useUbicacion(companyId, datos);
-  const conIva = separaIva(proveedores.find((p) => p.id === proveedorId));
   const l = useLineasRecepcion(datos, useCostoPapel(companyId, datos.productos));
   // Desde un pedido se salta el proveedor: «¿Dónde la guardás?» con pasos largos; Armar o Confirmar con los cortos.
   const inicioPedido = pasoInicialDesdePedido(pasos);
@@ -179,13 +176,13 @@ export function useRecepcion(companyId: string, datos: DatosInventario, proveedo
       return null;
     }
     let id: string | null = null;
-    const payload = aPayloadRecepcion(proveedorId, ubicacionId, l.lineas, datos.productos, conIva, pedido?.proveedorId === proveedorId ? pedido.id : null);
+    const payload = aPayloadRecepcion(proveedorId, ubicacionId, l.lineas, datos.productos, pedido?.proveedorId === proveedorId ? pedido.id : null);
     if (await envio.enviar(async (clave) => { id = await confirmarRecepcion(companyId, clave, payload); })) l.vaciar(); else id = null;
     return id;
   };
   return {
     // final: el paso que guarda («Revisar» o «Confirmar»); el botón dice «Guardar».
-    ...l, ...envio, ...costos, pasos, paso, hecho, actual, final: esPasoFinal(actual), falta, marcar, proveedorId, ubicacionId, irA, seguir, conIva, pedido,
+    ...l, ...envio, ...costos, pasos, paso, hecho, actual, final: esPasoFinal(actual), falta, marcar, proveedorId, ubicacionId, irA, seguir, pedido,
     atras: () => irA(Math.max(0, paso - 1)),
     elegirProveedor: setProveedorId, elegirUbicacion,
   };

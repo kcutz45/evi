@@ -45,7 +45,7 @@ function Comprobante({ c }: { c: FormaCompraDirecta }) {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Input label="Total del comprobante" inputMode="decimal" value={c.total} onChange={(e) => c.setTotalEscrito(e.target.value)}
-          hint={c.separa && c.montos.iva > 0 ? `Incluye ${formatCurrency(c.montos.iva)} de IVA.` : 'Calculado de los productos; modifíquelo si el comprobante indica otro monto.'} />
+          hint="Calculado de los productos; modifíquelo si el comprobante indica otro monto." />
         <Input label="Fecha del comprobante" type="date" value={doc.fecha} onChange={(e) => cambiar({ fecha: e.target.value })} />
       </div>
     </section>

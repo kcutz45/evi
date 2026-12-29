@@ -18,7 +18,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { huellaPago, permisoCaido, permisoPendiente, pidePermiso } from '@/lib/pagoProveedor';
+import { faltanFondos, huellaPago, permisoCaido, permisoPendiente, pidePermiso } from '@/lib/pagoProveedor';
 import { PERMISO_YA_NO_SIRVE, totalPendiente } from '@/lib/porPagar';
 import { nuevoUuid } from '@/lib/uuid';
 import { listarCuentas } from '@/services/erp/pagoService';
@@ -51,20 +51,28 @@ function useCargaPago(companyId: string, proveedorId: string) {
   }, VACIO, `${companyId}|${proveedorId}`);
 }
 
+// Un envío a la vez, con su error; sinFondos ofrece solicitarlos.
+function useEnvioPago() {
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sinFondos, setSinFondos] = useState(false);
+  const limpiar = () => { setError(null); setSinFondos(false); };
+  const con = async (paso: () => Promise<void>) => {
+    setEnviando(true);
+    limpiar();
+    try { await paso(); } finally { setEnviando(false); }
+  };
+  const fallar = (err: unknown, texto: string) => { setSinFondos(faltanFondos(err)); setError(mensaje(err, texto)); };
+  return { enviando, error, sinFondos, setError, limpiar, con, fallar };
+}
+
 export function usePagarProveedor(companyId: string, proveedorId: string) {
   const carga = useCargaPago(companyId, proveedorId);
   const claveDe = useClavePago();
   const [fase, setFase] = useState<FasePago>('formulario');
   // El permiso sirve solo para el pago (la clave) con que se pidió.
   const [autorizacion, setAutorizacion] = useState<{ clave: string; id: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const con = async (paso: () => Promise<void>) => {
-    setEnviando(true);
-    setError(null);
-    try { await paso(); } finally { setEnviando(false); }
-  };
+  const { enviando, error, sinFondos, setError, limpiar, con, fallar } = useEnvioPago();
 
   // Guarda el pago; con autorización si ya se pidió.
   const pagar = (p: NuevoPagoProveedor) => con(async () => {
@@ -76,7 +84,7 @@ export function usePagarProveedor(companyId: string, proveedorId: string) {
       if (pidePermiso(err)) { setFase('permiso'); return; }
       if (permisoPendiente(err)) { setError('Pendiente de autorización del Dueño. Intente de nuevo cuando la apruebe.'); return; }
       if (permisoCaido(err)) { setAutorizacion(null); setFase('permiso'); setError(PERMISO_YA_NO_SIRVE); return; }
-      setError(mensaje(err, 'No fue posible guardar el pago.'));
+      fallar(err, 'No fue posible guardar el pago.');
     }
   });
 
@@ -89,11 +97,11 @@ export function usePagarProveedor(companyId: string, proveedorId: string) {
       setAutorizacion({ clave, id });
       setFase('esperando');
     } catch (err) {
-      setError(mensaje(err, 'No fue posible pedir el permiso.'));
+      fallar(err, 'No fue posible pedir el permiso.');
     }
   });
 
-  const volver = () => { setFase('formulario'); setError(null); };
+  const volver = () => { setFase('formulario'); limpiar(); };
   const debe = totalPendiente(carga.data.cuenta?.pendientes ?? []);
-  return { ...carga, debe, fase, enviando, errorPago: error, pagar, pedirPermiso, volver };
+  return { ...carga, debe, fase, enviando, errorPago: error, sinFondos, pagar, pedirPermiso, volver };
 }

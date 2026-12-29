@@ -6,7 +6,7 @@
  * POR QUÉ EXISTE: «El comprador necesita saber por qué va a comprar ese producto» (dueño, 29-dic-2026).
  *
  * DEPENDE DE: lib/sugeridosCompra.ts, lib/inventario.ts
- * USADO EN:   SugeridosCompra
+ * USADO EN:   SugeridosCompra, AdelantoSugerencias
  * ---------------------------------------------------------------
  */
 import { Check, Plus } from 'lucide-react';
@@ -37,7 +37,7 @@ function datosDe(s: Sugerido, p: Producto, existencia: Existencia | undefined, h
 }
 
 // Lo que se sugiere y su costo; con existencia suficiente, solo el último costo.
-function textoSugerencia(s: Sugerido): string {
+export function textoSugerencia(s: Sugerido): string {
   if (s.urgente) {
     const costo = s.item.ultimoCostoPresentacion === null ? '' : ` · ${formatCurrency(costoLineaRecomendada(s.item, s.item.cantidadSugerida))}`;
     return `Comprar ${textoCantidadSugerida(s.item)}${costo}`;

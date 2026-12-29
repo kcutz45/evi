@@ -46,7 +46,7 @@ function Fila({ p }: { p: PrecioProveedor }) {
   );
 }
 
-export function PreciosProveedor({ companyId, proveedorId, conIva }: { companyId: string; proveedorId: string; conIva: boolean }) {
+export function PreciosProveedor({ companyId, proveedorId }: { companyId: string; proveedorId: string }) {
   const { data, isLoading, error, recargar } = usePreciosProveedor(companyId, proveedorId);
   const [texto, setTexto] = useState('');
   if (error) return <EstadoErp tipo="error" titulo="No fue posible cargar los precios" mensaje={error} onReintentar={recargar} />;
@@ -55,7 +55,7 @@ export function PreciosProveedor({ companyId, proveedorId, conIva }: { companyId
   const hallados = data.filter((p) => coincide(`${p.descripcion} ${p.presentacion}`, texto));
   return (
     <section className={TARJETA_FICHA} aria-label="Últimos precios">
-      <h2 className="font-semibold">Últimos precios{conIva && <span className="text-sm font-normal text-muted"> · con IVA incluido</span>}</h2>
+      <h2 className="font-semibold">Últimos precios</h2>
       <Input label="Buscar" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Producto" />
       {hallados.length === 0 ? <VacioErp compacto mensaje="Ningún producto coincide con la búsqueda." />
         : <ul className="grid grid-cols-1 gap-x-8 lg:grid-cols-2 [&>li]:border-b [&>li]:border-line">{hallados.map((p) => <Fila key={p.clave} p={p} />)}</ul>}

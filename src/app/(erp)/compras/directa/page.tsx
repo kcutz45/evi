@@ -18,7 +18,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { AvisoCompraPendiente } from '@/components/erp/compras/comprar/AvisoCompraPendiente';
@@ -44,6 +44,17 @@ function useParametros() {
   const sugeridos = useMemo(() => leerProductosPedidos(texto), [texto]);
   const proveedor = p.get('proveedor') ?? '';
   return { proveedor, sugeridos, modo: p.get('modo'), continuar: p.get('continuar') !== null, armadoId: p.get('armado'), visitadorId: p.get('visitador') };
+}
+
+function useAutoContinuar(activo: boolean, continuar: () => void) {
+  const continuoRef = useRef(false);
+  const continuarRef = useRef(continuar);
+  continuarRef.current = continuar;
+  useEffect(() => {
+    if (!activo || continuoRef.current) return;
+    continuoRef.current = true;
+    continuarRef.current();
+  }, [activo]);
 }
 
 function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: string; permitidos: ModoComprar[]; puedeCrear: boolean }) {
@@ -72,7 +83,7 @@ function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: st
   const mostrarAviso = porDecidir && !params.armadoId && conCatalogo && pendiente.compra !== null;
   // Desde el resumen de compras ya se eligió continuar.
   const autoContinuar = mostrarAviso && params.continuar;
-  useEffect(() => { if (autoContinuar) continuar(); });
+  useAutoContinuar(autoContinuar, continuar);
   const comun = {
     companyId, puedeCrear, inventario, proveedores, armada, proveedorInicial: armada?.proveedorId ?? params.proveedor,
     sugeridos: armada ? SIN_SUGERIDOS : params.sugeridos, armadoId: params.armadoId, visitadorId: params.visitadorId,

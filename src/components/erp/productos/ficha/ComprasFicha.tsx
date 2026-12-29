@@ -32,7 +32,7 @@ function Proveedores({ lista, base }: { lista: ComparacionProveedor[]; base: str
   if (lista.length === 0) return null;
   return (
     <section className={TARJETA_FICHA} aria-label="Precio por proveedor">
-      <h2 className="font-semibold">Precio por proveedor <span className="text-sm font-normal text-muted">· por {base}, con IVA</span></h2>
+      <h2 className="font-semibold">Precio por proveedor <span className="text-sm font-normal text-muted">· por {base}</span></h2>
       <ul className="flex flex-col divide-y divide-line">
         {lista.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -85,7 +85,7 @@ function Historial({ compras, ficha, base }: { compras: CompraProducto[]; ficha:
   const vistas = compras.filter((c) => coincide(`${c.proveedor} ${c.numero ?? ''} ${fechaConAnio(c.fecha)} ${presentacion(c.presentacionId)} ${variante(c.varianteId) ?? ''}`, texto));
   return (
     <section className={TARJETA_FICHA} aria-label="Historial de compras">
-      <h2 className="font-semibold">Historial de compras <span className="text-sm font-normal text-muted">· con IVA incluido</span></h2>
+      <h2 className="font-semibold">Historial de compras</h2>
       <Input label="Buscar" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Proveedor, número o fecha" />
       {vistas.length === 0 ? <VacioErp compacto mensaje="Ninguna compra coincide con la búsqueda." /> : (
         <ul className="flex flex-col divide-y divide-line">

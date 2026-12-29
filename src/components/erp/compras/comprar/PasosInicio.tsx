@@ -20,7 +20,7 @@ import { pedidosAbiertosDe } from '@/lib/repetidos';
 import type { Recepcion } from '@/types/compras';
 import type { Pedido } from '@/types/pedidos';
 import { ElegirEntrega, textoEntrega, type EntregaCompra } from './ElegirEntrega';
-import { SeccionPaso } from './SeccionPaso';
+import { PasoCerrado, SeccionPaso } from './SeccionPaso';
 import { detalleDe, SelectorProveedorRapido } from './SelectorProveedorRapido';
 
 function AvisoPedidoAbierto({ abiertos, proveedorId }: { abiertos: Pedido[] | undefined; proveedorId: string }) {
@@ -59,19 +59,26 @@ export function PasosInicio({ entrega, conProveedor, proveedores, proveedorId, p
   if (!entrega && !conProveedor) return null;
   return (
     <>
-      <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-2.5', enUnaLinea && 'md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-cols-1 2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]')}>
-        {entrega && (
-          <SeccionPaso numero={1} titulo="Tipo de compra" listo={!verTipo} cerrado={verTipo ? null : { valor: textoEntrega(entrega.valor), onCambiar: () => setVerTipo(true) }}>
-            <ElegirEntrega entrega={entrega} onListo={() => setVerTipo(false)} />
-          </SeccionPaso>
-        )}
-        {conProveedor && (
-          <SeccionPaso numero={entrega ? 2 : 1} titulo="Seleccione su proveedor" listo={false}
-            cerrado={proveedor && !cambiando ? { valor: proveedor.nombre, detalle: detalleDe(proveedor), onCambiar: () => setCambiando(true) } : null}>
-            <SelectorProveedorRapido proveedores={proveedores} abrirYa={cambiando} onElegir={elegir} puedeCrear={puedeCrearProveedor} recientes={recientes} />
-          </SeccionPaso>
-        )}
-      </div>
+      {enUnaLinea && entrega && proveedor ? (
+        <div className="divide-y divide-line rounded-sheet bg-surface shadow-card ring-1 ring-line md:grid md:grid-cols-2 md:divide-x md:divide-y-0">
+          <PasoCerrado enGrupo titulo="Tipo de compra" valor={textoEntrega(entrega.valor)} onCambiar={() => setVerTipo(true)} />
+          <PasoCerrado enGrupo titulo="Seleccione su proveedor" valor={proveedor.nombre} detalle={detalleDe(proveedor)} onCambiar={() => setCambiando(true)} />
+        </div>
+      ) : (
+        <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-2.5')}>
+          {entrega && (
+            <SeccionPaso numero={1} titulo="Tipo de compra" listo={!verTipo} cerrado={verTipo ? null : { valor: textoEntrega(entrega.valor), onCambiar: () => setVerTipo(true) }}>
+              <ElegirEntrega entrega={entrega} onListo={() => setVerTipo(false)} />
+            </SeccionPaso>
+          )}
+          {conProveedor && (
+            <SeccionPaso numero={entrega ? 2 : 1} titulo="Seleccione su proveedor" listo={false}
+              cerrado={proveedor && !cambiando ? { valor: proveedor.nombre, detalle: detalleDe(proveedor), onCambiar: () => setCambiando(true) } : null}>
+              <SelectorProveedorRapido proveedores={proveedores} abrirYa={cambiando} onElegir={elegir} puedeCrear={puedeCrearProveedor} recientes={recientes} />
+            </SeccionPaso>
+          )}
+        </div>
+      )}
       {conProveedor && !verProveedor && <AvisoPedidoAbierto abiertos={abiertos} proveedorId={proveedorId} />}
     </>
   );

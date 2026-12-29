@@ -77,7 +77,8 @@ export function useCompra(companyId: string, inicio: Inicio) {
   const [facturaId, setFacturaId] = useState<string | null>(null);
   // Claves fijas en esta pantalla: reintentar no duplica la compra ni el pago.
   const [claves] = useState(() => ({ compra: nuevoUuid(), pago: nuevoUuid(), pendiente: numeroPendiente() }));
-  const separa = d.datos.tipo === 'factura' && separaIva(d.proveedor);
+  // Solo entregas anteriores al SQL 65, guardadas sin IVA: así su compra cuadra.
+  const separa = d.datos.tipo === 'factura' && separaIva(d.proveedor) && d.elegidas.length > 0 && d.elegidas.every((r) => !r.talCual);
   const montos = montosCompra(d.datos, separa);
   const falta = !d.base || !d.proveedor ? 'Esa recepción ya tiene su compra registrada o no existe.'
     : faltaEnCompra(d.datos) ?? (d.datos.credito ? null : faltaEnPago(d.pago, montos.total, montos.total));

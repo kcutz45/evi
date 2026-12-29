@@ -20,12 +20,15 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { agruparAvisos, hayMasAvisos, type GrupoAvisos } from '@/lib/avisosPanel';
 import { tiposPermitidos, type TipoCalendario } from '@/lib/calendarioDia';
-import { horaGT } from '@/lib/dates';
+import { horaGT, hoyGT } from '@/lib/dates';
+import { tareaDeNotas } from '@/lib/notasCredito';
 import { tareasDeHoy, type TareasDeHoy } from '@/lib/panelHoy';
 import { RUTA_INICIO } from '@/lib/routes';
 import { prepararSonido, sonarAviso } from '@/lib/sonidoAviso';
 import { contarPendientes } from '@/services/erp/empresaService';
+import { listarNotasPendientes } from '@/services/erp/notaCreditoService';
 import { cargarPanelHoy } from '@/services/erp/panelService';
+import type { NotaPendiente } from '@/types/faltantes';
 
 const CADA_MS = 60_000;
 // Las autorizaciones se miran cada vuelta; el resumen completo, que pesa más, cada cinco.
@@ -61,6 +64,9 @@ export const useNotificaciones = create<NotificacionesState>()(persist((set, get
   alternarSonido: () => set((s) => ({ sonido: !s.sonido })),
 }), { name: 'evi-notificaciones', storage: createJSONStorage(() => localStorage), partialize: (s) => ({ sonido: s.sonido }) }));
 
+// Un recordatorio no debe detener los demás avisos si falla: se conserva lo último.
+const leerNotas = (companyId: string, antes: NotaPendiente[]) => listarNotasPendientes(companyId).catch(() => antes);
+
 // Una sola vez, en el marco del ERP. Al entrar o salir del Dashboard se revisa de nuevo.
 export function useVigilarNotificaciones(companyId: string | null, decide: boolean) {
   const recibir = useNotificaciones((s) => s.recibir);
@@ -74,14 +80,17 @@ export function useVigilarNotificaciones(companyId: string | null, decide: boole
     let vivo = true;
     let vuelta = 0;
     let tareas: TareasDeHoy | null = null;
+    let notas: NotaPendiente[] = [];
     const revisar = async () => {
       if (document.hidden) return;
       const conResumen = vuelta % RESUMEN_CADA === 0 || !tareas;
       vuelta += 1;
       try {
-        const [panel, porDecidir] = await Promise.all([conResumen ? cargarPanelHoy(companyId) : null, decide ? contarPendientes(companyId) : null]);
+        const [panel, porDecidir, conNotas] = await Promise.all([
+          conResumen ? cargarPanelHoy(companyId) : null, decide ? contarPendientes(companyId) : null, conResumen && decide ? leerNotas(companyId, notas) : notas]);
+        notas = conNotas;
         tareas = panel?.tareas ?? tareas;
-        if (vivo && tareas) recibir({ companyId, grupos: agruparAvisos(tareasDeHoy(tareas, horaGT), porDecidir), tipos: tiposPermitidos(tareas, decide) });
+        if (vivo && tareas) recibir({ companyId, grupos: agruparAvisos([...tareasDeHoy(tareas, horaGT), ...tareaDeNotas(notas, hoyGT())], porDecidir), tipos: tiposPermitidos(tareas, decide) });
       } catch {
         // Sin conexión: se conservan los avisos que ya estaban y se intenta en la próxima vuelta.
       }

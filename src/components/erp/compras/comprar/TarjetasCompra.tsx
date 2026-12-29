@@ -5,23 +5,22 @@
  *
  * POR QUÉ EXISTE: Se separan de PasoConfirmarCompra para que cada una diga sus datos sin abrirla.
  *
- * DEPENDE DE: TarjetaRevision, EditorPagoConfirmar, lib/compraDirecta.ts
+ * DEPENDE DE: TarjetaRevision, EditorPagoConfirmar, lib/compraDirecta.ts,
+ *             fondos/SolicitarFondos.tsx
  * USADO EN:   PasoConfirmarCompra
  * ---------------------------------------------------------------
  */
 'use client';
 
 import { FileText, Warehouse, Wallet } from 'lucide-react';
-import Link from 'next/link';
 import type { FormaCompraDirecta } from '@/hooks/useCompraDirecta';
 import { textoDiaLargo } from '@/lib/calendarioPedidos';
 import { avisoSaldo, OPCIONES_MODALIDAD, pagoDeHoy } from '@/lib/compraDirecta';
-import { claseDe } from '@/lib/cuentasDinero';
 import { TEXTO_TIPO } from '@/lib/facturas';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { TEXTO_METODO } from '@/lib/pagos';
-import { RUTA_BANCOS, RUTA_CUENTAS_DINERO } from '@/lib/routes';
 import type { Ubicacion } from '@/types/inventario';
+import { SolicitarFondos } from '../../fondos/SolicitarFondos';
 import { EditorDocumento, EditorPago, EditorUbicacion } from './EditorPagoConfirmar';
 import { TarjetaRevision, type DetalleRevision } from './TarjetaRevision';
 
@@ -29,8 +28,8 @@ interface Plegable { abierto: boolean; onAlternar: () => void }
 
 export function TarjetaRecepcion({ ubicaciones, valor, recibe, onElegir, ...p }: Plegable & { ubicaciones: Ubicacion[]; valor: string; recibe?: string; onElegir: (id: string) => void }) {
   return (
-    <TarjetaRevision Icon={Warehouse} titulo="Lugar de recepción" valor={ubicaciones.find((u) => u.id === valor)?.nombre ?? 'Seleccione la ubicación'}
-      detalles={recibe ? [['Recibe', recibe]] : []} {...p}>
+    <TarjetaRevision Icon={Warehouse} titulo="Recepción" valor={ubicaciones.find((u) => u.id === valor)?.nombre ?? 'Seleccione la ubicación'}
+      pendiente={!valor} detalles={recibe ? [['Recibe', recibe]] : []} {...p}>
       <EditorUbicacion ubicaciones={ubicaciones} valor={valor} onElegir={onElegir} />
     </TarjetaRevision>
   );
@@ -38,14 +37,15 @@ export function TarjetaRecepcion({ ubicaciones, valor, recibe, onElegir, ...p }:
 
 const cuentaDe = (c: FormaCompraDirecta) => c.cuentas.data.find((x) => x.id === c.pago.cuentaId);
 
+const conMayuscula = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Cuánto se paga hoy y cuánto queda va en el resumen.
 function detallesPago(c: FormaCompraDirecta): DetalleRevision[] {
-  const { doc, pago, montos } = c;
+  const { doc, pago } = c;
   const cuenta = cuentaDe(c);
-  const hoy = pagoDeHoy(doc, montos.total);
-  const vence: DetalleRevision[] = doc.modalidad !== 'contado' && doc.vence ? [['Vence', textoDiaLargo(doc.vence)]] : [];
-  if (doc.modalidad === 'credito') return [['Saldo pendiente', formatCurrency(montos.total)], ...vence];
+  const vence: DetalleRevision[] = doc.modalidad !== 'contado' && doc.vence ? [['Vence', conMayuscula(textoDiaLargo(doc.vence))]] : [];
+  if (doc.modalidad === 'credito') return vence;
   return [
-    ...(doc.modalidad === 'parcial' ? [['Pago de hoy', formatCurrency(hoy)], ['Saldo pendiente', formatCurrency(Math.max(0, montos.total - hoy))]] as DetalleRevision[] : []),
     ...vence,
     ['Cuenta de origen', cuenta?.nombre ?? 'Sin seleccionar'],
     ['Medio de pago', TEXTO_METODO[pago.metodo]],
@@ -53,33 +53,42 @@ function detallesPago(c: FormaCompraDirecta): DetalleRevision[] {
   ];
 }
 
-function AvisoSaldo({ c }: { c: FormaCompraDirecta }) {
+function AvisoSaldo({ c, proveedor }: { c: FormaCompraDirecta; proveedor?: { id: string; nombre: string } }) {
+  if (c.cuentas.error) {
+    return (
+      <p role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm text-gold-ink">
+        <span>{c.cuentas.error}</span>
+        <button type="button" onClick={c.cuentas.recargar} className="min-h-11 font-semibold underline lg:min-h-0">Reintentar</button>
+      </p>
+    );
+  }
   const cuenta = cuentaDe(c);
-  const aviso = avisoSaldo(cuenta, pagoDeHoy(c.doc, c.montos.total));
-  if (!aviso) return null;
+  const monto = pagoDeHoy(c.doc, c.montos.total);
+  const aviso = avisoSaldo(cuenta, monto);
+  if (!cuenta || (!aviso && !c.sinFondos)) return null;
   return (
-    <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm text-gold-ink">
-      {aviso} <Link href={cuenta && claseDe(cuenta) === 'bancos' ? RUTA_BANCOS : RUTA_CUENTAS_DINERO} target="_blank" className="font-semibold underline">Registrar ingreso</Link>
-    </p>
+    <div className="flex flex-col gap-2">
+      {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm text-gold-ink">{aviso}</p>}
+      <SolicitarFondos cuentaId={cuenta.id} monto={monto} motivo={`Compra a ${proveedor?.nombre ?? 'proveedor'}`} proveedorId={proveedor?.id} />
+    </div>
   );
 }
 
-export function TarjetaPago({ c, ...p }: Plegable & { c: FormaCompraDirecta }) {
+export function TarjetaPago({ c, proveedor, ...p }: Plegable & { c: FormaCompraDirecta; proveedor?: { id: string; nombre: string } }) {
   return (
     <TarjetaRevision alta Icon={Wallet} titulo="Pago" valor={OPCIONES_MODALIDAD.find((o) => o.valor === c.doc.modalidad)?.titulo ?? ''}
-      detalles={detallesPago(c)} aviso={<AvisoSaldo c={c} />} {...p}>
+      detalles={detallesPago(c)} aviso={<AvisoSaldo c={c} proveedor={proveedor} />} {...p}>
       <EditorPago c={c} />
     </TarjetaRevision>
   );
 }
 
 export function TarjetaDocumento({ c, ...p }: Plegable & { c: FormaCompraDirecta }) {
-  const { doc, montos } = c;
+  const { doc } = c;
   const numero = [doc.tipo === 'factura' ? doc.serie.trim() : '', doc.numero.trim()].filter(Boolean).join('-');
   const detalles: DetalleRevision[] = [
     ...(doc.tipo === 'sin_documento' ? [] : [['Número', numero || 'Pendiente de registrar'] as DetalleRevision]),
-    ['Fecha', textoDiaLargo(doc.fecha)],
-    ...(c.separa && montos.iva > 0 ? [['IVA incluido', formatCurrency(montos.iva)] as DetalleRevision] : []),
+    ['Fecha', conMayuscula(textoDiaLargo(doc.fecha))],
   ];
   return <TarjetaRevision Icon={FileText} titulo="Documento" valor={TEXTO_TIPO[doc.tipo]} detalles={detalles} {...p}><EditorDocumento c={c} /></TarjetaRevision>;
 }

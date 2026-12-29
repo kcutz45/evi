@@ -9,7 +9,7 @@
  *            cliente, el Dueño la autoriza desde aquí.
  *
  * DEPENDE DE: components/ui (Badge, Button, Input), lib/fiado.ts,
- *             lib/formatCurrency.ts, types/clientes.ts
+ *             lib/formatCurrency.ts, types/clientes.ts, EntregarFondos.tsx
  * USADO EN:   components/erp/pendientes/PantallaPendientes.tsx
  * ---------------------------------------------------------------
  */
@@ -22,11 +22,13 @@ import { Input } from '@/components/ui/Input';
 import { fechaCuenta } from '@/lib/fiado';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { Autorizacion } from '@/types/clientes';
+import { EntregarFondos, type FondosPendientes } from './EntregarFondos';
 
 const TIPOS: Record<string, string> = {
   credito: 'Crédito arriba del límite', descuento: 'Descuento', bajo_costo: 'Vender bajo el costo', anulacion: 'Anular',
   devolucion: 'Devolución', precio: 'Cambio de precio', merma: 'Merma', diferencia_caja: 'Diferencia de caja',
   liquidacion: 'Liquidación', pago_proveedor: 'Pago a proveedor', promocion: 'Promoción', intercompania: 'Entre empresas',
+  fondos: 'Solicitud de fondos',
 };
 const ESTADOS: Record<string, [string, BadgeTone]> = {
   pendiente: ['Esperando', 'gold'], aprobada: ['Aprobada', 'mint'], rechazada: ['Rechazada', 'neutral'], vencida: ['Vencida', 'neutral'],
@@ -35,6 +37,7 @@ const ESTADOS: Record<string, [string, BadgeTone]> = {
 function Detalle({ a }: { a: Autorizacion }) {
   const partes = [
     a.cliente ? `Cliente: ${a.cliente}` : null,
+    a.cuenta ? `Para ${a.cuenta}` : null,
     a.total !== null ? `Venta de ${formatCurrency(a.total)}` : null,
     a.monto !== null ? `${a.tipo === 'credito' ? 'A crédito' : 'Monto'}: ${formatCurrency(a.monto)}` : null,
     a.porcentaje !== null ? `${a.porcentaje} %` : null,
@@ -78,9 +81,10 @@ function Decision({ decidiendo, onDecidir }: DecisionProps) {
 interface TarjetaAutorizacionProps extends DecisionProps {
   autorizacion: Autorizacion;
   puedeDecidir: boolean;
+  fondos: FondosPendientes;
 }
 
-export function TarjetaAutorizacion({ autorizacion: a, puedeDecidir, decidiendo, onDecidir }: TarjetaAutorizacionProps) {
+export function TarjetaAutorizacion({ autorizacion: a, puedeDecidir, decidiendo, onDecidir, fondos }: TarjetaAutorizacionProps) {
   const [estado, tono] = ESTADOS[a.estado] ?? [a.estado, 'neutral'];
   // La base decide si quien pidió puede aprobarse (solo el dueño general);
   // si no, responde NO_PUEDE_AUTORIZARSE y se muestra en la tarjeta.
@@ -94,7 +98,9 @@ export function TarjetaAutorizacion({ autorizacion: a, puedeDecidir, decidiendo,
       <Detalle a={a} />
       <p className="text-xs text-muted">Pidió {a.mia ? 'usted' : a.pidio} · {fechaCuenta(a.pedidaEn)}{a.motivo && ` · «${a.motivo}»`}</p>
       {a.nota && <p className="text-xs text-muted">Nota: {a.nota}</p>}
-      {decide && <Decision decidiendo={decidiendo} onDecidir={onDecidir} />}
+      {decide && (a.tipo === 'fondos'
+        ? <EntregarFondos a={a} fondos={fondos} decidiendo={decidiendo} onDecidir={onDecidir} />
+        : <Decision decidiendo={decidiendo} onDecidir={onDecidir} />)}
     </li>
   );
 }

@@ -2,10 +2,10 @@
  * ReporteContador.tsx
  * ---------------------------------------------------------------
  * PROPÓSITO: Arma la pantalla del reporte para el contador: encabezado,
- *            alerta de papeles, resumen de IVA y las secciones del mes.
+ *            alerta de papeles, compras y ventas, y las secciones del mes.
  *
  * POR QUÉ EXISTE: La página solo une empresa y hook; aquí se ordena lo
- *            más importante primero (IVA a pagar y papeles que faltan) y
+ *            más importante primero (papeles que faltan y totales) y
  *            se cubren carga, error y vacío.
  *
  * DEPENDE DE: hooks/useReporteContador.ts, lib/reporteContador.ts,
@@ -17,22 +17,19 @@
 
 import { AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { Button } from '@/components/ui/Button';
 import { useIrAlAncla } from '@/hooks/useIrAlAncla';
 import { useReporteContador } from '@/hooks/useReporteContador';
-import { editaCuentas } from '@/lib/cuentasDinero';
 import { descargarTexto } from '@/lib/descargarTexto';
-import { csvLibroCompras, papelesPendientes, type CompraReporte } from '@/lib/reporteContador';
+import { csvLibroCompras, papelesPendientes } from '@/lib/reporteContador';
 import { RUTA_FACTURAS } from '@/lib/routes';
 import { EncabezadoReporte } from './EncabezadoReporte';
-import { HojaCorregirIva } from './HojaCorregirIva';
 import { LibroCompras } from './LibroCompras';
 import { MovimientosReporte } from './MovimientosReporte';
 import { PagosProveedores, SaldosCierre } from './PagosYSaldos';
-import { ResumenIva } from './ResumenIva';
+import { ResumenMes } from './ResumenMes';
 
 function generadoEl(iso: string): string {
   return new Date(iso).toLocaleString('es-GT', { timeZone: 'America/Guatemala', dateStyle: 'long', timeStyle: 'short' });
@@ -62,19 +59,15 @@ function ErrorReporte({ onReintentar }: { onReintentar: () => void }) {
   );
 }
 
-function DetalleMes({ r, puedeCorregir, onCorregir }: {
-  r: NonNullable<ReturnType<typeof useReporteContador>['data']>;
-  puedeCorregir: boolean;
-  onCorregir: (id: string) => void;
-}) {
+function DetalleMes({ r }: { r: NonNullable<ReturnType<typeof useReporteContador>['data']> }) {
   useIrAlAncla(true);
   const pendientes = papelesPendientes(r.compras);
   return (
     <>
       <p className="-mt-3 text-xs font-normal text-muted print:text-black/75">Generado el {generadoEl(r.generado_en)}</p>
       {pendientes > 0 && <AlertaPapeles n={pendientes} />}
-      <ResumenIva r={r} />
-      <LibroCompras compras={r.compras} puedeCorregir={puedeCorregir} onCorregir={(c: CompraReporte) => onCorregir(c.id)} />
+      <ResumenMes r={r} />
+      <LibroCompras compras={r.compras} />
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <MovimientosReporte dinero={r.dinero} movimientos={r.movimientos} />
         <div className="flex flex-col gap-5">
@@ -88,15 +81,11 @@ function DetalleMes({ r, puedeCorregir, onCorregir }: {
 
 export function ReporteContador({ companyId }: { companyId: string }) {
   const rep = useReporteContador(companyId);
-  const { activa, esDueno } = useEmpresaActual();
-  const puedeCorregir = !!activa && editaCuentas(esDueno, activa.roles);
-  const [aCorregir, setACorregir] = useState<string | null>(null);
-  const cerrarHoja = () => { setACorregir(null); rep.cerrarErrorCorreccion(); };
+  const { activa } = useEmpresaActual();
   const r = rep.data;
   const descargar = () => {
     if (r) descargarTexto(`libro-compras-${rep.mes.slice(0, 7)}.csv`, csvLibroCompras(r.compras));
   };
-  const compra = r?.compras.find((c) => c.id === aCorregir);
   return (
     <div className="flex flex-col gap-5">
       <EncabezadoReporte mes={rep.mes} esActual={rep.esActual} estado={r?.periodo.estado ?? null}
@@ -104,11 +93,7 @@ export function ReporteContador({ companyId }: { companyId: string }) {
         puedeDescargar={!!r && r.compras.length > 0} onAnterior={rep.anterior} onSiguiente={rep.siguiente} onDescargar={descargar} />
       {rep.error && <ErrorReporte onReintentar={rep.recargar} />}
       {!rep.error && rep.isLoading && <EsqueletoLista />}
-      {!rep.error && !rep.isLoading && r && <DetalleMes r={r} puedeCorregir={puedeCorregir} onCorregir={setACorregir} />}
-      {puedeCorregir && compra && (
-        <HojaCorregirIva compra={compra} corrigiendo={rep.corrigiendo} error={rep.errorCorreccion}
-          onCorregir={rep.corregirIva} onCerrar={cerrarHoja} />
-      )}
+      {!rep.error && !rep.isLoading && r && <DetalleMes r={r} />}
     </div>
   );
 }

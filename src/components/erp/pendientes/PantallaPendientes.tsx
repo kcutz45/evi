@@ -21,6 +21,7 @@ import type { Autorizacion, ListaAutorizaciones } from '@/types/clientes';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { VacioErp } from '../VacioErp';
+import type { FondosPendientes } from './EntregarFondos';
 import { TarjetaAutorizacion } from './TarjetaAutorizacion';
 
 interface PantallaPendientesProps {
@@ -30,6 +31,7 @@ interface PantallaPendientesProps {
   decidiendo: string | null;
   onRecargar: () => void;
   onDecidir: (id: string, aprobar: boolean, nota: string) => Promise<string | null>;
+  fondos: FondosPendientes;
 }
 
 function Grupo({ titulo, lista, p }: { titulo: string; lista: Autorizacion[]; p: PantallaPendientesProps }) {
@@ -40,7 +42,7 @@ function Grupo({ titulo, lista, p }: { titulo: string; lista: Autorizacion[]; p:
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {lista.map((a) => (
           <TarjetaAutorizacion key={a.id} autorizacion={a} puedeDecidir={p.datos.puedeDecidir}
-            decidiendo={p.decidiendo === a.id} onDecidir={(ap, nota) => p.onDecidir(a.id, ap, nota)} />
+            decidiendo={p.decidiendo === a.id} onDecidir={(ap, nota) => p.onDecidir(a.id, ap, nota)} fondos={p.fondos} />
         ))}
       </ul>
     </section>

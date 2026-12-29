@@ -35,7 +35,7 @@ export function BarraResumenFija({ cantidad, total, textoSeguir = 'Continuar', o
     </span>
   );
   return (
-    <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 rounded-card bg-surface/95 px-4 py-3 shadow-float ring-1 ring-line backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 shadow-float lg:hidden">
       <div className="flex min-w-0 items-center gap-2">
         {onAtras && (
           <button type="button" onClick={onAtras} aria-label="Atrás"

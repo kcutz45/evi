@@ -24,13 +24,13 @@ export function TituloPaso({ numero, titulo, listo }: { numero: number; titulo: 
 }
 
 // Ya elegido: una sola línea con la respuesta (dueño, 26-dic-2026).
-function PasoCerrado({ titulo, valor, detalle, onCambiar }: { titulo: string; valor: string; detalle?: string; onCambiar: () => void }) {
+export function PasoCerrado({ titulo, valor, detalle, onCambiar, enGrupo }: { titulo: string; valor: string; detalle?: string; onCambiar: () => void; enGrupo?: boolean }) {
   return (
-    <section aria-label={titulo} className="flex min-w-0 items-center gap-2.5 rounded-sheet bg-surface py-1.5 pl-3.5 pr-1.5 shadow-card ring-1 ring-line">
-      <span className="grid size-6 flex-none place-items-center rounded-full bg-mint text-mint-ink"><Check size={14} strokeWidth={2.5} aria-label="Completo" /></span>
+    <section aria-label={titulo} className={cn('flex min-w-0 items-center gap-2.5 py-1.5 pl-3.5 pr-1.5', !enGrupo && 'rounded-sheet bg-surface shadow-card ring-1 ring-line')}>
+      <Check size={16} strokeWidth={2.5} className="flex-none text-mint-dark" aria-label="Completo" />
       <p className="min-w-0 flex-1 truncate text-sm font-semibold text-dark">{valor}{detalle && <span className="font-normal text-muted"> · {detalle}</span>}</p>
       <button type="button" onClick={onCambiar} aria-label={`Cambiar: ${titulo}`}
-        className="inline-flex min-h-11 flex-none items-center rounded-tile px-3 text-sm font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark lg:min-h-9">Cambiar</button>
+        className="inline-flex min-h-11 flex-none items-center rounded-tile px-3 text-sm font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-9">Cambiar</button>
     </section>
   );
 }

@@ -103,6 +103,9 @@ const causaDe = (err: unknown) => (err instanceof Error ? err.cause : err);
 
 export const pidePermiso = (err: unknown): boolean => codigoErp(causaDe(err)) === 'NECESITA_PERMISO';
 
+/** La cuenta no alcanza: se ofrece solicitar fondos. */
+export const faltanFondos = (err: unknown): boolean => codigoErp(causaDe(err)) === 'SALDO_INSUFICIENTE';
+
 /** true si el Dueño todavía no decide (seguir esperando). */
 export const permisoPendiente = (err: unknown): boolean =>
   codigoErp(causaDe(err)) === 'AUTORIZACION_NO_APROBADA' && detalleErp(causaDe(err)) === 'pendiente';

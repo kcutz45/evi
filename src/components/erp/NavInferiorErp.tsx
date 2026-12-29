@@ -24,11 +24,13 @@ import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBajando } from '@/hooks/useBajando';
 import { useBarraCompacta, useBarraFlotante } from '@/hooks/useBarraCompacta';
 import { cn } from '@/lib/cn';
+import { RUTA_COMPRA_DIRECTA, RUTA_NUEVA_FACTURA, RUTA_PEDIDO_NUEVO, RUTA_RECIBIR } from '@/lib/routes';
 import { hrefActivo } from './gruposNavErp';
 import { HojaMasErp } from './HojaMasErp';
 import { MODULOS, PANEL, type ModuloErp } from './navegacionErp';
 
 const EN_BARRA = [PANEL, ...MODULOS.filter((m) => m.enBarraInferior)].slice(0, 4);
+const CON_PIE_PROPIO = new Set([RUTA_COMPRA_DIRECTA, RUTA_RECIBIR, RUTA_PEDIDO_NUEVO, RUTA_NUEVA_FACTURA]);
 const FOCO = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 function Acceso({ m, activo }: { m: ModuloErp; activo: boolean }) {
@@ -80,6 +82,7 @@ export function NavInferiorErp({ onSalir }: { onSalir: () => void }) {
   const { oculta } = useBarraCompacta();
   const { visible, enTarea, poner } = useBarraFlotante(pathname);
   const bajando = useBajando(pathname);
+  if (CON_PIE_PROPIO.has(pathname)) return null;
   return (
     <nav aria-label="Módulos" className={cn('pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 motion-safe:transition-transform motion-safe:duration-200 print:hidden',
       visible ? 'bottom-3' : 'bottom-0', !oculta && 'lg:hidden', visible && bajando && !masAbierto && 'translate-y-24')}>
