@@ -14,7 +14,7 @@
  * USADO EN:   app/(erp)/compras/en-camino/page.tsx
  * ---------------------------------------------------------------
  */
-import type { CompraEnRuta, ProductoEnRuta } from '@/lib/comprasEnRuta';
+import type { CompraEnRuta, EstadoPagoEnRuta, ProductoEnRuta } from '@/lib/comprasEnRuta';
 import { hoyGT } from '@/lib/dates';
 import { estaAbierto, valorPedido } from '@/lib/pedidos';
 import type { Producto } from '@/types/catalogo';
@@ -36,10 +36,18 @@ function productoEnRuta(l: LineaPedido, porVariante: Map<string, Producto>): Pro
   };
 }
 
+function pagoDe(p: Pedido): EstadoPagoEnRuta {
+  const factura = p.seguimiento?.factura;
+  if (!factura) return 'al_recibir';
+  if (factura.pagado >= factura.total) return 'pagada';
+  return factura.pagado > 0 ? 'parcial' : 'credito';
+}
+
 export function comprasEnRutaDe(pedidos: Pedido[], porVariante: Map<string, Producto>): CompraEnRuta[] {
   return pedidos.filter(estaAbierto).map((p) => ({
-    id: p.id, numero: p.numero, origen: 'pedido', proveedor: p.proveedor || 'Proveedor', destinoNombre: null,
-    fechaCompra: hoyGT(new Date(p.creado)), fechaEsperada: p.llega, total: valorPedido(p), estadoPago: 'pendiente_documento',
+    id: p.id, numero: p.numero, origen: p.seguimiento?.factura ? 'compra_directa' : 'pedido', proveedor: p.proveedor || 'Proveedor', destinoNombre: null,
+    fechaCompra: hoyGT(new Date(p.creado)), fechaEsperada: p.llega, total: p.seguimiento?.factura?.total ?? valorPedido(p), estadoPago: pagoDe(p),
+    compro: p.seguimiento?.compro ?? null, revisaron: p.seguimiento?.revisaron ?? null,
     etapa: etapaDe(p),
     productos: p.lineas.map((l) => productoEnRuta(l, porVariante)),
   }));

@@ -20,15 +20,18 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { sinTildes as normalizar } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
-import { RUTA_COMPRAS } from '@/lib/routes';
+import { RUTA_INICIO } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { VacioErp } from '../VacioErp';
 import { enCascada } from '../movimiento';
-import { COLUMNAS_PROVEEDOR, FilaProveedor } from './FilaProveedor';
+import { columnasProveedor, FilaProveedor } from './FilaProveedor';
+import { PestanasProveedores } from './PestanasProveedores';
 
 interface ListaProveedoresProps {
   proveedores: Proveedor[];
+  // Lo que se le debe a cada uno; null si no puede verlo.
+  deudas: ReadonlyMap<string, number> | null;
   isLoading: boolean;
   error: string | null;
   puedeEditar: boolean;
@@ -41,8 +44,8 @@ function Cabecera({ activos, puedeEditar, onNuevo }: { activos: number; puedeEdi
   return (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <Link href={RUTA_COMPRAS} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
-          <ArrowLeft size={16} aria-hidden /> Compras
+        <Link href={RUTA_INICIO} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-dark lg:min-h-0">
+          <ArrowLeft size={16} aria-hidden /> Dashboard
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">
           Proveedores <span className="text-base font-medium text-muted">{activos}</span>
@@ -87,12 +90,12 @@ function Cuerpo(props: ListaProveedoresProps & { texto: string; archivados: bool
   }
   return (
     <div className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
-      <div className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS_PROVEEDOR)} aria-hidden>
-        <span>Proveedor</span><span>Crédito y doc.</span><span>Contacto</span><span className="text-right">Acciones</span>
+      <div className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', columnasProveedor(props.deudas !== null))} aria-hidden>
+        <span>Proveedor</span><span>Crédito y doc.</span><span>Contacto</span>{props.deudas && <span className="text-right">Le debe</span>}<span />
       </div>
       <ul className="divide-y divide-line">
         {lista.map((p, i) => (
-          <FilaProveedor key={p.id} p={p} puedeEditar={props.puedeEditar} onEditar={props.onEditar} onArchivar={props.onArchivar} className={enCascada(i)} />
+          <FilaProveedor key={p.id} p={p} debe={props.deudas ? props.deudas.get(p.id) ?? 0 : undefined} puedeEditar={props.puedeEditar} onEditar={props.onEditar} onArchivar={props.onArchivar} className={enCascada(i)} />
         ))}
       </ul>
     </div>
@@ -106,6 +109,7 @@ export function ListaProveedores(props: ListaProveedoresProps) {
   return (
     <div className="flex flex-col gap-3.5">
       <Cabecera activos={activos} puedeEditar={props.puedeEditar} onNuevo={props.onNuevo} />
+      <PestanasProveedores />
       <BarraFiltros texto={texto} onTexto={setTexto} archivados={archivados} onArchivados={setArchivados} />
       <Cuerpo {...props} texto={texto} archivados={archivados} />
     </div>

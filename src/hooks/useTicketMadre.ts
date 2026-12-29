@@ -22,7 +22,7 @@ import { puedeCobrarTicket, totalDe } from '@/lib/cobroTicket';
 import { conCantidad, conPrecios } from '@/lib/cantidadTicket';
 import type { Combo } from '@/lib/comboSchemas';
 import { madresDelTicket, lineasDe } from '@/lib/lineasMadre';
-import { conPrecioAMano, sinPreciosSobrantes } from '@/lib/precioManual';
+import { conPrecioAMano, sinPreciosSobrantes, type PrecioAMano } from '@/lib/precioManual';
 import type { ProductoMadre, Ubicacion } from '@/lib/madreSchemas';
 import { agregarCombo as agregarComboPuro, lineasDeCombos, quitarCombo, type ComboAgregado, type PedidoCombo } from '@/lib/ticketCombo';
 import {
@@ -67,7 +67,7 @@ export function useTicketMadre() {
   }, [poner]);
   const ponerCantidad = useCallback((ids: number[], pId: string, pedido: Pedido) => aplicar(conCantidad(actual.current, ids, pId, pedido)), [aplicar]);
   const ponerPrecios = useCallback((ps: ProductoMadre[]) => aplicar(conPrecios(actual.current, ps)), [aplicar]);
-  const ponerPrecio = useCallback((pId: string, claves: string[], precio: number | null) => poner(conPrecioAMano(actual.current, pId, claves, precio)), [poner]);
+  const ponerPrecio = useCallback((pId: string, claves: string[], precio: PrecioAMano | null) => poner(conPrecioAMano(actual.current, pId, claves, precio)), [poner]);
   const quitar = useCallback((piezaId: number) => poner(quitarPieza(actual.current, piezaId)), [poner]);
   const quitarPiezas = useCallback((ids: number[]) => poner(quitarPiezasPuras(actual.current, ids)), [poner]);
   const quitarUnCombo = useCallback((no: number) => poner(quitarCombo(actual.current, no)), [poner]);

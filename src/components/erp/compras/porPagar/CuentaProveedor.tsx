@@ -14,6 +14,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
 import { FranjaDatos } from '@/components/erp/ficha/FranjaDatos';
@@ -63,7 +64,7 @@ export function CuentaProveedor(p: CuentaProveedorProps) {
   const vencido = totalVencido(p.estado.pendientes, hoy);
   const prov = p.estado.proveedor;
   const cifras: CifraFranja[] = [
-    { texto: 'Por pagar', valor: formatCurrency(p.debe) },
+    { texto: 'Saldo por pagar', valor: formatCurrency(p.debe) },
     { texto: 'Vencido', valor: formatCurrency(vencido), tono: vencido > 0 ? 'atender' : 'normal' },
   ];
   return (
@@ -79,7 +80,7 @@ export function CuentaProveedor(p: CuentaProveedorProps) {
       </div>
       <p className="hidden justify-between border-t border-black/30 pt-3 text-sm font-semibold text-black print:flex">
         <span>Saldo pendiente total</span>
-        <span className="tabular">{formatCurrency(p.debe)}</span>
+        <span><CifraTabla monto={p.debe} /></span>
       </p>
       {aAnular && p.esDueno && (
         <HojaAnularPago proveedor={prov.nombre} pago={aAnular} anulando={p.anulando}

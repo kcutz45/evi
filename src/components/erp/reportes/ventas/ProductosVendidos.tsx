@@ -32,7 +32,7 @@ function Fila({ p, puesto }: { p: ProductoVendido; puesto: number }) {
       </span>
       <span className="hidden text-right text-sm tabular-nums text-muted md:block">{cantidadConUnidad(p.unidades, p.unidad)}</span>
       <span className="hidden text-sm text-muted md:block">{p.costo > 0 ? <CifraTabla monto={g.monto} /> : <span className="block text-right">Sin costo</span>}</span>
-      <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-dark md:hidden">{formatCurrency(p.total)}</span>
+      <span className="shrink-0 text-sm font-semibold text-dark md:hidden"><CifraTabla monto={p.total} /></span>
       <span className="hidden text-sm font-semibold text-dark md:block"><CifraTabla monto={p.total} /></span>
     </li>
   );

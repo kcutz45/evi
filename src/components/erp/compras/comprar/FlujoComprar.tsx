@@ -34,15 +34,17 @@ import { AvisoErp } from '../../AvisoErp';
 import { EstadoErp } from '../../EstadoErp';
 import { HojaProductoRapido } from '../directa/HojaProductoRapido';
 import { ModoLineasContext } from '../recepcion/modoLineas';
+import type { EntregaCompra, TiposCompra } from './ElegirEntrega';
 import type { ModoComprar } from './ElegirTipoCompra';
 import { MarcoComprar } from './MarcoComprar';
 import { PanelProceso } from './PanelProceso';
-import { PasoArmarCompra } from './PasoArmarCompra';
 import { PasoConfirmarCompra } from './PasoConfirmarCompra';
+import { PasoPuntoCompra } from './PasoPuntoCompra';
+import type { EfectivoDisponible } from './TicketCompra';
 
-const TEXTO_PAGO = { contado: 'De contado', parcial: 'Abono', credito: 'A crédito' } as const;
+export const TEXTO_PAGO = { contado: 'De contado', parcial: 'Abono', credito: 'A crédito' } as const;
 
-function textoGuardarAhora(yaGuardada: boolean, modalidad: string, hoy: number): string {
+export function textoGuardarAhora(yaGuardada: boolean, modalidad: string, hoy: number): string {
   if (yaGuardada) return 'Terminar de guardar';
   if (modalidad === 'credito') return 'Guardar a crédito';
   return hoy > 0 ? `Guardar y pagar ${formatCurrency(hoy)}` : 'Guardar compra';
@@ -58,19 +60,21 @@ export interface FlujoProps {
   sugeridos: Sugeridos;
   /** Lo armado en el otro modo; al cambiar se entrega lo de este. */
   armada: CompraArmada | null;
-  onCambiarModo?: (armada: CompraArmada) => void;
+  onCambiarModo: (modo: ModoComprar, armada: CompraArmada) => void;
+  tipos: TiposCompra;
   /** false: hay otra compra pendiente sin decidir y esta no se guarda sola. */
   guardaSola: boolean;
 }
 
-// Cambiar cómo se recibe conserva el proveedor y los productos. Al pedido solo se llega por elección.
-const entregaDe = (valor: ModoComprar, yaElegida: boolean, forma: CompraArmada, onCambiar?: (a: CompraArmada) => void) =>
-  (onCambiar ? { valor, yaElegida, onCambiar: () => onCambiar({ proveedorId: forma.proveedorId, lineas: forma.lineas }) } : undefined);
+// Cambiar cómo se recibe conserva el proveedor y los productos. Con un solo tipo no se pregunta.
+export const entregaDe = (valor: ModoComprar, p: FlujoProps, yaElegida: boolean, forma: CompraArmada): EntregaCompra | undefined =>
+  (p.tipos.puede.length + p.tipos.pronto.length > 1
+    ? { ...p.tipos, valor, yaElegida, onCambiar: (nuevo) => p.onCambiarModo(nuevo, { proveedorId: forma.proveedorId, lineas: forma.lineas }) } : undefined);
 
 type FormaArmar = LineasRecepcion & { proveedorId: string };
 
-// Lo que comparten los dos recorridos: sugerencias, precios anteriores, compra pendiente y panel de guardado.
-function useComunFlujo(p: FlujoProps, modo: ModoComprar, forma: FormaArmar) {
+// Lo que comparten los recorridos: sugerencias, precios anteriores, compra pendiente y panel de guardado.
+export function useComunFlujo(p: FlujoProps, modo: ModoComprar, forma: FormaArmar) {
   const { companyId, inventario, proveedores } = p;
   const { productos } = inventario.data;
   const proveedor = proveedores.data.find((x) => x.id === forma.proveedorId)?.nombre ?? '';
@@ -84,19 +88,23 @@ function useComunFlujo(p: FlujoProps, modo: ModoComprar, forma: FormaArmar) {
   };
 }
 
-type Comun = ReturnType<typeof useComunFlujo>;
+export type Comun = ReturnType<typeof useComunFlujo>;
+
+// Al terminar una compra a medias las líneas ya se guardaron: no se dice «Productos 0».
+export const productosDe = (n: number): [string, string][] => (n > 0 ? [['Productos', String(n)]] : []);
 
 function guardarAhora(forma: FormaRecepcion, compra: FormaCompraDirecta, comun: Comun, ubicaciones: { id: string; nombre: string }[]) {
   // Si falta algo, el paso lo marca; el panel solo aparece cuando de verdad se guarda.
-  if (!forma.final || forma.falta) { void forma.seguir(); return; }
+  // Con la mercadería ya adentro no quedan líneas que revisar: solo falta la compra o el pago.
+  if (!compra.yaGuardada && (!forma.final || forma.falta)) { void forma.seguir(); return; }
   if (compra.falta) { void compra.guardar(forma.seguir); return; }
   const donde = ubicaciones.find((u) => u.id === forma.ubicacionId)?.nombre ?? '';
   void comun.correr({
     tipo: 'compra', proveedor: comun.proveedor, total: compra.montos.total,
-    renglones: [['Productos', String(forma.lineas.length)], ['Recibido en', donde], ['Recibió', comun.usuario], ['Pago', TEXTO_PAGO[compra.doc.modalidad]]],
+    renglones: [...productosDe(forma.lineas.length), ['Recibido en', donde], ['Recibió', comun.usuario], ['Pago', TEXTO_PAGO[compra.doc.modalidad]]],
   }, async () => {
     const r = await compra.guardar(forma.seguir);
-    return r && [{ texto: 'Ver compras registradas', href: `${RUTA_FACTURAS}?listo=${r}` }, { texto: 'Ver existencias', href: RUTA_INVENTARIO }];
+    return r && [{ texto: 'Ver historial de compras', href: `${RUTA_FACTURAS}?listo=${r}` }, { texto: 'Ver existencias', href: RUTA_INVENTARIO }];
   });
 }
 
@@ -109,8 +117,15 @@ function guardarPedido(forma: FormaPedidoNuevo, comun: Comun, alGuardar: () => v
     const id = await forma.seguir();
     if (!id) return null;
     alGuardar();
-    return [{ texto: 'Enviar pedido al proveedor', href: `${RUTA_PEDIDOS}?listo=pedido&mandar=${id}` }, { texto: 'Ver en ruta', href: RUTA_EN_CAMINO }];
+    return [{ texto: 'Enviar pedido al proveedor', href: `${RUTA_PEDIDOS}?listo=pedido&mandar=${id}` }, { texto: 'Ver por recibir', href: RUTA_EN_CAMINO }];
   });
+}
+
+// De la caja con que se pagaría. Sin saldo (el rol no lo ve) no se muestra.
+export function efectivoDe({ cuentas, pago }: FormaCompraDirecta): EfectivoDisponible | null {
+  const cajas = cuentas.data.filter((c) => c.tipo === 'efectivo');
+  const caja = cajas.find((c) => c.id === pago.cuentaId) ?? cajas[0];
+  return caja?.saldo === undefined ? null : { cuenta: caja.nombre, saldo: caja.saldo };
 }
 
 export function FlujoAhora(p: FlujoProps) {
@@ -130,9 +145,10 @@ export function FlujoAhora(p: FlujoProps) {
     <>
       <MarcoComprar titulo="Comprar" paso={forma.final ? 1 : 0} cancelarHref={RUTA_COMPRAS} sucio={!p.guardaSola && forma.lineas.length > 0}>
         {!forma.final ? (
-          <PasoArmarCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
+          <PasoPuntoCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
             recientes={recientes} sugerencias={comun.sugerencias} regulares={comun.regulares} onProductoNuevo={rapido.abrir} onSeguir={seguir}
-            precios={comun.precios} entrega={entregaDe('ahora', p.armada !== null, forma, p.onCambiarModo)} />
+            titulo="Ticket de compra" textoSeguir="Continuar al pago" efectivo={efectivoDe(compra)}
+            precios={comun.precios} entrega={entregaDe('ahora', p, p.armada !== null, forma)} />
         ) : (
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={proveedor} ubicacionId={forma.ubicacionId} recibe={comun.usuario}
             onUbicacion={forma.elegirUbicacion} compra={compra} sugerencias={comun.sugerencias} recientes={recientes} yaGuardada={compra.yaGuardada}
@@ -160,9 +176,10 @@ export function FlujoPedido(p: FlujoProps) {
     <ModoLineasContext.Provider value="pedir">
       <MarcoComprar titulo="Comprar" paso={forma.final ? 1 : 0} cancelarHref={RUTA_COMPRAS} sucio={(!p.guardaSola && forma.lineas.length > 0) || forma.notas.trim() !== ''}>
         {!forma.final ? (
-          <PasoArmarCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
+          <PasoPuntoCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
             abiertos={abiertos} sugerencias={comun.sugerencias} regulares={comun.regulares} onSeguir={seguir}
-            precios={comun.precios} entrega={entregaDe('pedido', true, forma, p.onCambiarModo)} />
+            titulo="Ticket de pedido" textoSeguir="Continuar"
+            precios={comun.precios} entrega={entregaDe('pedido', p, true, forma)} />
         ) : (
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={forma.proveedor}
             pedido={{ llega: forma.llega, notas: forma.notas, onFecha: forma.elegirFecha, onNotas: forma.escribirNotas }}

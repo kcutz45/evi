@@ -12,6 +12,7 @@
  * USADO EN:   components/erp/vender/LineaMadre.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronDown, Trash2 } from 'lucide-react';
 import { unidadesDe } from '@/lib/cantidadTicket';
 import { enPlural } from '@/lib/catalogo';
@@ -45,7 +46,7 @@ export function CabeceraLinea({ p, filas, abierta, onAlternar, onEliminar }: Cab
           {!abierta && <span className={cn('tabular block truncate text-xs md:hidden', sinPrecio ? 'font-medium text-gold-ink' : 'text-muted')}>{sinPrecio ? 'Sin precio' : queLleva(filas)}</span>}
           {resumen && <span className={cn('tabular text-xs text-muted', abierta ? 'block' : 'hidden md:block')}>{resumen}</span>}
         </span>
-        <span className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark md:text-lg">{formatCurrency(totalDeLineas(filas))}</span>
+        <span className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark md:text-lg"><CifraTabla monto={totalDeLineas(filas)} /></span>
         <ChevronDown size={18} className={cn('flex-none text-muted transition-transform duration-200 md:hidden', abierta && 'rotate-180')} aria-hidden />
       </button>
       <button type="button" aria-label={`Eliminar ${p.nombre} del ticket`} onClick={onEliminar}

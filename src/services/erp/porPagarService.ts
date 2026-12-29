@@ -15,11 +15,13 @@
  *             hooks/usePagarProveedor.ts
  * ---------------------------------------------------------------
  */
+import { CENTAVOS } from '@/lib/constants';
 import { codigoErp, mensajeErp } from '@/lib/erpErrores';
 import { montoTexto, SIN_PERMISO_POR_PAGAR, TURNO_CERRADO_AL_PAGAR } from '@/lib/porPagar';
 import { deudasSchema, estadoCuentaProveedorSchema } from '@/lib/porPagarEsquemas';
 import { supabaseErp } from '@/lib/supabaseErp';
-import type { DeudaProveedor, EstadoCuentaProveedor, NuevoPagoProveedor } from '@/types/porPagar';
+import { numeroDocumento } from '@/lib/facturas';
+import type { CreditoActivo, DeudaProveedor, EstadoCuentaProveedor, NuevoPagoProveedor } from '@/types/porPagar';
 
 function falla(error: unknown, texto: string): never {
   throw new Error(mensajeErp(error, texto), { cause: error });
@@ -45,6 +47,18 @@ export async function listarDeudas(companyId: string): Promise<DeudaProveedor[]>
   const r = deudasSchema.safeParse(data);
   if (!r.success) throw new Error(INCOMPLETO, { cause: r.error });
   return r.data;
+}
+
+// Compras confirmadas con saldo, la que vence antes arriba.
+export async function listarCreditos(companyId: string): Promise<CreditoActivo[]> {
+  const { data, error } = await supabaseErp.from('supplier_invoices')
+    .select('id, supplier_id, doc_kind, fel_series, fel_number, invoice_date, due_date, total, amount_paid')
+    .eq('company_id', companyId).eq('status', 'confirmada').neq('payment_status', 'pagada').order('due_date');
+  if (error) falla(error, 'No fue posible cargar sus créditos.');
+  return (data ?? []).map((f) => ({
+    id: f.id, proveedorId: f.supplier_id, numero: numeroDocumento(f.doc_kind, f.fel_series, f.fel_number), fecha: f.invoice_date, vence: f.due_date,
+    total: Number(f.total), pagado: Number(f.amount_paid), pendiente: Math.round((Number(f.total) - Number(f.amount_paid)) * CENTAVOS) / CENTAVOS,
+  }));
 }
 
 export async function estadoCuentaProveedor(companyId: string, proveedorId: string): Promise<EstadoCuentaProveedor> {

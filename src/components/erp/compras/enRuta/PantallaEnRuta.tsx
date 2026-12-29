@@ -34,7 +34,7 @@ import {
 import { sinTildes } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_COMPRAS, RUTA_QUE_COMPRAR } from '@/lib/routes';
-import { DetalleEnRuta } from './DetalleEnRuta';
+import { DetalleEnRuta, type AccionesRuta } from './DetalleEnRuta';
 import { TarjetaEnRuta } from './TarjetaEnRuta';
 
 interface PantallaEnRutaProps {
@@ -42,8 +42,7 @@ interface PantallaEnRutaProps {
   hoy: string;
   isLoading: boolean;
   error: string | null;
-  // null: el rol no recibe mercadería.
-  onRecibir: ((id: string, distinto: boolean) => void) | null;
+  acciones: AccionesRuta;
   // Solo quien hace pedidos ve el enlace a la Recomendación (el Cajero vería «Tu rol no hace pedidos»).
   puedePedir: boolean;
   onReintentar: () => void;
@@ -81,9 +80,9 @@ function Grupos({ visibles, hoy, elegidaId, onElegir }: { visibles: CompraEnRuta
   );
 }
 
-function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePedir }: {
+function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, acciones, puedePedir }: {
   compras: readonly CompraEnRuta[]; hoy: string; res: ResumenEnRuta; puedePedir: boolean;
-  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; onRecibir: ((id: string, distinto: boolean) => void) | null;
+  filtro: FiltroEnRuta; onFiltro: (f: FiltroEnRuta) => void; acciones: AccionesRuta;
 }) {
   const [texto, setTexto] = useState('');
   const [elegidaId, setElegidaId] = useState<string | null>(null);
@@ -94,7 +93,7 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePe
   const elegida = visibles.find((c) => c.id === elegidaId) ?? visibles[0];
   const elegir = (id: string) => { setElegidaId(id); setEnHoja(!window.matchMedia(PC).matches); };
   if (compras.length === 0) {
-    return <VacioErp Icon={CalendarClock} titulo="No hay pedidos en ruta" mensaje="Los pedidos pendientes aparecerán aquí con su fecha de entrega." accion={puedePedir && enlaceVacio} />;
+    return <VacioErp Icon={CalendarClock} titulo="No hay nada por recibir" mensaje="Las compras en camino y los pedidos aparecerán aquí." accion={puedePedir && enlaceVacio} />;
   }
   return (
     <>
@@ -102,26 +101,26 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, onRecibir, puedePe
         { valor: 'todas', texto: `Todas (${res.totalCompras})` }, { valor: 'atrasadas', texto: `Atrasadas (${res.atrasadas})` },
         { valor: 'hoy', texto: `Llegan hoy (${res.lleganHoy})` }, { valor: 'semana', texto: 'Esta semana' },
       ]} />
-      {!elegida ? <VacioErp compacto Icon={CalendarClock} mensaje="Ningún pedido en ruta coincide." /> : (
+      {!elegida ? <VacioErp compacto Icon={CalendarClock} mensaje="Ninguna entrega coincide." /> : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]">
           <Grupos visibles={visibles} hoy={hoy} elegidaId={elegida.id} onElegir={elegir} />
-          <aside key={elegida.id} aria-label="Detalle del pedido" className="hidden rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line motion-safe:animate-desliza lg:sticky lg:top-4 lg:block">
+          <aside key={elegida.id} aria-label="Detalle de la entrega" className="hidden rounded-sheet bg-surface p-5 shadow-card ring-1 ring-line motion-safe:animate-desliza lg:sticky lg:top-4 lg:block">
             <h2 className="break-words text-base font-semibold">{elegida.proveedor}</h2>
             <p className="mb-4 text-xs text-muted">{elegida.numero}</p>
-            <DetalleEnRuta compra={elegida} hoy={hoy} onRecibir={onRecibir} />
+            <DetalleEnRuta compra={elegida} hoy={hoy} acciones={acciones} />
           </aside>
         </div>
       )}
-      {enHoja && elegida && <Hoja titulo={elegida.proveedor} subtitulo={elegida.numero} onCerrar={() => setEnHoja(false)}><DetalleEnRuta compra={elegida} hoy={hoy} onRecibir={onRecibir} /></Hoja>}
+      {enHoja && elegida && <Hoja titulo={elegida.proveedor} subtitulo={elegida.numero} onCerrar={() => setEnHoja(false)}><DetalleEnRuta compra={elegida} hoy={hoy} acciones={acciones} /></Hoja>}
     </>
   );
 }
 
-export function PantallaEnRuta({ compras, hoy, isLoading, error, onRecibir, puedePedir, onReintentar }: PantallaEnRutaProps) {
+export function PantallaEnRuta({ compras, hoy, isLoading, error, acciones, puedePedir, onReintentar }: PantallaEnRutaProps) {
   const [filtro, setFiltro] = useState<FiltroEnRuta>('todas');
   const res = resumenEnRuta(compras, hoy);
   const numeros: NumeroCabecera[] = [
-    { Icon: Truck, valor: String(res.totalCompras), texto: 'Por recibir', onClick: () => setFiltro('todas') },
+    { Icon: Truck, valor: String(res.totalCompras), texto: 'En camino', onClick: () => setFiltro('todas') },
     { Icon: Wallet, valor: formatCurrency(res.montoTotal), texto: 'Monto en tránsito', onClick: () => setFiltro('todas') },
     { Icon: AlertTriangle, valor: String(res.atrasadas), texto: 'Atrasadas', alerta: res.atrasadas > 0, onClick: () => setFiltro('atrasadas') },
     { Icon: CalendarCheck, valor: String(res.lleganHoy), texto: 'Llegan hoy', onClick: () => setFiltro('hoy') },
@@ -129,15 +128,15 @@ export function PantallaEnRuta({ compras, hoy, isLoading, error, onRecibir, pued
 
   return (
     <div className="flex flex-col gap-3">
-      <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="En ruta"
-        frase="Pedidos por recibir de sus proveedores." numeros={numeros} />
+      <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="Por recibir"
+        frase="Compras en camino y pedidos a proveedores." numeros={numeros} />
       {error && (
-        <VacioErp Icon={PackageX} titulo="No fue posible cargar las compras en ruta" mensaje={error}
+        <VacioErp Icon={PackageX} titulo="No fue posible cargar lo que falta recibir" mensaje={error}
           accion={<Button variant="soft" onClick={onReintentar}>Reintentar</Button>} />
       )}
       {!error && isLoading && compras.length === 0 && <EsqueletoLista />}
       {!error && !(isLoading && compras.length === 0) && (
-        <ListaFiltrada compras={compras} hoy={hoy} res={res} filtro={filtro} onFiltro={setFiltro} onRecibir={onRecibir} puedePedir={puedePedir} />
+        <ListaFiltrada compras={compras} hoy={hoy} res={res} filtro={filtro} onFiltro={setFiltro} acciones={acciones} puedePedir={puedePedir} />
       )}
     </div>
   );

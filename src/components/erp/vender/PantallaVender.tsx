@@ -114,13 +114,13 @@ function GridVenta({
       <div className="flex min-w-0 flex-col gap-3 lg:min-h-0">
         <BarraBusqueda v={v} campo={campo} viendoPromos={viendoPromos} onAlternarPromos={onAlternarPromos} onCerrarPromos={onCerrarPromos} />
         <TicketVenta clienteSlot={cliente} grupos={ticket.grupos} combos={ticket.combos}
-          libres={(p, id) => disponible(ticket.ticket, p, id)} onPonerPrecio={ticket.ponerPrecio}
+          libres={(p, id) => disponible(ticket.ticket, p, id)} onPonerPrecio={ticket.ponerPrecio} esBajoCosto={v.costos.esBajo}
           onQuitarCombo={ticket.quitarCombo} onQuitar={ticket.quitar} onQuitarTodas={ticket.quitarPiezas}
           onSumar={ticket.sumarUno} onCambiar={ticket.cambiar} onCambiarTodas={ticket.cambiarTodas} onPonerCantidad={conFoco(ticket.ponerCantidad, onEnfocar)}
           onAgregarMas={() => campo.current?.focus()} />
       </div>
       <div className="sticky bottom-0 z-10 pb-1 lg:static lg:min-h-0 lg:pb-0 [@media(max-height:580px)]:pb-0 [@media(max-height:480px)]:static">
-        <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={ticket.puedeCobrar && !v.cambiandoPrecios} hayLineas={ticket.piezas > 0}
+        <PanelTotal total={ticket.total} resumen={resumen} puedeCobrar={v.puedeCobrar} motivo={v.costos.frena} hayLineas={ticket.piezas > 0}
           clienteSlot={cliente} extraSlot={<SugerenciasDeVenta v={v} />}
           onCobrar={onAbrirCobro} onAbrirResumen={onAbrirResumen}
           onVaciar={() => { v.terminarVenta(); onEnfocar(); }} />
@@ -139,7 +139,7 @@ function Vendiendo({ v, empresa, puedeDespues, puedePrecios }: PantallaVenderPro
   // Con una ventana abierta el teclado es de ella.
   const enfocar = () => { if (tieneMouse() && !document.querySelector('[role="dialog"]')) campo.current?.focus(); };
   useEffect(() => { enfocar(); }, []);
-  const abrirCobro = () => { if (!ticket.puedeCobrar || v.cambiandoPrecios) return; setViendoPromos(false); v.buscador.limpiar(); v.cobro.cerrarError(); setModal('cobro'); };
+  const abrirCobro = () => { if (!v.puedeCobrar) return; setViendoPromos(false); v.buscador.limpiar(); v.cobro.cerrarError(); setModal('cobro'); };
   const abrirResumen = () => { if (resumen.items.length === 0) return; setViendoPromos(false); setModal('resumen'); };
   const abrir = (m: ModalVenta) => { setViendoPromos(false); setModal(m); };
   const elegirCliente = () => abrir('cliente');

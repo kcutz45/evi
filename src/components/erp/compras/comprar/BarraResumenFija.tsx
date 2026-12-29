@@ -8,12 +8,12 @@
  *            quedan siempre visibles sin desplazar hasta el fondo.
  *
  * DEPENDE DE: lib/formatCurrency.ts
- * USADO EN:   components/erp/compras/comprar/PasoArmarCompra.tsx
+ * USADO EN:   components/erp/compras/comprar/{PasoArmarCompra,PasoPuntoCompra}.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronUp } from 'lucide-react';
 import { formatCurrency } from '@/lib/formatCurrency';
 
 interface BarraResumenFijaProps {
@@ -22,9 +22,18 @@ interface BarraResumenFijaProps {
   textoSeguir?: string;
   onSeguir: () => void;
   onAtras?: () => void;
+  // Abre el ticket (punto de compra).
+  onVer?: () => void;
 }
 
-export function BarraResumenFija({ cantidad, total, textoSeguir = 'Continuar', onSeguir, onAtras }: BarraResumenFijaProps) {
+export function BarraResumenFija({ cantidad, total, textoSeguir = 'Continuar', onSeguir, onAtras, onVer }: BarraResumenFijaProps) {
+  const texto = `${cantidad} producto${cantidad === 1 ? '' : 's'}`;
+  const resumen = (
+    <span className="block min-w-0">
+      <span className="block truncate text-xs font-medium text-muted">{texto}</span>
+      <span className="tabular block whitespace-nowrap text-base font-semibold text-dark sm:text-lg">{formatCurrency(total)}</span>
+    </span>
+  );
   return (
     <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 rounded-card bg-surface/95 px-4 py-3 shadow-float ring-1 ring-line backdrop-blur lg:hidden">
       <div className="flex min-w-0 items-center gap-2">
@@ -34,10 +43,9 @@ export function BarraResumenFija({ cantidad, total, textoSeguir = 'Continuar', o
             <ArrowLeft size={18} aria-hidden />
           </button>
         )}
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-muted">{cantidad} producto{cantidad === 1 ? '' : 's'}</p>
-          <p className="tabular whitespace-nowrap text-base font-semibold text-dark sm:text-lg">{formatCurrency(total)}</p>
-        </div>
+        {onVer
+          ? <button type="button" onClick={onVer} aria-label={`Ver el ticket: ${texto}`} className="flex min-h-11 min-w-0 items-center gap-2 text-left">{resumen}<ChevronUp size={18} className="flex-none text-muted" aria-hidden /></button>
+          : resumen}
       </div>
       <button type="button" onClick={onSeguir}
         className="inline-flex min-h-11 flex-none items-center gap-1.5 whitespace-nowrap rounded-tile bg-primary px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-11">

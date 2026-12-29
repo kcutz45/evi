@@ -77,7 +77,7 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
                   {fechaCorta(c.fecha)} · {TEXTO_DOCUMENTO[c.tipo]} {[c.serie, c.numero].filter(Boolean).join(' ') || '—'}
                 </p>
               </div>
-              <span className="tabular whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(c.total)}</span>
+              <span className="text-sm font-semibold text-dark"><CifraTabla monto={c.total} /></span>
             </div>
             {(c.pendiente_papel || facturaSinIva(c)) && (
               <div className="flex flex-wrap gap-1.5">
@@ -96,7 +96,7 @@ function TarjetasMovil({ compras, totales, onCorregir }: {
       <div className="grid grid-cols-3 gap-2 rounded-card bg-light p-3.5 text-xs font-semibold ring-1 ring-line">
         <div><p className="text-muted">Base total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.base)}</p></div>
         <div><p className="text-muted">IVA total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.iva)}</p></div>
-        <div className="text-right"><p className="text-muted">Total</p><p className="tabular whitespace-nowrap text-dark">{formatCurrency(totales.total)}</p></div>
+        <div className="text-right"><p className="text-muted">Total</p><p className="text-dark"><CifraTabla monto={totales.total} /></p></div>
       </div>
     </div>
   );

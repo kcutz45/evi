@@ -90,7 +90,7 @@ export function PasoPrecios({ filas, errores, unidad, conPrecios, onCambiar }: P
       {caras.length > 0 && (
         <p role="status" className="flex items-start gap-2 rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink">
           <AlertTriangle size={17} className="mt-0.5 flex-none" aria-hidden />
-          {caras.join(', ')} sale más cara por {unidad} que la unidad suelta. ¿Es correcto?
+          {caras.join(', ')} tiene mayor precio por {unidad} que la unidad suelta. ¿Es correcto?
         </p>
       )}
     </SeccionErp>

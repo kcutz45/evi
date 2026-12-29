@@ -30,7 +30,7 @@ await db.exec(`
 const correr = async (f) => db.exec(fs.readFileSync(path.join(dir, f), 'utf8')).catch((e) => { console.log('ERROR en', f, e.message); process.exit(1); });
 for (const f of fs.readdirSync(dir).filter((x) => /^\d\d_.*\.sql$/.test(x) && !x.startsWith('00')).sort()) await correr(f);
 // Se pueden volver a correr.
-for (const f of ['57_unidades_sueltas.sql', '58_pedidos_por_recaudar.sql']) if (fs.existsSync(path.join(dir, f))) await correr(f);
+for (const f of ['57_unidades_sueltas.sql', '58_pedidos_por_recaudar.sql', '59_precio_minimo.sql']) if (fs.existsSync(path.join(dir, f))) await correr(f);
 
 let pass = 0, fail = 0;
 const ok = (n, c, d = '') => { if (c) { pass++; console.log('  ✓', n); } else { fail++; console.log('  ✗', n, d); } };
@@ -92,7 +92,7 @@ await cobra('una caja surtida también cuenta', [{ ...L(pC, 1, 320, null, null),
 await cobra('con la lista del cliente', [L(pF, 1, 80), L(pU, 1, 13.33, 'pedido')], 93.33, mayorista, { price_list_id: mayor });
 await falla('sin fardo no hay rebaja: pide autorización', SQL, vender([L(pU, 1, 14.67, 'pedido')]), 'AUTORIZACION');
 await falla('sin decir «pedido» sigue siendo descuento', SQL, vender([L(pF, 1, 88), L(pU, 1, 14.67)]), 'AUTORIZACION');
-await falla('no acepta un precio mandado por la pantalla', SQL, vender([{ ...L(pU, 1, 1, 'pedido'), pack_price: 1 }]), 'AUTORIZACION');
+await falla('no acepta un precio mandado por la pantalla', SQL, vender([{ ...L(pU, 1, 6, 'pedido'), pack_price: 6 }]), 'AUTORIZACION');
 
 console.log('\n== Aparte / consumo');
 await cobra('5 fardos + 1 aparte a precio normal', [L(pF, 5, 88), L(pU, 1, 20, 'aparte')], 460);
@@ -104,7 +104,8 @@ await cobra('lo aparte no suma a la escala de las demás', [L(pU, 11, 20), L(pU,
 console.log('\n== Lo que no se acepta');
 await falla('un modo que no existe', SQL, vender([L(pU, 1, 20, 'otro')]), 'LINEA_INVALIDA');
 await falla('el modo es solo de unidades', SQL, vender([L(pF, 1, 88, 'pedido')]), 'LINEA_INVALIDA');
-await falla('cobrar más que la lista', SQL, vender([L(pF, 1, 88), L(pU, 1, 15, 'pedido')]), 'PRECIO_MAYOR_A_LISTA');
+// 59_precio_minimo.sql: más que la lista ya se acepta.
+await cobra('cobrar más que la lista', [L(pF, 1, 88), L(pU, 1, 15, 'pedido')], 103);
 await falla('las piezas de adentro no se llaman por fuera', `select app.sale_line_ready($1,null,'{}','[]',1)`, [E], 'permission denied');
 
 console.log('\n== Pantalla y base cobran igual');

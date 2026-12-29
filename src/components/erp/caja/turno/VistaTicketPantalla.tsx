@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/caja/turno/HojaTicketVenta.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { useAjustesImpresion } from '@/hooks/useAjustesImpresion';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -52,7 +53,7 @@ function Filas({ lineas }: { lineas: LineaTicket80mm[] }) {
             {l.renglones ? <RenglonesVenta renglones={l.renglones} /> : (
               <div className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="min-w-0 opacity-75">{l.detallePrecio}</span>
-                <span className="tabular shrink-0 font-semibold">{formatCurrency(l.subtotal)}</span>
+                <span className="shrink-0 font-semibold"><CifraTabla monto={l.subtotal} ancho="min-w-[4.5rem]" /></span>
               </div>
             )}
             {l.sabores.map((s, sIdx) => (
@@ -71,12 +72,12 @@ function Pagos({ ticket }: { ticket: DatosTicket80mm }) {
       <>
         <div className="flex justify-between gap-2 text-xs font-bold">
           <span>A crédito (en su cuenta)</span>
-          <span className="tabular whitespace-nowrap">{formatCurrency(ticket.fiado)}</span>
+          <span><CifraTabla monto={ticket.fiado} ancho="min-w-[4.5rem]" /></span>
         </div>
         {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (
           <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-xs opacity-80">
             <span>{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-            <span className="tabular whitespace-nowrap">{formatCurrency(p.monto)}</span>
+            <span><CifraTabla monto={p.monto} ancho="min-w-[4.5rem]" /></span>
           </div>
         ))}
       </>
@@ -87,19 +88,19 @@ function Pagos({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.pagos.map((p, i) => (
         <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-xs opacity-80">
           <span>{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-          <span className="tabular whitespace-nowrap">{formatCurrency(p.monto)}</span>
+          <span><CifraTabla monto={p.monto} ancho="min-w-[4.5rem]" /></span>
         </div>
       ))}
       {ticket.efectivoRecibido !== null && (
         <div className="flex justify-between gap-2 text-xs opacity-80">
           <span>Efectivo recibido</span>
-          <span className="tabular whitespace-nowrap">{formatCurrency(ticket.efectivoRecibido)}</span>
+          <span><CifraTabla monto={ticket.efectivoRecibido} ancho="min-w-[4.5rem]" /></span>
         </div>
       )}
       {ticket.vuelto > 0 && (
         <div className="flex justify-between gap-2 text-xs font-semibold">
           <span>Vuelto entregado</span>
-          <span className="tabular whitespace-nowrap">{formatCurrency(ticket.vuelto)}</span>
+          <span><CifraTabla monto={ticket.vuelto} ancho="min-w-[4.5rem]" /></span>
         </div>
       )}
     </>
@@ -120,12 +121,12 @@ export function VistaTicketPantalla({ ticket }: { ticket: DatosTicket80mm }) {
         {ticket.descuento > 0 && (
           <div className="flex justify-between gap-2 text-xs">
             <span>Descuento</span>
-            <span className="tabular whitespace-nowrap">-{formatCurrency(ticket.descuento)}</span>
+            <span><CifraTabla monto={ticket.descuento} prefijo="−" ancho="min-w-[4.5rem]" /></span>
           </div>
         )}
         <div className="flex justify-between gap-2 text-sm font-bold">
           <span>TOTAL</span>
-          <span className="tabular whitespace-nowrap">{formatCurrency(ticket.total)}</span>
+          <span><CifraTabla monto={ticket.total} ancho="min-w-[4.5rem]" /></span>
         </div>
         <Pagos ticket={ticket} />
       </section>

@@ -18,6 +18,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Ban, Loader2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
@@ -71,7 +72,7 @@ function LineasDetalle({ ticket }: { ticket: DatosTicket80mm }) {
         <li key={`${l.titulo}-${i}`} className="py-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-semibold text-dark">{l.titulo}</span>
-            {!l.renglones && <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(l.subtotal)}</span>}
+            {!l.renglones && <span className="shrink-0 font-semibold text-dark"><CifraTabla monto={l.subtotal} ancho="min-w-[4.5rem]" /></span>}
           </div>
           {l.renglones && <RenglonesVenta renglones={l.renglones} />}
           {l.detallePrecio && <p className="mt-0.5 text-xs text-muted">{l.detallePrecio}</p>}
@@ -89,7 +90,7 @@ function PagosDetalle({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.descuento > 0 && (
         <div className="flex justify-between py-2 text-muted">
           <dt>Descuento aplicado</dt>
-          <dd className="tabular">-{formatCurrency(ticket.descuento)}</dd>
+          <dd><CifraTabla monto={ticket.descuento} prefijo="−" ancho="min-w-[4.5rem]" /></dd>
         </div>
       )}
       {ticket.pagos.map((p, i) => (
@@ -97,12 +98,12 @@ function PagosDetalle({ ticket }: { ticket: DatosTicket80mm }) {
           <dt className="text-muted">
             {p.metodo}{p.referencia ? ` · Ref. ${p.referencia}` : ''}{anulada ? ' (anulado)' : ''}
           </dt>
-          <dd className="tabular font-medium text-dark">{formatCurrency(p.monto)}</dd>
+          <dd className="font-medium text-dark"><CifraTabla monto={p.monto} ancho="min-w-[4.5rem]" /></dd>
         </div>
       ))}
       <div className="flex justify-between py-2.5 text-sm font-semibold text-dark">
         <dt>Total del comprobante</dt>
-        <dd className="tabular">{formatCurrency(ticket.total)}</dd>
+        <dd><CifraTabla monto={ticket.total} ancho="min-w-[4.5rem]" /></dd>
       </div>
     </dl>
   );

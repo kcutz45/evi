@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/caja/turno/ContadorBilletes.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Minus, Plus } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { cn } from '@/lib/cn';
@@ -50,7 +51,7 @@ export function FilaDenominacion({ d, piezas, subtotal, onPoner, onSumar }: Fila
           className="tabular h-11 w-16 rounded-tile bg-surface text-center text-base font-semibold text-dark ring-1 ring-line placeholder:text-muted-faint focus:outline-none focus:ring-2 focus:ring-fuerte lg:h-9" />
         <button type="button" tabIndex={-1} aria-label={`Agregar un ${nombre}`} onClick={() => onSumar(d, 1)} className={BOTON}><Plus size={16} aria-hidden /></button>
       </div>
-      <span className={cn('tabular text-right text-sm', hay ? 'font-semibold text-dark' : 'text-muted-faint')}>{hay ? formatCurrency(subtotal) : '—'}</span>
+      <span className={cn('tabular text-right text-sm', hay ? 'font-semibold text-dark' : 'text-muted-faint')}>{hay ? <CifraTabla monto={subtotal} /> : '—'}</span>
     </li>
   );
 }

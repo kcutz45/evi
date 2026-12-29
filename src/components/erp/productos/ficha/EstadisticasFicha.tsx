@@ -11,6 +11,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { TrendingUp } from 'lucide-react';
 import { useVentasProducto } from '@/hooks/useVentasProducto';
 import type { CifraFranja } from '@/lib/cifrasDetalle';
@@ -50,7 +51,7 @@ function MejoresFechas({ d, f }: { d: VentasProducto; f: FichaProducto }) {
         {mejoresFechas(d.dias).map((x) => (
           <li key={x.fecha} className="flex items-baseline justify-between gap-3 py-2 text-sm">
             <span><span className="font-semibold">{fechaConAnio(x.fecha)}</span> <span className="block text-xs text-muted">{enPresentaciones(x.unidades, f.producto)}</span></span>
-            <span className="tabular font-semibold">{formatCurrency(x.total)}</span>
+            <span className="font-semibold"><CifraTabla monto={x.total} /></span>
           </li>
         ))}
       </ol>
@@ -72,7 +73,7 @@ function DiasSemana({ d }: { d: VentasProducto }) {
               <rect width="100" height="8" rx="2" className="fill-track" />
               <rect width={mayor > 0 ? (x.total / mayor) * 100 : 0} height="8" rx="2" className={x.total === mayor ? 'fill-cielo' : 'fill-cielo/40'} />
             </svg>
-            <span className="tabular text-right">{formatCurrency(x.total)}</span>
+            <span><CifraTabla monto={x.total} /></span>
           </li>
         ))}
       </ul>

@@ -78,7 +78,7 @@ function Fila({ r, puedeFacturar, className }: { r: Recepcion; puedeFacturar: bo
       <div className="flex flex-col gap-0.5 md:hidden">
         <div className="flex items-baseline justify-between gap-2">
           <p className="min-w-0 truncate text-sm font-semibold text-dark">{r.proveedor}</p>
-          <p className="tabular flex-none whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(r.valor)}</p>
+          <p className="flex-none text-sm font-semibold text-dark"><CifraTabla monto={r.valor} /></p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <p className="min-w-0 truncate text-xs text-muted">{r.numero} · {r.lineas} prod. · {FECHA.format(new Date(r.fecha))} · {r.ubicacion}</p>

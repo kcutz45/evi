@@ -19,8 +19,11 @@ import { HojaProveedor } from '@/components/erp/compras/HojaProveedor';
 import { ListaProveedores } from '@/components/erp/compras/ListaProveedores';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAbrirNuevoDesdeUrl } from '@/hooks/useAbrirNuevoDesdeUrl';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useSaldosProveedores } from '@/hooks/usePorPagar';
 import { useProveedores } from '@/hooks/useProveedores';
 import { editaProveedores } from '@/lib/proveedores';
+import { RUTA_POR_PAGAR } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
 
 // undefined = hoja cerrada; null = proveedor nuevo.
@@ -29,6 +32,8 @@ type Hoja = Proveedor | null | undefined;
 function Proveedores() {
   const { activa, esDueno } = useEmpresaActual();
   const proveedores = useProveedores(activa?.id ?? null);
+  const verDeuda = useAccesoErp()(RUTA_POR_PAGAR);
+  const deudas = useSaldosProveedores(activa?.id ?? null, verDeuda);
   const [hoja, setHoja] = useState<Hoja>(undefined);
   // ?nuevo=1 (desde el «+» o el buscador): abre la hoja de proveedor nuevo.
   useAbrirNuevoDesdeUrl(() => setHoja(null));
@@ -44,7 +49,7 @@ function Proveedores() {
   };
   return (
     <>
-      <ListaProveedores proveedores={proveedores.data} isLoading={proveedores.isLoading} error={proveedores.error}
+      <ListaProveedores proveedores={proveedores.data} deudas={deudas} isLoading={proveedores.isLoading} error={proveedores.error}
         puedeEditar={editaProveedores(esDueno, activa.roles)} onNuevo={() => setHoja(null)} onEditar={setHoja} onArchivar={archivar} />
       {hoja !== undefined && (
         <HojaProveedor key={hoja?.id ?? 'nuevo'} proveedor={hoja} enviando={proveedores.enviando}

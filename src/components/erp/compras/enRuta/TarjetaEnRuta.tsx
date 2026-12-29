@@ -16,7 +16,7 @@
 
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
-import { esAtrasadaRuta, etiquetaLlegadaRuta, type CompraEnRuta } from '@/lib/comprasEnRuta';
+import { esAtrasadaRuta, etiquetaLlegadaRuta, TEXTO_PAGO_RUTA, type CompraEnRuta } from '@/lib/comprasEnRuta';
 import { fechaCorta } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { Avatar } from '../../ficha/Avatar';
@@ -41,13 +41,13 @@ export function TarjetaEnRuta({ compra, hoy, elegida, onElegir }: { compra: Comp
           <Avatar nombre={compra.proveedor} />
           <span className="min-w-0 flex-1">
             <span className="block break-words text-sm font-semibold text-dark">{compra.proveedor}</span>
-            <span className="block text-xs text-muted">{compra.numero} · {n} {enPlural(n, 'producto')}</span>
+            <span className="block text-xs text-muted">{compra.numero} · {n} {enPlural(n, 'producto')}{compra.origen === 'compra_directa' && ` · ${TEXTO_PAGO_RUTA[compra.estadoPago]}`}</span>
           </span>
           <EtiquetaLlegada compra={compra} hoy={hoy} />
         </span>
         <span className="block w-full"><SeguimientoRuta actual={compra.etapa} tarde={esAtrasadaRuta(compra, hoy)} /></span>
         <span className="flex w-full items-end justify-between gap-3 text-xs text-muted">
-          <span>Pedido<span className="block text-sm font-medium text-dark">{fechaCorta(compra.fechaCompra, hoy)}</span></span>
+          <span>{compra.origen === 'compra_directa' ? 'Compra' : 'Pedido'}<span className="block text-sm font-medium text-dark">{fechaCorta(compra.fechaCompra, hoy)}</span></span>
           <span className="text-center">Entrega<span className="block text-sm font-medium text-dark">{fechaCorta(compra.fechaEsperada, hoy)}</span></span>
           <span className="text-right">Total<span className="tabular block text-sm font-semibold text-dark">{formatCurrency(compra.total)}</span></span>
         </span>

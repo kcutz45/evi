@@ -12,7 +12,7 @@
  * ---------------------------------------------------------------
  */
 export const MENSAJES_POR_PAGAR: Record<string, string> = {
-  NECESITA_PERMISO: 'Este pago pasa de su límite: solicite el permiso del Dueño desde Compras → Por pagar.',
+  NECESITA_PERMISO: 'Este pago pasa de su límite: solicite el permiso del Dueño desde Proveedores → Créditos activos.',
   PAGO_MAYOR_A_LA_DEUDA: 'El pago pasa de lo que se le debe. Vuelva a cargar la cuenta y revise el monto.',
   CAJA_DE_OTRO: 'Esa caja tiene abierto el turno de otra persona. Pague desde su caja o desde un banco.',
   METODO_NO_VA_CON_CUENTA: 'Del cajón solo sale efectivo; de un banco, transferencia, depósito o cheque.',

@@ -26,7 +26,7 @@ import { Hoja } from '@/components/ui/Hoja';
 import { usePagarProveedor } from '@/hooks/usePagarProveedor';
 import { hoyGT } from '@/lib/dates';
 import { leerMonto } from '@/lib/formatCurrency';
-import { faltaEnPaso, validarPagoProveedor, type FormaPagoProveedor } from '@/lib/pagoProveedor';
+import { faltaEnPaso, formaInicial, repartoDe, validarPagoProveedor, type CreditoAPagar, type FormaPagoProveedor } from '@/lib/pagoProveedor';
 import { cambiarCuenta, pagoInicial } from '@/lib/pagos';
 import { totalVencido } from '@/lib/porPagar';
 import type { DatosPago } from '@/types/facturas';
@@ -38,6 +38,8 @@ export interface HojaPagarProveedorProps {
   companyId: string;
   proveedorId: string;
   nombre: string;
+  /** Al pagar una compra en particular: abre con su saldo y va solo a ella. */
+  credito?: CreditoAPagar;
   onCerrar: () => void;
   /** Se llama después de guardar el pago, para recargar la lista o la cuenta. */
   onPagado: () => void;
@@ -51,10 +53,10 @@ function Aviso({ texto }: { texto: string | null }) {
   return <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{texto}</p>;
 }
 
-export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, onPagado }: HojaPagarProveedorProps) {
+export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, onCerrar, onPagado }: HojaPagarProveedorProps) {
   const p = usePagarProveedor(companyId, proveedorId);
   const [paso, setPaso] = useState(0);
-  const [forma, setForma] = useState<FormaPagoProveedor>({ monto: '', pago: { cuentaId: '', metodo: 'efectivo', referencia: '' }, reparto: null });
+  const [forma, setForma] = useState<FormaPagoProveedor>(() => formaInicial(credito));
   const [falta, setFalta] = useState<string | null>(null);
   const [avisoCierre, setAvisoCierre] = useState(false);
   const cuentas = p.data.cuentas;
@@ -85,7 +87,7 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, o
   return (
     <Hoja titulo={`Pagar a ${nombre}`} subtitulo={`Paso ${paso + 1} de ${TITULOS.length} · ${TITULOS[paso]}`} tamano="medio"
       onCerrar={intentarCerrar} onEnviar={p.fase === 'formulario' ? siguiente : undefined}>
-      <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoy} validado={validado}
+      <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoy} validado={validado} credito={credito}
         onCambiar={cambiar} onCambiarPago={cambiarPago} />
       <Aviso texto={falta ?? p.errorPago} />
       {mostrarAviso
@@ -98,16 +100,16 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, onCerrar, o
 type EstadoHoja = ReturnType<typeof usePagarProveedor>;
 type Validado = ReturnType<typeof validarPagoProveedor>;
 
-function Cuerpo({ p, paso, forma, docs, hoy, validado, onCambiar, onCambiarPago }: {
+function Cuerpo({ p, paso, forma, docs, hoy, validado, credito, onCambiar, onCambiarPago }: {
   p: EstadoHoja; paso: number; forma: FormaPagoProveedor; docs: DocumentoPorPagar[];
-  hoy: string; validado: Validado; onCambiar: (c: Partial<FormaPagoProveedor>) => void; onCambiarPago: (c: Partial<DatosPago>) => void;
+  hoy: string; validado: Validado; credito?: CreditoAPagar; onCambiar: (c: Partial<FormaPagoProveedor>) => void; onCambiarPago: (c: Partial<DatosPago>) => void;
 }) {
   if (p.isLoading && !p.data.cuenta) {
     return <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted"><Loader2 size={18} className="animate-spin" aria-hidden /> Cargando lo que se le debe…</p>;
   }
   if (p.error) return <div className="flex flex-col gap-2"><Aviso texto={p.error} /><Button variant="soft" onClick={p.recargar}>Reintentar</Button></div>;
   if (docs.length === 0) return <VacioErp compacto mensaje="No le debe nada a este proveedor." />;
-  if (paso === 0) return <PasoMonto monto={forma.monto} debe={p.debe} vencido={totalVencido(docs, hoy)} onMonto={(monto) => onCambiar({ monto, reparto: null })} />;
+  if (paso === 0) return <PasoMonto monto={forma.monto} debe={p.debe} vencido={totalVencido(docs, hoy)} onMonto={(monto) => onCambiar({ monto, reparto: repartoDe(credito, monto) })} />;
   if (paso === 1) return <PasoCuenta cuentas={p.data.cuentas} pago={forma.pago} onCambiar={onCambiarPago} />;
   if (paso === 2) {
     return <PasoFacturas docs={docs} hoy={hoy} monto={leerMonto(forma.monto) ?? 0} reparto={forma.reparto} onReparto={(reparto) => onCambiar({ reparto })} />;

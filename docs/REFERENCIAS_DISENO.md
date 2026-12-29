@@ -159,3 +159,8 @@ Reglas para aplicar estilos en imágenes:
 - Usar `<Image src="/assets/..." />` (`next/image` con `images: { unoptimized: true }`).
 - Aplicar sombras, bordes, escala, opacidad, rotación y modo oscuro solo con clases Tailwind (`drop-shadow-*`, `object-contain`, `transition-all`, `motion-safe:animate-*`, `dark:*`).
 - Mantener los PNG con fondo transparente y no agregar recuadros blancos rígidos sobre fondos celestes u oscuros.
+
+## Montos y palabras (dueño, 28-dic-2026)
+
+- En columnas, la Q a la izquierda y la cantidad a la derecha: siempre `CifraTabla`.
+- Se dice «menor costo» o «menor precio», nunca «barato».

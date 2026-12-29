@@ -106,7 +106,7 @@ const faltaDelPaso = (paso: PasoRecepcion, proveedorId: string, ubicacionId: str
   faltaDelPasoRecepcion(paso, { proveedorId, ubicacionId, hayLineas: l.lineas.length > 0, hayFaltas: [...l.faltas.values()].some(Boolean) });
 
 // La ubicación que se propone: la elegida, si no la de la última compra (si sigue existiendo), si no la única.
-function useUbicacion(companyId: string, datos: DatosInventario) {
+export function useUbicacion(companyId: string, datos: DatosInventario) {
   const [elegida, setElegida] = useState('');
   const ultima = useAsyncData(() => ultimaUbicacionRecepcion(companyId).catch(() => null), null, companyId).data;
   const existe = (id: string | null) => Boolean(id) && datos.ubicaciones.some((u) => u.id === id);

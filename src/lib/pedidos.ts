@@ -46,6 +46,9 @@ export const llegadaSugerida = (p: Proveedor | undefined, hoy: string) => sumarD
 export const valorPedido = (p: Pedido) =>
   Math.round(p.lineas.reduce((t, l) => t + l.cantidad * l.costo, 0) * 100) / 100;
 
+// Lo comprado que no ha llegado, al costo (sin IVA).
+export const valorPendiente = (p: Pedido) => Math.round(p.lineas.reduce((t, l) => t + pendienteDe(l) * l.costo, 0) * 100) / 100;
+
 const leerCantidad = leerNumero;
 
 // La base no deja el mismo sabor y presentación pagados dos veces: se suman en una línea.

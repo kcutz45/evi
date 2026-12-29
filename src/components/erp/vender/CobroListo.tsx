@@ -17,6 +17,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { CheckCircle2, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { MontoGrande } from '@/components/ui/MontoGrande';
@@ -47,7 +48,7 @@ function Fila({ texto, monto, atencion = false }: { texto: string; monto: number
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
       <dt className="text-xs font-medium text-muted">{texto}</dt>
-      <dd className={cn('tabular font-semibold', atencion ? 'text-sm text-gold-ink' : 'text-xs text-dark')}>{formatCurrency(monto)}</dd>
+      <dd className={cn('font-semibold', atencion ? 'text-sm text-gold-ink' : 'text-xs text-dark')}><CifraTabla monto={monto} /></dd>
     </div>
   );
 }

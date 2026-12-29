@@ -21,16 +21,17 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Pedido, PurchaseOrderLineRow, PurchaseOrderRow } from '@/types/pedidos';
 import type { Json } from '@/types/supabaseErp';
+import { seguimientoPedidos } from './rutaService';
 
 function falla(error: unknown, texto: string): never {
   throw new Error(mensajeErp(error, texto), { cause: error });
 }
 
 // El nombre del proveedor lo pone el hook (ya tiene la lista).
-const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[]): Pedido => ({
+const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], seguimiento: Pedido['seguimiento']): Pedido => ({
   id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
   estado: o.status, llega: o.expected_date ?? hoyGT(new Date(o.created_at)), creado: o.created_at, notas: o.notes,
-  motivoCierre: o.close_reason,
+  motivoCierre: o.close_reason, seguimiento,
   lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
     id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
     cantidad: Number(l.quantity), recibido: Number(l.qty_received), costo: Number(l.unit_cost),
@@ -41,13 +42,16 @@ const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[]): Pedido =>
 // Un solo texto literal: supabase-js deduce el tipo de la fila a partir de él.
 const COLUMNAS_PEDIDO = 'id, company_id, supplier_id, number, status, expected_date, notes, created_at, closed_at, close_reason';
 
-async function conLineas(pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
+async function conLineas(companyId: string, pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
   if (pedidos.length === 0) return [];
-  const lineas = await supabaseErp.from('purchase_order_lines')
-    .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, qty_received, is_bonus, bonus_of')
-    .in('order_id', pedidos.map((o) => o.id));
+  const [lineas, seguimientos] = await Promise.all([
+    supabaseErp.from('purchase_order_lines')
+      .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, qty_received, is_bonus, bonus_of')
+      .in('order_id', pedidos.map((o) => o.id)),
+    seguimientoPedidos(companyId),
+  ]);
   if (lineas.error) falla(lineas.error, 'No fue posible cargar los pedidos.');
-  return pedidos.map((o) => aPedido(o, lineas.data ?? []));
+  return pedidos.map((o) => aPedido(o, lineas.data ?? [], seguimientos?.get(o.id) ?? null));
 }
 
 // Los más nuevos primero; los borradores no se usan en la tienda.
@@ -56,7 +60,7 @@ export async function listarPedidos(companyId: string): Promise<Pedido[]> {
     .eq('company_id', companyId).neq('status', 'borrador')
     .order('created_at', { ascending: false }).limit(PEDIDOS_RECIENTES);
   if (error) falla(error, 'No fue posible cargar los pedidos.');
-  return conLineas(data ?? []);
+  return conLineas(companyId, data ?? []);
 }
 
 // Para recibirlo; null si no existe en esta empresa.
@@ -64,7 +68,7 @@ export async function obtenerPedido(companyId: string, pedidoId: string): Promis
   const { data, error } = await supabaseErp.from('purchase_orders').select(COLUMNAS_PEDIDO)
     .eq('company_id', companyId).eq('id', pedidoId).maybeSingle();
   if (error) falla(error, 'No fue posible cargar el pedido.');
-  return data ? (await conLineas([data]))[0] ?? null : null;
+  return data ? (await conLineas(companyId, [data]))[0] ?? null : null;
 }
 
 // p_payload como lo espera 30_pedidos.sql. Devuelve el id.

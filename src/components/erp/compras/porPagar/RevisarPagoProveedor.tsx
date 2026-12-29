@@ -15,6 +15,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { CheckCircle2, Clock } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -42,7 +43,7 @@ export function ResumenPago({ datos, docs, cuenta }: { datos: NuevoPagoProveedor
               <span className={completa ? 'text-xs font-medium text-mint-ink dark:text-mint-dark' : 'text-xs text-muted'}>
                 {completa ? 'Queda pagada' : 'Abono'}
               </span>
-              <span className="tabular font-semibold text-dark">{formatCurrency(monto)}</span>
+              <span className="font-semibold text-dark"><CifraTabla monto={monto} /></span>
             </span>
           </li>
         ))}

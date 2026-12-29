@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Loader2, Printer } from 'lucide-react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
@@ -74,7 +75,7 @@ function BloqueConteos({ conteos }: { conteos: ConteoTurnoDetalle[] }) {
           <div key={c.id} className="rounded-tile bg-light p-3 ring-1 ring-line">
             <div className="flex items-baseline justify-between gap-2 text-xs font-semibold text-dark">
               <span>{TIPO_CONTEO[c.tipo]} · {horaGT(c.contadoEn)}</span>
-              <span className="tabular">{formatCurrency(c.total)}</span>
+              <span><CifraTabla monto={c.total} /></span>
             </div>
             {filas.length > 0 && (
               <p className="mt-1.5 text-xs leading-relaxed text-muted">
@@ -102,7 +103,7 @@ function BloqueMovimientos({ movimientos }: { movimientos: MovimientoTurnoDetall
                 <span className="font-semibold text-dark">{etiquetaMovimientoCaja(m.tipo)}</span>
                 <span className="text-muted"> · {m.motivo}</span>
               </span>
-              <span className="tabular shrink-0 font-semibold text-dark">{formatCurrency(m.monto)}</span>
+              <span className="shrink-0 font-semibold text-dark"><CifraTabla monto={m.monto} /></span>
             </li>
           ))}
         </ul>

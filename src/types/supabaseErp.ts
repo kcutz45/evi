@@ -30,7 +30,7 @@ import type { PermisoExtraRow, SaleOrderRow } from './pedidosCliente';
 import type { PriceListRow } from './precios';
 import type { CashCountRow, CashMovementRow, CashSessionRow } from '@/types/historialCaja';
 import type {
-  CustomerInsert, CustomerRow, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow,
+  CustomerInsert, CustomerRow, PaymentAllocationTablaRow, PaymentTablaRow, SaleLineComponentRow, SaleLineRow, SaleRow,
 } from '@/types/ventas';
 import type { FuncionesErp } from './supabaseErpFunciones';
 
@@ -82,8 +82,8 @@ export type ErpDatabase = {
       sales: SoloLectura<SaleRow>;
       sale_lines: SoloLectura<SaleLineRow>;
       sale_line_components: SoloLectura<SaleLineComponentRow>;
-      payments: SoloLectura<PaymentRow>;
-      payment_allocations: SoloLectura<PaymentAllocationRow>;
+      payments: SoloLectura<PaymentTablaRow>;
+      payment_allocations: SoloLectura<PaymentAllocationTablaRow>;
       // Compras (fase 3). Proveedores: INSERT/UPDATE con permiso proveedores.editar.
       suppliers: { Row: SupplierRow; Insert: SupplierInsert; Update: SupplierUpdate; Relationships: [] };
       // Visitadores (50): INSERT/UPDATE con permiso proveedores.editar.

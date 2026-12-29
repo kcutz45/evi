@@ -49,6 +49,7 @@ import {
   RUTA_MOVIMIENTO,
   RUTA_NUEVA_FACTURA,
   RUTA_PEDIDO_NUEVO,
+  RUTA_PAGOS_HECHOS,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTO_NUEVO,
   RUTA_PROVEEDORES,
@@ -81,6 +82,8 @@ const REGLAS: Record<string, Regla> = {
   // Recibe y registra el documento en un solo recorrido: pide los dos permisos.
   [RUTA_COMPRA_DIRECTA]: (esDueno, roles) => pideCompras(esDueno, roles) || (recibeCompras(esDueno, roles) && facturaCompras(esDueno, roles)),
   [RUTA_POR_PAGAR]: conRol(PAGAN_PROVEEDORES),
+  // La base solo muestra todos los pagos a quien supervisa la caja (app.sees_cash, 37).
+  [RUTA_PAGOS_HECHOS]: conRol([...VEN_REPORTES, 'permiso:caja.cuadrar']),
   [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
   [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
   [RUTA_INVENTARIO_INICIAL]: conRol(CARGAN_INVENTARIO),
@@ -91,9 +94,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_CATEGORIAS]: conRol(EDITAN_CATALOGO),
   [RUTA_ETIQUETAS]: conRol(EDITAN_CATALOGO),
   [RUTA_FORMATO_DATOS]: soloGerente,
-  [RUTA_COMBOS]: soloGerente,
-  [RUTA_LISTAS_PRECIOS]: soloGerente,
-  [RUTA_MIEMBROS]: conRol(['dueno', 'gerente']),
+  [RUTA_COMBOS]: conRol(['gerente', 'permiso:promociones.editar']),
+  [RUTA_LISTAS_PRECIOS]: conRol(['gerente', 'permiso:precios.editar']),
+  [RUTA_MIEMBROS]: conRol(['dueno', 'gerente', 'permiso:equipo.manejar']),
   // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
   [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),
   [RUTA_VENTAS]: conRol(VEN_REPORTES),

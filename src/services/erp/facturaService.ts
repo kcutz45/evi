@@ -23,6 +23,7 @@ import { supabaseErp } from '@/lib/supabaseErp';
 import type { Proveedor } from '@/types/compras';
 import type { Factura, FacturaAnulada } from '@/types/facturas';
 import type { Json } from '@/types/supabaseErp';
+import { seguimientoPedidos } from './rutaService';
 
 // Respuesta de void_purchase (27 y 28).
 const resultadoAnular = z.object({ pagos_anulados: z.number(), monto_devuelto: z.coerce.number() });
@@ -33,16 +34,28 @@ function falla(error: unknown, texto: string): never {
 
 const COLUMNAS = 'id, company_id, supplier_id, doc_kind, fel_series, fel_number, invoice_date, due_date, status, total, amount_paid, payment_status';
 
+// Las compras en ruta (60) a las que les falta mercadería.
+async function comprasPorRecibir(companyId: string): Promise<Map<string, 'todo' | 'parte'>> {
+  const pedidos = [...((await seguimientoPedidos(companyId))?.values() ?? [])];
+  return new Map(pedidos.flatMap((p) => {
+    if (!p.factura || (p.estado !== 'confirmada' && p.estado !== 'recibida_parcial')) return [];
+    return [[p.factura.id, p.estado === 'confirmada' ? 'todo' : 'parte'] as const];
+  }));
+}
+
 // Compras confirmadas, la más nueva arriba.
 export async function listarFacturas(companyId: string, proveedores: Proveedor[]): Promise<Factura[]> {
-  const { data, error } = await supabaseErp.from('supplier_invoices').select(COLUMNAS)
-    .eq('company_id', companyId).eq('status', 'confirmada').order('invoice_date', { ascending: false });
+  const [{ data, error }, porRecibir] = await Promise.all([
+    supabaseErp.from('supplier_invoices').select(COLUMNAS)
+      .eq('company_id', companyId).eq('status', 'confirmada').order('invoice_date', { ascending: false }),
+    comprasPorRecibir(companyId),
+  ]);
   if (error) falla(error, 'No fue posible cargar las compras registradas.');
   const provs = new Map(proveedores.map((p) => [p.id, p.nombre]));
   return (data ?? []).map((f) => ({
     id: f.id, tipo: f.doc_kind, numero: numeroDocumento(f.doc_kind, f.fel_series, f.fel_number),
     sinNumero: f.fel_number.startsWith(PREFIJO_SIN_NUMERO), proveedorId: f.supplier_id, proveedor: provs.get(f.supplier_id) ?? '',
-    fecha: f.invoice_date, vence: f.due_date, total: Number(f.total), pagado: Number(f.amount_paid), estadoPago: f.payment_status,
+    fecha: f.invoice_date, vence: f.due_date, total: Number(f.total), pagado: Number(f.amount_paid), estadoPago: f.payment_status, porRecibir: porRecibir.get(f.id) ?? null,
   }));
 }
 

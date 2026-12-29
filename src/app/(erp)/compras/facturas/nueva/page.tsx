@@ -8,7 +8,7 @@
  *            Gerente), las recepciones, los proveedores y las cuentas de
  *            dinero con la pantalla, que solo pinta. Con ?recepcion=…
  *            llega desde Compras; sin él, primero se elige la entrega. Al
- *            guardar vuelve a Compras registradas con el aviso.
+ *            guardar vuelve al Historial con el aviso.
  *
  * USADO EN:   ruta /compras/facturas/nueva (RUTA_NUEVA_FACTURA)
  * ---------------------------------------------------------------

@@ -15,11 +15,14 @@
  */
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 
-/** FALTA: distinguir si proviene de pedido o de Nueva compra («Va en ruta»). */
+/** 'compra_directa' = «Realizar una compra»: ya comprada, viene en camino. */
 export type OrigenEnRuta = 'pedido' | 'compra_directa';
 
-/** FALTA en `Pedido`: saber si ya fue pagada, quedó a crédito o falta documento. */
-export type EstadoPagoEnRuta = 'pagada' | 'credito' | 'pendiente_documento';
+export type EstadoPagoEnRuta = 'pagada' | 'parcial' | 'credito' | 'al_recibir';
+
+export const TEXTO_PAGO_RUTA: Record<EstadoPagoEnRuta, string> = {
+  pagada: 'Pagada', parcial: 'Pagada en parte', credito: 'A crédito', al_recibir: 'Se paga al recibir',
+};
 
 export type FiltroEnRuta = 'todas' | 'atrasadas' | 'hoy' | 'semana';
 
@@ -43,11 +46,11 @@ export interface ProductoEnRuta {
 }
 
 export interface CompraEnRuta {
-  /** EXISTE (purchase_orders.id; faltará unificar con compras directas en tránsito). */
+  /** EXISTE (purchase_orders.id; la compra en ruta también es un pedido). */
   id: string;
   /** EXISTE (purchase_orders.number). */
   numero: string;
-  /** FALTA: indicador de si nació como pedido o compra en ruta. */
+  /** Pedido o compra en ruta (purchase_orders.paid_invoice_id). */
   origen: OrigenEnRuta;
   /** EXISTE (suppliers.name). */
   proveedor: string;
@@ -59,8 +62,11 @@ export interface CompraEnRuta {
   fechaEsperada: string;
   /** EXISTE (calculado de líneas × costo). */
   total: number;
-  /** FALTA en `Pedido` (solo existe en `supplier_invoices.payment_status`). */
+  /** De la compra (supplier_invoices); un pedido se paga al recibirlo. */
   estadoPago: EstadoPagoEnRuta;
+  /** purchase_order_tracking (60); null si la base no lo tiene o el rol no lo ve. */
+  compro: string | null;
+  revisaron: string | null;
   /** EXISTE en `Pedido` (derivado de status: confirmada=1, recibida_parcial=2, recibida=3). */
   etapa: 0 | 1 | 2 | 3;
   /** EXISTE en `Pedido.lineas` (con nombres resueltos por variante/presentación). */

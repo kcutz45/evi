@@ -10,6 +10,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronRight, Search, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -51,7 +52,7 @@ function Fila({ r, recibio, puedeFacturar }: { r: Recepcion; recibio: string | u
       </div>
       <div className="flex flex-none flex-col items-end gap-1 lg:flex-row-reverse lg:items-center lg:gap-5">
         <Estado r={r} puedeFacturar={puedeFacturar} />
-        <p className="tabular whitespace-nowrap text-sm font-semibold text-dark">{formatCurrency(r.valor)}</p>
+        <p className="text-sm font-semibold text-dark"><CifraTabla monto={r.valor} /></p>
       </div>
     </li>
   );

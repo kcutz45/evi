@@ -36,7 +36,7 @@ function deDinero(data: PanelHoy, monto: Monto): RenglonImportante[] {
   if (t.deuda_total) {
     const vencidas = t.pagos_vencidos ?? 0;
     const semana = t.pagos_semana_monto ?? 0;
-    lista.push({ clave: 'pagar', titulo: 'Por pagar', monto: t.deuda_total, atender: vencidas > 0, href: RUTA_POR_PAGAR,
+    lista.push({ clave: 'pagar', titulo: 'Saldo por pagar', monto: t.deuda_total, atender: vencidas > 0, href: RUTA_POR_PAGAR,
       detalle: vencidas > 0 ? cuantos(vencidas, 'factura vencida', 'facturas vencidas') : semana > 0 ? `${monto(semana)} esta semana` : 'Nada esta semana' });
   }
   if (t.fiado_total) {

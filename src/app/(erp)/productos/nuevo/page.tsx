@@ -92,5 +92,5 @@ export default function NuevoProductoPage() {
     return <EstadoErp tipo="sin-empresa" titulo="Su rol no crea productos" mensaje="Solicite al Gerente o al Bodeguero que lo agregue." />;
   }
   // key: si cambia la empresa activa, el asistente empieza de cero.
-  return <CargaDeProductos key={activa.id} empresa={activa} conPrecios={esDueno || activa.roles.includes('gerente')} />;
+  return <CargaDeProductos key={activa.id} empresa={activa} conPrecios={esDueno || activa.roles.some((r) => r === 'gerente' || r === 'permiso:precios.editar')} />;
 }

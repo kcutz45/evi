@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/vender/TicketVenta.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Gift, X } from 'lucide-react';
 import type { RolCombo } from '@/lib/comboSchemas';
 import { CENTAVOS } from '@/lib/constants';
@@ -44,7 +45,7 @@ function Lineas({ lineas, rol }: { lineas: LineaCombo[]; rol: RolCombo }) {
         <li key={`${l.presentacion.id}:${l.varianteId ?? ''}:${i}`} className="flex items-baseline gap-2">
           {rol === 'regalo' && <Gift size={14} className="flex-none text-mint-dark" aria-label="Regalo" />}
           <span className="min-w-0 flex-1 font-medium">{sabores(l)}</span>
-          <span className="font-semibold tabular">{l.precio === null ? 'Sin precio' : formatCurrency(l.centavos / CENTAVOS)}</span>
+          <span className="font-semibold tabular">{l.precio === null ? 'Sin precio' : <CifraTabla monto={l.centavos / CENTAVOS} />}</span>
         </li>
       ))}
     </ul>
@@ -59,7 +60,7 @@ export function ComboEnTicket({ grupo, onQuitar }: ComboEnTicketProps) {
         <span className="min-w-0 flex-1 truncate text-lg font-semibold">
           {instancia.veces > 1 ? `${instancia.veces} u de ` : ''}{instancia.combo.nombre}
         </span>
-        <span className="text-lg font-semibold tabular">{formatCurrency(grupo.centavos / CENTAVOS)}</span>
+        <span className="text-lg font-semibold tabular"><CifraTabla monto={grupo.centavos / CENTAVOS} /></span>
       </div>
       <div className="flex flex-col gap-1.5 py-2">
         <Lineas lineas={lineas} rol="paga" />

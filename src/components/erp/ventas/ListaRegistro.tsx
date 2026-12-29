@@ -11,6 +11,7 @@
  * USADO EN:   ./RegistroVentas.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { horaGT } from '@/lib/dates';
@@ -39,7 +40,7 @@ function Renglon({ v, vendio, columnas, onAbrir }: { v: VentaRegistrada; vendio:
         </span>
         {vendio !== null && <span className="hidden truncate text-muted lg:order-4 lg:block">{vendio}</span>}
         <span className="order-4 text-right text-xs text-muted lg:order-5 lg:text-left lg:text-sm">{textoPago(v)}</span>
-        <span className={cn('tabular order-2 text-right font-semibold text-dark lg:order-6', anulada && 'text-muted line-through')}>{formatCurrency(v.total)}</span>
+        <span className={cn('order-2 font-semibold text-dark lg:order-6', anulada && 'text-muted line-through')}><CifraTabla monto={v.total} /></span>
         <ChevronRight size={16} className="hidden text-muted-faint lg:order-7 lg:block" aria-hidden />
       </button>
     </li>

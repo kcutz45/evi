@@ -42,7 +42,7 @@ function Proveedores({ lista, base }: { lista: ComparacionProveedor[]; base: str
             </span>
             <span className="flex-none text-right">
               <span className="tabular block font-semibold">{formatCurrency(p.ultimoCosto)}</span>
-              {p.compras > 1 && <span className="tabular block text-xs text-muted">Más bajo {formatCurrency(p.menorCosto)}</span>}
+              {p.compras > 1 && <span className="tabular block text-xs text-muted">Menor costo {formatCurrency(p.menorCosto)}</span>}
             </span>
           </li>
         ))}

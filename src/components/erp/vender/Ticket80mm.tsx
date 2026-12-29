@@ -16,6 +16,7 @@
  */
 'use client';
 
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAjustesImpresion } from '@/hooks/useAjustesImpresion';
@@ -52,7 +53,7 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
         <li key={`${l.titulo}-${idx}`} className="flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 break-words font-semibold">{l.titulo}</span>
-            {!l.renglones && <span className="tabular shrink-0 whitespace-nowrap font-semibold">{formatCurrency(l.subtotal)}</span>}
+            {!l.renglones && <span className="shrink-0 font-semibold"><CifraTabla monto={l.subtotal} ancho="min-w-[4.5rem]" /></span>}
           </div>
           {l.renglones && <RenglonesVenta renglones={l.renglones} />}
           {l.detallePrecio && <p className="text-[10px] opacity-75">{l.detallePrecio}</p>}
@@ -69,7 +70,7 @@ function Renglon({ texto, monto, fuerte = false }: { texto: string; monto: numbe
   return (
     <div className={fuerte ? 'flex justify-between gap-2 font-bold' : 'flex justify-between gap-2 text-[10px]'}>
       <span>{texto}</span>
-      <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(monto)}</span>
+      <span className="shrink-0"><CifraTabla monto={monto} ancho="min-w-[4.5rem]" /></span>
     </div>
   );
 }
@@ -81,7 +82,7 @@ function PagosFiado({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.pagos.filter((p) => p.monto > 0).map((p, i) => (
         <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-[10px]">
           <span className="min-w-0 break-words">{p.metodo === 'Efectivo' ? 'Pagó' : `Pagó (${p.metodo})`}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-          <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(p.monto)}</span>
+          <span className="shrink-0"><CifraTabla monto={p.monto} ancho="min-w-[4.5rem]" /></span>
         </div>
       ))}
     </>
@@ -97,19 +98,19 @@ function PagosTicket({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.pagos.map((p, i) => (
         <div key={`${p.metodo}-${i}`} className="flex justify-between gap-2 text-[10px]">
           <span className="min-w-0 break-words">{p.metodo}{p.referencia ? ` (Ref. ${p.referencia})` : ''}</span>
-          <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(p.monto)}</span>
+          <span className="shrink-0"><CifraTabla monto={p.monto} ancho="min-w-[4.5rem]" /></span>
         </div>
       ))}
       {ticket.efectivoRecibido !== null && (
         <>
           <div className="mt-0.5 flex justify-between gap-2 text-[10px]">
             <span>Efectivo recibido</span>
-            <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.efectivoRecibido)}</span>
+            <span className="shrink-0"><CifraTabla monto={ticket.efectivoRecibido} ancho="min-w-[4.5rem]" /></span>
           </div>
           {ticket.vuelto > 0 && (
             <div className="flex justify-between gap-2 font-semibold">
               <span>Vuelto entregado</span>
-              <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.vuelto)}</span>
+              <span className="shrink-0"><CifraTabla monto={ticket.vuelto} ancho="min-w-[4.5rem]" /></span>
             </div>
           )}
         </>
@@ -124,12 +125,12 @@ function TotalesTicket({ ticket }: { ticket: DatosTicket80mm }) {
       {ticket.descuento > 0 && (
         <div className="flex justify-between gap-2">
           <span>Descuento</span>
-          <span className="tabular shrink-0 whitespace-nowrap">-{formatCurrency(ticket.descuento)}</span>
+          <span className="shrink-0"><CifraTabla monto={ticket.descuento} prefijo="−" ancho="min-w-[4.5rem]" /></span>
         </div>
       )}
       <div className="flex justify-between gap-2 text-sm font-bold">
         <span>TOTAL</span>
-        <span className="tabular shrink-0 whitespace-nowrap">{formatCurrency(ticket.total)}</span>
+        <span className="shrink-0"><CifraTabla monto={ticket.total} ancho="min-w-[4.5rem]" /></span>
       </div>
       {(ticket.anticipo ?? 0) > 0 && <Renglon texto="Anticipo" monto={ticket.anticipo ?? 0} />}
       <PagosTicket ticket={ticket} />

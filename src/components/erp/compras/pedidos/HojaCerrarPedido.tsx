@@ -17,7 +17,8 @@
 
 import { useState } from 'react';
 import { Hoja } from '@/components/ui/Hoja';
-import { faltanPagadas } from '@/lib/pedidos';
+import { formatCurrency } from '@/lib/formatCurrency';
+import { faltanPagadas, valorPendiente } from '@/lib/pedidos';
 import type { Pedido } from '@/types/pedidos';
 import { cn } from '@/lib/cn';
 import { ListoAnular, MotivoAnular, motivoCorto, PUNTO_ANULAR } from '../anular/MotivoAnular';
@@ -38,6 +39,14 @@ function MotivosRapidos({ motivo, onMotivo }: { motivo: string; onMotivo: (m: st
   );
 }
 
+function queSePierde(pedido: Pedido, llegoAlgo: boolean): string {
+  if (!llegoAlgo) return 'No llegó nada: el pedido queda anulado.';
+  // Ya comprada (60_compra_en_ruta.sql): lo que no llega se pierde.
+  if (pedido.seguimiento?.factura) return `Lo que ya llegó se queda. Lo que falta (${formatCurrency(valorPendiente(pedido))}) se registra como pérdida.`;
+  const faltan = faltanPagadas(pedido);
+  return `Lo que ya llegó se queda. ${faltan === 1 ? 'El producto que falta deja' : `Los ${faltan} productos que faltan dejan`} de esperarse.`;
+}
+
 interface HojaCerrarPedidoProps {
   pedido: Pedido;
   cerrando: boolean;
@@ -51,7 +60,6 @@ export function HojaCerrarPedido({ pedido, cerrando, error, onCerrarPedido, onCe
   const [intento, setIntento] = useState(false);
   const [listo, setListo] = useState(false);
   const llegoAlgo = pedido.lineas.some((l) => l.recibido > 0);
-  const faltan = faltanPagadas(pedido);
   const enviar = () => {
     setIntento(true);
     if (motivoCorto(motivo) || cerrando || listo) return;
@@ -62,7 +70,7 @@ export function HojaCerrarPedido({ pedido, cerrando, error, onCerrarPedido, onCe
     return (
       <Hoja titulo={llegoAlgo ? 'Pedido cerrado' : 'Pedido anulado'} subtitulo={subtitulo} onCerrar={onCerrar}>
         <ListoAnular titulo={llegoAlgo ? 'Pedido cerrado correctamente.' : 'Pedido anulado correctamente.'} onCerrar={onCerrar}>
-          <p className={PUNTO_ANULAR}>Ya no sale como «por llegar». Si el proveedor trae algo después, recíbalo sin pedido.</p>
+          <p className={PUNTO_ANULAR}>Ya no aparece en Por recibir. Si el proveedor trae algo después, recíbalo sin pedido.</p>
         </ListoAnular>
       </Hoja>
     );
@@ -70,9 +78,7 @@ export function HojaCerrarPedido({ pedido, cerrando, error, onCerrarPedido, onCe
   return (
     <Hoja titulo={llegoAlgo ? 'Cerrar lo que falta' : 'Anular este pedido'} subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={enviar}>
       <p className={PUNTO_ANULAR}>
-        {llegoAlgo
-          ? `Lo que ya llegó se queda. ${faltan === 1 ? 'El producto que falta deja' : `Los ${faltan} productos que faltan dejan`} de esperarse.`
-          : 'No llegó nada: el pedido queda anulado.'}
+        {queSePierde(pedido, llegoAlgo)}
       </p>
       <MotivosRapidos motivo={motivo} onMotivo={setMotivo} />
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={cerrando}

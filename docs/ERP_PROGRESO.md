@@ -1196,7 +1196,7 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 - Pruebas de la base: las nueve suites en verde. **Falta** probar con sesión, y decidir si se corrigen los nombres ya
   guardados y si clientes y proveedores también llevan código.
 
-## Impresora de tickets, etapa 1 (28-dic-2026)
+## Impresora de tickets, etapa 1 (28-dic-2026, publicada con el PR 28)
 
 - Papel de 58 u 80 mm, de 1 a 3 copias e «Imprimir prueba» (`components/erp/impresion/`). Se guarda en el dispositivo (`useAjustesImpresion`, clave `evi-impresion`); no usa la base.
 - Se abre en Caja («Impresora») y debajo de «Imprimir ticket» («Cambiar»), dentro de la misma ventana: dos ventanas encimadas se cierran juntas con Esc.
@@ -1207,7 +1207,7 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 
 - Tabla de venta (`TablaVenta`, `FilaTabla`, `CampoPrecio`), cliente en el panel derecho (`PanelCliente`, `usePedirCliente`,
   `useElegirCliente`), «Suele llevar» (`sugerenciaClienteService`) y encabezado con reloj (`DatosVenta`). El ticket dice «Atendió».
-- **Precio a mano** (`lib/precioManual.ts`): solo hacia abajo. La base rechaza un precio mayor al de lista
+- **Precio a mano** (`lib/precioManual.ts`): hacia abajo o hacia arriba, nunca bajo el costo (SQL 59)
   (`PRECIO_MAYOR_A_LISTA`): vender más caro necesita SQL nuevo y decidir quién puede. Se borra al cambiar de cliente.
 - Alta rápida de cliente con tipo de precio (solo Dueño y Gerente).
 - Probado en la farmacia de muestra a 1600, 1440, 1024 y 375 px, claro y oscuro; venta V-000170 con precio bajado.
@@ -1225,3 +1225,20 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 - Vender: `DatosVenta` arriba, `usePedirCliente` abre `HojaClienteVenta` (se quitó `PanelCliente`), filas niveladas.
 - Fichas: secciones en fila, `FranjaDatos` sin cortes desde 1024 px, actividad que se abre, aviso al superar el límite y «Venció», orden por día de Guatemala, abono sin «Procesando» falso.
 - **Falta:** paginar productos, clientes e historial (hoy se descargan completos).
+
+## Bajo costo, permisos por área, montos y compra atascada (28-dic-2026)
+
+- **Vender:** bajo el costo avisa junto al precio y bloquea Cobrar; a más de la lista deja cobrar y recuerda el precio normal. SQL 59 corrido el 28-dic-2026.
+- **Miembros:** permisos extra por área (`lib/permisosEquipo.ts`, `AreaPermisos`). Las pantallas ya respetan los permisos extra (`permiso:codigo`), así un cajero con «Clientes y su tipo de precio» cambia minorista o mayorista.
+- **Compras:** al entrar la mercadería la revisión ya no pide productos otra vez; antes la compra quedaba atascada antes del pago.
+- **Montos en columna:** `CifraTabla` (Q a la izquierda, cantidad a la derecha) en listas, detalles y tickets. En frases y totales grandes la Q va pegada.
+- **Sabido:** si la conexión falla al abrir, la app dice «Todavía no tiene empresa asignada» en lugar de avisar de la conexión.
+- **Compras y Proveedores, etapa 1 (28-dic-2026, sin SQL):** Compras = Comprar, Por recibir, Pedidos, Historial; Proveedores = Proveedores, Créditos activos, Pagos realizados. «Resumen» (`/compras`) salió del menú, la ruta sigue.
+  - **Créditos activos:** por proveedor o por vencimiento (`ListaCreditos`); «Pagar» en un crédito abre con su saldo y va solo a ese documento.
+  - **Historial:** sin deuda ni «Pagar» (se borró `HojaPago`); «⋯ Ver lo que le debe» lleva a la cuenta.
+  - **Pagos realizados** (`/compras/pagos`): por mes; solo Dueño, gerente, contador o quien supervisa caja, porque la base no da los pagos completos a otros. Anular sigue en la cuenta del proveedor.
+- **Comprar como punto de venta, etapa 2 (28-dic-2026, sin SQL):** `comprar/PasoPuntoCompra` (compra y pedido): buscador y `SugeridosCompra` por marcar a la izquierda; ticket a la derecha, y en teléfono en una hoja que abre la barra de abajo. Cada renglón muestra último costo, promedio y menor costo de otro proveedor (`lib/costosCompra.ts`). El promedio es de lo comprado, como en el comprobante; no es el costo promedio del inventario, que va sin IVA. El efectivo sale del saldo de la caja del pago y solo lo ve quien puede ver saldos. «Recibir» conserva `PasoArmarCompra`.
+- **Etapa 3, «Realizar una compra»** (`comprar/FlujoRuta.tsx`): un pedido que nace con su compra (`purchase_orders.paid_invoice_id`). SQL 60 corrido el 28-dic-2026 (`tests/compra_en_ruta.mjs`, 49 pruebas); `hooks/useRutaDisponible.ts` activa la opción cuando la base lo tiene.
+- **Revisión del cajero** (`compras/revisar/*`, `/compras/recibir?pedido=ID`): compras en ruta siempre; pedidos, cuando la persona no tiene `compra.recibir`. Permiso nuevo `compra.revisar`.
+- **Sin probar en pantalla:** entrar como Cajero y guardar contra la base real (las pantallas se vieron con respuestas simuladas).
+- **Pendiente:** etapas 4 y 5 de `docs/PROPUESTA_COMPRAS.md`, cada una con el sí del dueño.

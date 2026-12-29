@@ -67,6 +67,8 @@ export interface Factura {
   total: number;
   pagado: number;
   estadoPago: SupplierInvoiceRow['payment_status'];
+  // Compra en ruta (60): 'todo' = no ha llegado nada; 'parte' = falta algo; null = ya está adentro.
+  porRecibir: 'todo' | 'parte' | null;
 }
 
 // Compra anulada (27_anular_compra.sql): se ve aparte, en gris y sin acciones.

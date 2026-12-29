@@ -79,7 +79,7 @@ export function VentanasVenta({ v, empresa, modal, resumen, puedeDespues, puedeP
           onEscanear={modal === 'cliente' ? (c) => void v.alEnter(c) : undefined} />
       )}
       {modal === 'resumen' && (
-        <HojaResumenVenta resumen={resumen} total={ticket.total} puedeCobrar={ticket.puedeCobrar}
+        <HojaResumenVenta resumen={resumen} total={ticket.total} puedeCobrar={v.puedeCobrar}
           onCobrar={onAbrirCobro} onVaciar={onTerminar} onCerrar={alCerrar} />
       )}
       {/* Al cambiar de cliente, el cobro espera los precios nuevos. */}

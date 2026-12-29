@@ -2,7 +2,8 @@
  * erpErroresPedidos.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Mensajes de los errores de pedidos de clientes y ventas por
- *            recaudar (58_pedidos_por_recaudar.sql).
+ *            recaudar (58_pedidos_por_recaudar.sql), y de la compra en ruta
+ *            a proveedores (60_compra_en_ruta.sql).
  *
  * POR QUÉ EXISTE: erpErrores.ts llegó al tope de líneas.
  *
@@ -23,5 +24,9 @@ export const MENSAJES_PEDIDOS: Record<string, string> = {
   ANTICIPO_MAYOR_AL_TOTAL: 'El anticipo pasa de lo que falta pagar.',
   FECHA_ENTREGA_INVALIDA: 'Elija una fecha de entrega desde hoy.',
   APARTADO_PARA_PEDIDO: 'Eso está apartado para un pedido. Entréguelo o cancele el pedido.',
+  COMPRA_EN_RUTA: 'Esta compra viene en camino: recíbala desde Por recibir.',
+  ENTREGA_CERRADA: '{detalle} ya no está por recibir. Vuelva a cargar la lista.',
+  LLEGO_DE_MAS: 'Una cantidad pasa de lo que falta recibir. Vuelva a cargar la pantalla y revísela.',
+  COMPRA_SIN_LLEGAR: 'No ha llegado nada de {detalle}: anule la compra desde Historial.',
   PAGO_MAYOR_AL_TOTAL: 'El pago pasa de lo que falta cobrar.',
 };

@@ -67,7 +67,7 @@ export const ATAJOS_ERP: readonly GrupoAtajos[] = [
     ],
   },
   {
-    grupo: 'Cuentas por pagar (/compras/por-pagar)',
+    grupo: 'Créditos activos',
     ruta: RUTA_POR_PAGAR,
     atajos: [
       { teclas: ['↑', '↓'], que: 'Moverse entre proveedores de la tabla' },

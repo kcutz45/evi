@@ -7,9 +7,9 @@
  *
  * POR QUÉ EXISTE: Decidido con el dueño: a un cajero se le pueden sumar
  *            algunos permisos sin cambiarle el rol (37_personal_pin.sql).
- *            Lo que su rol ya trae se ve marcado y no se puede tocar.
+ *            Va por áreas; lo que su rol ya trae se ve y no se toca.
  *
- * DEPENDE DE: components/ui (Hoja, Button), lib/miembros.ts, types/miembros.ts
+ * DEPENDE DE: components/ui (Hoja, Button), AreaPermisos.tsx, lib/miembros.ts, lib/permisosEquipo.ts
  * USADO EN:   components/erp/miembros/PantallaMiembros.tsx
  * ---------------------------------------------------------------
  */
@@ -18,9 +18,10 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
-import { cn } from '@/lib/cn';
-import { permisosDeSusRoles } from '@/lib/miembros';
+import { estaActivo, permisosDeSusRoles } from '@/lib/miembros';
+import { permisosPorArea } from '@/lib/permisosEquipo';
 import type { Miembro, PermisoDisponible, RolDisponible } from '@/types/miembros';
+import { AreaPermisos } from './AreaPermisos';
 
 interface HojaPermisosExtraProps {
   miembro: Miembro;
@@ -36,33 +37,27 @@ export function HojaPermisosExtra({ miembro, roles, permisos, onCambiar, onCerra
   const [guardando, setGuardando] = useState<string | null>(null);
   const delRol = permisosDeSusRoles(miembro, roles);
   const extra = new Set(miembro.permisosExtra);
+  const areas = permisosPorArea(permisos);
+  const [abierta, setAbierta] = useState<string | null>(null);
   const cambiar = async (codigo: string, activo: boolean) => {
     if (guardando) return;
     setGuardando(codigo);
     setError(await onCambiar(codigo, activo));
     setGuardando(null);
   };
+  const nombreRol = roles.filter((r) => miembro.roles.some((x) => x.codigo === r.codigo && estaActivo([x]))).map((r) => r.nombre).join(', ');
   return (
-    <Hoja titulo={`Permisos de ${miembro.nombre || 'esta persona'}`} onCerrar={onCerrar}
-      subtitulo="Marque lo que puede hacer además de su rol. «Cuadrar caja» o «Ver reportes» le dejan ver los totales de la caja.">
+    <Hoja lateral titulo={`Permisos de ${miembro.nombre || 'esta persona'}`} onCerrar={onCerrar}
+      subtitulo={`${nombreRol ? `Rol: ${nombreRol}. ` : ''}Los cambios se guardan al marcar.`}>
       <ul className="flex flex-col gap-2">
-        {permisos.map((p) => {
-          const fijo = delRol.has(p.codigo);
-          return (
-            <li key={p.codigo}>
-              <label className={cn('flex min-h-11 items-center gap-3 rounded-tile px-3 py-2 ring-1',
-                fijo ? 'bg-light text-muted ring-line' : 'cursor-pointer bg-surface ring-line hover:bg-light')}>
-                <input type="checkbox" className="size-4 accent-primary" checked={fijo || extra.has(p.codigo)}
-                  disabled={fijo} aria-busy={guardando === p.codigo} onChange={(e) => void cambiar(p.codigo, e.target.checked)} />
-                <span className="flex-1 text-sm font-medium text-dark">{p.descripcion}</span>
-                {fijo && <span className="text-xs text-muted">Ya lo trae su rol</span>}
-              </label>
-            </li>
-          );
-        })}
+        {areas.map((a) => (
+          <AreaPermisos key={a.id} area={a} abierta={abierta === a.id} delRol={delRol} extra={extra} guardando={guardando}
+            onAlternar={() => setAbierta((x) => (x === a.id ? null : a.id))} onCambiar={(c, activo) => void cambiar(c, activo)} />
+        ))}
       </ul>
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
-      <div className="sticky -bottom-6 -mx-5 -mb-6 mt-1 flex justify-end border-t border-line bg-surface/95 px-5 py-3.5 backdrop-blur md:-mx-6 md:px-6"><Button type="button" variant="primary" onClick={onCerrar}>Listo</Button></div>
+      <p className="text-sm text-muted">La persona verá el cambio al volver a abrir EVI.</p>
+      <Button type="button" variant="primary" onClick={onCerrar} className="self-end">Listo</Button>
     </Hoja>
   );
 }

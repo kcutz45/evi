@@ -57,6 +57,14 @@ export interface LineaPedido {
   de: string | null;
 }
 
+// 60_compra_en_ruta.sql. null en Pedido: la base todavía no lo tiene.
+export interface SeguimientoPedido {
+  compro: string | null;
+  revisaron: string | null;
+  // «Realizar una compra»: ya tiene su compra registrada antes de llegar.
+  factura: { id: string; total: number; pagado: number } | null;
+}
+
 export interface Pedido {
   id: string;
   numero: string;
@@ -68,5 +76,6 @@ export interface Pedido {
   creado: string;
   notas: string | null;
   motivoCierre: string | null;
+  seguimiento: SeguimientoPedido | null;
   lineas: LineaPedido[];
 }

@@ -13,6 +13,7 @@
  * USADO EN:   components/erp/productos/CostoProducto.tsx
  * ---------------------------------------------------------------
  */
+import { CifraTabla } from '@/components/erp/CifraTabla';
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
 import { Pencil, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -88,7 +89,7 @@ function Tabla(p: Interno) {
             <tr key={f.id}>
               <th scope="row" className="px-3 py-2.5 text-left text-sm font-semibold">{nombrePresentable(f.nombre)}</th>
               <td className="tabular whitespace-nowrap px-3 py-2.5 text-sm">{f.factor} {enPlural(f.factor, p.base)}</td>
-              <td className="tabular px-3 py-2.5 text-right text-sm">{f.costo > 0 ? formatCurrency(f.costo) : '—'}</td>
+              <td className="tabular px-3 py-2.5 text-right text-sm">{f.costo > 0 ? <CifraTabla monto={f.costo} /> : '—'}</td>
               {p.listas.map((l) => <td key={l.id} className="px-3 py-2.5 align-top"><Precio escalas={escalasDe(p.precios, l.id, f.id)} fuerte={l.principal} /></td>)}
               <td className="px-3 py-2.5 text-right"><GananciaPresentacion f={f} /></td>
               {p.conAcciones && <td className="px-3 py-2.5"><Acciones p={p} f={f} /></td>}

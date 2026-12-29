@@ -33,7 +33,7 @@ function Combos({ companyId }: { companyId: string }) {
 export default function CombosPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
-  if (!esDueno && !activa.roles.includes('gerente')) {
+  if (!esDueno && !activa.roles.some((r) => r === 'gerente' || r === 'permiso:promociones.editar')) {
     return <EstadoErp tipo="sin-empresa" titulo="Su rol no arma combos" mensaje="Los combos los maneja el Gerente o el Dueño." />;
   }
   return <Combos key={activa.id} companyId={activa.id} />;

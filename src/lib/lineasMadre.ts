@@ -20,7 +20,7 @@
  * ---------------------------------------------------------------
  */
 import { CENTAVOS } from '@/lib/constants';
-import { claveDePrecio, precioCobrado } from '@/lib/precioManual';
+import { claveDePrecio, precioCobrado, type PrecioAMano } from '@/lib/precioManual';
 import type { Presentacion, ProductoMadre } from '@/lib/madreSchemas';
 import { elMenor, enEscala, precioDe, precioProporcional, type Empaque } from '@/lib/preciosMadre';
 import { varianteDe, type Pieza, type Ticket, type Trato } from '@/lib/ticketMadre';
@@ -46,7 +46,7 @@ export interface LineaCobro {
 interface Grupo { pres: Presentacion; varianteId: string | null; piezas: Pieza[]; unidades: Pieza[][] }
 
 // Lo que decide el precio de un renglón. empaques: solo si sus unidades van al precio del fardo.
-interface Cobro { escala: number; aMano: Record<string, number>; trato: Trato | null; empaques: Empaque[] }
+interface Cobro { escala: number; aMano: Record<string, PrecioAMano>; trato: Trato | null; empaques: Empaque[] }
 
 // ¿Conviene cobrar `pres` en vez de sus unidades sueltas? Compara el costo real de
 // los bloques armables (con su escala) contra las mismas unidades sueltas.
@@ -129,11 +129,11 @@ function aLinea(p: ProductoMadre, g: Grupo, { escala, aMano, trato, empaques }: 
 const factorDe = (p: ProductoMadre, x: Pieza) => p.presentaciones.find((y) => y.id === x.presentacionId)?.factor ?? 0;
 
 // Aparte / consumo: su propia cantidad y su propio renglón.
-function lineasAparte(p: ProductoMadre, piezas: Pieza[], aMano: Record<string, number>): LineaCobro[] {
+function lineasAparte(p: ProductoMadre, piezas: Pieza[], aMano: Record<string, PrecioAMano>): LineaCobro[] {
   return agrupar(p, piezas).flatMap((g) => aLinea(p, g, { escala: piezas.length, aMano, trato: 'aparte', empaques: [] }));
 }
 
-function lineasDelPedido(p: ProductoMadre, suyas: Pieza[], aMano: Record<string, number>): LineaCobro[] {
+function lineasDelPedido(p: ProductoMadre, suyas: Pieza[], aMano: Record<string, PrecioAMano>): LineaCobro[] {
   const unidad = p.presentaciones.find((x) => x.factor === 1);
   const unidades = suyas.reduce((a, x) => a + factorDe(p, x), 0);
   const sueltas = unidad ? suyas.filter((x) => x.presentacionId === unidad.id) : [];

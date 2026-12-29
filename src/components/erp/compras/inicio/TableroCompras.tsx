@@ -56,7 +56,7 @@ function cifras(p: TableroComprasProps, cambio: number | null): CifraResumen[] {
     ...(porPagar ? [{ titulo: 'Compras a crédito', valor: formatCurrency(porPagar.debe), Icon: HandCoins,
       detalle: porPagar.debe > 0 ? `Vence esta semana: ${formatCurrency(porPagar.venceEstaSemana)}` : 'Sin saldo pendiente',
       marca: porPagar.vencido > 0 ? { texto: 'Vencido', tono: 'aviso' as const } : undefined }] : []),
-    { titulo: 'En ruta', valor: formatCurrency(enRuta.montoTotal), detalle: `${enRuta.totalCompras} ${enPlural(enRuta.totalCompras, 'pedido')} por recibir`, Icon: Truck,
+    { titulo: 'Por recibir', valor: formatCurrency(enRuta.montoTotal), detalle: `${enRuta.totalCompras} ${enPlural(enRuta.totalCompras, 'pedido')} por recibir`, Icon: Truck,
       marca: enRuta.atrasadas > 0 ? { texto: `${enRuta.atrasadas} ${enPlural(enRuta.atrasadas, 'atrasado')}`, tono: 'aviso' } : undefined },
     { titulo: 'Sin comprobante', valor: formatCurrency(r.falta), detalle: r.nFalta > 0 ? `${r.nFalta} ${enPlural(r.nFalta, 'entrega')} por registrar` : 'Todo registrado', Icon: FileWarning },
   ];
