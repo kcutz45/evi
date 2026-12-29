@@ -35,7 +35,7 @@ export const TEXTO_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
 
 export const estaAbierto = (p: Pedido) => p.estado === 'confirmada' || p.estado === 'recibida_parcial';
 export const atrasado = (p: Pedido, hoy: string) => estaAbierto(p) && p.llega < hoy;
-export const pendienteDe = (l: LineaPedido) => Math.max(0, l.cantidad - l.recibido);
+export const pendienteDe = (l: LineaPedido) => Math.max(0, l.cantidad - l.recibido - l.resuelto);
 // Lo pagado que falta (las bonificaciones no dejan el pedido abierto).
 export const faltanPagadas = (p: Pedido) => p.lineas.filter((l) => !l.bonificacion && pendienteDe(l) > 0).length;
 

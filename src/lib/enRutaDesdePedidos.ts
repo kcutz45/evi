@@ -32,7 +32,7 @@ function productoEnRuta(l: LineaPedido, porVariante: Map<string, Producto>): Pro
   const presentacion = producto?.presentaciones.find((x) => x.id === l.presentacionId);
   return {
     id: l.id, nombre: producto?.nombre ?? 'Producto archivado', presentacion: presentacion?.nombre ?? 'unidades',
-    cantidadPedida: l.cantidad, cantidadRecibida: l.recibido, costoUnitario: l.costo, bonificacion: l.bonificacion,
+    cantidadPedida: l.cantidad, cantidadRecibida: l.recibido, cantidadResuelta: l.resuelto, costoUnitario: l.costo, bonificacion: l.bonificacion,
   };
 }
 
@@ -47,6 +47,7 @@ export function comprasEnRutaDe(pedidos: Pedido[], porVariante: Map<string, Prod
   return pedidos.filter(estaAbierto).map((p) => ({
     id: p.id, numero: p.numero, origen: p.seguimiento?.factura ? 'compra_directa' : 'pedido', proveedor: p.proveedor || 'Proveedor', destinoNombre: null,
     fechaCompra: hoyGT(new Date(p.creado)), fechaEsperada: p.llega, total: p.seguimiento?.factura?.total ?? valorPedido(p), estadoPago: pagoDe(p),
+    resuelveFaltantes: p.seguimiento?.resuelveFaltantes ?? false,
     compro: p.seguimiento?.compro ?? null, revisaron: p.seguimiento?.revisaron ?? null,
     etapa: etapaDe(p),
     productos: p.lineas.map((l) => productoEnRuta(l, porVariante)),

@@ -24,9 +24,12 @@ const SIN_FUNCION = 'PGRST202';
 const filas = z.array(z.object({
   pedido_id: z.string(), estado: z.enum(['borrador', 'confirmada', 'recibida_parcial', 'recibida', 'cerrada', 'anulada']), compra_id: z.string().nullable(), total: z.coerce.number(), pagado: z.coerce.number(),
   compro: z.string().nullable(), revisaron: z.string().nullable(),
+  // Desde 61_faltantes_proveedor.sql.
+  devuelto: z.coerce.number().default(0), resueltas: z.record(z.coerce.number()).optional(),
 }));
 
-type Seguimientos = Map<string, SeguimientoPedido & { estado: EstadoPedido }>;
+// resueltas: por línea del pedido, lo que ya se resolvió sin llegar.
+type Seguimientos = Map<string, SeguimientoPedido & { estado: EstadoPedido; resueltas: Record<string, number> }>;
 
 function falla(error: unknown, texto: string): never {
   throw new Error(mensajeErp(error, texto), { cause: error });
@@ -41,7 +44,8 @@ export async function seguimientoPedidos(companyId: string): Promise<Seguimiento
   if (!leidas.success) falla(leidas.error, 'No fue posible cargar los pedidos.');
   return new Map(leidas.data.map((f) => [f.pedido_id, {
     estado: f.estado, compro: f.compro, revisaron: f.revisaron,
-    factura: f.compra_id ? { id: f.compra_id, total: f.total, pagado: f.pagado } : null,
+    factura: f.compra_id ? { id: f.compra_id, total: f.total, pagado: f.pagado, devuelto: f.devuelto } : null,
+    resuelveFaltantes: f.resueltas !== undefined, resueltas: f.resueltas ?? {},
   }]));
 }
 

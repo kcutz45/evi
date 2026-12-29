@@ -30,7 +30,7 @@ function FilaProducto({ p }: { p: ProductoEnRuta }) {
         <span className="min-w-0 break-words font-semibold text-dark">{p.nombre}{p.bonificacion && <span className="font-medium text-mint-dark"> · Bonificación</span>}</span>
         <span className="tabular flex-none font-semibold text-dark">{p.bonificacion ? 'Sin costo' : <CifraTabla monto={p.cantidadPedida * p.costoUnitario} />}</span>
       </div>
-      <p className="text-xs text-muted">Recibido: {p.cantidadRecibida.toLocaleString('es-GT')} de {p.cantidadPedida.toLocaleString('es-GT')} {enPlural(p.cantidadPedida, nombrePresentable(p.presentacion).toLowerCase())}</p>
+      <p className="text-xs text-muted">Recibido: {p.cantidadRecibida.toLocaleString('es-GT')} de {p.cantidadPedida.toLocaleString('es-GT')} {enPlural(p.cantidadPedida, nombrePresentable(p.presentacion).toLowerCase())}{p.cantidadResuelta > 0 && ` · No llegaron ${p.cantidadResuelta.toLocaleString('es-GT')}`}</p>
       {parte > 0 && (
         <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="h-1.5 w-full rounded-full" aria-hidden>
           <rect width={CIEN} height={4} className="fill-track" /><rect width={parte} height={4} className="fill-mint" />
@@ -44,11 +44,13 @@ function FilaProducto({ p }: { p: ProductoEnRuta }) {
 export interface AccionesRuta {
   recibe: boolean;
   revisa: boolean;
-  // Dar por perdido lo que no va a llegar. Solo de una compra pagada: al crédito, la base no baja la deuda.
+  // Resolver lo que no va a llegar. Sin el SQL 61 solo se da por perdido, y solo si la compra está pagada.
   cierra: boolean;
   onAbrir: (id: string, distinto: boolean) => void;
   onCerrar: (id: string) => void;
 }
+
+const sePuedeResolver = (c: CompraEnRuta) => c.resuelveFaltantes || (c.etapa === 2 && c.estadoPago === 'pagada');
 
 function Acciones({ compra, a }: { compra: CompraEnRuta; a: AccionesRuta }) {
   const comprada = compra.origen === 'compra_directa';
@@ -64,7 +66,7 @@ function Acciones({ compra, a }: { compra: CompraEnRuta; a: AccionesRuta }) {
   return (
     <div className="flex flex-col gap-2">
       <Button className="w-full" icon={<ClipboardCheck size={17} aria-hidden />} onClick={() => a.onAbrir(compra.id, false)}>Revisar lo que llegó</Button>
-      {comprada && a.cierra && compra.etapa === 2 && compra.estadoPago === 'pagada' && <Button variant="soft" className="w-full" onClick={() => a.onCerrar(compra.id)}>Lo que falta no va a llegar</Button>}
+      {comprada && a.cierra && sePuedeResolver(compra) && <Button variant="soft" className="w-full" onClick={() => a.onCerrar(compra.id)}>Lo que falta no va a llegar</Button>}
     </div>
   );
 }

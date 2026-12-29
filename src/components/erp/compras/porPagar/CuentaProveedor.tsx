@@ -16,7 +16,7 @@
 
 import { CifraTabla } from '@/components/erp/CifraTabla';
 import { Printer } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FranjaDatos } from '@/components/erp/ficha/FranjaDatos';
 import { Button } from '@/components/ui/Button';
 import type { CifraFranja } from '@/lib/cifrasDetalle';
@@ -32,6 +32,9 @@ interface CuentaProveedorProps {
   empresaNombre: string;
   estado: EstadoCuentaProveedor;
   debe: number;
+  saldoAFavor: number;
+  // Lo que no llegó y el saldo a favor (faltantes/FaltantesProveedor.tsx).
+  faltantes: ReactNode;
   esDueno: boolean;
   anulando: boolean;
   onAnular: (pagoId: string, motivo: string) => Promise<string | null>;
@@ -66,6 +69,7 @@ export function CuentaProveedor(p: CuentaProveedorProps) {
   const cifras: CifraFranja[] = [
     { texto: 'Saldo por pagar', valor: formatCurrency(p.debe) },
     { texto: 'Vencido', valor: formatCurrency(vencido), tono: vencido > 0 ? 'atender' : 'normal' },
+    ...(p.saldoAFavor > 0 ? [{ texto: 'Saldo a favor', valor: formatCurrency(p.saldoAFavor) }] : []),
   ];
   return (
     <div className="flex flex-col gap-4 print:bg-white print:text-black">
@@ -78,6 +82,7 @@ export function CuentaProveedor(p: CuentaProveedorProps) {
         <FacturasPorPagar pendientes={p.estado.pendientes} hoy={hoy} />
         <PagosProveedor pagos={p.estado.pagos} esDueno={p.esDueno} onAnular={setAAnular} />
       </div>
+      {p.faltantes}
       <p className="hidden justify-between border-t border-black/30 pt-3 text-sm font-semibold text-black print:flex">
         <span>Saldo pendiente total</span>
         <span><CifraTabla monto={p.debe} /></span>

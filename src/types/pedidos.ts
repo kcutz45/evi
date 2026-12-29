@@ -50,6 +50,8 @@ export interface LineaPedido {
   // En presentaciones (fardos, cajas…).
   cantidad: number;
   recibido: number;
+  // Lo que no llegó y ya se resolvió con el proveedor (61_faltantes_proveedor.sql).
+  resuelto: number;
   // Por presentación, sin IVA: lo que se espera pagar (0 si es bonificación).
   costo: number;
   bonificacion: boolean;
@@ -62,7 +64,10 @@ export interface SeguimientoPedido {
   compro: string | null;
   revisaron: string | null;
   // «Realizar una compra»: ya tiene su compra registrada antes de llegar.
-  factura: { id: string; total: number; pagado: number } | null;
+  // devuelto: el dinero que el proveedor ya regresó de esta compra.
+  factura: { id: string; total: number; pagado: number; devuelto: number } | null;
+  // La base ya resuelve faltantes (61). false: solo se pueden registrar como pérdida.
+  resuelveFaltantes: boolean;
 }
 
 export interface Pedido {

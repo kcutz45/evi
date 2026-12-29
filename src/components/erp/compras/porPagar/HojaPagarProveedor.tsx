@@ -23,9 +23,10 @@ import { useState } from 'react';
 import { VacioErp } from '@/components/erp/VacioErp';
 import { Button } from '@/components/ui/Button';
 import { Hoja } from '@/components/ui/Hoja';
+import { useFaltantesProveedor } from '@/hooks/useFaltantes';
 import { usePagarProveedor } from '@/hooks/usePagarProveedor';
 import { hoyGT } from '@/lib/dates';
-import { leerMonto } from '@/lib/formatCurrency';
+import { formatCurrency, leerMonto } from '@/lib/formatCurrency';
 import { faltaEnPaso, formaInicial, repartoDe, validarPagoProveedor, type CreditoAPagar, type FormaPagoProveedor } from '@/lib/pagoProveedor';
 import { cambiarCuenta, pagoInicial } from '@/lib/pagos';
 import { totalVencido } from '@/lib/porPagar';
@@ -53,6 +54,13 @@ function Aviso({ texto }: { texto: string | null }) {
   return <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{texto}</p>;
 }
 
+// Lo que no llegó y quedó a favor (61_faltantes_proveedor.sql): conviene usarlo antes de pagar.
+function AvisoSaldo({ companyId, proveedorId }: { companyId: string; proveedorId: string }) {
+  const { saldo } = useFaltantesProveedor(companyId, proveedorId, true);
+  if (saldo <= 0) return null;
+  return <p className="rounded-tile bg-mint-soft px-3.5 py-2.5 text-sm font-medium text-mint-ink dark:text-mint-dark">Tiene {formatCurrency(saldo)} a favor. Puede usarlo desde la cuenta del proveedor.</p>;
+}
+
 export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, onCerrar, onPagado }: HojaPagarProveedorProps) {
   const p = usePagarProveedor(companyId, proveedorId);
   const [paso, setPaso] = useState(0);
@@ -61,7 +69,6 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, on
   const [avisoCierre, setAvisoCierre] = useState(false);
   const cuentas = p.data.cuentas;
   const docs = p.data.cuenta?.pendientes ?? [];
-  const hoy = hoyGT();
   const pago = forma.pago.cuentaId ? forma.pago : pagoInicial(cuentas);
   const formaLista = { ...forma, pago };
   const validado = validarPagoProveedor(proveedorId, formaLista, docs, p.debe);
@@ -87,8 +94,9 @@ export function HojaPagarProveedor({ companyId, proveedorId, nombre, credito, on
   return (
     <Hoja titulo={`Pagar a ${nombre}`} subtitulo={`Paso ${paso + 1} de ${TITULOS.length} · ${TITULOS[paso]}`} tamano="medio"
       onCerrar={intentarCerrar} onEnviar={p.fase === 'formulario' ? siguiente : undefined}>
-      <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoy} validado={validado} credito={credito}
+      <Cuerpo p={p} paso={paso} forma={formaLista} docs={docs} hoy={hoyGT()} validado={validado} credito={credito}
         onCambiar={cambiar} onCambiarPago={cambiarPago} />
+      {paso === 0 && <AvisoSaldo companyId={companyId} proveedorId={proveedorId} />}
       <Aviso texto={falta ?? p.errorPago} />
       {mostrarAviso
         ? <AvisoCerrarEsperando onSeguir={() => setAvisoCierre(false)} onCerrar={onCerrar} />
