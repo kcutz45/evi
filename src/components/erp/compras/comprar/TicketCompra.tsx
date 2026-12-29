@@ -12,6 +12,7 @@
 'use client';
 
 import { ArrowRight, ShoppingCart } from 'lucide-react';
+import type { Cotizar } from '@/hooks/useCotizar';
 import type { PreciosProveedores } from '@/hooks/usePreciosProveedores';
 import { agruparLineas } from '@/lib/carritoCompra';
 import { cn } from '@/lib/cn';
@@ -27,6 +28,7 @@ export interface TicketCompraProps {
   forma: FormaTicket;
   productos: Producto[];
   precios: PreciosProveedores;
+  cotizar: Cotizar;
   efectivo?: EfectivoDisponible | null;
   textoSeguir: string;
   onSeguir: () => void;
@@ -56,7 +58,7 @@ function Vacio() {
 }
 
 /** Los renglones y el pie; el marco lo pone la columna (PC) o la hoja (celular). */
-export function ContenidoTicket({ forma, productos, precios, efectivo, textoSeguir, onSeguir }: TicketCompraProps) {
+export function ContenidoTicket({ forma, productos, precios, cotizar, efectivo, textoSeguir, onSeguir }: TicketCompraProps) {
   const porId = new Map(productos.map((p) => [p.id, p]));
   return (
     <>
@@ -64,7 +66,7 @@ export function ContenidoTicket({ forma, productos, precios, efectivo, textoSegu
         <ul aria-label="Productos de la compra" className="flex flex-col divide-y divide-line border-y border-line max-lg:[&_input]:scroll-mb-56 lg:-mr-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
           {agruparLineas(forma.lineas).map((g) => {
             const producto = porId.get(g.productoId);
-            return producto && <LineaTicketCompra key={g.clave} grupo={g} producto={producto} productos={productos} forma={forma} precios={precios.size === 0 ? null : precios.get(producto.id) ?? []} />;
+            return producto && <LineaTicketCompra key={g.clave} grupo={g} producto={producto} productos={productos} forma={forma} cotizar={cotizar} precios={precios.size === 0 ? null : precios.get(producto.id) ?? []} />;
           })}
         </ul>
       )}

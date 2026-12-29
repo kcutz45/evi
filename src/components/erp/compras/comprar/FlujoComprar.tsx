@@ -12,6 +12,7 @@
 
 import { useCompraDirecta, type FormaCompraDirecta } from '@/hooks/useCompraDirecta';
 import { useCompraPendiente, useGuardarPendiente } from '@/hooks/useCompraPendiente';
+import { useCotizar } from '@/hooks/useCotizar';
 import { useInventario } from '@/hooks/useInventario';
 import { useLineasHeredadas, type CompraArmada } from '@/hooks/useLineasHeredadas';
 import { PASOS_PEDIDO_CORTO, usePedidoNuevo, type FormaPedidoNuevo } from '@/hooks/usePedidoNuevo';
@@ -85,6 +86,7 @@ export function useComunFlujo(p: FlujoProps, modo: ModoComprar, forma: FormaArma
     sugerencias: useSugerenciasProveedor(companyId, forma.proveedorId, inventario.data, proveedores.data, forma),
     precios: usePreciosProveedores(companyId, productos),
     regulares: useRegularesProveedor(companyId, forma.proveedorId, productos),
+    cotizar: useCotizar(companyId, inventario.data, forma),
   };
 }
 
@@ -148,7 +150,7 @@ export function FlujoAhora(p: FlujoProps) {
           <PasoPuntoCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
             recientes={recientes} sugerencias={comun.sugerencias} regulares={comun.regulares} onProductoNuevo={rapido.abrir} onSeguir={seguir}
             titulo="Ticket de compra" textoSeguir="Continuar al pago" efectivo={efectivoDe(compra)}
-            precios={comun.precios} entrega={entregaDe('ahora', p, p.armada !== null, forma)} />
+            precios={comun.precios} cotizar={comun.cotizar} entrega={entregaDe('ahora', p, p.armada !== null, forma)} />
         ) : (
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={proveedor} ubicacionId={forma.ubicacionId} recibe={comun.usuario}
             onUbicacion={forma.elegirUbicacion} compra={compra} sugerencias={comun.sugerencias} recientes={recientes} yaGuardada={compra.yaGuardada}
@@ -179,7 +181,7 @@ export function FlujoPedido(p: FlujoProps) {
           <PasoPuntoCompra datos={inventario.data} forma={forma} proveedores={proveedores} puedeCrearProveedor={p.puedeCrear}
             abiertos={abiertos} sugerencias={comun.sugerencias} regulares={comun.regulares} onSeguir={seguir}
             titulo="Ticket de pedido" textoSeguir="Continuar"
-            precios={comun.precios} entrega={entregaDe('pedido', p, true, forma)} />
+            precios={comun.precios} cotizar={comun.cotizar} entrega={entregaDe('pedido', p, true, forma)} />
         ) : (
           <PasoConfirmarCompra datos={inventario.data} forma={forma} proveedor={forma.proveedor}
             pedido={{ llega: forma.llega, notas: forma.notas, onFecha: forma.elegirFecha, onNotas: forma.escribirNotas }}

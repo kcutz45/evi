@@ -13,6 +13,7 @@
 
 import { Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { Cotizar } from '@/hooks/useCotizar';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import { contenidoDe, totalDelGrupo, type GrupoLineas } from '@/lib/carritoCompra';
 import { nombrePresentable } from '@/lib/catalogo';
@@ -27,6 +28,7 @@ import { CifraTabla } from '../../CifraTabla';
 import { useAlPedir } from '../recepcion/modoLineas';
 import { BonificacionCarrito } from './BonificacionCarrito';
 import { CostosLinea } from './CostosLinea';
+import { BotonCotizar, CotizadoPorOtros } from './CotizarLinea';
 import { CantidadCompra } from './FilaCarrito';
 import { OtrasPresentaciones } from './GrupoCarrito';
 
@@ -38,6 +40,7 @@ interface LineaTicketCompraProps {
   productos: Producto[];
   forma: FormaTicket;
   precios: CostoProveedor[] | null;
+  cotizar: Cotizar;
 }
 
 function CostoYCantidad({ l, nombre, forma }: { l: LineaRecepcion; nombre: string; forma: FormaTicket }) {
@@ -75,6 +78,7 @@ function Renglon({ l, ...p }: { l: LineaRecepcion; otras: ReactNode } & Omit<Lin
       <CostoYCantidad l={l} nombre={nombre} forma={forma} />
       {aviso && <p className="text-xs font-semibold text-gold-ink">{aviso}</p>}
       <CostosLinea precios={p.precios} proveedorId={forma.proveedorId} factor={pres?.factor ?? 1} costoActual={leerMonto(l.costo)} />
+      <CotizadoPorOtros cotizar={p.cotizar} linea={l} producto={producto} />
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 [&>div]:ml-0">
         {p.otras}
         <BonificacionCarrito linea={l} producto={producto} productos={p.productos} forma={forma} />
@@ -85,7 +89,12 @@ function Renglon({ l, ...p }: { l: LineaRecepcion; otras: ReactNode } & Omit<Lin
 
 export function LineaTicketCompra({ grupo, ...p }: LineaTicketCompraProps) {
   const { lineas } = grupo;
-  const otras = <OtrasPresentaciones producto={p.producto} lineas={lineas} forma={p.forma} />;
+  const otras = (
+    <>
+      <OtrasPresentaciones producto={p.producto} lineas={lineas} forma={p.forma} />
+      <BotonCotizar cotizar={p.cotizar} lineas={lineas} producto={p.producto} />
+    </>
+  );
   return (
     <li className="flex flex-col gap-1.5 py-3">
       <h3 className="break-words text-sm font-semibold text-dark">{nombreConSabor(p.producto, lineas[0]?.varianteId)}</h3>
