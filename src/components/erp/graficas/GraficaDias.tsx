@@ -131,7 +131,7 @@ export function GraficaDias({ dias, hoy, forma, nombre = 'Ventas por día', cort
     setElegida(siguiente.fecha);
   };
   const punto = puntos[activo];
-  const lectura = punto ? `${largo(punto.fecha)}: ${formatCurrency(punto.total)}` : 'Sin datos todavía';
+  const lectura = punto ? `${largo(punto.fecha)}: ${formatCurrency(punto.total)}` : 'Sin datos';
   return (
     <div ref={ref} className="min-w-0">
       {ancho > 0 && (

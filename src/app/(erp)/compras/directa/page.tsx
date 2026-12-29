@@ -23,7 +23,8 @@ import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { AvisoCompraPendiente } from '@/components/erp/compras/comprar/AvisoCompraPendiente';
 import type { ModoComprar } from '@/components/erp/compras/comprar/ElegirTipoCompra';
-import { FlujoAhora, FlujoPedido } from '@/components/erp/compras/comprar/FlujoComprar';
+import { FlujoAhora } from '@/components/erp/compras/comprar/FlujoComprar';
+import { FlujoPedido } from '@/components/erp/compras/comprar/FlujoPedido';
 import { FlujoRuta } from '@/components/erp/compras/comprar/FlujoRuta';
 import { useCompraPendiente } from '@/hooks/useCompraPendiente';
 import { useInventario } from '@/hooks/useInventario';
@@ -42,7 +43,7 @@ function useParametros() {
   const texto = p.get('productos');
   const sugeridos = useMemo(() => leerProductosPedidos(texto), [texto]);
   const proveedor = p.get('proveedor') ?? '';
-  return { proveedor, sugeridos, modo: p.get('modo'), continuar: p.get('continuar') !== null };
+  return { proveedor, sugeridos, modo: p.get('modo'), continuar: p.get('continuar') !== null, armadoId: p.get('armado'), visitadorId: p.get('visitador') };
 }
 
 function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: string; permitidos: ModoComprar[]; puedeCrear: boolean }) {
@@ -58,7 +59,6 @@ function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: st
   const [vuelta, setVuelta] = useState(0);
   const pendiente = useCompraPendiente(companyId);
   const [porDecidir, setPorDecidir] = useState(() => pendiente.compra !== null);
-  const cambiar = (nuevo: ModoComprar, a: CompraArmada) => { setArmada(a); setModo(nuevo); };
   const continuar = () => {
     const c = pendiente.compra;
     if (!c) return;
@@ -69,14 +69,16 @@ function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: st
     setPorDecidir(false);
   };
   const conCatalogo = inventario.data.productos.length > 0 && !ruta.isLoading;
-  const mostrarAviso = porDecidir && conCatalogo && pendiente.compra !== null;
+  const mostrarAviso = porDecidir && !params.armadoId && conCatalogo && pendiente.compra !== null;
   // Desde el resumen de compras ya se eligió continuar.
   const autoContinuar = mostrarAviso && params.continuar;
   useEffect(() => { if (autoContinuar) continuar(); });
   const comun = {
     companyId, puedeCrear, inventario, proveedores, armada, proveedorInicial: armada?.proveedorId ?? params.proveedor,
-    sugeridos: armada ? SIN_SUGERIDOS : params.sugeridos, guardaSola: !porDecidir,
-    onCambiarModo: cambiar, tipos: { puede, pronto: permitidos.filter((m) => !puede.includes(m)) },
+    sugeridos: armada ? SIN_SUGERIDOS : params.sugeridos, armadoId: params.armadoId, visitadorId: params.visitadorId,
+    // Un pedido que se continúa ya está en la base: no ocupa el lugar de la compra pendiente de este dispositivo.
+    guardaSola: !porDecidir && !params.armadoId,
+    onCambiarModo: (nuevo: ModoComprar, a: CompraArmada) => { setArmada(a); setModo(nuevo); }, tipos: { puede, pronto: permitidos.filter((m) => !puede.includes(m)) },
   };
   const Flujo = FLUJOS[modo];
   return (
@@ -84,7 +86,7 @@ function ComprarContenido({ companyId, permitidos, puedeCrear }: { companyId: st
       {mostrarAviso && !autoContinuar && pendiente.compra && (
         <AvisoCompraPendiente compra={pendiente.compra} onContinuar={continuar} onDescartar={() => { pendiente.descartar(); setPorDecidir(false); }} />
       )}
-      <Flujo key={`${modo}-${vuelta}`} {...comun} />
+      <Flujo key={`${modo}-${vuelta}-${params.armadoId ?? ''}`} {...comun} />
     </div>
   );
 }

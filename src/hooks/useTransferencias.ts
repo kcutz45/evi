@@ -36,7 +36,7 @@ export function useTransferencias(companyId: string, activa: boolean) {
   const revisar = async (pagoId: string, resultado: ResultadoRevision, nota: string): Promise<string | null> => {
     const n = nota.trim();
     if (resultado === 'no_llego' && n.length < MOTIVO_MINIMO_NO_LLEGO) {
-      return `Cuente qué viste en el banco (al menos ${MOTIVO_MINIMO_NO_LLEGO} letras).`;
+      return `Describa el motivo (al menos ${MOTIVO_MINIMO_NO_LLEGO} letras).`;
     }
     if (n.length > MAX_LARGO_NOTA_TRANSFERENCIA) return `Deje la nota en ${MAX_LARGO_NOTA_TRANSFERENCIA} letras o menos.`;
     if (ocupado.current) return 'Espere: se está guardando otra revisión.';

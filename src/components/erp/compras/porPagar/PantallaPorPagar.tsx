@@ -55,7 +55,7 @@ function Listas({ p, vista, onVista, onPagar }: { p: PantallaPorPagarProps; vist
   const nombres = new Map(deudas.map((d) => [d.id, d.nombre]));
   return (
     <>
-      <Segmentado etiqueta="Cómo ver lo que debe" valor={vista} onCambiar={onVista} opciones={[
+      <Segmentado etiqueta="Vista de saldos" valor={vista} onCambiar={onVista} opciones={[
         { valor: 'proveedor', texto: `Por proveedor (${deudas.length})` }, { valor: 'vencimiento', texto: `Por vencimiento (${creditos.length})` },
       ]} />
       {vista === 'proveedor'
@@ -75,11 +75,11 @@ export function PantallaPorPagar(p: PantallaPorPagarProps) {
   return (
     <div className="flex flex-col gap-3.5">
       <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={HandCoins} titulo="Créditos activos"
-        frase="Lo que debe a sus proveedores." numeros={hay ? numerosCabecera(totales, data.creditos.length, () => setVista('vencimiento')) : []} />
+        frase="Saldos pendientes con proveedores." numeros={hay ? numerosCabecera(totales, data.creditos.length, () => setVista('vencimiento')) : []} />
       <PestanasProveedores />
       {isLoading && !hay && <EsqueletoLista />}
-      {!isLoading && error && <EstadoErp tipo="error" titulo="No fue posible cargar lo que debe" mensaje={error} onReintentar={recargar} />}
-      {!isLoading && !error && !hay && <VacioErp Icon={HandCoins} mensaje="No le debe nada a ningún proveedor." />}
+      {!isLoading && error && <EstadoErp tipo="error" titulo="No fue posible cargar los saldos" mensaje={error} onReintentar={recargar} />}
+      {!isLoading && !error && !hay && <VacioErp Icon={HandCoins} mensaje="No hay saldos pendientes." />}
       {!error && hay && <Listas p={p} vista={vista} onVista={setVista} onPagar={setAPagar} />}
       {aPagar && (
         <HojaPagarProveedor companyId={p.companyId} proveedorId={aPagar.id} nombre={aPagar.nombre} credito={aPagar.credito}

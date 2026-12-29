@@ -83,10 +83,10 @@ export function HojaAnularPago({ proveedor, pago, anulando, onAnular, onCerrar }
     <Hoja titulo="Anular pago" subtitulo={proveedor} onCerrar={anulando ? () => undefined : onCerrar} onEnviar={() => void enviar()}>
       <ResumenPagoAnular pago={pago} />
       <p className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-xs font-medium leading-relaxed text-gold-ink ring-1 ring-gold-dark/20">
-        Esto devuelve {formatCurrency(pago.monto)} a lo que le debe a {proveedor}. No se puede deshacer.
+        El saldo pendiente con {proveedor} aumenta en {formatCurrency(pago.monto)}. No se puede deshacer.
       </p>
       <Input label="Motivo de la anulación" value={motivo} maxLength={MOTIVO_MAXIMO} autoFocus={tieneMouse()}
-        placeholder="Ej. Se anotó en la cuenta equivocada"
+        placeholder="Ej. Se registró en otra cuenta"
         hint={`Mínimo ${MOTIVO_MINIMO_ANULAR_PAGO} letras (${motivo.trim().length}/${MOTIVO_MINIMO_ANULAR_PAGO}).`}
         onChange={(e) => { setMotivo(e.target.value); setError(null); }} />
       {error && (

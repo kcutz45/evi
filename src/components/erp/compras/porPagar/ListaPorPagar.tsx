@@ -119,7 +119,7 @@ function FilaProveedor({ d, hoy, onAbrir, onPagar }: {
 export function ListaPorPagar({ deudas, hoy, onAbrir, onPagar }: ListaPorPagarProps) {
   const cuerpoRef = useFocoConFlechas<HTMLTableSectionElement>({ clave: deudas.length });
   return (
-    <section className="flex flex-col gap-3" aria-label="Proveedores a los que se les debe">
+    <section className="flex flex-col gap-3" aria-label="Proveedores con saldo pendiente">
       <ul className="flex flex-col gap-3 lg:hidden">
         {deudas.map((d) => <TarjetaProveedor key={d.id} d={d} hoy={hoy} onPagar={onPagar} />)}
       </ul>

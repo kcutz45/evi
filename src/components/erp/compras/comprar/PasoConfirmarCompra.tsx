@@ -10,7 +10,7 @@
  *            una sola pantalla sin desplazarse mientras la lista está
  *            plegada.
  *
- * DEPENDE DE: ./RenglonConfirmar.tsx, ./EditorPagoConfirmar.tsx,
+ * DEPENDE DE: ./TarjetasCompra.tsx, ./EditorPagoConfirmar.tsx,
  *             ../recepcion/PasosFinRecepcion.tsx,
  *             ../sugerencias/AvisoAgotadosRevisar.tsx
  * USADO EN:   app/(erp)/compras/{directa,recibir,pedidos/nuevo}/page.tsx
@@ -18,25 +18,21 @@
  */
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
 import type { FormaCompraDirecta } from '@/hooks/useCompraDirecta';
 import type { FormaLineas } from '@/hooks/useRecepcion';
 import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
-import { textoDia } from '@/lib/calendarioPedidos';
-import { avisoSaldo, pagoDeHoy } from '@/lib/compraDirecta';
-import { TEXTO_TIPO } from '@/lib/facturas';
-import { formatCurrency } from '@/lib/formatCurrency';
-import { claseDe } from '@/lib/cuentasDinero';
-import { RUTA_BANCOS, RUTA_CUENTAS_DINERO } from '@/lib/routes';
+import { cn } from '@/lib/cn';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { DatosInventario } from '@/types/inventario';
-import { EditorDocumento, EditorFechaPedido, EditorPago, EditorUbicacion } from './EditorPagoConfirmar';
-import { ProductosYAvisos } from './ProductosYAvisos';
-import { RenglonConfirmar } from './RenglonConfirmar';
+import { AvisosRevision } from './AvisosRevision';
+import { BotonDespues, type GuardarDespues } from './BotonDespues';
+import { CompraAMedias, ErrorGuardar } from './CompraAMedias';
+import { RenglonesPedido, type DatosPedidoConfirmar } from './RenglonesPedido';
+import { PieRevision, ResumenRevision } from './ResumenRevision';
+import { TarjetaDocumento, TarjetaPago, TarjetaRecepcion } from './TarjetasCompra';
 
-type EditorAbierto = 'fecha' | 'ubicacion' | 'pago' | 'documento' | null;
+type EditorAbierto = 'ubicacion' | 'pago' | 'documento' | null;
 
 export interface PasoConfirmarCompraProps {
   datos: DatosInventario;
@@ -50,7 +46,7 @@ export interface PasoConfirmarCompraProps {
   /** Solo cuando la persona puede registrar compra y pago (null para Bodeguero). */
   compra?: FormaCompraDirecta | null;
   /** En pedido y en compra en ruta: cuándo llega. */
-  pedido?: { llega: string; notas: string; onFecha: (f: string) => void; onNotas: (n: string) => void };
+  pedido?: DatosPedidoConfirmar;
   sugerencias?: SugerenciasProveedor;
   /** Entregas de hoy: avisa si parece repetida. */
   recientes?: Recepcion[];
@@ -59,111 +55,50 @@ export interface PasoConfirmarCompraProps {
   /** «Llegó todo»: pasa a Armar con los mismos productos. */
   onRevisar?: () => void;
   textoGuardar: string;
+  /** Por qué no se pudo guardar. */
+  error?: string | null;
   enviando: boolean;
   onGuardar: () => void;
   onAtras?: () => void;
+  /** Solo en pedido: dejarlo a medias. */
+  despues?: GuardarDespues;
 }
 
-function resumenPago(c: FormaCompraDirecta, proveedor: Proveedor | undefined): string {
-  const cuenta = c.cuentas.data.find((x) => x.id === c.pago.cuentaId)?.nombre;
-  if (c.doc.modalidad === 'credito') {
-    const dias = proveedor?.diasCredito ?? 0;
-    return dias > 0 ? `Crédito, ${dias} días` : 'Crédito';
-  }
-  if (c.doc.modalidad === 'parcial') {
-    const hoy = pagoDeHoy(c.doc, c.montos.total);
-    return `Parcial, ${formatCurrency(hoy)}${cuenta ? ` · ${cuenta}` : ''}`;
-  }
-  return `Pagado completamente${cuenta ? ` · ${cuenta}` : ''}`;
-}
-
-function AvisoSaldo({ c }: { c: FormaCompraDirecta }) {
-  const cuenta = c.cuentas.data.find((x) => x.id === c.pago.cuentaId);
-  const aviso = avisoSaldo(cuenta, pagoDeHoy(c.doc, c.montos.total));
-  if (!aviso) return null;
+function Tarjetas({ props }: { props: PasoConfirmarCompraProps }) {
+  const { compra, onUbicacion } = props;
+  const [abierto, setAbierto] = useState<EditorAbierto>(onUbicacion && !props.ubicacionId ? 'ubicacion' : null);
+  const plegable = (k: Exclude<EditorAbierto, null>) => ({ abierto: abierto === k, onAlternar: () => setAbierto((a) => (a === k ? null : k)) });
   return (
-    <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">
-      {aviso} <Link href={cuenta && claseDe(cuenta) === 'bancos' ? RUTA_BANCOS : RUTA_CUENTAS_DINERO} target="_blank" className="font-semibold underline">Ver cuenta</Link>
-    </p>
-  );
-}
-
-function RenglonesResumen({ props, abierto, alternar }: {
-  props: PasoConfirmarCompraProps;
-  abierto: EditorAbierto;
-  alternar: (clave: Exclude<EditorAbierto, null>) => void;
-}) {
-  const ubicacion = props.datos.ubicaciones.find((u) => u.id === props.ubicacionId)?.nombre ?? 'Elija dónde se guarda';
-  return (
-    <div className="flex flex-col gap-2">
-      {props.pedido && !props.yaGuardada && (
-        <RenglonConfirmar etiqueta="Llega el" valor={textoDia(props.pedido.llega)} abierto={abierto === 'fecha'} onAlternar={() => alternar('fecha')}>
-          <EditorFechaPedido proveedor={props.proveedor} llega={props.pedido.llega} notas={props.pedido.notas}
-            onFecha={props.pedido.onFecha} onNotas={props.pedido.onNotas} />
-        </RenglonConfirmar>
+    <div className={cn('grid grid-cols-[minmax(0,1fr)] items-start gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2', !compra && '2xl:grid-cols-3')}>
+      {props.pedido && !props.yaGuardada && <RenglonesPedido pedido={props.pedido} proveedor={props.proveedor} />}
+      {onUbicacion && !props.yaGuardada && (
+        <TarjetaRecepcion ubicaciones={props.datos.ubicaciones} valor={props.ubicacionId ?? ''} recibe={props.recibe}
+          onElegir={(id) => { onUbicacion(id); setAbierto(null); }} {...plegable('ubicacion')} />
       )}
-      {props.onUbicacion && !props.yaGuardada && (
-        <RenglonConfirmar etiqueta="Se recibe en" valor={ubicacion} abierto={abierto === 'ubicacion'} onAlternar={() => alternar('ubicacion')}>
-          <EditorUbicacion ubicaciones={props.datos.ubicaciones} valor={props.ubicacionId ?? ''} onElegir={(id) => { props.onUbicacion?.(id); alternar('ubicacion'); }} />
-        </RenglonConfirmar>
-      )}
-      {props.recibe && !props.yaGuardada && (
-        <p className="flex min-h-12 items-center rounded-tile bg-light px-3.5 py-2.5 text-sm text-muted ring-1 ring-line">Recibe&nbsp;<strong className="min-w-0 break-words font-semibold text-dark">{props.recibe}</strong></p>
-      )}
-      {props.compra && (
-        <>
-          <RenglonConfirmar etiqueta="Pago" valor={resumenPago(props.compra, props.proveedor)} abierto={abierto === 'pago'} onAlternar={() => alternar('pago')}>
-            <EditorPago c={props.compra} />
-          </RenglonConfirmar>
-          <AvisoSaldo c={props.compra} />
-          <RenglonConfirmar etiqueta="Documento" valor={TEXTO_TIPO[props.compra.doc.tipo]} abierto={abierto === 'documento'} onAlternar={() => alternar('documento')}>
-            <EditorDocumento c={props.compra} />
-          </RenglonConfirmar>
-        </>
-      )}
-    </div>
-  );
-}
-
-function PieConfirmar({ total, textoGuardar, enviando, onGuardar, onAtras }: {
-  total: number; textoGuardar: string; enviando: boolean; onGuardar: () => void; onAtras?: () => void;
-}) {
-  return (
-    <div className="flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="text-xs font-medium text-muted">Total</p>
-        <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight text-dark">{formatCurrency(total)}</p>
-      </div>
-      <div className="flex items-center gap-2">
-        {onAtras && (
-          <button type="button" onClick={onAtras} aria-label="Atrás"
-            className="grid size-12 flex-none place-items-center rounded-tile bg-light text-dark ring-1 ring-line hover:ring-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <ArrowLeft size={18} aria-hidden />
-          </button>
-        )}
-        <button type="button" onClick={onGuardar} disabled={enviando}
-          className="inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-tile bg-primary px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 sm:flex-none">
-          {enviando ? 'Guardando…' : textoGuardar}
-        </button>
-      </div>
+      {compra && <TarjetaPago c={compra} {...plegable('pago')} />}
+      {compra && !compra.faltaSoloPago && <TarjetaDocumento c={compra} {...plegable('documento')} />}
     </div>
   );
 }
 
 export function PasoConfirmarCompra(props: PasoConfirmarCompraProps) {
   const { forma, compra } = props;
-  const [abierto, setAbierto] = useState<EditorAbierto>(props.onUbicacion && !props.ubicacionId ? 'ubicacion' : null);
-  const alternar = (k: Exclude<EditorAbierto, null>) => setAbierto((a) => (a === k ? null : k));
   const porId = new Map(props.datos.productos.map((p) => [p.id, p]));
-  const total = compra ? compra.montos.total : forma.total;
   const errorTexto = (forma.marcar ? forma.falta : null) ?? (compra?.marcar ? compra.falta : null);
+  const pie = { total: compra ? compra.montos.total : forma.total, textoGuardar: props.textoGuardar, enviando: props.enviando, onGuardar: props.onGuardar, onAtras: props.yaGuardada ? undefined : props.onAtras };
   return (
-    <div className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line md:p-5">
-      {props.proveedor && <p className="text-sm font-medium text-muted">Proveedor: <strong className="text-dark">{props.proveedor.nombre}</strong></p>}
-      <RenglonesResumen props={props} abierto={abierto} alternar={alternar} />
-      <ProductosYAvisos props={props} porId={porId} />
-      {errorTexto && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{errorTexto}</p>}
-      <PieConfirmar total={total} textoGuardar={props.textoGuardar} enviando={props.enviando} onGuardar={props.onGuardar} onAtras={props.yaGuardada ? undefined : props.onAtras} />
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+      <div className="flex min-w-0 flex-col gap-3">
+        {props.yaGuardada && compra && <CompraAMedias enRuta={Boolean(props.pedido)} faltaSoloPago={compra.faltaSoloPago} error={props.enviando ? null : props.error ?? null} />}
+        {!props.yaGuardada && !props.enviando && props.error && <ErrorGuardar error={props.error} />}
+        {errorTexto && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-3 text-sm font-semibold text-gold-ink">{errorTexto}</p>}
+        <Tarjetas props={props} />
+        <AvisosRevision props={props} porId={porId} />
+        {props.despues && <BotonDespues despues={props.despues} />}
+      </div>
+      <ResumenRevision titulo={props.pedido && !compra ? 'Resumen del pedido' : 'Resumen de la compra'} proveedor={props.proveedor?.nombre} forma={forma} porId={porId}
+        onEditar={props.onRevisar ?? props.onAtras} {...pie} />
+      <PieRevision {...pie} />
     </div>
   );
 }

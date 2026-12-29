@@ -43,7 +43,7 @@ function Formulario({ companyId, pedido, datos, proveedor }: { companyId: string
       tipo: 'recepcion', proveedor, total: null,
       renglones: [['Entrega', pedido.numero], ['Guardado en', datos.ubicaciones.find((u) => u.id === forma.ubicacionId)?.nombre ?? ''],
         ...(pedido.seguimiento?.compro ? [['Compró', pedido.seguimiento.compro] as [string, string]] : []), ['Revisó', revisa],
-        ['Por recibir', faltan === 0 ? 'Llegó completo' : `${faltan} producto${faltan === 1 ? '' : 's'}`]],
+        ['Por recibir', faltan === 0 ? 'Entrega completa' : `${faltan} producto${faltan === 1 ? '' : 's'}`]],
     }, async () => ((await forma.guardar()) ? [{ texto: 'Ver por recibir', href: RUTA_EN_CAMINO }, { texto: 'Ver existencias', href: RUTA_INVENTARIO }] : null));
   };
   return (
@@ -51,9 +51,9 @@ function Formulario({ companyId, pedido, datos, proveedor }: { companyId: string
       <MarcoComprar titulo={`Revisar ${pedido.numero}`} subtitulo={proveedor} paso={null} cancelarHref={RUTA_EN_CAMINO} sucio={forma.tocado}>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
           <section aria-label="Productos de la entrega" className="rounded-sheet bg-surface shadow-card ring-1 ring-line">
-            <p className="border-b border-line px-4 py-3 text-sm text-muted">Compare con el ticket. Cambie solo lo que no llegó igual.</p>
+            <p className="border-b border-line px-4 py-3 text-sm text-muted">Compare con el ticket y corrija las diferencias.</p>
             <div aria-hidden className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-4 py-2 text-xs font-medium text-muted sm:grid', COLUMNAS_REVISION)}>
-              <span>Producto</span><span className="text-right">Por recibir</span><span className="text-right">Llegó</span>
+              <span>Producto</span><span className="text-right">Por recibir</span><span className="text-right">Recibido</span>
             </div>
             <ul className="divide-y divide-line">{forma.lineas.map((l) => <FilaRevision key={l.linea.id} l={l} forma={forma} />)}</ul>
           </section>
@@ -61,7 +61,7 @@ function Formulario({ companyId, pedido, datos, proveedor }: { companyId: string
         </div>
       </MarcoComprar>
       <PanelProceso proceso={proceso} />
-      <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
+      <AvisoErp error texto={forma.error} onCerrar={forma.cerrarError} />
     </>
   );
 }

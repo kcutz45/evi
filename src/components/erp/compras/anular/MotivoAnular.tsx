@@ -38,7 +38,7 @@ interface MotivoAnularProps {
 export function MotivoAnular({ motivo, onMotivo, intento, error, anulando, placeholder, textoBoton }: MotivoAnularProps) {
   return (
     <>
-      <Input label="¿Por qué se anula?" placeholder={placeholder} maxLength={MOTIVO_MAXIMO}
+      <Input label="Motivo de anulación" placeholder={placeholder} maxLength={MOTIVO_MAXIMO}
         value={motivo} onChange={(e) => onMotivo(e.target.value)}
         error={intento && motivoCorto(motivo) ? `Contanos el motivo (mínimo ${MOTIVO_MINIMO} letras).` : undefined} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">{error}</p>}

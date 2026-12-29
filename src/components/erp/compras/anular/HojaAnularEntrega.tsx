@@ -43,17 +43,17 @@ export function HojaAnularEntrega({ entrega, anulando, error, onAnular, onCerrar
     return (
       <Hoja titulo="Entrega anulada" subtitulo={subtitulo} onCerrar={onCerrar}>
         <ListoAnular titulo="Entrega anulada correctamente." onCerrar={onCerrar}>
-          <p className={PUNTO_ANULAR}>La mercadería salió del inventario y ya no se solicita su comprobante.</p>
+          <p className={PUNTO_ANULAR}>La mercadería se retiró del inventario.</p>
         </ListoAnular>
       </Hoja>
     );
   }
   return (
     <Hoja titulo="Anular esta entrega" subtitulo={subtitulo} onCerrar={onCerrar} onEnviar={enviar}>
-      <p className={PUNTO_ANULAR}>Utilícelo si la mercadería no llegó o se anotó por error. Sale del inventario y ya no solicita comprobante.</p>
-      <p className={PUNTO_ANULAR}>Si llegó y ya se vendió, no es posible: registre la compra con «Registrar».</p>
+      <p className={PUNTO_ANULAR}>Para mercadería no recibida o registrada por error. Se retira del inventario.</p>
+      <p className={PUNTO_ANULAR}>No disponible si ya se vendió: registre la compra con «Registrar».</p>
       <MotivoAnular motivo={motivo} onMotivo={setMotivo} intento={intento} error={error} anulando={anulando}
-        placeholder="Se anotó dos veces" textoBoton="Anular entrega" />
+        placeholder="Registro duplicado" textoBoton="Anular entrega" />
     </Hoja>
   );
 }

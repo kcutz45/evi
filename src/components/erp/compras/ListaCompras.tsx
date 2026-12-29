@@ -117,7 +117,7 @@ function Tabla({ recepciones, puedeFacturar }: { recepciones: Recepcion[]; puede
 function Cuerpo({ recepciones, isLoading, error, puedeFacturar }: ListaComprasProps) {
   if (isLoading && recepciones.length === 0) return <EsqueletoLista />;
   if (error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{error}</p>;
-  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay ingresos registrados. Cuando complete una compra o recepción, aparecerá aquí." />;
+  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="No hay recepciones registradas." />;
   return <Tabla recepciones={recepciones} puedeFacturar={puedeFacturar} />;
 }
 

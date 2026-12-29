@@ -131,7 +131,7 @@ export function PantallaEnRuta({ compras, hoy, isLoading, error, acciones, puede
       <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="Por recibir"
         frase="Compras en camino y pedidos a proveedores." numeros={numeros} />
       {error && (
-        <VacioErp Icon={PackageX} titulo="No fue posible cargar lo que falta recibir" mensaje={error}
+        <VacioErp Icon={PackageX} titulo="No fue posible cargar las entregas pendientes" mensaje={error}
           accion={<Button variant="soft" onClick={onReintentar}>Reintentar</Button>} />
       )}
       {!error && isLoading && compras.length === 0 && <EsqueletoLista />}

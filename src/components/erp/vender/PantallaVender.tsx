@@ -53,7 +53,7 @@ function SinTurno() {
       <span className="grid size-12 place-items-center rounded-tile bg-track text-dark"><LockOpen size={22} strokeWidth={1.75} aria-hidden /></span>
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-dark">Abra la caja para vender</h1>
-        <p className="mt-1 max-w-md text-sm font-normal text-muted">Cada venta queda en el turno de la caja, para que al cerrar se pueda cuadrar.</p>
+        <p className="mt-1 max-w-md text-sm font-normal text-muted">Las ventas se registran en el turno de la caja.</p>
       </div>
       <Link href={RUTA_CAJA} className="inline-flex min-h-11 items-center gap-2 rounded-tile bg-fuerte px-4 text-sm font-medium text-fuerte-ink shadow-card transition-colors hover:bg-fuerte-soft lg:h-10 lg:min-h-0">
         <LockOpen size={16} strokeWidth={1.75} aria-hidden /> Ir a abrir la caja
@@ -135,7 +135,7 @@ function Vendiendo({ v, empresa, puedeDespues, puedePrecios }: PantallaVenderPro
   const [viendoPromos, setViendoPromos] = useState(false);
   const { ticket } = v;
   const { turno, caja } = v.caja.data;
-  const resumen = useMemo(() => construirResumen(ticket.grupos, ticket.combos), [ticket.grupos, ticket.combos]);
+  const resumen = useMemo(() => construirResumen(ticket.grupos, ticket.combos, ticket.ticket.ubicaciones), [ticket.grupos, ticket.combos, ticket.ticket.ubicaciones]);
   // Con una ventana abierta el teclado es de ella.
   const enfocar = () => { if (tieneMouse() && !document.querySelector('[role="dialog"]')) campo.current?.focus(); };
   useEffect(() => { enfocar(); }, []);

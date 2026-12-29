@@ -67,7 +67,7 @@ function Dato({ titulo, children, ancho }: { titulo: string; children: ReactNode
 function DetalleVenta({ d, onTicket }: { d: Extract<DetalleMovimiento, { tipo: 'venta' }>; onTicket: () => void }) {
   return (
     <>
-      <Dato titulo="Lo que llevó de este producto" ancho>{d.lineas.length ? d.lineas.join(' · ') : '—'}</Dato>
+      <Dato titulo="Detalle de este producto" ancho>{d.lineas.length ? d.lineas.join(' · ') : '—'}</Dato>
       <Dato titulo="Total de la venta"><span className="tabular font-semibold">{formatCurrency(d.total)}</span></Dato>
       <Dato titulo="Pago">{PAGO[d.pago]}</Dato>
       <div className="col-span-2 flex items-end xl:col-span-1">

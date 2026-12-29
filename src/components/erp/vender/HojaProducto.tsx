@@ -123,7 +123,7 @@ function HojaUnSabor({ abierta, disponible, onAgregar, onCerrar }: HojaProductoP
   const previsto = cobroPrevisto(p, { varianteId: v?.id ?? '', presentacionId: marcada, cantidad });
   const subtotal = previsto.total !== null ? formatCurrency(previsto.total) : null;
   const agregar = () => {
-    if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese cuántas desea agregar.');
+    if (!v || cantidad <= 0) return setError(maxActual <= 0 ? 'No hay existencia en esta presentación.' : 'Ingrese la cantidad.');
     setError(onAgregar([{ varianteId: v.id, presentacionId: marcada, cantidad }]));
   };
 

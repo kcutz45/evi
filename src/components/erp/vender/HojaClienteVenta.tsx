@@ -32,7 +32,7 @@ export function HojaClienteVenta({ companyId, actual, puedePrecios, onElegir, on
   const e = useElegirCliente(companyId, puedePrecios, (c) => { onElegir(c); onCerrar(); },
     onEscanear && ((codigo) => { onCerrar(); onEscanear(codigo); }));
   return (
-    <Hoja titulo={e.creando ? 'Nuevo cliente' : '¿Quién compra?'} subtitulo={e.creando ? 'Queda guardado para futuras ventas.' : 'Busque por NIT o nombre.'}
+    <Hoja titulo={e.creando ? 'Nuevo cliente' : 'Cliente'} subtitulo={e.creando ? 'Se guarda para futuras ventas.' : 'Busque por NIT o nombre.'}
       onCerrar={onCerrar} onEnviar={e.creando ? () => void e.guardarNuevo() : undefined}>
       <ContenidoCliente e={e} actual={actual} onCerrar={onCerrar} />
     </Hoja>

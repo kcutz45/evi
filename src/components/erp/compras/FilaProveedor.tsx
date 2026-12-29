@@ -91,7 +91,7 @@ function FilaMovil({ p, debe, credito, ...rest }: Omit<FilaProveedorProps, 'clas
       <div className="flex items-baseline justify-between gap-2">
         <Link href={rutaProveedor(p.id)} className="inline-flex min-h-11 min-w-0 flex-1 items-center text-sm font-semibold"><span className="truncate">{p.nombre}</span></Link>
         {debe !== undefined && debe > 0
-          ? <Link href={rutaCuentaProveedor(p.id)} className="inline-flex min-h-11 flex-none items-center text-sm font-semibold">Le debe {formatCurrency(debe)}</Link>
+          ? <Link href={rutaCuentaProveedor(p.id)} className="inline-flex min-h-11 flex-none items-center text-sm font-semibold">Saldo pendiente {formatCurrency(debe)}</Link>
           : <span className={cn(CHIP, credito)}>{textoCredito(p.diasCredito)}</span>}
       </div>
       <div className="flex items-center justify-between gap-2">

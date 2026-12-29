@@ -75,7 +75,7 @@ export function estadoDiferenciaCaja(diferencia: number): EstadoDiferencia {
   const redondeada = Math.round(diferencia * 100) / 100;
   if (redondeada === 0) {
     return {
-      etiqueta: 'Cuadre exacto',
+      etiqueta: 'Sin diferencia',
       tono: 'mint',
       detalle: 'El efectivo contado coincide exactamente con el saldo esperado en caja.',
     };
@@ -84,12 +84,12 @@ export function estadoDiferenciaCaja(diferencia: number): EstadoDiferencia {
     return {
       etiqueta: `Sobrante de ${formatCurrency(redondeada)}`,
       tono: 'gold',
-      detalle: 'El efectivo contado supera el esperado. Al aprobar el cuadre se registra en Diferencias de caja.',
+      detalle: 'El efectivo contado supera el esperado. Al aprobar la conciliación se registra en Diferencias de caja.',
     };
   }
   return {
     etiqueta: `Faltante de ${formatCurrency(Math.abs(redondeada))}`,
     tono: 'gold',
-    detalle: 'El efectivo contado es menor al esperado. Al aprobar el cuadre se registra en Diferencias de caja.',
+    detalle: 'El efectivo contado es menor al esperado. Al aprobar la conciliación se registra en Diferencias de caja.',
   };
 }

@@ -37,7 +37,7 @@ export function EncabezadoReporte(p: EncabezadoReporteProps) {
       <div className="flex flex-col gap-1">
         {p.empresa && <p className="hidden text-xs font-medium text-black/75 print:block">{p.empresa.nombre} · NIT {p.empresa.nit}</p>}
         <h2 className="text-xl font-semibold tracking-tight print:text-2xl">Reporte para el contador</h2>
-        <p className="text-sm font-medium text-muted print:text-black/75">Resumen del mes, listo para enviar.</p>
+        <p className="text-sm font-medium text-muted print:text-black/75">Resumen del mes.</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 print:hidden">

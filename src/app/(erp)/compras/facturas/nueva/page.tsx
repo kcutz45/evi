@@ -25,35 +25,39 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useCompra } from '@/hooks/useCompra';
 import { facturaCompras } from '@/lib/proveedores';
+import { pagoDeEntrega } from '@/lib/pedidoArmado';
 import { RUTA_FACTURAS } from '@/lib/routes';
 import { listarProveedores, listarRecepciones } from '@/services/erp/compraService';
+import { acuerdosDePedidos } from '@/services/erp/pedidoArmadoService';
 import { listarCuentas } from '@/services/erp/pagoService';
 import type { Proveedor, Recepcion } from '@/types/compras';
 import type { CuentaDinero } from '@/types/facturas';
+import type { AcuerdoGuardado } from '@/types/pedidoArmado';
 
 interface Datos {
   recepciones: Recepcion[];
   proveedores: Proveedor[];
   cuentas: CuentaDinero[];
+  acuerdos: AcuerdoGuardado[];
 }
 
-const VACIO: Datos = { recepciones: [], proveedores: [], cuentas: [] };
+const VACIO: Datos = { recepciones: [], proveedores: [], cuentas: [], acuerdos: [] };
 
 async function cargar(companyId: string): Promise<Datos> {
-  const [proveedores, cuentas] = await Promise.all([listarProveedores(companyId), listarCuentas(companyId)]);
-  return { proveedores, cuentas, recepciones: await listarRecepciones(companyId, proveedores) };
+  const [proveedores, cuentas, acuerdos] = await Promise.all([listarProveedores(companyId), listarCuentas(companyId), acuerdosDePedidos(companyId)]);
+  return { proveedores, cuentas, acuerdos, recepciones: await listarRecepciones(companyId, proveedores) };
 }
 
 function Formulario({ companyId, datos, recepcionId }: { companyId: string; datos: Datos; recepcionId: string }) {
   const router = useRouter();
-  const forma = useCompra(companyId, { ...datos, recepcionId });
+  const forma = useCompra(companyId, { ...datos, recepcionId, acordado: pagoDeEntrega(datos.acuerdos, recepcionId) });
   const guardar = () => {
     void forma.guardar().then((r) => { if (r) router.push(`${RUTA_FACTURAS}?listo=${r}`); });
   };
   return (
     <>
       <RegistrarCompra forma={forma} cuentas={datos.cuentas} onGuardar={guardar} />
-      <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
+      <AvisoErp error texto={forma.error} onCerrar={forma.cerrarError} />
     </>
   );
 }

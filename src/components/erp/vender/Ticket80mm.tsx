@@ -60,6 +60,7 @@ function FilasTicket({ lineas }: { lineas: LineaTicket80mm[] }) {
           {l.sabores.map((s, sIdx) => (
             <p key={`${s}-${sIdx}`} className="pl-2 text-[10px]">· {s}</p>
           ))}
+          {l.tomar && <p className="break-words text-[10px] font-semibold">{l.tomar}</p>}
         </li>
       ))}
     </ul>

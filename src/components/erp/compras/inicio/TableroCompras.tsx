@@ -75,7 +75,7 @@ function Contenido(p: TableroComprasProps) {
           <MarcoBloquePanel titulo="Compras por mes" detalle={`Últimos ${MESES_TABLERO} meses`}>
             <GraficaDias dias={meses} hoy={inicioDeMesGT()} forma={mes.forma === 'linea' ? 'linea' : 'barras'} nombre="Compras por mes" corto={mesCorto} largo={etiquetaDeMes} />
           </MarcoBloquePanel>
-          <MarcoBloquePanel titulo="A quién le compra" detalle={`Últimos ${MESES_TABLERO} meses`}>
+          <MarcoBloquePanel titulo="Proveedores" detalle={`Últimos ${MESES_TABLERO} meses`}>
             <Reparto partes={partes} forma={reparto.forma} />
           </MarcoBloquePanel>
         </div>

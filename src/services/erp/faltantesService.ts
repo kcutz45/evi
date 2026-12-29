@@ -44,7 +44,7 @@ export async function listarFaltantes(companyId: string): Promise<FaltanteResuel
 // p_payload como lo arma lib/faltantes.ts. Devuelve el id de lo resuelto.
 export async function resolverFaltante(companyId: string, clave: string, payload: Json): Promise<string> {
   const { data, error } = await supabaseErp.rpc('settle_purchase_shortage', { p_company: companyId, p_key: clave, p_payload: payload });
-  if (error) falla(error, 'No fue posible guardar lo que falta.');
+  if (error) falla(error, 'No fue posible guardar los faltantes.');
   return data;
 }
 

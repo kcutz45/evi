@@ -33,8 +33,8 @@ interface PasoPreciosProps {
 }
 
 const AYUDA = [
-  { titulo: 'Costo', texto: 'Lo que usted paga al proveedor. Ingrese el de la caja o el de la unidad: el otro se calcula. Con él se calcula cuánto gana; el cliente no lo ve.' },
-  { titulo: 'Precio de venta', texto: 'Lo que paga el cliente, con IVA incluido. Ingréselo por presentación: uno para la unidad y otro para la caja.' },
+  { titulo: 'Costo', texto: 'Costo de compra al proveedor. Ingrese el de una presentación y el resto se calcula. No es visible para el cliente.' },
+  { titulo: 'Precio de venta', texto: 'Precio al cliente con IVA incluido, por presentación.' },
   { titulo: 'Precios por cantidad', texto: 'Para cobrar menos al llevar más, agréguelos en la ficha del producto, sección Precios.' },
 ];
 
@@ -70,7 +70,7 @@ function FilaPrecio({ d, errores, unidad, onCambiar }: { d: Leida; errores: Erro
 function SinPermiso() {
   return (
     <p className="rounded-tile bg-gold-soft p-4 text-sm font-medium text-gold-ink">
-      Su rol no pone precios. El producto queda &ldquo;Sin precio&rdquo; y el Gerente lo completa desde Productos.
+      Su rol no permite asignar precios. El producto queda &ldquo;Sin precio&rdquo; y el Gerente lo completa desde Productos.
     </p>
   );
 }

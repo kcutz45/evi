@@ -47,7 +47,7 @@ function Nota({ l, marcar }: { l: LineaRevision; marcar: boolean }) {
   const falta = faltaEnLinea(l);
   const no = noLlegoDe(l);
   if (falta) return <p role={marcar ? 'alert' : undefined} className="text-xs font-semibold text-gold-ink">{falta}</p>;
-  if (no > 0) return <p className="text-xs font-semibold text-gold-ink">{no === l.esperado ? 'No llegó' : `No llegaron ${numero(no)}`}</p>;
+  if (no > 0) return <p className="text-xs font-semibold text-gold-ink">{no === l.esperado ? 'No recibido' : `No llegaron ${numero(no)}`}</p>;
   return null;
 }
 

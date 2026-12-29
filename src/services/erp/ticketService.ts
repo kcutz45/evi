@@ -18,6 +18,7 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { FORMAS_PAGO } from '@/lib/formasPago';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { armarTicketDesdeDetalle, type DatosTicket80mm, type EmpresaTicket } from '@/lib/ticketImpresion';
+import type { LugaresGuardados } from '@/lib/ticketAgrupado';
 import type { FormaPago, PaymentAllocationRow, PaymentRow, SaleLineComponentRow, SaleLineRow, SaleRow } from '@/types/ventas';
 
 const COLS_VENTA = 'id, company_id, number, status, customer_nit, customer_name, subtotal, discount, total, confirmed_at, created_at, void_reason';
@@ -65,6 +66,20 @@ async function leerPagosTicket(companyId: string, ventaId: string): Promise<{ as
   return r.data;
 }
 
+// De qué bodega o tienda salió. Si no se puede leer, el ticket sale igual, sin ese dato.
+async function leerLugares(companyId: string, ventaId: string): Promise<LugaresGuardados> {
+  const [ubicaciones, movimientos] = await Promise.all([
+    supabaseErp.from('locations').select('id, name, is_sellable, archived').eq('company_id', companyId).eq('kind', 'interna').order('pick_order'),
+    supabaseErp.from('stock_moves').select('variant_id, from_location_id, quantity')
+      .eq('company_id', companyId).eq('document_type', 'sale').eq('document_id', ventaId).order('id'),
+  ]);
+  const vende = (ubicaciones.data ?? []).filter((u) => u.is_sellable && !u.archived).length > 1;
+  return {
+    ubicaciones: vende ? (ubicaciones.data ?? []).map((u) => ({ id: u.id, nombre: u.name })) : [],
+    salidas: (movimientos.data ?? []).map((m) => ({ varianteId: m.variant_id, ubicacionId: m.from_location_id, cantidad: Number(m.quantity) })),
+  };
+}
+
 export async function cargarTicketVenta(
   companyId: string,
   ventaId: string,
@@ -79,9 +94,10 @@ export async function cargarTicketVenta(
   if (errVenta) falla(errVenta, 'No fue posible cargar la venta.');
   if (!venta) throw new Error('La venta solicitada no existe o no pertenece a esta empresa.');
 
-  const [resLineas, { asignaciones, pagos }] = await Promise.all([
+  const [resLineas, { asignaciones, pagos }, lugares] = await Promise.all([
     supabaseErp.from('sale_lines').select(COLS_LINEA).eq('sale_id', ventaId).order('line_no'),
     leerPagosTicket(companyId, ventaId),
+    leerLugares(companyId, ventaId),
   ]);
   if (resLineas.error) falla(resLineas.error, 'No fue posible cargar las líneas del ticket.');
 
@@ -101,5 +117,6 @@ export async function cargarTicketVenta(
     nombresVariantes,
     asignaciones,
     pagos,
+    lugares,
   });
 }

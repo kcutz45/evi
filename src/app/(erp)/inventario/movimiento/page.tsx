@@ -43,7 +43,7 @@ function Formulario({ companyId, tipos, inicial, yaElegido, productoId }: Formul
   return (
     <>
       <AsistenteMovimiento datos={inventario.data} forma={forma} tipos={tipos} onSeguir={seguir} />
-      <AvisoErp texto={forma.error} onCerrar={forma.cerrarError} />
+      <AvisoErp error texto={forma.error} onCerrar={forma.cerrarError} />
     </>
   );
 }

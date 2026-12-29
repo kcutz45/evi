@@ -25,7 +25,7 @@ import { useEnvio } from './useEnvio';
 
 export type EstadoCombo = 'activa' | 'pausada' | 'terminada';
 
-const HECHO: Record<EstadoCombo, string> = { activa: 'Combo activo: ya sale en Vender', pausada: 'Combo pausado', terminada: 'Combo terminado' };
+const HECHO: Record<EstadoCombo, string> = { activa: 'Combo activo y disponible en Vender', pausada: 'Combo pausado', terminada: 'Combo terminado' };
 
 export function useCombos(companyId: string) {
   const combos = useAsyncData<Combo[]>(() => listarCombos(companyId), [], companyId);

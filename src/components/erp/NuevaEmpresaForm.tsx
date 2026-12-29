@@ -85,7 +85,7 @@ export function NuevaEmpresaForm({ onCrear, primera = false }: NuevaEmpresaFormP
     <Card className="mx-auto mt-6 max-w-lg p-6">
       <h1 className="text-xl font-semibold tracking-tight">{primera ? 'Cree su primera empresa' : 'Nueva empresa'}</h1>
       <p className="mb-5 mt-1 text-sm font-normal text-muted">
-        Queda lista para vender: tienda, bodega, cajón, lista de precios y los límites del Gerente.
+        Se crea con tienda, bodega, cajón, lista de precios y los límites del Gerente.
       </p>
       <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-4" noValidate>
         <Input label="Nombre" placeholder="Abarrotería Central" {...campo('nombre')} />

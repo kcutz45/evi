@@ -43,7 +43,7 @@ function AccionCuadre({ propio, esDueno, confirmando, ocupado, onPedir, onCancel
     return (
       <div className="flex justify-end">
         <Button variant="soft" icon={<ClipboardCheck size={15} aria-hidden />} onClick={onPedir} disabled={ocupado}>
-          {propio ? 'Aprobar cuadre propio' : 'Aprobar cuadre'}
+          {propio ? 'Aprobar conciliación propia' : 'Aprobar conciliación'}
         </Button>
       </div>
     );
@@ -51,12 +51,12 @@ function AccionCuadre({ propio, esDueno, confirmando, ocupado, onPedir, onCancel
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-surface px-3 py-2 ring-1 ring-line">
       <span className="text-xs font-medium text-dark">
-        {propio ? '¿Confirma aprobar el cuadre de su propio turno? (Queda registrado en auditoría.)' : '¿Confirma aprobar el cuadre y registrar la diferencia contable?'}
+        {propio ? '¿Confirma aprobar la conciliación de su propio turno? (Queda registrado en auditoría.)' : '¿Confirma aprobar la conciliación y registrar la diferencia contable?'}
       </span>
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={onCancelar} disabled={ocupado}>Cancelar</Button>
         <Button variant="mint" icon={<CheckCircle2 size={15} aria-hidden />} onClick={onConfirmar} disabled={ocupado}>
-          {ocupado ? 'Procesando…' : 'Confirmar cuadre'}
+          {ocupado ? 'Procesando…' : 'Confirmar conciliación'}
         </Button>
       </div>
     </div>
@@ -100,17 +100,17 @@ export function TurnosPorCuadrar({ turnos, esDueno, ocupado, error, onCuadrar }:
         <span className="grid size-11 place-items-center rounded-tile bg-mint-soft text-mint-dark">
           <CheckCircle2 size={20} aria-hidden />
         </span>
-        <p className="text-base font-semibold tracking-tight text-dark">Sin turnos pendientes de cuadre</p>
+        <p className="text-base font-semibold tracking-tight text-dark">Sin turnos pendientes de conciliación</p>
         <p className="max-w-md text-sm text-muted">Todos los arqueos cerrados se encuentran conciliados.</p>
       </div>
     );
   }
   return (
-    <section aria-label="Turnos pendientes de cuadre" className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
+    <section aria-label="Turnos pendientes de conciliación" className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-dark">Turnos cerrados pendientes de cuadre</h2>
-          <p className="text-xs text-muted">Revise el arqueo; al aprobar el cuadre, cualquier diferencia se registra en Diferencias de caja.</p>
+          <h2 className="text-base font-semibold tracking-tight text-dark">Turnos cerrados pendientes de conciliación</h2>
+          <p className="text-xs text-muted">Revise el arqueo; al aprobar la conciliación, cualquier diferencia se registra en Diferencias de caja.</p>
         </div>
         <span className="tabular rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-medium text-gold-ink">{turnos.length}</span>
       </div>

@@ -178,7 +178,7 @@ export function HojaVenderCombo({ combo, productos, maxVeces, disponible, onAgre
     if (paso === 'paga' && f.paga === 0 && combo.modo === 'regalo' && f.regalo > 0) { setPaso('regalo'); setFiltro(''); }
   };
   const cambiarVeces = (n: number) => { setError(null); setVeces(n); setCant((x) => llenarUnicos(combo, renglones, n, x)); };
-  const agregar = () => setError(completo ? onAgregar(pedidos, veces) : 'Complete el combo: revise cuántas faltan.');
+  const agregar = () => setError(completo ? onAgregar(pedidos, veces) : 'Complete las unidades del combo.');
   return (
     <Hoja amplia titulo={combo.nombre} subtitulo={queEs(combo)} onCerrar={onCerrar} onEnviar={agregar}>
       <BarraPasos combo={combo} veces={veces} maxVeces={maxVeces} falta={falta} paso={paso}

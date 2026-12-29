@@ -78,16 +78,16 @@ export function PasoRevisar({ forma, datos }: PasoRevisarProps) {
     <section className="flex flex-col gap-4">
       <div>
         <h2 className="text-xl font-semibold">{TITULO_PASO.revisar.nombre}</h2>
-        <p className="text-sm font-normal text-muted">Consulte cómo queda cada producto. Al guardar no se puede deshacer: se corrige con otro ajuste.</p>
+        <p className="text-sm font-normal text-muted">Verifique la existencia resultante. Las correcciones se realizan con otro ajuste.</p>
       </div>
       <div className="rounded-card bg-light px-4 py-1">
-        <Dato titulo="Qué pasó" valor={QUE_PASO[forma.tipo].nombre} paso="tipo" forma={forma} />
+        <Dato titulo="Motivo" valor={QUE_PASO[forma.tipo].nombre} paso="tipo" forma={forma} />
         {!traslado && <Dato titulo="Por qué" valor={forma.razon ?? '—'} paso="motivo" forma={forma} />}
         <Dato titulo="Dónde" valor={traslado ? `De ${nombre(forma.origen)} a ${nombre(forma.destino)}` : nombre(forma.origen)} paso="donde" forma={forma} />
       </div>
       <ul className="divide-y divide-line">{filas.map((f) => <Fila key={f.clave} f={f} origen={nombre(forma.origen)} destino={nombre(forma.destino)} />)}</ul>
       <div className="flex items-center justify-between rounded-card bg-light px-4 py-3">
-        <p className="text-sm font-medium text-muted">{traslado ? 'Vale lo que se mueve' : forma.tipo === 'merma' ? 'Pérdida' : 'Valor del ajuste'}</p>
+        <p className="text-sm font-medium text-muted">{traslado ? 'Valor del movimiento' : forma.tipo === 'merma' ? 'Pérdida' : 'Valor del ajuste'}</p>
         <p className="tabular whitespace-nowrap text-2xl font-semibold tracking-tight">{formatCurrency(forma.valor)}</p>
       </div>
       {sinCosto && <p className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">Hay productos sin costo: valen Q0.00 hasta su primera compra.</p>}

@@ -54,7 +54,7 @@ const esquema = z.object({
     cadaSemanas: z.number().int().min(1).max(MAX_CADA_SEMANAS),
     desde: z.string().nullable(),
   }).transform((p) => ({ ...p, entregaEn: p.forma === 'mercado' ? 0 : p.entregaEn, desde: p.cadaSemanas > 1 ? p.desde : null }))
-    .refine((p) => p.cadaSemanas === 1 || p.desde !== null, 'Indique si esta semana le toca.'),
+    .refine((p) => p.cadaSemanas === 1 || p.desde !== null, 'Indique la semana de inicio.'),
 });
 
 export type ProveedorValido = z.output<typeof esquema>;

@@ -53,7 +53,7 @@ export function HistorialPrecios({ companyId, ficha, listas }: HistorialPreciosP
       <h2 className="font-semibold">Cambios de precio</h2>
       {h.error ? <EstadoErp tipo="error" titulo="No fue posible cargar los cambios" mensaje={h.error} onReintentar={h.recargar} />
         : h.isLoading && h.data.length === 0 ? <EstadoErp tipo="cargando" />
-          : h.data.length === 0 ? <VacioErp compacto mensaje="Todavía no tiene precios." />
+          : h.data.length === 0 ? <VacioErp compacto mensaje="Sin precios registrados." />
             : <ul className="flex flex-col divide-y divide-line">{(todos ? h.data : h.data.slice(0, RECIENTES)).map((c) => <Fila key={c.id} c={c} que={que(c)} />)}</ul>}
       {h.data.length > RECIENTES && (
         <button type="button" onClick={() => setTodos((t) => !t)} className="min-h-11 w-fit rounded-tile px-3 text-sm font-semibold text-primary hover:bg-light lg:min-h-9">

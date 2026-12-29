@@ -56,7 +56,7 @@ export function ProductosVendidos({ productos }: { productos: ProductoVendido[] 
           </ol>
           {sinCosto && (
             <p className="text-xs font-normal text-muted">
-              Los productos «sin costo» todavía no tienen una compra registrada: cuentan como si no costaran nada, así que la ganancia de arriba sale más alta de lo real.
+              Los productos «sin costo» no tienen compras registradas; la ganancia mostrada es mayor a la real.
             </p>
           )}
         </>

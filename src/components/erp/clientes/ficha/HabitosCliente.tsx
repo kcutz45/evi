@@ -21,7 +21,7 @@ import { FranjaDatos } from '../../ficha/FranjaDatos';
 export function HabitosCliente({ compras }: { compras: CompraHistorial[] }) {
   const h = habitosDe(compras);
   // Sin compras suficientes no hay costumbre que mostrar: esa nota no sale.
-  const frecuencia = h.cadaDias ? `Viene cada ${h.cadaDias === 1 ? 'día' : `${h.cadaDias} días`}` : undefined;
+  const frecuencia = h.cadaDias ? `Compra cada ${h.cadaDias === 1 ? 'día' : `${h.cadaDias} días`}` : undefined;
   const cifras: CifraFranja[] = [
     { texto: 'Última compra', valor: h.ultima ? fechaCuenta(h.ultima) : 'Ninguna', nota: frecuencia },
     { texto: 'Promedio', valor: formatCurrency(h.promedio) },

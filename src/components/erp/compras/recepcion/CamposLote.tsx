@@ -37,7 +37,7 @@ export function CamposLote({ lote, vence, onCambiar }: CamposLoteProps) {
   const [foco, setFoco] = useState(false);
   if (!abierto) {
     return (
-      <button type="button" onClick={() => { setAbierto(true); setFoco(true); }} title="Si no lo anota, bodega lo completa después"
+      <button type="button" onClick={() => { setAbierto(true); setFoco(true); }} title="Puede completarse después en bodega"
         className={cn(BOTON_CHIP, 'bg-surface text-muted ring-line hover:text-dark hover:ring-dark')}>
         <CalendarClock size={14} aria-hidden /> Lote y vencimiento
       </button>

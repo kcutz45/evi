@@ -59,7 +59,7 @@ export function PasosInicio({ entrega, conProveedor, proveedores, proveedorId, p
   if (!entrega && !conProveedor) return null;
   return (
     <>
-      <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-2.5', enUnaLinea && 'md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]')}>
+      <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-2.5', enUnaLinea && 'md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-cols-1 2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]')}>
         {entrega && (
           <SeccionPaso numero={1} titulo="Tipo de compra" listo={!verTipo} cerrado={verTipo ? null : { valor: textoEntrega(entrega.valor), onCambiar: () => setVerTipo(true) }}>
             <ElegirEntrega entrega={entrega} onListo={() => setVerTipo(false)} />

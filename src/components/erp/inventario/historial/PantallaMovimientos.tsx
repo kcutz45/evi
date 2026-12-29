@@ -64,7 +64,7 @@ function Lista({ p }: { p: PantallaMovimientosProps }) {
   if (p.isLoading && p.documentos.length === 0) return <EsqueletoLista />;
   if (p.error) return <EstadoErp tipo="error" titulo="No fue posible cargar los movimientos" mensaje={p.error} onReintentar={p.onReintentar} />;
   if (p.documentos.length === 0) {
-    return <VacioErp Icon={History} mensaje={p.filtro === 'todos' ? 'Todavía no hay movimientos de inventario.' : 'No hay movimientos de este tipo en los últimos registros.'} />;
+    return <VacioErp Icon={History} mensaje={p.filtro === 'todos' ? 'No hay movimientos de inventario.' : 'No hay movimientos de este tipo en los últimos registros.'} />;
   }
   return (
     <ul aria-label="Movimientos" className="flex flex-col gap-2">

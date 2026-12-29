@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/cn';
 import { textoDia } from '@/lib/calendarioPedidos';
 import { formatCurrency } from '@/lib/formatCurrency';
+import { textoPago } from '@/lib/pedidoArmado';
 import { atrasado, pendienteDe, progresoPedido, valorPedido } from '@/lib/pedidos';
 import { rutaRecibirPedido } from '@/lib/routes';
 import type { Producto } from '@/types/catalogo';
@@ -77,7 +78,7 @@ function Acciones({ pedido, puedePedir, puedeRecibir, onCerrar, onMandar }: Omit
     <div className="flex flex-wrap justify-end gap-2">
       {puedePedir && (
         <button type="button" onClick={() => onCerrar(pedido)} className={cn(BOTON, 'text-muted ring-1 ring-line hover:text-dark')}>
-          {llegoAlgo ? 'Cerrar lo que falta' : 'Anular pedido'}
+          {llegoAlgo ? 'Cerrar faltantes' : 'Anular pedido'}
         </button>
       )}
       {puedePedir && (
@@ -103,6 +104,9 @@ export function TarjetaPedido({ pedido, hoy, porVariante, puedePedir, puedeRecib
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold leading-tight">{pedido.proveedor} <span className="text-xs font-medium text-muted">{pedido.numero}</span></p>
           <p className={cn('text-xs font-medium', tarde ? 'text-gold-ink' : 'text-muted')}>{cuando(pedido, hoy)}</p>
+          {pedido.acuerdo && (
+            <p className="break-words text-xs text-muted">{[pedido.acuerdo.visitador, `Pago: ${textoPago(pedido.acuerdo.paga)}`].filter(Boolean).join(' · ')}</p>
+          )}
         </div>
         <p className="tabular whitespace-nowrap flex-none text-right text-sm font-semibold">{formatCurrency(valorPedido(pedido))}<span className="block text-xs font-normal text-muted">sin IVA</span></p>
       </div>

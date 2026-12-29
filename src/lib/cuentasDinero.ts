@@ -23,14 +23,14 @@ export const CUENTA_VACIA: DatosCuenta = { tipo: 'banco', nombre: '', banco: '',
 
 export const TEXTO_TIPO_CUENTA: Record<TipoCuentaNueva, { nombre: string; ayuda: string }> = {
   banco: { nombre: 'Cuenta de banco', ayuda: 'Para pagar por transferencia, depósito o cheque.' },
-  efectivo: { nombre: 'Efectivo aparte', ayuda: 'Caja chica o dinero guardado fuera del cajón.' },
+  efectivo: { nombre: 'Efectivo aparte', ayuda: 'Caja chica o efectivo fuera del cajón.' },
 };
 
 // Caja y Bancos van en pantallas separadas (dueño, 28-dic-2026).
 export type ClaseCuenta = 'caja' | 'bancos';
 export const claseDe = (c: { tipo: string }): ClaseCuenta => (c.tipo === 'efectivo' ? 'caja' : 'bancos');
 export const TEXTO_CLASE: Record<ClaseCuenta, { titulo: string; detalle: string; total: string; agregar: string; vacio: string; nueva: TipoCuentaNueva }> = {
-  caja: { titulo: 'Efectivo', detalle: 'El cajón y lo que guarda aparte.', total: 'Total en efectivo', agregar: 'Agregar', vacio: 'Todavía no hay efectivo registrado.', nueva: 'efectivo' },
+  caja: { titulo: 'Efectivo', detalle: 'Cajón y otros fondos en efectivo.', total: 'Total en efectivo', agregar: 'Agregar', vacio: 'No hay efectivo registrado.', nueva: 'efectivo' },
   bancos: { titulo: 'Bancos', detalle: 'Sus cuentas y sus movimientos.', total: 'Total en bancos', agregar: 'Agregar cuenta', vacio: 'Agregue una cuenta para cobrar o pagar con transferencia y tarjeta.', nueva: 'banco' },
 };
 

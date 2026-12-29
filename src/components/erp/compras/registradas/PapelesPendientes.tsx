@@ -70,7 +70,7 @@ export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeA
       <div className="flex items-start gap-2 text-gold-ink">
         <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h2 id="papeles" className="scroll-mt-5 font-semibold">{total === 1 ? 'Falta 1 documento' : `Faltan ${total} documentos`} por anotar</h2>
+          <h2 id="papeles" className="scroll-mt-5 font-semibold">{total === 1 ? 'Falta 1 documento' : `Faltan ${total} documentos`} por registrar</h2>
           <p className="text-sm font-normal">Anótelos al tener el comprobante.</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function PapelesPendientes({ sinRegistrar, sinNumero, puedeEditar, puedeA
         ))}
         {sinNumero.map((f) => (
           <Papel key={f.id} Icon={FileText} que={f.numero} detalle={`${f.proveedor} · ${fechaCorta(f.fecha)} · ${formatCurrency(f.total)}`}>
-            {puedeEditar && <button type="button" onClick={() => onAnotar(f)} className={ACCION}>Anotar número</button>}
+            {puedeEditar && <button type="button" onClick={() => onAnotar(f)} className={ACCION}>Registrar número</button>}
           </Papel>
         ))}
       </ul>

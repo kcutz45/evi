@@ -65,7 +65,7 @@ export function PasoProveedor({ forma, proveedores, puedeCrear, titulo, ayuda }:
       </div>
       {lista.length === 0 ? (
         <p className="rounded-tile bg-light px-4 py-8 text-center text-sm font-medium text-muted">
-          {proveedores.isLoading ? 'Cargando proveedores…' : proveedores.data.length === 0 ? 'Todavía no hay proveedores: cree el primero.' : 'Nada coincide con su búsqueda.'}
+          {proveedores.isLoading ? 'Cargando proveedores…' : proveedores.data.length === 0 ? 'No hay proveedores registrados.' : 'Nada coincide con su búsqueda.'}
         </p>
       ) : (
         <div role="radiogroup" aria-label="Proveedor" className={GRUPO}>
@@ -96,7 +96,7 @@ export function PasoDondeRecepcion({ forma, ubicaciones }: { forma: FormaRecepci
   const variasVendibles = ubicaciones.filter((u) => u.vendible).length > 1;
   return (
     <div>
-      <Titulo titulo="¿Dónde la guarda?" ayuda="En esta ubicación se suma la existencia." />
+      <Titulo titulo="Lugar de recepción" ayuda="En esta ubicación se suma la existencia." />
       <div role="radiogroup" aria-label="Ubicación" className={GRUPO}>
         {ubicaciones.map((u) => (
           <TarjetaOpcion key={u.id} Icon={u.vendible ? Store : Warehouse} titulo={u.nombre}

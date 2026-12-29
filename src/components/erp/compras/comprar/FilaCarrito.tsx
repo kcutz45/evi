@@ -45,14 +45,14 @@ const SUAVE = 'text-dark hover:bg-track';
 const BOTON = 'grid size-11 flex-none place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 lg:size-9';
 
 // minimo 0: al revisar una entrega, «no llegó».
-export function CantidadCompra({ nombre, valor, minimo = 1, onCantidad }: { nombre: string; valor: string; minimo?: 0 | 1; onCantidad: (v: string) => void }) {
+export function CantidadCompra({ nombre, valor, minimo = 1, discreto = false, onCantidad }: { nombre: string; valor: string; minimo?: 0 | 1; discreto?: boolean; onCantidad: (v: string) => void }) {
   const n = Number(valor) || 0;
   return (
     <div role="group" aria-label={`Cantidad de ${nombre}`} className="flex w-fit items-center rounded-full bg-surface p-0.5 ring-1 ring-line">
       <button type="button" className={cn(BOTON, SUAVE)} disabled={n <= minimo} onClick={() => onCantidad(String(Math.max(minimo, n - 1)))} aria-label="Quitar uno"><Minus size={16} aria-hidden /></button>
       <input inputMode="decimal" value={valor} onChange={(e) => onCantidad(e.target.value)} placeholder="0" aria-label={`Cantidad de ${nombre}`}
         className="tabular h-9 w-12 rounded-tile bg-transparent text-center text-base lg:text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-      <button type="button" className={cn(BOTON, 'bg-primary text-white hover:bg-primary-dark')} onClick={() => onCantidad(String(n + 1))} aria-label="Agregar uno"><Plus size={16} aria-hidden /></button>
+      <button type="button" className={cn(BOTON, discreto ? SUAVE : 'bg-primary text-white hover:bg-primary-dark')} onClick={() => onCantidad(String(n + 1))} aria-label="Agregar uno"><Plus size={16} aria-hidden /></button>
     </div>
   );
 }

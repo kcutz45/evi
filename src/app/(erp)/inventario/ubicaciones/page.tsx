@@ -28,7 +28,7 @@ function Ubicaciones({ companyId }: { companyId: string }) {
     <div className="flex flex-col gap-5">
       <CabeceraPantalla volver={{ href: RUTA_INVENTARIO, texto: 'Inventario' }} Icon={Warehouse} titulo="Bodegas y tiendas" frase="Los lugares donde guarda y vende su mercadería." numeros={[]} />
       <ListaUbicaciones d={d} />
-      <AvisoErp texto={d.errorEnvio} onCerrar={d.cerrarError} />
+      <AvisoErp error texto={d.errorEnvio} onCerrar={d.cerrarError} />
     </div>
   );
 }

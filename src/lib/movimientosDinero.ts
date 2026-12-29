@@ -25,28 +25,30 @@ interface InfoMotivo {
   ayuda: string;
   grupo: GrupoMotivo;
   soloBanco?: boolean;
-  // La nota es obligatoria: sin ella el contador no sabe en qué se fue.
-  pideNota?: boolean;
   // Lo registra otra pantalla: no se elige a mano.
   automatico?: boolean;
 }
 
 export const MOTIVOS: Record<MotivoMovimiento, InfoMotivo> = {
-  cargo_banco: { nombre: 'Cargos del banco', ayuda: 'Manejo de cuenta, chequera, comisiones', grupo: 'sale', soloBanco: true },
-  gasto_operativo: { nombre: 'Gasto del negocio', ayuda: 'Luz, agua, transporte, limpieza…', grupo: 'sale', pideNota: true },
-  retiro_dueno: { nombre: 'Retiro del dueño', ayuda: 'El dueño sacó dinero para él', grupo: 'sale' },
-  faltante: { nombre: 'Faltante', ayuda: 'Falta dinero y no se sabe por qué', grupo: 'sale' },
-  aporte_dueno: { nombre: 'Aporte del dueño', ayuda: 'El dueño metió dinero al negocio', grupo: 'entra' },
-  intereses: { nombre: 'Intereses del banco', ayuda: 'Lo que pagó el banco', grupo: 'entra', soloBanco: true },
-  sobrante: { nombre: 'Sobrante', ayuda: 'Hay más dinero del que dice EVI', grupo: 'entra' },
-  devolucion_proveedor: { nombre: 'Devolución de proveedor', ayuda: 'Regresó el dinero de lo que no entregó', grupo: 'entra', automatico: true },
-  traslado: { nombre: 'Pasar a otra cuenta', ayuda: 'Reposición de caja, depositar el efectivo al banco', grupo: 'otro' },
-  cuadre_inicial: { nombre: 'Saldo al empezar', ayuda: 'Solo una vez: lo que había antes de usar EVI', grupo: 'otro' },
+  aporte_dueno: { nombre: 'Aporte del dueño', ayuda: 'Capital que ingresa al negocio', grupo: 'entra' },
+  sobrante: { nombre: 'Sobrante de caja', ayuda: 'El conteo supera el saldo registrado', grupo: 'entra' },
+  intereses: { nombre: 'Intereses bancarios', ayuda: 'Rendimiento acreditado por el banco', grupo: 'entra', soloBanco: true },
+  cuadre_inicial: { nombre: 'Saldo inicial', ayuda: 'Saldo existente antes de utilizar EVI', grupo: 'entra' },
+  devolucion_proveedor: { nombre: 'Devolución de proveedor', ayuda: 'Reintegro por mercadería no entregada', grupo: 'entra', automatico: true },
+  gasto_operativo: { nombre: 'Gasto operativo', ayuda: 'Alquiler, servicios, transporte y otros', grupo: 'sale' },
+  retiro_dueno: { nombre: 'Retiro del dueño', ayuda: 'Efectivo para uso personal', grupo: 'sale' },
+  faltante: { nombre: 'Faltante de caja', ayuda: 'El conteo es menor al saldo registrado', grupo: 'sale' },
+  cargo_banco: { nombre: 'Cargo bancario', ayuda: 'Comisiones, chequera y manejo de cuenta', grupo: 'sale', soloBanco: true },
+  traslado: { nombre: 'Transferencia entre cuentas', ayuda: 'Depósito o reposición de caja', grupo: 'otro' },
 };
 
-export const TEXTO_GRUPO: Record<GrupoMotivo, string> = { sale: 'Sale dinero', entra: 'Entra dinero', otro: 'Otro' };
+export const TEXTO_GRUPO: Record<GrupoMotivo, string> = { entra: 'Ingreso', sale: 'Egreso', otro: 'Transferencia' };
 
-export const MOVIMIENTO_VACIO: DatosMovimiento = { motivo: null, monto: '', destinoId: '', nota: '' };
+// En qué se fue el gasto: se guarda al inicio de la nota, para el contador.
+export const OTRO_GASTO = 'Otro gasto';
+export const GASTOS = ['Alquiler', 'Energía eléctrica', 'Agua', 'Internet y telefonía', 'Transporte y combustible', 'Salarios', 'Mantenimiento', 'Limpieza', 'Papelería', OTRO_GASTO];
+
+export const MOVIMIENTO_VACIO: DatosMovimiento = { motivo: null, monto: '', destinoId: '', gasto: '', nota: '' };
 
 export function motivosPara(c: CuentaConSaldo): MotivoMovimiento[] {
   return (Object.keys(MOTIVOS) as MotivoMovimiento[]).filter((m) => !MOTIVOS[m].automatico && (!MOTIVOS[m].soloBanco || c.tipo === 'banco'));
@@ -61,19 +63,27 @@ export function saldoDespues(c: CuentaConSaldo, d: DatosMovimiento): number | nu
   return Math.round((c.saldo + signo * monto) * 100) / 100;
 }
 
-// Lo que falta o está mal en el monto (paso «¿Cuánto?»). null = se puede seguir.
+// Lo que falta o está mal en el monto . null = se puede seguir.
 export function faltaEnMovimiento(c: CuentaConSaldo, d: DatosMovimiento): string | null {
-  if (!d.motivo) return 'Seleccione qué pasó.';
+  if (!d.motivo) return 'Seleccione el concepto.';
   const monto = leerMonto(d.monto);
   if (monto === null) return 'Ingrese el monto, por ejemplo 1,500.00.';
-  if (monto > MONTO_MAXIMO_MOVIMIENTO) return `${formatCurrency(monto)} parece demasiado. Revise que no sobre un cero.`;
-  if (d.motivo === 'cuadre_inicial') return monto === c.saldo ? `Ya cuadra: ${c.nombre} tiene ${formatCurrency(monto)}.` : null;
-  if (monto <= 0) return 'El monto tiene que ser mayor a cero.';
+  if (monto > MONTO_MAXIMO_MOVIMIENTO) return `El monto ${formatCurrency(monto)} supera el máximo permitido. Verifíquelo.`;
+  if (d.motivo === 'cuadre_inicial') return monto === c.saldo ? `El saldo de ${c.nombre} ya es ${formatCurrency(monto)}.` : null;
+  if (monto <= 0) return 'El monto debe ser mayor a cero.';
   const despues = saldoDespues(c, d);
-  if (despues !== null && despues < 0) return `En ${c.nombre} hay ${formatCurrency(c.saldo)}: no pueden salir ${formatCurrency(monto)}.`;
-  if (d.motivo === 'traslado' && !d.destinoId) return 'Seleccione a qué cuenta pasa el dinero.';
-  if (MOTIVOS[d.motivo].pideNota && !d.nota.trim()) return 'Ingrese en qué fue el gasto (por ejemplo: recibo de luz).';
+  if (despues !== null && despues < 0) return `Saldo insuficiente en ${c.nombre}: ${formatCurrency(c.saldo)}.`;
+  if (d.motivo === 'traslado' && !d.destinoId) return 'Seleccione la cuenta de destino.';
+  if (d.motivo === 'gasto_operativo' && !d.gasto) return 'Seleccione el tipo de gasto.';
+  if (d.motivo === 'gasto_operativo' && d.gasto === OTRO_GASTO && !d.nota.trim()) return 'Ingrese el detalle del gasto.';
   return null;
+}
+
+// «Energía eléctrica: recibo de noviembre». «Otro gasto» lleva solo su detalle.
+function notaDe(d: DatosMovimiento): string | null {
+  const nota = d.nota.trim();
+  if (d.motivo !== 'gasto_operativo' || !d.gasto || d.gasto === OTRO_GASTO) return nota || null;
+  return nota ? `${d.gasto}: ${nota}` : d.gasto;
 }
 
 export function aPayloadMovimiento(c: CuentaConSaldo, d: DatosMovimiento): Json {
@@ -85,31 +95,6 @@ export function aPayloadMovimiento(c: CuentaConSaldo, d: DatosMovimiento): Json 
     amount: cuadre ? null : monto,
     real_balance: cuadre ? monto : null,
     to_account_id: d.motivo === 'traslado' ? d.destinoId : null,
-    note: d.nota.trim() || null,
+    note: notaDe(d),
   };
-}
-
-// Una frase que dice qué va a pasar, para leerla antes de guardar.
-export function explicacion(c: CuentaConSaldo, d: DatosMovimiento, destino?: CuentaConSaldo): string | null {
-  const monto = leerMonto(d.monto);
-  if (!d.motivo || monto === null) return null;
-  const q = formatCurrency(monto);
-  const motivo = MOTIVOS[d.motivo].nombre.toLowerCase();
-  if (d.motivo === 'cuadre_inicial') {
-    return `${c.nombre} queda en ${q}. La diferencia (${formatCurrency(Math.abs(monto - c.saldo))}) se anota como dinero que ya tenía el negocio al empezar.`;
-  }
-  if (d.motivo === 'traslado') {
-    return `Pasan ${q} de ${c.nombre} a ${destino?.nombre ?? 'la otra cuenta'}. No es gasto: el dinero sigue siendo del negocio.`;
-  }
-  return MOTIVOS[d.motivo].grupo === 'entra' ? `Entran ${q} a ${c.nombre} por ${motivo}.` : `Salen ${q} de ${c.nombre} por ${motivo}.`;
-}
-
-// Lo que se lee al terminar: "Registraste Gasto del negocio (Recibo de luz) por Q3,000.00 en Cajón."
-export function fraseListo(c: CuentaConSaldo, d: DatosMovimiento, destino?: CuentaConSaldo): string {
-  const monto = formatCurrency(leerMonto(d.monto) ?? 0);
-  if (!d.motivo) return 'Movimiento registrado.';
-  if (d.motivo === 'cuadre_inicial') return `${c.nombre} quedó en ${monto}.`;
-  if (d.motivo === 'traslado') return `Se trasladó ${monto} de ${c.nombre} a ${destino?.nombre ?? 'la otra cuenta'}.`;
-  const que = d.nota.trim() ? `${MOTIVOS[d.motivo].nombre} (${d.nota.trim()})` : MOTIVOS[d.motivo].nombre;
-  return `Se registró ${que.charAt(0).toLowerCase()}${que.slice(1)} por ${monto} ${MOTIVOS[d.motivo].grupo === 'entra' ? 'a' : 'en'} ${c.nombre}.`;
 }

@@ -30,10 +30,10 @@ function textoDocumento({ tipo, serie, numero }: FormaCompraDirecta['doc']): str
 export function ResumenCompraDirecta({ c, ubicacion }: { c: FormaCompraDirecta; ubicacion: string }) {
   const documento = textoDocumento(c.doc);
   return (
-    <section aria-label="Qué va a pasar" className="mb-3.5 flex items-start gap-2.5 rounded-tile bg-primary-soft/60 p-3 ring-1 ring-primary/20">
+    <section aria-label="Resumen de la operación" className="mb-3.5 flex items-start gap-2.5 rounded-tile bg-primary-soft/60 p-3 ring-1 ring-primary/20">
       <Info size={20} className="mt-0.5 flex-none text-primary" aria-hidden />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Qué va a pasar</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Resumen de la operación</p>
         <p className="text-sm font-semibold text-dark">{fraseCompraDirecta(ubicacion, c.doc, c.montos.total, c.pago, c.cuentas.data)}</p>
         <p className="text-xs text-muted">Comprobante: {documento}</p>
       </div>

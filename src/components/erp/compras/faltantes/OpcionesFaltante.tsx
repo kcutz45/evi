@@ -22,11 +22,11 @@ import { CifraTabla } from '../../CifraTabla';
 const FORMAS: FormaFaltante[] = ['descuento', 'dinero', 'perdida'];
 
 function efecto(como: FormaFaltante, m: MontosFaltante): string {
-  if (como === 'dinero') return 'Entra a su caja o a su banco.';
+  if (como === 'dinero') return 'Ingreso a caja o banco.';
   if (como === 'perdida') return 'Se registra como pérdida. La deuda no cambia.';
-  if (m.aFavor <= 0) return 'Baja lo que debe de esta compra.';
+  if (m.aFavor <= 0) return 'Reduce el saldo pendiente de esta compra.';
   if (m.bajaDeuda <= 0) return 'Queda a su favor para otra compra.';
-  return `Baja ${formatCurrency(m.bajaDeuda)} de la deuda y quedan ${formatCurrency(m.aFavor)} a su favor.`;
+  return `Reduce ${formatCurrency(m.bajaDeuda)} del saldo y quedan ${formatCurrency(m.aFavor)} a su favor.`;
 }
 
 function Opcion({ como, f }: { como: FormaFaltante; f: FormaFaltantes }) {
@@ -48,7 +48,7 @@ function DatosForma({ f }: { f: FormaFaltantes }) {
   const { datos, cuentas } = f;
   if (datos.como === 'dinero') {
     return (
-      <CampoSelect label="¿A dónde entró el dinero?" value={datos.cuentaId} onChange={(cuentaId) => f.cambiar({ cuentaId })} error={f.errorCuentas ?? undefined}
+      <CampoSelect label="Cuenta de destino" value={datos.cuentaId} onChange={(cuentaId) => f.cambiar({ cuentaId })} error={f.errorCuentas ?? undefined}
         opciones={[{ valor: '', texto: 'Elija la cuenta' }, ...cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))]} />
     );
   }
@@ -65,7 +65,7 @@ export function OpcionesFaltante({ f }: { f: FormaFaltantes }) {
   return (
     <>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-dark">¿Qué hizo el proveedor?</legend>
+        <legend className="mb-2 text-sm font-semibold text-dark">Resolución del proveedor</legend>
         <div className="divide-y divide-line overflow-hidden rounded-tile ring-1 ring-line">
           {FORMAS.map((como) => <Opcion key={como} como={como} f={f} />)}
         </div>

@@ -33,8 +33,7 @@ export function CostosLinea({ precios, proveedorId, factor, costoActual }: Costo
   return (
     <details className="group text-xs">
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-1.5 text-muted hover:text-dark lg:min-h-7 [&::-webkit-details-marker]:hidden">
-        <span className="tabular">Último {formatCurrency(c.ultimo)}{c.ultimoDeOtro && ` (${c.ultimoDeOtro})`} · Promedio {formatCurrency(c.promedio)}</span>
-        <ChevronDown size={14} aria-label="Ver costos por proveedor" className="flex-none transition-transform group-open:rotate-180" />
+        <span className="tabular">Último {formatCurrency(c.ultimo)}{c.ultimoDeOtro && ` (${c.ultimoDeOtro})`}{c.promedio !== c.ultimo && ` · Promedio ${formatCurrency(c.promedio)}`}<ChevronDown size={14} aria-label="Ver costos por proveedor" className="ml-1 inline align-text-bottom transition-transform group-open:rotate-180" /></span>
         {c.menor && <span className="tabular basis-full font-semibold text-gold-ink">Menor costo: {c.menor.proveedor}, {formatCurrency(c.menor.costo)}</span>}
       </summary>
       <ul className="mt-1 flex flex-col divide-y divide-line rounded-tile bg-light px-3 ring-1 ring-line">

@@ -164,3 +164,12 @@ Reglas para aplicar estilos en imágenes:
 
 - En columnas, la Q a la izquierda y la cantidad a la derecha: siempre `CifraTabla`.
 - Se dice «menor costo» o «menor precio», nunca «barato».
+
+## Lenguaje de sistema y jerarquía (dueño, 29-dic-2026)
+
+- La app habla como un sistema, sin jerga: «Ingreso» y «Egreso», no «Entra dinero» ni «Sale dinero»; «Motivo» o «Concepto», no «¿Qué pasó?»; «Saldo pendiente», no «Le debe»; «Registrar», no «Anotar»; «Conciliar», no «Cuadrar».
+- Los campos llevan etiqueta («Monto del pago»), no pregunta («¿Cuánto le paga?»).
+- Al revisar antes de guardar, una tarjeta por dato: ícono y etiqueta pequeña, valor grande, detalles y «Cambiar» al lado. Nada de renglones de lado a lado.
+- El resumen de la compra se mantiene en la columna del ticket; en teléfono, el total y el botón quedan fijos abajo.
+- Una sugerencia siempre dice por qué, cuánto hay y cuánto comprar. No desaparece al agregarla.
+- Los errores se quedan en pantalla hasta cerrarlos, con el motivo y qué hacer.

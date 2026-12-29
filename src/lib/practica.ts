@@ -36,11 +36,11 @@ export const PRACTICA_VACIA: DatosPractica = {
 
 export const PASOS_PRACTICA = [
   { titulo: 'Registre un producto', ayuda: 'Nombre, costo y precio', ir: '' },
-  { titulo: 'Agregue un proveedor', ayuda: 'A quién le compra', ir: 'Seguir a proveedor' },
-  { titulo: 'Registre una compra', ayuda: 'Entra al inventario', ir: 'Seguir a la compra' },
+  { titulo: 'Agregue un proveedor', ayuda: 'Empresa que suministra la mercadería', ir: 'Seguir a proveedor' },
+  { titulo: 'Registre una compra', ayuda: 'Ingreso al inventario', ir: 'Seguir a la compra' },
   { titulo: 'Abra la caja', ayuda: 'Efectivo inicial', ir: 'Seguir a la caja' },
   { titulo: 'Realice una venta', ayuda: 'Cobro y vuelto', ir: 'Seguir a la venta' },
-  { titulo: 'Resultado', ayuda: 'Lo que cambió', ir: 'Cobrar' },
+  { titulo: 'Resultado', ayuda: 'Resultado', ir: 'Cobrar' },
 ];
 
 // Datos de muestra para quien solo quiere ver cómo funciona.
@@ -78,7 +78,7 @@ type Revision = (d: DatosPractica) => ErroresPractica;
 const REVISIONES: Revision[] = [
   (d) => ({
     ...(d.producto.trim().length < 2 && { producto: 'Ingrese el nombre.' }),
-    ...(!entero(d.trae) && { trae: 'Ingrese cuántas trae la caja.' }),
+    ...(!entero(d.trae) && { trae: 'Ingrese las unidades de la caja.' }),
     ...(!leerMonto(d.costoCaja) && { costoCaja: 'Ingrese un costo como 200.00.' }),
     ...(!leerMonto(d.precio) && { precio: 'Ingrese un precio como 22.00.' }),
   }),

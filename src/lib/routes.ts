@@ -77,7 +77,9 @@ export const RUTA_COMPRA_DIRECTA = '/compras/directa';
 // Calendario de pedidos a proveedores (docs/ERP_PEDIDOS.md).
 export const RUTA_PEDIDOS = '/compras/pedidos';
 export const RUTA_PEDIDO_NUEVO = '/compras/pedidos/nuevo';
-export const rutaPedidoNuevo = (proveedorId?: string) => (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}` : RUTA_PEDIDO_NUEVO);
+export const rutaPedidoNuevo = (proveedorId?: string, visitadorId?: string) =>
+  (proveedorId ? `${RUTA_PEDIDO_NUEVO}?proveedor=${proveedorId}${visitadorId ? `&visitador=${visitadorId}` : ''}` : RUTA_PEDIDO_NUEVO);
+export const rutaContinuarPedido = (armadoId: string) => `${RUTA_COMPRA_DIRECTA}?modo=pedido&armado=${armadoId}`;
 // Desde la Recomendación de compras: el pedido o la compra llegan con esos productos y cantidades ya anotados.
 const conProductos = (ruta: string, lista: { id: string; cantidad: number }[], proveedorId?: string | null) =>
   `${ruta}?productos=${lista.map((p) => `${p.id}:${p.cantidad}`).join(',')}${proveedorId ? `&proveedor=${proveedorId}` : ''}`;

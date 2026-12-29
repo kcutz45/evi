@@ -52,7 +52,7 @@ function Accion({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } &
 function detalle(e: EventoPedido, abiertos: Pedido[]): string {
   if (e.tipo === 'pedir') return TEXTO_FORMA[e.forma].pedir;
   const suyo = abiertos.find((p) => p.proveedorId === e.proveedorId);
-  return suyo ? `Trae el pedido ${suyo.numero}` : 'Entrega programada sin pedido previo';
+  return suyo ? `Entrega el pedido ${suyo.numero}` : 'Entrega programada sin pedido previo';
 }
 
 function TarjetaEventoHoy({ e, abiertos, puedePedir, puedeRecibir }: { e: EventoPedido } & Omit<HoyPedidosProps, 'eventos' | 'atrasados'>) {

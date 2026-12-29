@@ -18,6 +18,7 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Proveedor } from '@/types/compras';
 import { listarProveedores } from './compraService';
+import { acuerdosDePedidos } from './pedidoArmadoService';
 
 // Van en la dirección de la consulta: más de esto y la petición sale demasiado larga.
 const LOTES_CALENDARIO = 150;
@@ -29,14 +30,19 @@ function falla(error: unknown): never {
 }
 
 // Los abiertos (aunque estén atrasados) y los hechos en la semana, para marcar «Listo».
-async function pedidos(companyId: string, { desde, hasta }: RangoCalendario): Promise<PedidoCalendario[]> {
-  const { data, error } = await supabaseErp.from('purchase_orders').select('id, supplier_id, number, status, expected_date, created_at')
-    .eq('company_id', companyId).in('status', ['confirmada', 'recibida_parcial', 'recibida', 'cerrada'])
-    .or(`and(status.in.(confirmada,recibida_parcial),expected_date.lte.${hasta}),created_at.gte.${desde}`);
+async function pedidos(companyId: string, { desde, hasta }: RangoCalendario, vePagos: boolean): Promise<PedidoCalendario[]> {
+  const [{ data, error }, acuerdos] = await Promise.all([
+    supabaseErp.from('purchase_orders').select('id, supplier_id, number, status, expected_date, created_at')
+      .eq('company_id', companyId).in('status', ['confirmada', 'recibida_parcial', 'recibida', 'cerrada'])
+      .or(`and(status.in.(confirmada,recibida_parcial),expected_date.lte.${hasta}),created_at.gte.${desde}`),
+    vePagos ? acuerdosDePedidos(companyId) : [],
+  ]);
   if (error) falla(error);
+  const pagaEl = new Map(acuerdos.map((a) => [a.pedidoId, a.paga]));
   return data.map((o) => ({
     id: o.id, proveedorId: o.supplier_id, numero: o.number ?? '', creado: hoyGT(new Date(o.created_at)),
     llega: o.expected_date ?? hoyGT(new Date(o.created_at)), abierto: o.status === 'confirmada' || o.status === 'recibida_parcial',
+    paga: o.status === 'confirmada' ? pagaEl.get(o.id) ?? null : null,
   }));
 }
 
@@ -98,7 +104,7 @@ export async function cargarCalendario(companyId: string, rango: RangoCalendario
   const [p, v, o, g, c, l] = await Promise.all([
     proveedores,
     ve('pedir') ? visitas(companyId) : nada.visitas,
-    ve('llega', 'pedir') ? pedidos(companyId, rango) : nada.pedidos,
+    ve('llega', 'pedir', 'pagar') ? pedidos(companyId, rango, ve('pagar')) : nada.pedidos,
     ve('pagar') ? pagos(companyId, rango.hasta, proveedores) : nada.pagos,
     ve('cobrar') ? cobros(companyId, rango.hasta) : nada.cobros,
     ve('vence') ? lotes(companyId, rango.hasta) : nada.lotes,

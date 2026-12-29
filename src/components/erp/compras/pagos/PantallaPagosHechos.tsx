@@ -53,7 +53,7 @@ export function PantallaPagosHechos({ d }: { d: Datos }) {
   const [texto, setTexto] = useState('');
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={HandCoins} titulo="Pagos realizados" frase="Lo que ya pagó a sus proveedores."
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={HandCoins} titulo="Pagos realizados" frase="Pagos realizados a proveedores."
         numeros={d.isLoading || d.error ? [] : [
           { Icon: Banknote, valor: formatCurrency(d.total), texto: 'Pagado en el mes' },
           { Icon: ReceiptText, valor: String(d.cantidad), texto: d.cantidad === 1 ? 'Pago' : 'Pagos' },

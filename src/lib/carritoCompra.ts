@@ -31,6 +31,22 @@ export function agruparLineas(lineas: LineaRecepcion[]): GrupoLineas[] {
   return [...grupos.values()];
 }
 
+/** En el ticket de compra cada producto sale una vez, con todos sus sabores adentro. */
+export function agruparPorProducto(lineas: LineaRecepcion[]): GrupoLineas[] {
+  const grupos = new Map<string, GrupoLineas>();
+  for (const l of lineas) {
+    const g = grupos.get(l.productoId) ?? { clave: l.productoId, productoId: l.productoId, lineas: [] };
+    g.lineas.push(l);
+    grupos.set(l.productoId, g);
+  }
+  return [...grupos.values()];
+}
+
+/** Otro sabor del mismo producto, con su presentación y costo; cuál es, lo elige la persona. */
+export const agregarSabor = (lineas: LineaRecepcion[], clave: string, nueva: string): LineaRecepcion[] =>
+  lineas.flatMap((l) => (l.clave === clave
+    ? [l, { ...l, clave: nueva, varianteId: undefined, cantidad: '1', lote: '', vence: '', bonificaciones: [], pedido: undefined }] : [l]));
+
 /** Las presentaciones que todavía no están en la compra, de la más grande a la más chica. */
 export function presentacionesLibres(p: Producto, lineas: LineaRecepcion[]): PresentacionProducto[] {
   return p.presentaciones.filter((x) => !lineas.some((l) => l.presentacionId === x.id)).sort((a, b) => b.factor - a.factor);

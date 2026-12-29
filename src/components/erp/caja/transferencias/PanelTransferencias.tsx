@@ -48,10 +48,10 @@ function Resumen({ cola }: { cola: ColaSeparada }) {
         </p>
         {n > 0 && <Badge tone="gold">{n} {n === 1 ? 'pendiente' : 'pendientes'}</Badge>}
       </div>
-      <p className="text-xs text-muted">Presione una transferencia para revisar en el banco si ya entró (no mueve dinero).</p>
+      <p className="text-xs text-muted">Presione una transferencia para confirmar su acreditación en el banco.</p>
       {cola.noLlegaron > 0 && (
         <p className="text-xs font-medium text-gold-ink">
-          {cola.noLlegaron === 1 ? '1 quedó como «no llegó»' : `${cola.noLlegaron} quedaron como «no llegó»`}: decida si anula la venta o le cobra al cliente.
+          {cola.noLlegaron === 1 ? '1 marcada como no recibida' : `${cola.noLlegaron} marcadas como no recibidas`}: decida si anula la venta o le cobra al cliente.
         </p>
       )}
     </div>

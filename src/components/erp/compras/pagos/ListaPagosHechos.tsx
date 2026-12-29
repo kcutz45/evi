@@ -41,7 +41,7 @@ export function ListaPagosHechos({ pagos }: { pagos: PagoDelMes[] }) {
   return (
     <div className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <div className={cn('hidden gap-x-3 border-b border-line bg-light/70 px-3.5 py-2 text-xs font-medium uppercase tracking-wide text-muted lg:grid', COLUMNAS)} aria-hidden>
-        <span>Fecha</span><span>Proveedor</span><span>Pagó</span><span>De dónde salió</span><span className="text-right">Monto</span>
+        <span>Fecha</span><span>Proveedor</span><span>Pagó</span><span>Cuenta de origen</span><span className="text-right">Monto</span>
       </div>
       <ul className="divide-y divide-line" aria-label="Pagos a proveedores">{pagos.map((p) => <Fila key={p.id} p={p} />)}</ul>
     </div>

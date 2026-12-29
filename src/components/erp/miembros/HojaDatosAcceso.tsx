@@ -27,7 +27,7 @@ export function HojaDatosAcceso({ datos, onCerrar }: { datos: DatosPersonal; onC
         <dt className="text-sm">Teléfono</dt><dd className="min-w-0 break-words font-semibold">{tel ? telefonoLegible(tel) : datos.telefono}</dd>
         <dt className="text-sm">PIN</dt><dd className="font-mono text-xl font-bold tracking-widest">{datos.pin}</dd>
       </dl>
-      <p className="text-sm text-muted">Entra con su teléfono y su PIN. En ese dispositivo, después solo le pide el PIN.</p>
+      <p className="text-sm text-muted">Ingresa con su teléfono y su PIN. En ese dispositivo, después solo se solicita el PIN.</p>
       <div className="flex justify-end"><Button type="button" variant="primary" onClick={onCerrar}>Entendido</Button></div>
     </Hoja>
   );

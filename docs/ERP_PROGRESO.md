@@ -31,6 +31,25 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ## 0. Dónde quedamos (leer primero)
 
+### Compras más clara, movimientos de caja y lenguaje de sistema (29-dic-2026)
+
+- **Ticket:** cada producto con sus presentaciones y sabores elegibles; lo que falta completar se lista y lleva al renglón.
+- **Sugerencias:** panel lateral de 672 px por bloques. Cada producto dice el motivo, la existencia, el mínimo y cuánto comprar. «Por reponer» incluye lo que está bajo el mínimo; lo agregado sigue visible como «En el ticket».
+- **Revisión final:** una tarjeta por dato (recepción, pago, documento; en pedido, entrega, visitador y fecha de pago) y el resumen de la compra a la derecha. En teléfono, tarjetas apiladas y barra fija con total y botón.
+- **Compra trabada:** si falla el pago después de guardar la mercadería, la pantalla dice qué quedó registrado, el motivo, y permite reintentar o terminar sin pago. La causa en el caso del dueño no se pudo confirmar.
+- **Movimiento de caja:** una sola ventana (`HojaMovimiento`): Ingreso, Egreso o Transferencia, monto, concepto, tipo de gasto y saldo resultante. El tipo de gasto se guarda al inicio de la nota. Más conceptos de ingreso (préstamos, otros ingresos) requieren un SQL nuevo.
+- **Textos:** más de 500 textos pasados a lenguaje de sistema.
+- **Pruebas:** 375, 1024, 1280 y 1600 px en la empresa de muestra con las escrituras simuladas; no se guardó ninguna compra ni movimiento real.
+
+### Compras, etapa 5: pedido con visitador y lugar en el ticket (28-dic-2026)
+
+- **SQL 63 corrido el 29-dic-2026** y comprobado en la empresa de muestra: guardar a medias, continuar y descartar.
+- `63_pedido_visitador.sql` corrido el 29-dic-2026. Sin él, los pedidos siguen como antes: no aparecen «Guardar y seguir después», visitador ni fecha de pago.
+- Pedido: `hooks/usePedidoArmado.ts`, `hooks/useAcuerdoPedido.ts`, `lib/pedidoArmado.ts`, `services/erp/pedidoArmadoService.ts`, `compras/comprar/FlujoPedido.tsx` y `RenglonesPedido.tsx`, `compras/pedidos/PedidosArmados.tsx`.
+- Pago: la fecha acordada llega a la compra por `plazoInicial` (`lib/facturas.ts`), al recibir o al registrar después.
+- Ticket: `lib/tomarDe.ts` escribe «Tomar de Tienda (6 u) y Bodega 2 (19 u)» solo si se vende desde varios lugares.
+- La prueba `seguridad.mjs` falla a veces al cargar la muestra de abarrotería (`REQUIERE_AUTORIZACION: credito`): la muestra elige ventas al azar. Falla igual sin el 63; al repetirla pasa.
+
 ### Compras, etapa 4: «Cotizar después» (28-dic-2026)
 
 - En Comprar, cada producto del ticket tiene «Cotizar después»: sale del ticket y queda en «Lista del día», con el costo escrito y su proveedor. Si nadie escribió el costo, no se guarda como cotización.

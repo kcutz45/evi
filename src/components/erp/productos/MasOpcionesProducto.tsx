@@ -34,7 +34,7 @@ function CodigoInterno({ forma, errores, vista, sugeridas, onCambiar }: PasoQueE
       <Input label="Código interno (opcional)" placeholder={vista.siguiente ?? 'Se asigna solo'} hint="Si lo deja vacío, se asigna solo."
         value={forma.sku} error={errores.sku} onChange={(e) => onCambiar('sku', e.target.value)} />
       {!forma.sku && <Sugerencias texto="Sugeridos:" opciones={sugeridas.codigos} onElegir={(c) => onCambiar('sku', c)} />}
-      <Ayuda texto="¿Cómo armar un código?" puntos={AYUDA_CODIGO} />
+      <Ayuda texto="Ayuda para crear un código" puntos={AYUDA_CODIGO} />
     </div>
   );
 }

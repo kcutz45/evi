@@ -94,7 +94,7 @@ export function CobroListo({ venta, vuelto, cliente, ticket, fiado, porRecaudar,
         </div>
       )}
       <DetalleCobro venta={venta} cliente={cliente} fiado={fiado} porRecaudar={porRecaudar} />
-      {porRecaudar !== undefined && <p className="text-sm text-muted">Cuando le paguen, cóbrelo en Caja, en «Por recaudar».</p>}
+      {porRecaudar !== undefined && <p className="text-sm text-muted">Registre el cobro en Caja, en «Por recaudar».</p>}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button variant="soft" size="lg" icon={<Printer size={16} aria-hidden />} onClick={() => window.print()}>
           Imprimir ticket

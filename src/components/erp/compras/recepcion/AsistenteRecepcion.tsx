@@ -81,7 +81,7 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
           {props.directa && <p className="text-sm font-normal text-muted">Productos, comprobante y pago en un solo registro.</p>}
           {forma.pedido && (
             <p className="mt-1 w-fit rounded-tile bg-primary-soft px-2 py-1 text-sm font-medium text-primary">
-              Pedido {forma.pedido.numero}: ya trae lo que falta por llegar. Corrija lo que vino distinto.
+              Pedido {forma.pedido.numero}: incluye lo pendiente de recibir. Corrija las diferencias.
             </p>
           )}
         </div>
@@ -95,7 +95,7 @@ export function AsistenteRecepcion(props: AsistenteRecepcionProps) {
           <div key={forma.paso} className={ENTRA_PASO}><PasoActual {...props} /></div>
           {forma.marcar && forma.falta && <p role="alert" className="mt-4 rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{forma.falta}</p>}
           <BarraAccionesPaso textoSeguir={ultimo ? (props.textoGuardar ?? 'Guardar recepción') : 'Seguir'} puedeVolver={forma.paso > 0} enviando={forma.enviando || Boolean(props.enviando)}
-            onAtras={forma.atras} onSeguir={props.onSeguir} nota={ultimo ? 'Al guardar entra al inventario y no se puede deshacer.' : undefined} />
+            onAtras={forma.atras} onSeguir={props.onSeguir} nota={ultimo ? 'Al guardar se registra en el inventario y no se puede deshacer.' : undefined} />
         </div>
       </div>
     </div>

@@ -59,7 +59,7 @@ function Resultado({ i }: { i: Importacion }) {
         <section className="flex flex-col items-center gap-3 rounded-sheet bg-surface px-5 py-8 text-center shadow-card ring-1 ring-line">
           <span className="grid size-12 place-items-center rounded-full bg-mint-soft text-mint-dark"><CheckCircle2 size={24} aria-hidden /></span>
           <h2 className="tabular text-xl font-semibold tracking-tight">{i.creados === 1 ? '1 producto creado' : `${i.creados} productos creados`}</h2>
-          <p className="text-sm text-muted">Falta indicar cuántos tiene de cada uno.</p>
+          <p className="text-sm text-muted">Falta registrar la existencia de cada producto.</p>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <Link href={RUTA_INVENTARIO_INICIAL} className={`${ENLACE} bg-fuerte text-fuerte-ink hover:bg-fuerte-soft`}>Cargar existencias</Link>
             <Link href={RUTA_PRODUCTOS} className={`${ENLACE} text-dark ring-1 ring-line hover:bg-track`}>Ver productos</Link>

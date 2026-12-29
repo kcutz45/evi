@@ -26,7 +26,7 @@ const seAgrupo = (l: LineaCobro) => l.piezas.some((x) => x.presentacionId !== l.
 export function textoAgrupado(lineas: LineaCobro[]): string | null {
   if (!lineas.some(seAgrupo)) return null;
   const partes = lineas.map((l) => `${l.cantidad} ${enPlural(l.cantidad, l.presentacion.nombre).toLowerCase()}`);
-  return `Se cobra como ${partes.join(' y ')}: le sale a menor precio.`;
+  return `Se cobra como ${partes.join(' y ')}, a menor precio.`;
 }
 
 // tope: lo más que se cobra por unidad cuando van al precio del fardo que ya está en el ticket.

@@ -23,5 +23,10 @@ export type FuncionesRuta = {
   quote_later: { Args: { p_company: string; p_supplier: string | null; p_items: Json }; Returns: undefined };
   quote_later_remove: { Args: { p_company: string; p_quote: string }; Returns: undefined };
   quote_later_list: { Args: { p_company: string }; Returns: Json };
+  order_drafts: { Args: { p_company: string }; Returns: Json };
+  save_order_draft: { Args: { p_company: string; p_payload: Json }; Returns: number };
+  discard_order_draft: { Args: { p_company: string; p_draft: string }; Returns: undefined };
+  send_purchase_order: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  order_agreements: { Args: { p_company: string }; Returns: Json };
   purchase_order_tracking: { Args: { p_company: string }; Returns: Json };
 };

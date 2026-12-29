@@ -28,7 +28,7 @@ export function AvisoAgotadosRevisar({ sugerencias }: AvisoAgotadosRevisarProps)
   if (agotados.length === 0) return null;
 
   const n = agotados.length;
-  const frase = n === 1 ? 'Quedó 1 agotado sin pedir' : `Quedaron ${n} agotados sin pedir`;
+  const frase = n === 1 ? 'Quedó 1 agotado sin pedir' : `${n} productos agotados sin incluir`;
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
       <span>{frase}</span>

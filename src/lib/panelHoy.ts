@@ -131,7 +131,7 @@ function tareaDeTurno(t: TareasDeHoy, hora: (iso: string) => string): TareaHoy[]
     return [{ clave: 'turno', titulo: 'No tiene turno abierto', detalle: 'Abra la caja con el fondo antes de vender.', href: RUTA_CAJA, tono: 'aviso' }];
   }
   return [{ clave: 'turno', titulo: `Su turno está abierto desde las ${hora(t.turno_abierto_desde)}`,
-    detalle: 'Al terminar, cuente el efectivo y cierre el turno.', href: RUTA_CAJA, tono: 'listo' }];
+    detalle: 'Al terminar, registre el efectivo contado y cierre el turno.', href: RUTA_CAJA, tono: 'listo' }];
 }
 
 export function tareasDeHoy(t: TareasDeHoy, hora: (iso: string) => string): TareaHoy[] {

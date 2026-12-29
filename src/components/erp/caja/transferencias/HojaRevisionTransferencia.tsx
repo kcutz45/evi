@@ -53,7 +53,7 @@ function ResumenDatosTransferencia({ t }: { t: TransferenciaEntrante }) {
         <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted">Cliente</dt><dd className="truncate text-right font-medium text-dark">{t.cliente ?? 'Sin nombre'}</dd></div>
         <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted">Origen</dt><dd className="text-right font-medium text-dark">{deDondeViene(t)} · {diaDeMarcaGT(t.creadoEn)} {horaGT(t.creadoEn)}</dd></div>
         <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted">Cuenta y boleta</dt><dd className="text-right font-medium text-dark">{comoEntro(t)}</dd></div>
-        <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted">Anotó</dt><dd className="text-right text-dark">{t.cobro}</dd></div>
+        <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted">Registró</dt><dd className="text-right text-dark">{t.cobro}</dd></div>
         {t.nota && <div className="py-1.5"><dt className="text-muted">Nota previa</dt><dd className="mt-0.5 text-dark">{t.nota}</dd></div>}
       </dl>
     </div>
@@ -66,14 +66,14 @@ function SelectorDecision({ t, decision, onElegir }: {
   if (t.estado === 'no_llego') {
     return (
       <p className="rounded-tile bg-gold-soft px-3 py-2 text-xs font-medium text-gold-ink">
-        Antes quedó como «no llegó». Al confirmar abajo pasará a «Sí, llegó».
+        Marcada antes como no recibida. Al confirmar pasará a recibida.
       </p>
     );
   }
   const btnBase = 'flex min-h-12 items-center justify-center gap-2 rounded-tile px-3 text-sm font-semibold ring-1 transition-colors';
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium text-muted">¿Qué viste en la app o correo del banco?</span>
+      <span className="text-xs font-medium text-muted">Motivo</span>
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" aria-pressed={decision === 'confirmada'} onClick={() => onElegir('confirmada')}
           className={cn(btnBase, decision === 'confirmada' ? 'bg-mint text-mint-ink ring-mint' : 'bg-mint-soft/70 text-mint-ink dark:text-mint-dark ring-mint-dark/25 hover:brightness-95')}>
@@ -95,7 +95,7 @@ function CampoNotaRevision({ llego, monto, cuenta, nota, invalido, onNota }: {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-semibold text-dark">
-        {llego ? `¿Ya aparece ${formatCurrency(monto)} en ${cuenta}? Esto no se puede deshacer.` : `¿No aparece ${formatCurrency(monto)} en ${cuenta}?`}
+        {llego ? `Confirme que ${formatCurrency(monto)} está acreditado en ${cuenta}. No se puede deshacer.` : `Confirme que ${formatCurrency(monto)} no está acreditado en ${cuenta}.`}
       </p>
       <label htmlFor={idNota} className="text-xs font-medium text-muted">
         {llego ? 'Nota (opcional): número de autorización, fecha…' : 'Qué viste en el banco (obligatorio)'}
@@ -111,7 +111,7 @@ function PieRevision({ decision, guardando, falta, onCancelar }: {
   decision: ResultadoRevision | null; guardando: boolean; falta: boolean; onCancelar: () => void;
 }) {
   const llego = decision === 'confirmada';
-  const texto = llego ? 'Confirmar que llegó' : decision === 'no_llego' ? 'Marcar que no llegó' : 'Seleccione una opción';
+  const texto = llego ? 'Confirmar recepción' : decision === 'no_llego' ? 'Marcar como no recibida' : 'Seleccione una opción';
   return (
     <div className="flex justify-end gap-2">
       <Button type="button" variant="ghost" onClick={onCancelar} disabled={guardando}>Cancelar</Button>
@@ -136,7 +136,7 @@ export function HojaRevisionTransferencia({ t, guardando, onGuardar, onCerrar }:
   };
 
   return (
-    <Hoja titulo="Revisar transferencia" subtitulo="Confirmar no mueve dinero: solo deja dicho quién la revisó en el banco."
+    <Hoja titulo="Revisar transferencia" subtitulo="La confirmación no modifica saldos: registra quién la verificó."
       onCerrar={guardando ? sinCerrar : onCerrar} onEnviar={() => void enviar()}>
       <ResumenDatosTransferencia t={t} />
       <SelectorDecision t={t} decision={decision} onElegir={(r) => { setDecision(r); setError(null); }} />

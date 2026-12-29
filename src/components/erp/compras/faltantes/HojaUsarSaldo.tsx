@@ -48,10 +48,10 @@ export function HojaUsarSaldo({ companyId, proveedor, saldo, pendientes, onUsado
   };
   return (
     <Hoja titulo="Usar saldo a favor" subtitulo={`${proveedor} · Disponible ${formatCurrency(saldo)}`} onCerrar={envio.enviando ? () => undefined : onCerrar} onEnviar={() => void enviar()}>
-      <CampoSelect label="¿En qué compra?" value={compraId} onChange={elegir}
+      <CampoSelect label="Compra" value={compraId} onChange={elegir}
         opciones={pendientes.map((d) => ({ valor: d.id, texto: `${etiquetaDocumento(d)} · debe ${formatCurrency(d.pendiente)}` }))} />
       <Input label="Monto" inputMode="decimal" value={monto} error={falta ?? undefined} onChange={(e) => setMonto(escribirMonto(e.target.value, monto))} />
-      {!falta && compra && <p className="rounded-tile bg-light px-3.5 py-2.5 text-sm text-dark">Le quedará debiendo {formatCurrency(compra.pendiente - valor)} de esta compra.</p>}
+      {!falta && compra && <p className="rounded-tile bg-light px-3.5 py-2.5 text-sm text-dark">Saldo pendiente de esta compra: {formatCurrency(compra.pendiente - valor)}.</p>}
       {envio.error && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">{envio.error}</p>}
       <Button type="submit" disabled={envio.enviando || Boolean(falta)}>{envio.enviando ? 'Guardando…' : 'Usar saldo'}</Button>
     </Hoja>

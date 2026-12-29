@@ -54,7 +54,7 @@ function YaPedido({ abiertos }: { abiertos: Pedido[] }) {
       <Copy size={18} className="mt-0.5 flex-none" aria-hidden />
       <span>
         Ya tiene {abiertos.length === 1 ? 'un pedido abierto' : `${abiertos.length} pedidos abiertos`} con este proveedor:{' '}
-        {abiertos.map((x) => `${x.numero} (llega el ${textoDia(x.llega)})`).join(', ')}. Si es para lo mismo, no lo pidas dos veces.
+        {abiertos.map((x) => `${x.numero} (llega el ${textoDia(x.llega)})`).join(', ')}. Verifique que no sea un pedido duplicado.
       </span>
     </p>
   );
@@ -64,7 +64,7 @@ export function PasoCuandoPedido({ forma, abiertos }: PasoProps & { abiertos: Pe
   const p = forma.proveedor;
   return (
     <div className="flex flex-col gap-4">
-      <Titulo titulo="¿Cuándo llega?" ayuda="Así sale en «Por llegar» y avisa si se atrasa." />
+      <Titulo titulo="Fecha de entrega" ayuda="Se usa en «Por recibir» y en los avisos de atraso." />
       {p && (
         <p className="flex items-center gap-3 rounded-tile bg-primary-soft px-4 py-3 text-sm font-medium text-primary">
           <Truck size={20} className="flex-none" aria-hidden />

@@ -69,7 +69,7 @@ export function FaltantesProveedor({ companyId, proveedor, faltantes: f, pendien
   if (f.data.length === 0) return null;
   return (
     <section aria-labelledby="titulo-faltantes" className="flex flex-col gap-3 rounded-sheet bg-surface p-3.5 shadow-card ring-1 ring-line md:p-4 print:hidden">
-      <h2 id="titulo-faltantes" className="text-base font-semibold text-dark">Lo que no llegó</h2>
+      <h2 id="titulo-faltantes" className="text-base font-semibold text-dark">Faltantes</h2>
       {f.saldo > 0 && <SaldoAFavor saldo={f.saldo} onUsar={pendientes.length > 0 ? () => setUsando(true) : undefined} />}
       <ul className="flex flex-col gap-3">
         {f.data.map((r) => <Fila key={r.id} r={r} onDeshacer={puedeDeshacer ? () => setADeshacer(r) : undefined} />)}

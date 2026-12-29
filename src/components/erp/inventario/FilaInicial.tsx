@@ -48,7 +48,7 @@ export function FilaInicial({ linea, producto, falta, avisos, onCambiar, onQuita
           </select>
         </Campo>
         <CampoSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} />
-        <Campo etiqueta="Cuántas hay">
+        <Campo etiqueta="Existencia">
           <input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} />
         </Campo>
         <Campo etiqueta={`Costo por ${pres?.nombre.toLowerCase() ?? 'unidad'}`}>

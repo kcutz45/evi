@@ -80,8 +80,8 @@ function cantidades(b: BorradorCombo): { error: string } | { paga: number; regal
   const paga = entero(b.paga);
   const regalo = b.modo === 'regalo' ? entero(b.regalo) : 0;
   const precio = b.modo === 'precio' ? Number(b.precio) : null;
-  if (paga === null || Number.isNaN(paga)) return { error: `¿Cuántas se pagan? Un número de 1 a ${MAX_CANTIDAD_COMBO}.` };
-  if (regalo === null || Number.isNaN(regalo)) return { error: '¿Cuántas van de regalo? Un número de 1 en adelante.' };
+  if (paga === null || Number.isNaN(paga)) return { error: `Unidades pagadas: un número de 1 a ${MAX_CANTIDAD_COMBO}.` };
+  if (regalo === null || Number.isNaN(regalo)) return { error: 'Unidades de regalo: un número de 1 en adelante.' };
   if (precio !== null && !(precio > 0)) return { error: 'Ingrese el precio del combo, como 25.' };
   return { paga, regalo, precio };
 }

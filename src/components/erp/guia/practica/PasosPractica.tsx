@@ -30,12 +30,12 @@ interface PasoDef { Icon: LucideIcon; titulo: string; ayuda: string; campos: Cam
 
 const PASOS: PasoDef[] = [
   { Icon: Package, titulo: 'Registre un producto', ayuda: 'Lo compra por caja y lo vende por unidad.', campos: [
-    { campo: 'producto', label: 'Nombre del producto' }, { campo: 'trae', label: 'Unidades que trae la caja', tipo: 'cantidad' },
+    { campo: 'producto', label: 'Nombre del producto' }, { campo: 'trae', label: 'Unidades que contiene la caja', tipo: 'cantidad' },
     { campo: 'costoCaja', label: 'Costo de la caja', tipo: 'monto' }, { campo: 'precio', label: 'Precio de venta por unidad', tipo: 'monto' }] },
-  { Icon: Truck, titulo: 'Agregue un proveedor', ayuda: 'Es a quien le compra la mercadería.', campos: [{ campo: 'proveedor', label: 'Nombre del proveedor' }] },
-  { Icon: Warehouse, titulo: 'Registre una compra', ayuda: 'Al guardar una compra, la mercadería entra al inventario.', campos: [{ campo: 'cajas', label: 'Cajas que compró', tipo: 'cantidad' }] },
+  { Icon: Truck, titulo: 'Agregue un proveedor', ayuda: 'Empresa que suministra la mercadería.', campos: [{ campo: 'proveedor', label: 'Nombre del proveedor' }] },
+  { Icon: Warehouse, titulo: 'Registre una compra', ayuda: 'Al guardar una compra, la mercadería se registra en el inventario.', campos: [{ campo: 'cajas', label: 'Cajas que compró', tipo: 'cantidad' }] },
   { Icon: Wallet, titulo: 'Abra la caja', ayuda: 'Se abre al iniciar el día. Sin caja abierta no se puede vender.', campos: [{ campo: 'fondo', label: 'Efectivo con el que inicia', tipo: 'monto' }] },
-  { Icon: ShoppingCart, titulo: 'Realice una venta', ayuda: 'Elija la cantidad e ingrese con cuánto le pagan.', campos: [
+  { Icon: ShoppingCart, titulo: 'Realice una venta', ayuda: 'Elija la cantidad e ingrese el efectivo recibido.', campos: [
     { campo: 'vendidas', label: 'Unidades que vende', tipo: 'cantidad' }, { campo: 'recibido', label: 'Efectivo recibido', tipo: 'monto' }] },
 ];
 

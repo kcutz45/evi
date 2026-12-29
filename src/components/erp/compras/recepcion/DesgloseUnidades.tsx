@@ -42,7 +42,7 @@ export function DesgloseUnidades({ partes, productoId }: { partes: ParteUnidades
   const totales = totalesPorProducto(partes);
   return (
     <section aria-label="Unidades que entran" className="flex flex-col gap-1.5 rounded-tile bg-primary-soft px-3 py-2.5 text-sm font-medium">
-      <p className="text-xs font-medium uppercase tracking-wide text-primary">{pedir ? 'Va a pedir' : 'Va a recibir'}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-primary">{pedir ? 'Total a pedir' : 'Total a recibir'}</p>
       <ul className="flex flex-col gap-1">
         {partes.map((x, i) => <Renglon key={`${x.productoId}-${i}`} x={x} otroProducto={x.productoId !== productoId} />)}
       </ul>

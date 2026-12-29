@@ -52,7 +52,7 @@ export async function ponerVendible(companyId: string, ubicacionId: string, vend
   const { data, error } = await supabaseErp.from('locations').update({ is_sellable: vendible })
     .eq('company_id', companyId).eq('id', ubicacionId).select('id');
   if (error) falla(error, 'No fue posible cambiar la ubicación.');
-  if (data.length === 0) throw new Error('Su rol no puede cambiar desde dónde se vende.');
+  if (data.length === 0) throw new Error('Su rol no permite cambiar la ubicación de venta.');
 }
 
 export async function listarUbicaciones(companyId: string): Promise<Ubicacion[]> {

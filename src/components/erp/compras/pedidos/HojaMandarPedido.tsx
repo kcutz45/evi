@@ -93,8 +93,8 @@ function useCopiar(texto: string) {
 }
 
 export function HojaMandarPedido({ pedido, proveedor, porVariante, empresa, nuevo, onCerrar }: HojaMandarPedidoProps) {
-  const [texto, setTexto] = useState(() => textoPedido({ pedido, porVariante, empresa, contacto: proveedor?.contacto ?? null }));
-  const [telefono, setTelefono] = useState(proveedor?.telefono ?? '');
+  const [texto, setTexto] = useState(() => textoPedido({ pedido, porVariante, empresa, contacto: pedido.acuerdo?.visitador ?? proveedor?.contacto ?? null }));
+  const [telefono, setTelefono] = useState(() => pedido.acuerdo?.telefono ?? proveedor?.telefono ?? '');
   const [conPrecios, setConPrecios] = useState(false);
   const { copiado, copiar, olvidar } = useCopiar(texto);
   const ticket = useCompartirTicket(`Pedido ${pedido.numero}`);
@@ -104,7 +104,7 @@ export function HojaMandarPedido({ pedido, proveedor, porVariante, empresa, nuev
     <Hoja titulo={nuevo ? 'Pedido guardado: envíelo' : 'Enviar pedido'} subtitulo={`${pedido.numero} · ${pedido.proveedor}`} onCerrar={onCerrar}>
       <BloqueTicket conPrecios={conPrecios} onConPrecios={setConPrecios} ticketRef={ticket.ref} pedido={pedido}
         empresa={empresa} datos={datos} resultado={ticket.resultado} error={ticket.error} />
-      <Input label="WhatsApp del proveedor" inputMode="tel" placeholder="5555 5555" value={telefono} onChange={(e) => setTelefono(e.target.value)}
+      <Input label={pedido.acuerdo?.telefono ? `WhatsApp de ${pedido.acuerdo.visitador}` : 'WhatsApp del proveedor'} inputMode="tel" placeholder="5555 5555" value={telefono} onChange={(e) => setTelefono(e.target.value)}
         hint={ayuda.mal ? undefined : ayuda.texto} error={ayuda.mal ? ayuda.texto : undefined} />
       <Mensaje texto={texto} onTexto={(t) => { setTexto(t); olvidar(); }} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

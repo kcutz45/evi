@@ -59,6 +59,7 @@ function Filas({ lineas }: { lineas: LineaTicket80mm[] }) {
             {l.sabores.map((s, sIdx) => (
               <p key={`${s}-${sIdx}`} className="pl-2 text-xs opacity-80">· {s}</p>
             ))}
+            {l.tomar && <p className="break-words text-xs font-medium">{l.tomar}</p>}
           </li>
         ))}
       </ul>

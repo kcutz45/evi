@@ -52,7 +52,7 @@ export function PantallaGuia({ pasos, isLoading, error, modulos, onReintentar }:
   const conProducto = pasos?.find((p) => p.id === 'productos')?.hecho;
   return (
     <div className="flex flex-col gap-4">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={BookOpen} titulo="Guía y ayuda" frase="Qué tiene EVI, dónde está y cómo se hace." numeros={[]}
+      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={BookOpen} titulo="Guía y ayuda" frase="Módulos, ubicación y pasos de cada tarea." numeros={[]}
         accion={<button type="button" onClick={iniciar} className={ACCION_CABECERA}><Route size={17} aria-hidden /> Iniciar recorrido</button>} />
       {isLoading && !pasos && <EsqueletoLista />}
       {error && (
@@ -64,7 +64,7 @@ export function PantallaGuia({ pasos, isLoading, error, modulos, onReintentar }:
       {completa && <p className="flex items-center gap-2.5 rounded-card bg-mint-soft px-4 py-3 text-sm font-semibold text-mint-dark"><CheckCircle2 size={19} aria-hidden /> Configuración completa.</p>}
       {pasos && (
         <div className="grid gap-3 md:auto-cols-fr md:grid-flow-col">
-          {conProducto && <EnlaceGuia Icon={FileSpreadsheet} titulo="Suba el resto de sus productos" texto="De una vez, desde un archivo de Excel." href={RUTA_IMPORTAR_PRODUCTOS} />}
+          {conProducto && <EnlaceGuia Icon={FileSpreadsheet} titulo="Suba el resto de sus productos" texto="Carga masiva desde un archivo de Excel." href={RUTA_IMPORTAR_PRODUCTOS} />}
           <EnlaceGuia Icon={FlaskConical} titulo="Práctica guiada" texto="De un producto a una venta, con datos de prueba que se borran." href={RUTA_PRACTICA} />
         </div>
       )}

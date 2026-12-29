@@ -54,9 +54,9 @@ function FilaFactura({ d, hoy }: { d: DocumentoPorPagar; hoy: string }) {
 export function FacturasPorPagar({ pendientes, hoy }: { pendientes: DocumentoPorPagar[]; hoy: string }) {
   return (
     <section className={SECCION} aria-labelledby="titulo-facturas-debe">
-      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Lo que le debe</h2>
+      <h2 id="titulo-facturas-debe" className="text-base font-semibold text-dark print:text-black">Saldo pendiente</h2>
       {pendientes.length === 0 ? (
-        <VacioErp compacto mensaje="No le debe nada." />
+        <VacioErp compacto mensaje="Sin saldo pendiente." />
       ) : (
         <ul className="flex flex-col gap-3">
           {pendientes.map((d) => <FilaFactura key={d.id} d={d} hoy={hoy} />)}
@@ -69,7 +69,7 @@ export function FacturasPorPagar({ pendientes, hoy }: { pendientes: DocumentoPor
 function AccionPago({ p, esDueno, onAnular }: { p: PagoProveedorHecho; esDueno: boolean; onAnular: (p: PagoProveedorHecho) => void }) {
   if (!esDueno || p.estado === 'anulado') return null;
   if (!p.turnoAbierto) {
-    return <p className="mt-1.5 text-xs text-muted print:hidden">Salió de un turno ya cerrado: no se puede anular.</p>;
+    return <p className="mt-1.5 text-xs text-muted print:hidden">Corresponde a un turno cerrado: no se puede anular.</p>;
   }
   return (
     <div className="mt-2 print:hidden">
@@ -112,7 +112,7 @@ export function PagosProveedor({ pagos, esDueno, onAnular }: {
     <section className={SECCION} aria-labelledby="titulo-pagos-proveedor">
       <h2 id="titulo-pagos-proveedor" className="text-base font-semibold text-dark print:text-black">Pagos</h2>
       {pagos.length === 0 ? (
-        <VacioErp compacto mensaje="Todavía no hay pagos." />
+        <VacioErp compacto mensaje="Sin pagos registrados." />
       ) : (
         <ul className="flex flex-col gap-3">
           {pagos.map((p) => <FilaPago key={p.id} p={p} esDueno={esDueno} onAnular={onAnular} />)}

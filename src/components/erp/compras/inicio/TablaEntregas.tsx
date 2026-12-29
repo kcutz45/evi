@@ -67,7 +67,7 @@ export function TablaEntregas({ recepciones, nombres, puedeFacturar }: TablaEntr
   const buscado = sinTildes(texto.trim());
   const lista = filtrarRecepciones(recepciones, filtro).filter((r) => sinTildes(`${r.proveedor} ${r.numero}`).includes(buscado));
   const cuenta = (f: FiltroRecepciones) => filtrarRecepciones(recepciones, f).length;
-  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="Todavía no hay entregas. Al guardar una compra o recibir un pedido aparecerá aquí." />;
+  if (recepciones.length === 0) return <VacioErp Icon={Truck} mensaje="No hay entregas registradas." />;
   return (
     <section aria-label="Últimas entregas" className="flex min-w-0 flex-col overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
       <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:items-center md:justify-between md:px-5">

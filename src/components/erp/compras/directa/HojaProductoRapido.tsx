@@ -39,7 +39,7 @@ function BloqueEmpaque({ forma, falta, cambiar }: {
     <div className="grid grid-cols-2 items-start gap-3 motion-safe:animate-step-in">
       <Input label="Empaque" value={forma.presentacion} error={falta('presentacion')}
         onChange={(e) => cambiar({ presentacion: e.target.value })} placeholder="Caja, fardo…" autoComplete="off" />
-      <Input label="Unidades que trae" inputMode="numeric" value={forma.factor} error={falta('factor')}
+      <Input label="Unidades que contiene" inputMode="numeric" value={forma.factor} error={falta('factor')}
         onChange={(e) => cambiar({ factor: e.target.value.replace(/\D/g, '') })} placeholder="24" />
     </div>
   );
@@ -88,7 +88,7 @@ export function HojaProductoRapido({ r }: { r: Rapido }) {
           onChange={(e) => cambiar({ precio: escribirMonto(e.target.value, forma.precio) })} />
       </div>
       <Cuentas forma={forma} />
-      <Input label="Avisar cuando queden" inputMode="numeric" value={forma.minimo} error={falta('minimo')} hint="Unidades, opcional"
+      <Input label="Existencia mínima" inputMode="numeric" value={forma.minimo} error={falta('minimo')} hint="Unidades, opcional"
         onChange={(e) => cambiar({ minimo: e.target.value.replace(/\D/g, '') })} />
       {r.error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{r.error}</p>}
       <Button type="submit" size="lg" fullWidth className="md:mt-auto" disabled={r.enviando}>{r.enviando ? 'Guardando…' : 'Agregar a la compra'}</Button>

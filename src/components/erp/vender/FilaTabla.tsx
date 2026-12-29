@@ -39,7 +39,7 @@ const minuscula = (n: number, nombre: string) => enPlural(n, nombre).toLowerCase
 // «Quedan 683 fardos»: en lo mismo que se está vendiendo.
 function textoQuedan(l: LineaCobro, libres: number): string {
   const n = Math.floor(libres / l.presentacion.factor);
-  return n > 0 ? `${n === 1 ? 'Queda' : 'Quedan'} ${n.toLocaleString('en-US')} ${minuscula(n, sinNumero(l.presentacion.nombre))}` : 'No quedan más';
+  return n > 0 ? `${n === 1 ? 'Queda' : 'Quedan'} ${n.toLocaleString('en-US')} ${minuscula(n, sinNumero(l.presentacion.nombre))}` : 'Sin más existencia';
 }
 
 function CeldaCantidad({ linea: l, directo, onSinStock, ...a }: FilaTablaProps & { directo: boolean; onSinStock: () => void }) {

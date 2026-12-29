@@ -25,7 +25,7 @@ interface SelectorRolProps {
 export function SelectorRol({ roles, valor, onCambiar }: SelectorRolProps) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-muted">¿Qué va a hacer?</legend>
+      <legend className="mb-1 text-sm font-medium text-muted">Rol en la empresa</legend>
       {roles.map((r) => (
         <label key={r.codigo} className={cn('flex min-h-11 cursor-pointer items-start gap-3 rounded-tile px-3 py-2.5 ring-1',
           valor === r.codigo ? 'bg-primary-soft ring-primary' : 'bg-surface ring-line hover:bg-light')}>

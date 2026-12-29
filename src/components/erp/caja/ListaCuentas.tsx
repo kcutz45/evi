@@ -24,7 +24,7 @@ import { enCascada } from '../movimiento';
 import { VacioErp } from '../VacioErp';
 import { HojaCuenta } from './HojaCuenta';
 import { ListaMovimientos } from './ListaMovimientos';
-import { AsistenteMovimiento } from './movimiento/AsistenteMovimiento';
+import { HojaMovimiento } from './movimiento/HojaMovimiento';
 import { TarjetaBanco } from './TarjetaBanco';
 import { TarjetaCuenta } from './TarjetaCuenta';
 
@@ -92,7 +92,7 @@ export function ListaCuentas(props: ListaCuentasProps) {
       <Cuerpo {...props} cuentas={cuentas} onAbrir={setAbierta} />
       {abierta?.hoja === 'nueva' && <HojaCuenta tipo={texto.nueva} enviando={props.enviando} onGuardar={props.onCrear} onCerrar={cerrar} />}
       {cuenta && (
-        <AsistenteMovimiento cuenta={cuenta} destinos={props.todas.filter((c) => !c.archivada && c.id !== cuenta.id)}
+        <HojaMovimiento cuenta={cuenta} destinos={props.todas.filter((c) => !c.archivada && c.id !== cuenta.id)}
           enviando={props.moviendo} error={props.errorMovimiento} onGuardar={(d) => props.onMover(cuenta, d)} onCerrar={cerrar} />
       )}
     </div>

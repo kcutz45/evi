@@ -47,9 +47,9 @@ interface FilaMovimientoProps {
 type Cambio = Pick<FilaMovimientoProps, 'linea' | 'onCambiar'>;
 
 function Direccion({ linea, onCambiar }: Cambio) {
-  const opciones = [['salida', 'Falta (sale)'], ['entrada', 'Sobra (entra)']] as const;
+  const opciones = [['salida', 'Faltante (egreso)'], ['entrada', 'Sobrante (ingreso)']] as const;
   return (
-    <div className="flex gap-2" role="group" aria-label="Sobra o falta">
+    <div className="flex gap-2" role="group" aria-label="Tipo de diferencia">
       {opciones.map(([valor, texto]) => (
         <button key={valor} type="button" aria-pressed={linea.direccion === valor} onClick={() => onCambiar({ direccion: valor })}
           className={cn('min-h-11 rounded-tile px-3 text-xs font-medium ring-1 lg:h-9 lg:min-h-0',
@@ -64,7 +64,7 @@ function Direccion({ linea, onCambiar }: Cambio) {
 function ElegirLote({ linea, onCambiar, lotes }: Cambio & { lotes: LoteExistencia[] }) {
   const hoy = hoyGT();
   return (
-    <Campo etiqueta="Lote que sale" className="col-span-2">
+    <Campo etiqueta="Lote de salida" className="col-span-2">
       <select value={linea.loteId} onChange={(e) => onCambiar({ loteId: e.target.value })} className={CAMPO}>
         <option value="">El que vence primero (sin vencidos)</option>
         {lotes.map((l) => (
@@ -131,7 +131,7 @@ export function FilaMovimiento(props: FilaMovimientoProps) {
           </select>
         </Campo>
         <CampoSabor producto={producto} valor={linea.varianteId} onCambiar={(varianteId) => onCambiar({ varianteId })} />
-        <Campo etiqueta={conteo ? 'Cantidad contada' : sale ? 'Cuántas salen' : 'Cuántas entran'}>
+        <Campo etiqueta={conteo ? 'Cantidad contada' : sale ? 'Cantidad de salida' : 'Cantidad de ingreso'}>
           <input inputMode="decimal" value={linea.cantidad} onChange={(e) => onCambiar({ cantidad: e.target.value })} placeholder="0" className={CAMPO} />
         </Campo>
         {sale && producto.vence && (!conteo || contado) && <ElegirLote linea={linea} onCambiar={onCambiar} lotes={props.lotes} />}

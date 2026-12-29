@@ -65,7 +65,7 @@ function ListaMovimientos({ datos, onTicket }: { datos: DatosKardex; onTicket: A
   const [todos, setTodos] = useState(false);
   const [texto, setTexto] = useState('');
   const base = datos.producto ? nombreBase(datos.producto).toLowerCase() : 'unidades';
-  if (datos.filas.length === 0) return <VacioErp Icon={History} mensaje="Este producto todavía no tiene movimientos." />;
+  if (datos.filas.length === 0) return <VacioErp Icon={History} mensaje="Este producto no tiene movimientos." />;
   const vistas = texto.trim() ? datos.filas.filter((f) => coincide(textoDe(f), texto)) : datos.filas;
   const filas = todos ? vistas : vistas.slice(0, RECIENTES);
   return (

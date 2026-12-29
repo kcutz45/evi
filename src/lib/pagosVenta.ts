@@ -62,7 +62,7 @@ export function evaluarCobroSimple(
     };
   }
   if (!datos.tieneBancos) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Agregue una cuenta de banco en Cuentas para cobrar así.' };
-  if (!datos.cuentaId) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Seleccione la cuenta de banco donde entra el dinero.' };
+  if (!datos.cuentaId) return { ok: false, pagos: [], vuelto: null, faltante: total, aviso: 'Seleccione la cuenta de banco de destino.' };
   const ref = datos.referencia.trim();
   const pago: PagoVentaPayload = { method: modo, amount: total, money_account_id: datos.cuentaId, ...(ref ? { reference: ref } : {}) };
   return { ok: true, pagos: totalC > 0 ? [pago] : [], vuelto: 0, faltante: 0, aviso: null };

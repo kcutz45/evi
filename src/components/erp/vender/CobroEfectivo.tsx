@@ -34,7 +34,7 @@ export function CobroEfectivo({ total, texto, exactoListo, vuelto, onTexto, onEx
   const esExacto = texto.trim() === '';
   return (
     <>
-      <CampoMonto etiqueta="¿Con cuánto paga?" valor={texto} onCambiar={onTexto} autoFocus />
+      <CampoMonto etiqueta="Efectivo recibido" valor={texto} onCambiar={onTexto} autoFocus />
       <div className="flex gap-1.5">
         <Button variant="soft" className={cn('min-w-0 flex-1 px-1', esExacto && exactoListo && 'bg-primary-soft text-primary ring-primary dark:text-dark')} aria-pressed={esExacto && exactoListo} onClick={onExacto}>Exacto</Button>
         {billetesRapidos(total).map((b) => (

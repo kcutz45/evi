@@ -48,7 +48,7 @@ export function cifrasDeVenta(t: DatosTicket80mm): CifraFranja[] {
   // Recién vendida trae «fiado». En el historial los pagos ya suman los abonos de después:
   // lo que falta es lo que el cliente todavía debe de esta venta.
   if (t.fiado !== undefined && t.fiado > 0) cifras.push({ texto: 'Quedó a crédito', valor: formatCurrency(t.fiado), tono: 'atender', nota: 'En la cuenta del cliente' });
-  else if (t.fiado === undefined && falta > 0) cifras.push({ texto: 'Todavía debe', valor: formatCurrency(falta), tono: 'atender', nota: 'Pagado incluye sus abonos' });
+  else if (t.fiado === undefined && falta > 0) cifras.push({ texto: 'Saldo pendiente', valor: formatCurrency(falta), tono: 'atender', nota: 'Pagado incluye sus abonos' });
   else if (t.vuelto > 0) cifras.push({ texto: 'Vuelto', valor: formatCurrency(t.vuelto) });
   if (t.descuento > 0) cifras.push({ texto: 'Descuento', valor: formatCurrency(t.descuento) });
   return cifras;

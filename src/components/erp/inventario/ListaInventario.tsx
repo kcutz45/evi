@@ -96,8 +96,8 @@ function Vacio({ hayDatos, puedeCargar }: { hayDatos: boolean; puedeCargar: bool
   return (
     <VacioErp
       Icon={hayDatos ? Search : PackageOpen}
-      titulo={hayDatos ? 'Nada coincide con su búsqueda' : 'Todavía no hay productos'}
-      mensaje={hayDatos ? 'Intente con otra palabra o quite los filtros.' : 'Cree sus productos y después cargue lo que tiene en la tienda.'}
+      titulo={hayDatos ? 'Nada coincide con su búsqueda' : 'No hay productos registrados'}
+      mensaje={hayDatos ? 'Intente con otra palabra o quite los filtros.' : 'Cree sus productos y registre el inventario inicial.'}
       accion={!hayDatos && puedeCargar ? <Link href={RUTA_INVENTARIO_INICIAL} className="inline-flex min-h-11 items-center px-3 font-semibold text-primary lg:min-h-0">Cargar inventario inicial</Link> : undefined}
     />
   );
@@ -149,8 +149,8 @@ export function ListaInventario(props: ListaInventarioProps) {
       </div>
       {props.pendientes > 0 && (
         <Link href={RUTA_LOTES_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 text-sm font-semibold text-gold-ink hover:brightness-95">
-          <span>{props.pendientes} lote{props.pendientes === 1 ? '' : 's'} sin anotar: falta el código y el vencimiento.</span>
-          <span className="font-semibold underline">Anotar</span>
+          <span>{props.pendientes} lote{props.pendientes === 1 ? '' : 's'} sin registrar: falta el código y el vencimiento.</span>
+          <span className="font-semibold underline">Registrar</span>
         </Link>
       )}
       {props.dondeVende}

@@ -50,7 +50,7 @@ export function HojaVariante({ h, producto }: { h: Hoja; producto: Producto }) {
   return (
     <Hoja titulo={nueva ? 'Agregar variante' : 'Corregir variante'} subtitulo={producto.nombre} onCerrar={h.cerrar} onEnviar={h.guardar} tamano="medio">
       {principal && (
-        <Input label="¿Cómo se llama la que ya tiene?" value={h.forma.nombrePrincipal} autoFocus autoComplete="off"
+        <Input label="Nombre de la variante actual" value={h.forma.nombrePrincipal} autoFocus autoComplete="off"
           onChange={(e) => h.cambiar({ nombrePrincipal: e.target.value })} error={h.intento ? h.faltas.nombrePrincipal : undefined}
           hint="Conserva su existencia y sus códigos." />
       )}

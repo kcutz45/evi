@@ -40,7 +40,7 @@ const ICONO: Record<FormaPrecio, LucideIcon> = { fijo: Tag, cantidad: Layers3, c
 function ElegirForma({ p }: { p: PreciosGuiados }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold text-dark">¿Cómo lo cobra?</legend>
+      <legend className="mb-2 text-sm font-semibold text-dark">Forma de cobro</legend>
       {FORMAS_PRECIO.map(({ valor, titulo, texto }) => {
         const Icono = ICONO[valor];
         const elegida = p.b.forma === valor;
@@ -62,7 +62,7 @@ export function HojaPrecio({ f, listas, precios, onGuardar, onCerrar }: HojaPrec
   const campos = { p, costo: f.costo, unidad: nombre.toLowerCase() };
   const guardar = async () => { if (await p.guardar()) onCerrar(); };
   return (
-    <Hoja lateral titulo={`Precio · ${nombre}`} subtitulo={f.costo > 0 ? `Le cuesta ${formatCurrency(f.costo)}` : 'Sin costo registrado'} onCerrar={onCerrar} onEnviar={() => void guardar()}>
+    <Hoja lateral titulo={`Precio · ${nombre}`} subtitulo={f.costo > 0 ? `Costo: ${formatCurrency(f.costo)}` : 'Sin costo registrado'} onCerrar={onCerrar} onEnviar={() => void guardar()}>
       <ElegirForma p={p} />
       <PrecioNormal {...campos} />
       {p.b.forma === 'cantidad' && <PreciosPorCantidad {...campos} />}

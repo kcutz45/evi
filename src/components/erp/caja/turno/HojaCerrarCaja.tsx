@@ -63,7 +63,7 @@ function PasoConfirmar({ nombreCaja, conteo, total }: { nombreCaja: string; cont
           <FilaConteo texto="Total contado" monto={total} total />
         </ul>
       )}
-      <p className="text-xs text-muted">Al confirmar se registra el cierre del turno. La diferencia la revisa quien cuadra la caja.</p>
+      <p className="text-xs text-muted">Al confirmar se registra el cierre del turno. La diferencia se revisa en la conciliación.</p>
     </div>
   );
 }
@@ -74,7 +74,7 @@ function ResultadoCiego({ contado, onListo }: { contado: number; onListo: () => 
     <div className="flex flex-col gap-4 text-left">
       <div className="flex flex-col gap-1 rounded-card bg-mint-soft p-4 text-mint-dark ring-1 ring-mint-dark/20">
         <span className="inline-flex items-center gap-2 text-lg font-semibold"><CheckCircle2 size={20} aria-hidden /> Caja cerrada</span>
-        <p className="text-xs opacity-90">Su conteo quedó guardado. El gerente o el dueño revisa el cierre al cuadrar.</p>
+        <p className="text-xs opacity-90">Su conteo quedó guardado. El Gerente o el Dueño realiza la conciliación.</p>
       </div>
       <dl className="rounded-tile bg-light px-4 py-1 text-sm ring-1 ring-line">
         <div className="flex items-baseline justify-between py-2.5">
@@ -161,7 +161,7 @@ export function HojaCerrarCaja({ nombreCaja, cerrando, error, onCerrarCaja, onCe
   };
   if (paso === 'resultado' && resultado) {
     return (
-      <Hoja titulo="Caja cerrada" subtitulo="El turno quedó cerrado y listo para cuadrar." onCerrar={onCerrar}>
+      <Hoja titulo="Caja cerrada" subtitulo="Turno cerrado, pendiente de conciliación." onCerrar={onCerrar}>
         <PasoResultado resultado={resultado} onListo={onCerrar} />
       </Hoja>
     );
@@ -169,7 +169,7 @@ export function HojaCerrarCaja({ nombreCaja, cerrando, error, onCerrarCaja, onCe
   const enviar = () => { if (paso === 'confirmar') void confirmar(); else setPaso('confirmar'); };
   return (
     <Hoja tamano={paso === 'confirmar' ? 'normal' : 'medio'} titulo="Cerrar caja" onCerrar={onCerrar} onEnviar={enviar}
-      subtitulo={paso === 'confirmar' ? 'Revise el conteo antes de finalizar el turno.' : 'Cuente todo el efectivo que hay en la caja.'}>
+      subtitulo={paso === 'confirmar' ? 'Revise el conteo antes de finalizar el turno.' : 'Registre el efectivo contado en la caja.'}>
       {paso === 'confirmar' ? <PasoConfirmar nombreCaja={nombreCaja} conteo={conteo} total={total} /> : <ContadorBilletes conteo={conteo} onPoner={poner} onSumar={sumar} />}
       {error && <p role="alert" className="rounded-tile bg-gold-soft px-3 py-2 text-sm font-medium text-gold-ink">{error}</p>}
       <PieCierre paso={paso === 'confirmar' ? 'confirmar' : 'contar'} total={total} cerrando={cerrando} onVolver={() => setPaso('contar')} />

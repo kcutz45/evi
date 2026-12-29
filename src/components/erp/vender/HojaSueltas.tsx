@@ -63,7 +63,7 @@ export function HojaSueltas({ pregunta: { producto, empaque, cantidad, precios }
   useTeclasSueltas(onElegir);
   const cuantas = cantidad === 1 ? 'la unidad' : `las ${cantidad} unidades`;
   return (
-    <Hoja titulo={`¿Cómo se cobra ${cuantas}?`} subtitulo={producto.nombre} onCerrar={onCerrar}>
+    <Hoja titulo={`Forma de cobro de ${cuantas}`} subtitulo={producto.nombre} onCerrar={onCerrar}>
       <div className="flex flex-col gap-2.5">
         <Opcion tecla={1} titulo="Sumar al pedido" detalle={`Precio de ${nombrePresentable(empaque).toLowerCase()}`} precio={precios.pedido} onClick={() => onElegir('pedido')} />
         <Opcion tecla={2} titulo="Aparte / consumo" detalle="Precio de menudeo" precio={precios.aparte} onClick={() => onElegir('aparte')} />

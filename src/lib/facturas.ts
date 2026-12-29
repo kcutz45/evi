@@ -30,10 +30,16 @@ const CENTAVOS = 100;
 export const PREFIJO_SIN_NUMERO = 'PEND-';
 const LARGO_CLAVE = 8;
 
-export const TEXTO_TIPO: Record<TipoDocumento, string> = { factura: 'Factura', recibo: 'Recibo(s)', sin_documento: 'Nada' };
+export const TEXTO_TIPO: Record<TipoDocumento, string> = { factura: 'Factura', recibo: 'Recibo', sin_documento: 'Sin documento' };
 
 // Fecha + días de crédito del proveedor (0 = de contado).
 export const venceSugerido = (fecha: string, dias: number) => (fecha ? format(addDays(parseISO(fecha), dias), 'yyyy-MM-dd') : '');
+
+// Lo acordado al pedir manda sobre los días del proveedor; una fecha que ya pasó vence hoy.
+export function plazoInicial(hoy: string, dias: number, acordado?: string | null): { credito: boolean; vence: string } {
+  if (acordado) return { credito: true, vence: acordado < hoy ? hoy : acordado };
+  return { credito: acordado === undefined && dias > 0, vence: venceSugerido(hoy, dias) };
+}
 
 const sumar = (xs: number[]) => Math.round(xs.reduce((t, x) => t + x, 0) * CENTAVOS) / CENTAVOS;
 // Como en el papel (con IVA si toca) y lo guardado sin IVA.
@@ -43,12 +49,12 @@ export const sinFactura = (recepciones: Recepcion[], proveedorId?: string) =>
 
 // Arranca con lo que casi siempre es: el documento que da el proveedor, el
 // total que anotó bodega y de contado o al crédito según sus días.
-export function datosCompraIniciales(p: Proveedor | undefined, recepciones: Recepcion[]): DatosCompra {
+export function datosCompraIniciales(p: Proveedor | undefined, recepciones: Recepcion[], acordado?: string | null): DatosCompra {
   const hoy = hoyGT();
   const dias = p?.diasCredito ?? 0;
   return {
     tipo: p?.documento === 'sin_factura' ? 'recibo' : 'factura', serie: '', numero: '', fecha: hoy,
-    total: valorDe(recepciones).toFixed(2), descuento: '', credito: dias > 0, vence: venceSugerido(hoy, dias), venceAuto: true,
+    total: valorDe(recepciones).toFixed(2), descuento: '', ...plazoInicial(hoy, dias, acordado), venceAuto: !acordado,
   };
 }
 

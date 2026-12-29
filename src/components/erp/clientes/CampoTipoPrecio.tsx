@@ -55,7 +55,7 @@ export function CampoTipoPrecio({ tipo, valor, onCambiar }: { tipo: TipoPrecio; 
   return (
     <div className="flex flex-col gap-2">
       <CampoSelect label="Tipo de precio" value={valor} opciones={tipo.opciones} onChange={onCambiar}
-        hint={nuevo && nuevo === valor ? 'Póngale precio en cada producto. Mientras tanto se cobra el precio Público.' : 'Con este precio se le vende.'} />
+        hint={nuevo && nuevo === valor ? 'Póngale precio en cada producto. Mientras tanto se cobra el precio Público.' : 'Precio aplicado en sus ventas.'} />
       {creando
         ? <NuevoTipo tipo={tipo} onCerrar={() => setCreando(false)} onCreado={(id) => { onCambiar(id); setNuevo(id); setCreando(false); }} />
         : (

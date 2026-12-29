@@ -82,7 +82,7 @@ export function useCaja(companyId: string) {
     (turno ? ejecutar(() => cerrarCaja(companyId, turno.id, conteoParaEnviar(conteo)), 'No fue posible cerrar la caja.') : null);
 
   const cuadrar = async (turnoId: string) =>
-    (await ejecutar(() => cuadrarCaja(companyId, turnoId), 'No fue posible cuadrar la caja.')) !== null;
+    (await ejecutar(() => cuadrarCaja(companyId, turnoId), 'No fue posible conciliar la caja.')) !== null;
 
   const anular = async (ventaId: string, motivo: string) =>
     (await ejecutar(() => anularVentaSrv(companyId, ventaId, motivo), 'No fue posible anular la venta.')) !== null;

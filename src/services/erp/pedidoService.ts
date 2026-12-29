@@ -21,6 +21,8 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Pedido, PurchaseOrderLineRow, PurchaseOrderRow } from '@/types/pedidos';
 import type { Json } from '@/types/supabaseErp';
+import type { AcuerdoPedido } from '@/types/pedidoArmado';
+import { acuerdosDePedidos } from './pedidoArmadoService';
 import { seguimientoPedidos } from './rutaService';
 
 function falla(error: unknown, texto: string): never {
@@ -30,10 +32,10 @@ function falla(error: unknown, texto: string): never {
 // El nombre del proveedor lo pone el hook (ya tiene la lista).
 type Seguimiento = Pedido['seguimiento'] & { resueltas: Record<string, number> };
 
-const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], seguimiento: Seguimiento | null): Pedido => ({
+const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], seguimiento: Seguimiento | null, acuerdo: AcuerdoPedido | null): Pedido => ({
   id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
   estado: o.status, llega: o.expected_date ?? hoyGT(new Date(o.created_at)), creado: o.created_at, notas: o.notes,
-  motivoCierre: o.close_reason, seguimiento,
+  motivoCierre: o.close_reason, seguimiento, acuerdo,
   lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
     id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
     cantidad: Number(l.quantity), recibido: Number(l.qty_received), resuelto: seguimiento?.resueltas[l.id] ?? 0, costo: Number(l.unit_cost),
@@ -46,14 +48,16 @@ const COLUMNAS_PEDIDO = 'id, company_id, supplier_id, number, status, expected_d
 
 async function conLineas(companyId: string, pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
   if (pedidos.length === 0) return [];
-  const [lineas, seguimientos] = await Promise.all([
+  const [lineas, seguimientos, acuerdos] = await Promise.all([
     supabaseErp.from('purchase_order_lines')
       .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, qty_received, is_bonus, bonus_of')
       .in('order_id', pedidos.map((o) => o.id)),
     seguimientoPedidos(companyId),
+    acuerdosDePedidos(companyId),
   ]);
   if (lineas.error) falla(lineas.error, 'No fue posible cargar los pedidos.');
-  return pedidos.map((o) => aPedido(o, lineas.data ?? [], seguimientos?.get(o.id) ?? null));
+  const acuerdoDe = new Map(acuerdos.map((a) => [a.pedidoId, a]));
+  return pedidos.map((o) => aPedido(o, lineas.data ?? [], seguimientos?.get(o.id) ?? null, acuerdoDe.get(o.id) ?? null));
 }
 
 // Los más nuevos primero; los borradores no se usan en la tienda.

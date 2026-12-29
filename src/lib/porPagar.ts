@@ -20,13 +20,13 @@ import type { CreditoActivo, DeudaProveedor, DocumentoPorPagar } from '@/types/p
 
 /** Lo que se muestra cuando la base dice SIN_PERMISO (ni Dueño ni «Pagar a proveedor»). */
 export const SIN_PERMISO_POR_PAGAR =
-  'Para ver lo que se debe a proveedores necesita el permiso «Pagar a proveedor». Solicítelo al Dueño.';
+  'Para ver los saldos con proveedores necesita el permiso «Pagar a proveedor». Solicítelo al Dueño.';
 
 /** Cuando el turno de caja se cierra mientras se paga en efectivo (CAJA_CERRADA en pay_supplier). */
 export const TURNO_CERRADO_AL_PAGAR = 'El turno de caja se cerró mientras se pagaba: abra otro o pague desde un banco.';
 
 /** El permiso del Dueño ya no sirve para este pago. */
-export const PERMISO_YA_NO_SIRVE = 'Ese permiso ya no sirve (lo rechazaron o el pago cambió). Solicite uno nuevo.';
+export const PERMISO_YA_NO_SIRVE = 'La autorización no es válida (fue rechazada o el pago cambió). Solicite uno nuevo.';
 
 const DECIMALES_MONTO = 2;
 /** Monto como lo lee la base: texto con 2 decimales («1250.00»). */

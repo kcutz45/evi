@@ -39,7 +39,7 @@ interface TablaComprasProps {
 const TEXTO_VACIO: Record<FiltroCompras, string> = {
   todas: 'No hay compras con esa búsqueda.',
   credito: 'No tiene compras a crédito con saldo.',
-  pagadas: 'Todavía no hay compras pagadas.',
+  pagadas: 'No hay compras pagadas.',
 };
 
 type Acciones = Omit<TablaComprasProps, 'facturas' | 'anuladas' | 'filtro' | 'onFiltro'>;

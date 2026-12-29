@@ -1,7 +1,7 @@
 /**
  * HojaFaltantes.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Hoja «Lo que no llegó»: qué falta, qué hizo el proveedor y el motivo.
+ * PROPÓSITO: Hoja «Faltantes de la entrega»: qué falta, qué hizo el proveedor y el motivo.
  *
  * POR QUÉ EXISTE: Un faltante no siempre es pérdida: puede bajar la deuda, quedar a favor o
  *            volver en dinero (dueño, 28-dic-2026).
@@ -42,13 +42,13 @@ function Formulario({ f }: { f: FormaFaltantes }) {
   return (
     <>
       <section aria-labelledby="faltan-productos" className="flex flex-col gap-2">
-        <h3 id="faltan-productos" className="text-sm font-semibold text-dark">Cantidad que no llegó</h3>
+        <h3 id="faltan-productos" className="text-sm font-semibold text-dark">Cantidad faltante</h3>
         <ul className="divide-y divide-line rounded-tile ring-1 ring-line">
           {f.lineas.map((l) => <Fila key={l.linea.id} l={l} onCantidad={(v) => f.cambiarCantidad(l.linea.id, v)} />)}
         </ul>
       </section>
       <OpcionesFaltante f={f} />
-      <Input label="¿Qué pasó?" value={f.datos.motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. El camión no lo traía"
+      <Input label="Motivo" value={f.datos.motivo} maxLength={MOTIVO_MAXIMO} placeholder="Ej. El camión no lo traía"
         onChange={(e) => f.cambiar({ motivo: e.target.value })} />
     </>
   );
@@ -76,7 +76,7 @@ export function HojaFaltantes({ companyId, pedido, porVariante, onGuardado, onCe
   };
   const aviso = f.error ?? (intento ? f.falta : null);
   return (
-    <Hoja titulo="Lo que no llegó" subtitulo={subtitulo} tamano="medio" onCerrar={cerrar} onEnviar={enviar}>
+    <Hoja titulo="Faltantes de la entrega" subtitulo={subtitulo} tamano="medio" onCerrar={cerrar} onEnviar={enviar}>
       <Formulario f={f} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink ring-1 ring-gold-dark/20">{aviso}</p>}
       <Button type="submit" disabled={f.enviando}>{f.enviando ? 'Guardando…' : 'Registrar'}</Button>

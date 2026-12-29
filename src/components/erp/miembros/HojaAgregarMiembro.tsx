@@ -74,7 +74,7 @@ export function HojaAgregarMiembro({ roles, enviando, onAgregar, onAgregarPerson
   if (creado) return <HojaDatosAcceso datos={personal} onCerrar={onCerrar} />;
   return (
     <Hoja titulo="Agregar al equipo" onCerrar={onCerrar} onEnviar={() => void enviar()}
-      subtitulo={forma === 'pin' ? 'Para cajeros y demás personal: entra con su teléfono y un PIN, sin correo.'
+      subtitulo={forma === 'pin' ? 'Para cajeros y personal: acceso con teléfono y PIN, sin correo.'
         : `La persona ya creó su cuenta en EVI (${RUTA_REGISTRO}) con su correo y su contraseña.`}>
       <Pestanas forma={forma} onCambiar={cambiarForma} />
       {forma === 'pin' ? <CamposPersonal datos={personal} onCambiar={setPersonal} /> : (

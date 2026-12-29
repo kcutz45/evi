@@ -35,8 +35,8 @@ interface EstadoPasos {
 
 const FALTA = {
   proveedor: 'Seleccione quién entregó la mercadería.',
-  donde: 'Seleccione dónde se guardará.',
-  lineas: 'Agregue lo que llegó: búsquelo o escanee su código.',
+  donde: 'Seleccione el lugar de recepción.',
+  lineas: 'Agregue al menos un producto.',
   datos: 'Hay productos con datos pendientes: revise los marcados.',
 };
 

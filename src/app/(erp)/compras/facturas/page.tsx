@@ -42,7 +42,7 @@ function Facturas() {
         puedeAnular={anulaCompras(esDueno, activa.roles)} anulando={facturas.anulando} errorAnular={facturas.errorAnular}
         onAnular={facturas.anular} onAnularEntrega={facturas.anularEntrega} onLimpiarAnular={facturas.limpiarErrorAnular} />
       <AvisoErp texto={aviso} onCerrar={() => setAviso(null)} />
-      <AvisoErp texto={facturas.errorEnvio} onCerrar={facturas.cerrarError} />
+      <AvisoErp error texto={facturas.errorEnvio} onCerrar={facturas.cerrarError} />
     </>
   );
 }

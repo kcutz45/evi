@@ -47,7 +47,7 @@ function leerReparto(reparto: Record<string, string>, docs: DocumentoPorPagar[])
     if (!texto) continue;
     const monto = leerMonto(texto);
     if (monto === null) return { error: `Revise el monto de la factura ${d.numero ?? 'sin número'}.` };
-    if (monto > d.pendiente) return { error: `A la factura ${d.numero ?? 'sin número'} le faltan ${formatCurrency(d.pendiente)}.` };
+    if (monto > d.pendiente) return { error: `A la factura ${d.numero ?? 'sin número'} le restan ${formatCurrency(d.pendiente)}.` };
     if (monto > 0) lineas.push({ documentoId: d.id, monto });
   }
   return { lineas };
@@ -55,9 +55,9 @@ function leerReparto(reparto: Record<string, string>, docs: DocumentoPorPagar[])
 
 export function validarPagoProveedor(proveedorId: string, f: FormaPagoProveedor, docs: DocumentoPorPagar[], debe: number): Resultado {
   const monto = leerMonto(f.monto);
-  if (!monto || monto <= 0) return { ok: false, error: 'Ingrese cuánto le paga (solo números).' };
-  if (monto > debe) return { ok: false, error: `No puede pagar más de lo que se le debe (${formatCurrency(debe)}).` };
-  if (!f.pago.cuentaId) return { ok: false, error: 'Seleccione de dónde sale el dinero.' };
+  if (!monto || monto <= 0) return { ok: false, error: 'Ingrese el monto del pago (solo números).' };
+  if (monto > debe) return { ok: false, error: `El pago supera el saldo pendiente (${formatCurrency(debe)}).` };
+  if (!f.pago.cuentaId) return { ok: false, error: 'Seleccione la cuenta de origen.' };
   const referencia = f.pago.referencia.trim();
   if (f.pago.metodo !== 'efectivo' && !referencia) return { ok: false, error: 'Ingrese el número de la boleta o del cheque.' };
   let reparto: NuevoPagoProveedor['reparto'] = [];

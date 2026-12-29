@@ -29,7 +29,7 @@ export function PasoTipoCompra({ tipo, onTipo }: PasoTipoCompraProps) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-dark">¿Qué tipo de compra es?</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-dark">Tipo de compra</h2>
         <p className="text-sm font-normal text-muted">
           Defina si la mercadería ingresa hoy al inventario o si llega después.
         </p>
@@ -46,7 +46,7 @@ export function PasoTipoCompra({ tipo, onTipo }: PasoTipoCompraProps) {
         <TarjetaOpcion
           Icon={Truck}
           titulo="Va en ruta"
-          ayuda="Queda en «Por recibir» hasta que llega."
+          ayuda="Permanece en «Por recibir» hasta su entrega."
           ejemplo="Compra realizada al proveedor cuyo envío o traslado llega después"
           elegida={tipo === 'en_ruta'}
           onElegir={() => onTipo('en_ruta')}

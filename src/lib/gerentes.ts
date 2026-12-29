@@ -37,5 +37,5 @@ const FORMATO = new Intl.DateTimeFormat('es-GT', {
 });
 
 export function textoUltimaEntrada(iso: string | null): string {
-  return iso ? `Entró por última vez: ${FORMATO.format(new Date(iso))}` : 'Todavía no ha entrado';
+  return iso ? `Último ingreso: ${FORMATO.format(new Date(iso))}` : 'Sin ingresos al sistema';
 }

@@ -49,9 +49,9 @@ interface InventarioInicialProps {
 }
 
 const PASOS = [
-  ['¿Dónde está?', 'Seleccione Tienda o Bodega arriba.'],
+  ['Ubicación', 'Seleccione Tienda o Bodega arriba.'],
   ['Agregue productos', 'Buscalos, escanee su código o presione «Agregar» en los que no tienen existencia.'],
-  ['Cuánto hay y a qué costo', 'Anote la cantidad y el costo de cada uno; al final, revise y confirme.'],
+  ['Existencia y costo', 'Ingrese la cantidad y el costo de cada producto.'],
 ];
 
 // Lo que se ve mientras la lista está vacía: cómo se hace, en tres pasos.
@@ -81,7 +81,7 @@ function Cabecera() {
         </Link>
       </div>
       <p className="max-w-2xl text-sm font-normal text-muted">
-        Cuente lo que ya tiene y anote su costo. Así EVI sabe cuánto hay y cuánto gana en cada venta.
+        Registre la existencia y el costo de sus productos para calcular inventario y ganancia.
       </p>
     </header>
   );
@@ -94,7 +94,7 @@ export function InventarioInicial(props: InventarioInicialProps) {
   return (
     <div className="flex flex-col gap-5">
       <Cabecera />
-      <ChipsUbicacion etiqueta="¿Dónde está?" ubicaciones={props.ubicaciones} elegida={props.ubicacion} onElegir={props.onUbicacion} />
+      <ChipsUbicacion etiqueta="Ubicación" ubicaciones={props.ubicaciones} elegida={props.ubicacion} onElegir={props.onUbicacion} />
       <BuscadorProducto productos={props.productos.filter(llevaExistencia)} onElegir={props.onAgregar} />
       {props.lineas.length === 0 ? (
         <ComoSeHace />
@@ -112,7 +112,7 @@ export function InventarioInicial(props: InventarioInicialProps) {
       <SinExistenciaInicial productos={sinExistencia(props.productos, props.existencias, new Set(props.lineas.map((l) => l.productoId)))}
         abierta={n === 0} onAgregar={(p) => props.onAgregar(p)} />
       <PieConfirmar total={props.total} lineas={n} enviando={props.enviando}
-        frase={<>Va a cargar {n} línea{n === 1 ? '' : 's'} por {formatCurrency(props.total)} en <span className="underline">{donde}</span>.</>}
+        frase={<>Se registrarán {n} línea{n === 1 ? '' : 's'} por {formatCurrency(props.total)} en <span className="underline">{donde}</span>.</>}
         avisos={[...props.avisos.values()].flat().length} onRevisar={props.onRevisar} onConfirmar={props.onConfirmar} />
     </div>
   );

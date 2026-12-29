@@ -93,7 +93,7 @@ export function ListaAbonos({ abonos, veMontos }: { abonos: Abono[]; veMontos: b
           Los montos solo los ve quien supervisa la caja.
         </p>
       )}
-      {abonos.length === 0 ? <VacioErp compacto mensaje="Todavía no ha abonado." />
+      {abonos.length === 0 ? <VacioErp compacto mensaje="Sin abonos registrados." />
         : <ul className="flex flex-col gap-3">{abonos.map((a) => <FilaAbono key={a.id} a={a} />)}</ul>}
     </section>
   );

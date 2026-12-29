@@ -55,9 +55,9 @@ function Destino({ nombre, vendible }: { nombre: string; vendible: boolean }) {
     <div className="flex items-center gap-3 rounded-tile bg-primary-soft px-4 py-3">
       <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-primary text-white"><Icon size={22} aria-hidden /></span>
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-primary">Entra a</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-primary">Destino</p>
         <p className="text-xl font-semibold leading-tight">{nombre}</p>
-        <p className="text-xs font-normal text-muted">{vendible ? 'Se puede vender desde ya.' : 'Solo se guarda; para venderlo, después hace un traslado.'}</p>
+        <p className="text-xs font-normal text-muted">{vendible ? 'Disponible para la venta.' : 'Solo almacenamiento: requiere traslado para la venta.'}</p>
       </div>
     </div>
   );

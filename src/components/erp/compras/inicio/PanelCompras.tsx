@@ -52,7 +52,7 @@ function Falta({ r, puedeFacturar }: Pick<PanelComprasProps, 'r' | 'puedeFactura
     <div className={cn('rounded-tile p-2.5', hay ? 'bg-gold-soft text-gold-ink' : 'bg-light')}>
       <p className={cn('text-xs font-medium', !hay && 'text-muted')}>Falta registrar</p>
       <p className="tabular whitespace-nowrap text-xl font-semibold tracking-tight">{formatCurrency(r.falta)}</p>
-      <p className="text-xs font-normal">{hay ? `${entregas(r.nFalta)} sin factura ni recibo anotado.` : 'Todo registrado.'}</p>
+      <p className="text-xs font-normal">{hay ? `${entregas(r.nFalta)} sin factura ni recibo registrado.` : 'Todo registrado.'}</p>
       {hay && puedeFacturar && (
         <Link href={RUTA_NUEVA_FACTURA} className="mt-1 inline-flex min-h-11 items-center gap-0.5 text-xs font-semibold underline-offset-2 hover:underline lg:min-h-0">
           Registrar ahora <ChevronRight size={14} aria-hidden />
@@ -85,9 +85,9 @@ export function PanelCompras({ r, proveedores, puedeComprar, puedeRecibir, puede
       </div>
       <nav aria-label="Seguimiento y pagos" className="flex min-w-0 flex-col gap-0.5 rounded-card bg-surface p-1.5 ring-1 ring-line">
         <Acceso href={RUTA_EN_CAMINO} Icon={Truck} titulo="En ruta" ayuda="Pedidos por llegar" />
-        {puedeRecibir && !puedeFacturar && <Acceso href={RUTA_RECIBIR} Icon={PackageCheck} titulo="Recibir sin pedido" ayuda="Mercadería que llegó" />}
+        {puedeRecibir && !puedeFacturar && <Acceso href={RUTA_RECIBIR} Icon={PackageCheck} titulo="Recibir sin pedido" ayuda="Mercadería recibida" />}
         <Acceso href={RUTA_FACTURAS} Icon={FileText} titulo="Compras registradas" ayuda="Comprobantes, pagos y saldos" />
-        <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="A quién le debe y vencimientos" />
+        <Acceso href={RUTA_POR_PAGAR} Icon={HandCoins} titulo="Por pagar" ayuda="Saldos y vencimientos" />
         <Acceso href={RUTA_PROVEEDORES} Icon={Users} titulo="Proveedores" ayuda={`${proveedores} activo${proveedores === 1 ? '' : 's'}`} />
         {puedeFacturar && <Acceso href={RUTA_BANCOS} Icon={Landmark} titulo="Bancos" ayuda="Cuentas para pagar" />}
       </nav>

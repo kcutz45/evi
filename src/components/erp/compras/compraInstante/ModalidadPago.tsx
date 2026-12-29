@@ -51,12 +51,12 @@ export function CamposSaldo({ doc, saldo, onCambiar }: SaldoProps) {
     <div className="grid grid-cols-1 gap-3 rounded-tile bg-light/80 p-3 ring-1 ring-line sm:grid-cols-2">
       {doc.modalidad === 'parcial' && (
         <div className="flex flex-col gap-1">
-          <Input label="¿Cuánto pagó hoy?" inputMode="decimal" value={doc.abono} placeholder="Ej. 1000.00"
+          <Input label="Pago de hoy" inputMode="decimal" value={doc.abono} placeholder="Ej. 1000.00"
             onChange={(e) => onCambiar({ abono: e.target.value })} />
-          <p className="tabular text-xs font-medium text-muted">Queda por pagar: <strong className="text-dark">{formatCurrency(saldo)}</strong></p>
+          <p className="tabular text-xs font-medium text-muted">Saldo pendiente: <strong className="text-dark">{formatCurrency(saldo)}</strong></p>
         </div>
       )}
-      <Input type="date" label={doc.modalidad === 'parcial' ? '¿Cuándo vence el resto?' : '¿Cuándo vence?'} value={doc.vence}
+      <Input type="date" label={doc.modalidad === 'parcial' ? 'Vencimiento del saldo' : 'Fecha de vencimiento'} value={doc.vence}
         min={doc.fecha} onChange={(e) => onCambiar({ vence: e.target.value })} />
     </div>
   );

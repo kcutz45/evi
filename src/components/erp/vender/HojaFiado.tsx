@@ -50,7 +50,7 @@ const sinCerrar = () => undefined;
 function Espera() {
   return (
     <div role="status" className="rounded-tile bg-gold-soft px-3.5 py-3 text-sm text-gold-ink ring-1 ring-gold-dark/20">
-      <p className="font-semibold">Pasa el límite de crédito: le pedimos permiso al Dueño.</p>
+      <p className="font-semibold">Supera el límite de crédito: se solicitará autorización al Dueño.</p>
       <p>Cuando lo apruebe en Pendientes, presione «Ya aprobó». No modifique el ticket mientras tanto.</p>
     </div>
   );
@@ -75,10 +75,10 @@ export function HojaFiado(p: HojaFiadoProps) {
     return <Hoja centrada titulo="Venta a crédito lista" onCerrar={p.onTerminar}><CobroListo venta={hecha} vuelto={0} cliente={p.cliente} ticket={ticket} fiado={debe} onTerminar={p.onTerminar} seguir={p.seguir} /></Hoja>;
   }
   return (
-    <Hoja titulo={`Dar crédito a ${p.cliente.nombre}`} subtitulo="Lo que no da ahora queda en su cuenta (Clientes)."
+    <Hoja titulo={`Dar crédito a ${p.cliente.nombre}`} subtitulo="El resto se registra en la cuenta del cliente."
       onCerrar={p.cobrando ? sinCerrar : p.onVolver} onEnviar={() => void fiar()}>
       <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
-        <span className="text-sm font-medium text-muted">Queda debiendo</span>
+        <span className="text-sm font-medium text-muted">Saldo pendiente</span>
         <MontoGrande monto={debe} className="text-3xl text-dark" />
       </div>
       <CampoMonto etiqueta={`Da ahora en efectivo (opcional, de ${formatCurrency(p.total)})`} valor={texto} autoFocus

@@ -51,9 +51,13 @@ Quien revisa no cambia costos ni agrega productos, y no puede recibir más de lo
 
 El pedido se arma por partes, se envía, llega por «Por recibir» y la fecha de pago pasa a «Créditos activos» con su recordatorio.
 
+- «Guardar y seguir después» lo deja en Pedidos, en «Sin enviar». Otra persona con permiso para pedir puede continuarlo; si dos lo cambian a la vez, el segundo recibe un aviso y no se pisa nada.
+- Se propone el visitador que pasa hoy y la fecha de pago según los días de crédito. Las dos se pueden cambiar.
+- Mientras no llega, el pago se ve en el calendario. Al recibir, la compra ya trae esa fecha.
+
 ## Ticket de pedido del cliente
 
-Cada producto dice de qué bodega o tienda se toma. El gerente ya decide en «Bodegas y tiendas» desde cuáles se vende.
+Cada producto dice de qué bodega o tienda se toma. El gerente ya decide en «Bodegas y tiendas» desde cuáles se vende. Con un solo lugar de venta no se escribe nada. Sale en el resumen, en el ticket impreso y en la reimpresión.
 
 ## Orden de trabajo
 
@@ -61,5 +65,5 @@ Cada producto dice de qué bodega o tienda se toma. El gerente ya decide en «Bo
 2. Comprar como punto de venta. **Hecha, sin SQL nuevo.**
 3. «Realizar una compra» y Por recibir con revisión del cajero. **Hecha, con el SQL 60** (`60_compra_en_ruta.sql`), corrido el 28-dic-2026.
 4. Cotizar después y lista del día. **Hecha, con el SQL 62** (`62_cotizar_despues.sql`), corrido el 28-dic-2026.
-5. Pedido con visitador y ubicación en el ticket.
+5. Pedido con visitador y ubicación en el ticket. **Hecha.** El pedido necesita el SQL 63 (`63_pedido_visitador.sql`), corrido el 29-dic-2026; el ticket no necesita SQL.
 

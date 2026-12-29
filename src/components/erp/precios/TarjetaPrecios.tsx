@@ -67,8 +67,8 @@ export function TarjetaPrecios({ presentacion, escalas, principal, porUnidad, av
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-semibold">{nombrePresentable(presentacion.nombre)}</p>
-          <p className="text-xs font-normal text-muted">Trae {presentacion.factor} · {presentacion.codigos[0] ?? 'Sin código'}</p>
-          {porUnidad && <p className="text-xs font-medium text-muted">Sale a {porUnidad}</p>}
+          <p className="text-xs font-normal text-muted">Contiene {presentacion.factor} · {presentacion.codigos[0] ?? 'Sin código'}</p>
+          {porUnidad && <p className="text-xs font-medium text-muted">{porUnidad}</p>}
         </div>
         {puedeEditar && !editando && (
           <button type="button" onClick={() => setEditando(true)} aria-label={`Editar precios de ${presentacion.nombre}`}

@@ -74,7 +74,7 @@ export function usePagarProveedor(companyId: string, proveedorId: string) {
       setFase('pagado');
     } catch (err) {
       if (pidePermiso(err)) { setFase('permiso'); return; }
-      if (permisoPendiente(err)) { setError('El Dueño todavía no lo aprueba. Espere y vuelva a tocar.'); return; }
+      if (permisoPendiente(err)) { setError('Pendiente de autorización del Dueño. Intente de nuevo cuando la apruebe.'); return; }
       if (permisoCaido(err)) { setAutorizacion(null); setFase('permiso'); setError(PERMISO_YA_NO_SIRVE); return; }
       setError(mensaje(err, 'No fue posible guardar el pago.'));
     }

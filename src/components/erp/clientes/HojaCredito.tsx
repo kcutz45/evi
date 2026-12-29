@@ -44,10 +44,10 @@ export function HojaCredito({ nombre, inicial, enviando, onGuardar, onCerrar }: 
   return (
     <Hoja titulo={`Crédito de ${nombre}`} subtitulo="Con límite 0 no se otorga crédito."
       onCerrar={onCerrar} onEnviar={() => void enviar()}>
-      <CampoMonto etiqueta="¿Cuál es su límite de crédito?" valor={f.limite} autoFocus
+      <CampoMonto etiqueta="Límite de crédito" valor={f.limite} autoFocus
         onCambiar={(t) => setF((x) => ({ ...x, limite: escribirMonto(t, x.limite) }))} />
       <Input label="Días para pagar" type="number" inputMode="numeric" min={0} max={MAX_DIAS_CREDITO} value={f.dias}
-        onChange={(e) => setF((x) => ({ ...x, dias: e.target.value }))} hint="0 = sin plazo fijo. Después de estos días, la venta sale como vencida." />
+        onChange={(e) => setF((x) => ({ ...x, dias: e.target.value }))} hint="0 = sin plazo. Al superar estos días, la venta figura como vencida." />
       <label className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-tile px-3 py-2 ring-1',
         f.bloqueado ? 'bg-gold-soft text-gold-ink ring-gold-dark/25' : 'bg-surface text-dark ring-line')}>
         <input type="checkbox" checked={f.bloqueado} onChange={(e) => setF((x) => ({ ...x, bloqueado: e.target.checked }))}

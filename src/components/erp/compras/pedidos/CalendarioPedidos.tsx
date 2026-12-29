@@ -24,6 +24,7 @@ import Link from 'next/link';
 import { EsqueletoLista } from '@/components/erp/EsqueletoLista';
 import { VacioErp } from '@/components/erp/VacioErp';
 import type { useCalendarioPedidos } from '@/hooks/useCalendarioPedidos';
+import type { usePedidosArmados } from '@/hooks/usePedidoArmado';
 import type { usePedidos } from '@/hooks/usePedidos';
 import { resumenPedido, textoSemana, TEXTO_FORMA } from '@/lib/calendarioPedidos';
 import { RUTA_COMPRAS } from '@/lib/routes';
@@ -31,6 +32,7 @@ import type { Proveedor } from '@/types/compras';
 import type { Pedido } from '@/types/pedidos';
 import { HoyPedidos } from './HoyPedidos';
 import { ListaPedidos } from './ListaPedidos';
+import { PedidosArmados } from './PedidosArmados';
 import { ResumenPedidos } from './ResumenPedidos';
 import { SemanaPedidos } from './SemanaPedidos';
 
@@ -39,6 +41,7 @@ type Calendario = ReturnType<typeof useCalendarioPedidos>;
 interface CalendarioPedidosProps {
   c: Calendario;
   p: ReturnType<typeof usePedidos>;
+  armados: ReturnType<typeof usePedidosArmados>;
   puedeEditar: boolean;
   puedePedir: boolean;
   puedeRecibir: boolean;
@@ -95,7 +98,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   if (c.isLoading && c.proveedores.length === 0) return <EsqueletoLista />;
   if (c.error) return <p role="alert" className="rounded-card bg-gold-soft px-6 py-10 text-center font-semibold text-gold-ink">{c.error}</p>;
   if (c.proveedores.length === 0) {
-    return <VacioErp Icon={Truck} mensaje="Todavía no tiene proveedores. Agréguelos en Compras → Proveedores." />;
+    return <VacioErp Icon={Truck} mensaje="No hay proveedores registrados. Agréguelos en Proveedores." />;
   }
   const numeros = {
     hoy: c.hoy, pedir: c.deHoy.filter((e) => e.tipo === 'pedir').length, llegan: c.deHoy.filter((e) => e.tipo === 'llega').length,
@@ -104,6 +107,7 @@ function Cuerpo(props: CalendarioPedidosProps) {
   return (
     <>
       <ResumenPedidos n={numeros} puedePedir={props.puedePedir} />
+      <PedidosArmados a={props.armados} />
       <Semana c={c} />
       <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <HoyPedidos eventos={c.deHoy} abiertos={p.abiertos} atrasados={p.atrasados} puedePedir={props.puedePedir} puedeRecibir={props.puedeRecibir} />

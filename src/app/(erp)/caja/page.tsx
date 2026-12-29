@@ -62,7 +62,7 @@ function Caja({ companyId, empresa, verCuentas, verTurnos, puedeAnular, puedeCob
   };
   const cuadrar = async (turnoId: string) => {
     const ok = await caja.cuadrar(turnoId);
-    if (ok) setAviso('Cuadre aprobado y registrado en el libro contable.');
+    if (ok) setAviso('Conciliación aprobada y registrada en el libro contable.');
     return ok;
   };
   const anular = async (ventaId: string, motivo: string) => {

@@ -61,7 +61,7 @@ function PanelOpciones({ arriba, puedeAnotar, puedeAnular, onElegir, onAnotar, o
       )}
       {puedeAnotar && (
         <button type="button" role="menuitem" onClick={() => onElegir(onAnotar)} className={`${ITEM} text-dark hover:bg-light`}>
-          <FilePenLine size={15} className="flex-none text-muted" aria-hidden /> Anotar número
+          <FilePenLine size={15} className="flex-none text-muted" aria-hidden /> Registrar número
         </button>
       )}
       {puedeAnular && (

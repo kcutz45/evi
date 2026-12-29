@@ -56,7 +56,7 @@ export function FormasVenta({ tipo, error, onTipo }: FormasVentaProps) {
             <ChevronDown size={16} aria-hidden /> Ver otras formas de venta
           </button>
         )}
-        <Ayuda texto="¿Cuál debo elegir?" puntos={visibles.map((t) => ({ titulo: NOMBRE_TIPO[t], texto: EXPLICA_TIPO[t] }))} />
+        <Ayuda texto="Ayuda para elegir" puntos={visibles.map((t) => ({ titulo: NOMBRE_TIPO[t], texto: EXPLICA_TIPO[t] }))} />
       </div>
     </div>
   );

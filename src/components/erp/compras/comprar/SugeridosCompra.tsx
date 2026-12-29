@@ -1,86 +1,97 @@
 /**
  * SugeridosCompra.tsx
  * ---------------------------------------------------------------
- * PROPÓSITO: Lista por marcar de lo sugerido para el proveedor: por agotarse (ya marcado) y lo que se compra seguido.
+ * PROPÓSITO: Sugerencias del proveedor elegido: un resumen siempre a la vista y el panel lateral que las explica una por una.
  *
- * POR QUÉ EXISTE: Antes era una ventana encima de la compra; el dueño pidió marcarlos en la misma pantalla (28-dic-2026).
+ * POR QUÉ EXISTE: Desaparecían al agregarlas y no decían por qué comprar (dueño, 29-dic-2026). El panel se abre solo al elegir proveedor si hay algo por reponer.
  *
- * DEPENDE DE: lib/sugeridosCompra.ts, hooks/{useSugerenciasProveedor,useRegularesProveedor}.ts
- * USADO EN:   components/erp/compras/comprar/PasoPuntoCompra.tsx
+ * DEPENDE DE: FilaSugerida, ui/Hoja.tsx, lib/sugeridosCompra.ts
+ * USADO EN:   PasoPuntoCompra
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Hoja } from '@/components/ui/Hoja';
 import type { RegularesProveedor } from '@/hooks/useRegularesProveedor';
 import type { SugerenciasProveedor } from '@/hooks/useSugerenciasProveedor';
-import { enPlural, nombrePresentable } from '@/lib/catalogo';
-import { cn } from '@/lib/cn';
-import { fechaCorta, hoyGT } from '@/lib/dates';
-import { estaMarcado, unirSugeridos, type Sugerido } from '@/lib/sugeridosCompra';
+import { hoyGT } from '@/lib/dates';
+import { porReponer, unirSugeridos, type Sugerido } from '@/lib/sugeridosCompra';
 import type { Producto } from '@/types/catalogo';
-import { CifraTabla } from '../../CifraTabla';
-import { textoCantidadSugerida, textoEstado } from '../sugerencias/FilaSugerenciaProveedor';
-
-const A_LA_VISTA = 8;
+import type { DatosInventario } from '@/types/inventario';
+import { FilaSugerida } from './FilaSugerida';
 
 interface SugeridosCompraProps {
+  proveedor: string;
+  datos: DatosInventario;
   sugerencias: SugerenciasProveedor;
   regulares: RegularesProveedor;
   puestos: ReadonlySet<string>;
-  onAgregar: (p: Producto, presentacionId?: string) => void;
+  onAgregar: (p: Producto, presentacionId?: string, cantidad?: number) => void;
 }
 
-function datosDe(s: Sugerido, hoy: string) {
-  if (s.urgente) return { nombre: s.item.nombre, detalle: `${textoEstado(s.item)} · pedir ${textoCantidadSugerida(s.item)}`, costo: s.item.ultimoCostoPresentacion };
-  const r = s.item;
-  return { nombre: r.producto.nombre, detalle: `${nombrePresentable(r.presentacion)} · en ${r.veces} ${enPlural(r.veces, 'compra')}, ${fechaCorta(r.fecha, hoy)}`, costo: r.costo };
-}
+const porProducto = (d: DatosInventario) => new Map(d.existencias.map((e) => [e.producto.id, e]));
 
-function Fila({ s, marcado, hoy, onTocar }: { s: Sugerido; marcado: boolean; hoy: string; onTocar: () => void }) {
-  const d = datosDe(s, hoy);
+function Grupo({ titulo, lista, ...p }: { titulo: string; lista: Sugerido[] } & Pick<SugeridosCompraProps, 'datos' | 'puestos'> & { onAgregar: (s: Sugerido) => void }) {
+  if (lista.length === 0) return null;
+  const hoy = hoyGT();
+  const existencia = porProducto(p.datos);
   return (
-    <li>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2 hover:bg-light">
-        <input type="checkbox" checked={marcado} onChange={onTocar} className="size-5 flex-none accent-primary" />
-        <span className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-medium text-dark">{d.nombre}</span>
-          <span className={cn('block text-xs', s.urgente && s.item.urgencia === 'agotado' ? 'text-gold-ink' : 'text-muted')}>{d.detalle}</span>
-        </span>
-        <span className="flex-none text-sm text-dark">{d.costo === null ? 'Sin costo' : <CifraTabla monto={d.costo} />}</span>
-      </label>
-    </li>
+    <section>
+      <h3 className="mb-2.5 flex items-baseline justify-between gap-3 text-lg font-semibold tracking-tight text-dark">{titulo}<span className="text-sm font-normal text-muted">{lista.length} {lista.length === 1 ? 'producto' : 'productos'}</span></h3>
+      <ul className="flex flex-col gap-3">
+        {lista.map((s) => {
+          const producto = p.datos.productos.find((x) => x.id === s.id);
+          return producto && <FilaSugerida key={s.id} s={s} producto={producto} existencia={existencia.get(s.id)} puesto={p.puestos.has(s.id)} hoy={hoy} onAgregar={() => p.onAgregar(s)} />;
+        })}
+      </ul>
+    </section>
   );
 }
 
-export function SugeridosCompra({ sugerencias, regulares, puestos, onAgregar }: SugeridosCompraProps) {
-  const [tocados, setTocados] = useState<ReadonlySet<string>>(new Set());
-  const [todos, setTodos] = useState(false);
-  if (sugerencias.isLoading || regulares.isLoading) return <p role="status" className="px-4 py-3 text-sm text-muted">Buscando lo que le compra a este proveedor…</p>;
-  const lista = unirSugeridos(sugerencias.error ? [] : sugerencias.items, regulares.items, puestos);
-  if (lista.length === 0) return null;
-  const hoy = hoyGT();
-  const marcados = lista.filter((s) => estaMarcado(s, tocados));
-  const tocar = (id: string) => setTocados((t) => { const n = new Set(t); if (!n.delete(id)) n.add(id); return n; });
-  const agregar = () => {
-    sugerencias.agregar(marcados.flatMap((s) => (s.urgente ? [s.item] : [])));
-    marcados.forEach((s) => { if (!s.urgente) onAgregar(s.item.producto, s.item.presentacionId); });
-    setTocados(new Set());
-  };
+// Escribiendo o escaneando no se interrumpe.
+const estaEscribiendo = () => document.activeElement instanceof HTMLInputElement && document.activeElement.value !== '';
+
+function resumen(reponer: number, habituales: number, puestas: number): string {
+  if (reponer + habituales === 0) return 'Sin compras anteriores con este proveedor.';
+  return [reponer > 0 && `${reponer} por reponer`, habituales > 0 && `${habituales} de compra habitual`, puestas > 0 && `${puestas} en el ticket`].filter(Boolean).join(' · ');
+}
+
+export function SugeridosCompra({ proveedor, datos, sugerencias, regulares, puestos, onAgregar }: SugeridosCompraProps) {
+  const [abierto, setAbierto] = useState(false);
+  const ofrecido = useRef(false);
+  const cargando = sugerencias.isLoading || regulares.isLoading;
+  const lista = unirSugeridos(sugerencias.error ? [] : sugerencias.todas, regulares.items, porProducto(datos));
+  const reponer = lista.filter(porReponer);
+  const habituales = lista.filter((s) => !porReponer(s));
+  const ofrecer = !cargando && reponer.length > 0;
+  useEffect(() => {
+    if (!ofrecer || ofrecido.current) return;
+    ofrecido.current = true;
+    if (puestos.size === 0 && !estaEscribiendo()) setAbierto(true);
+  }, [ofrecer, puestos]);
+  const agregar = (s: Sugerido) => { if (s.urgente) sugerencias.agregar([s.item]); else onAgregar(s.item.producto, s.item.presentacionId, Math.max(1, s.reponer)); };
+  const comun = { datos, puestos, onAgregar: agregar };
   return (
-    <section aria-label="Sugerido de este proveedor" className="overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line py-1.5 pl-4 pr-2">
-        <h2 className="text-sm font-semibold text-dark">Sugerido de este proveedor</h2>
-        <button type="button" onClick={agregar} disabled={marcados.length === 0}
-          className="inline-flex min-h-11 items-center rounded-tile px-3 text-sm font-semibold text-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:text-muted dark:text-dark lg:min-h-9">
-          Agregar <span className="hidden sm:inline">&nbsp;marcados</span>&nbsp;({marcados.length})
-        </button>
+    <section aria-label="Sugerencias de compra" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-sheet bg-surface px-4 py-3 shadow-card ring-1 ring-line">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-dark">Sugerencias de compra</h2>
+        <p role="status" className="text-sm text-muted">{cargando ? 'Calculando…' : resumen(reponer.length, habituales.length, lista.filter((s) => puestos.has(s.id)).length)}</p>
       </div>
-      <ul className="divide-y divide-line">
-        {(todos ? lista : lista.slice(0, A_LA_VISTA)).map((s) => <Fila key={s.id} s={s} hoy={hoy} marcado={estaMarcado(s, tocados)} onTocar={() => tocar(s.id)} />)}
-      </ul>
-      {!todos && lista.length > A_LA_VISTA && (
-        <button type="button" onClick={() => setTodos(true)} className="min-h-11 w-full border-t border-line text-sm font-medium text-muted hover:bg-light hover:text-dark">Ver los {lista.length}</button>
+      {!cargando && lista.length > 0 && (
+        <button type="button" onClick={() => setAbierto(true)}
+          className="inline-flex min-h-11 items-center gap-1 rounded-tile bg-primary-soft px-3.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-dark">Ver sugerencias <ChevronRight size={16} aria-hidden /></button>
+      )}
+      {abierto && (
+        <Hoja lateral tamano="medio" titulo="Sugerencias de compra" subtitulo={proveedor} onCerrar={() => setAbierto(false)}>
+          <Grupo titulo="Por reponer" lista={reponer} {...comun} />
+          <Grupo titulo="Compra habitual" lista={habituales} {...comun} />
+          <div className="sticky -bottom-6 z-10 -mx-1 -mb-6 bg-surface px-1 pb-6 pt-3 md:mt-auto">
+            <button type="button" onClick={() => setAbierto(false)}
+              className="min-h-12 w-full rounded-tile bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continuar con la compra</button>
+          </div>
+        </Hoja>
       )}
     </section>
   );
