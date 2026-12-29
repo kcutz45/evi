@@ -28,13 +28,15 @@ function falla(error: unknown, texto: string): never {
 }
 
 // El nombre del proveedor lo pone el hook (ya tiene la lista).
-const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], seguimiento: Pedido['seguimiento']): Pedido => ({
+type Seguimiento = Pedido['seguimiento'] & { resueltas: Record<string, number> };
+
+const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], seguimiento: Seguimiento | null): Pedido => ({
   id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
   estado: o.status, llega: o.expected_date ?? hoyGT(new Date(o.created_at)), creado: o.created_at, notas: o.notes,
   motivoCierre: o.close_reason, seguimiento,
   lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
     id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
-    cantidad: Number(l.quantity), recibido: Number(l.qty_received), costo: Number(l.unit_cost),
+    cantidad: Number(l.quantity), recibido: Number(l.qty_received), resuelto: seguimiento?.resueltas[l.id] ?? 0, costo: Number(l.unit_cost),
     bonificacion: l.is_bonus, de: l.bonus_of,
   })),
 });

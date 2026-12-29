@@ -14,6 +14,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { HojaFaltantes } from '@/components/erp/compras/faltantes/HojaFaltantes';
 import { HojaCerrarPedido } from '@/components/erp/compras/pedidos/HojaCerrarPedido';
 import { PantallaEnRuta } from '@/components/erp/compras/enRuta/PantallaEnRuta';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
@@ -43,7 +44,10 @@ function Pantalla({ companyId, permisos }: { companyId: string; permisos: Permis
     <>
       <PantallaEnRuta compras={compras} hoy={pedidos.hoy} isLoading={pedidos.isLoading} error={pedidos.error}
         acciones={acciones} puedePedir={permisos.pide} onReintentar={pedidos.recargar} />
-      {cerrando && (
+      {cerrando?.seguimiento?.resuelveFaltantes && (
+        <HojaFaltantes companyId={companyId} pedido={cerrando} porVariante={pedidos.porVariante} onGuardado={pedidos.recargar} onCerrar={() => setCerrando(null)} />
+      )}
+      {cerrando && !cerrando.seguimiento?.resuelveFaltantes && (
         <HojaCerrarPedido pedido={cerrando} cerrando={pedidos.cerrando} error={pedidos.errorCerrar}
           onCerrarPedido={(m) => pedidos.cerrar(cerrando, m)} onCerrar={() => { setCerrando(null); pedidos.limpiarErrorCerrar(); }} />
       )}

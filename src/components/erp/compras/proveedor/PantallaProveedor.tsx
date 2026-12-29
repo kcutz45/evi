@@ -13,6 +13,7 @@
 
 import { BadgeDollarSign, Banknote, ClipboardList, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
+import type { useFaltantesProveedor } from '@/hooks/useFaltantes';
 import type { useCuentaProveedor } from '@/hooks/useCuentaProveedor';
 import { totalPendiente } from '@/lib/porPagar';
 import { RUTA_PROVEEDORES } from '@/lib/routes';
@@ -20,6 +21,7 @@ import type { Proveedor } from '@/types/compras';
 import { EstadoErp } from '../../EstadoErp';
 import { MarcoFicha } from '../../ficha/MarcoFicha';
 import { NavFicha, type SeccionFicha } from '../../ficha/NavFicha';
+import { FaltantesProveedor } from '../faltantes/FaltantesProveedor';
 import { CuentaProveedor } from '../porPagar/CuentaProveedor';
 import { HojaPagarProveedor } from '../porPagar/HojaPagarProveedor';
 import { AccionesProveedor } from './AccionesProveedor';
@@ -45,6 +47,9 @@ interface PantallaProveedorProps {
   empresaNombre: string;
   proveedor: Proveedor;
   cuenta: ReturnType<typeof useCuentaProveedor>;
+  // Lo que no llegó y el saldo a favor (61_faltantes_proveedor.sql).
+  faltantes: ReturnType<typeof useFaltantesProveedor>;
+  puedeDeshacer: boolean;
   inicial: PestanaProveedor;
   puedePagar: boolean;
   // Quien compra ya ve los costos en el carrito; los demás roles no ven montos.
@@ -58,7 +63,12 @@ function PorPagar({ p }: { p: PantallaProveedorProps }) {
   const { cuenta: c } = p;
   if (c.error) return <EstadoErp tipo="error" titulo="No fue posible cargar la cuenta" mensaje={c.error} onReintentar={c.recargar} />;
   if (!c.data) return <EstadoErp tipo="cargando" />;
-  return <CuentaProveedor empresaNombre={p.empresaNombre} estado={c.data} debe={c.debe} esDueno={p.esDueno} anulando={c.anulando} onAnular={c.anular} />;
+  const recargar = () => { c.recargar(); p.faltantes.recargar(); };
+  const faltantes = (
+    <FaltantesProveedor companyId={p.companyId} proveedor={p.proveedor.nombre} faltantes={p.faltantes} pendientes={c.data.pendientes}
+      puedeDeshacer={p.puedeDeshacer} onCambio={recargar} />
+  );
+  return <CuentaProveedor faltantes={faltantes} saldoAFavor={p.faltantes.saldo} empresaNombre={p.empresaNombre} estado={c.data} debe={c.debe} esDueno={p.esDueno} anulando={c.anulando} onAnular={c.anular} />;
 }
 
 function Contenido({ p, activa }: { p: PantallaProveedorProps; activa: PestanaProveedor }) {

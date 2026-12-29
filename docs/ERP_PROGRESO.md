@@ -33,6 +33,8 @@ usa cada pantalla, qué errores ya cometimos para no repetirlos, cómo trabajamo
 
 ### Vender, fichas, Dashboard e ingreso (28-dic-2026)
 
+- **Publicado en el PR 27 (28-dic-2026):** Vender en pantalla grande, unidades sueltas, fichas, Dashboard y ticket en columnas. **Sigue solo en local:** portada nueva y pedidos (SQL 58, sus pruebas y hooks). Las notas de abajo que dicen «local, sin commit» del 28-dic ya están publicadas.
+
 - Botones de acceso en azul liso (sin degradado) y fondo sin rojo (daba morado); sin mayúsculas espaciadas.
 - **Vender:** se quitaron las cantidades sugeridas (+1, +5, +10) al agregar un producto; quedan −, el campo y +. También se quitó «Ver productos» con su lista (`ProductosVista`, `useProductosVista`, `productosVista`, `productosVistaService`): se agrega buscando o escaneando. La ventana del producto ya no sale a media pantalla en iPhone (`useFondoQuieto` solo mide el teclado si se escribe dentro de la ventana) y el total va siempre a la derecha.
 - **Dashboard:** todos los widgets cambian de tamaño con dos botones (más pequeño / más grande); en teléfono «grande» solo se ofrece si muestra más (`tamanosDe` en `lib/widgetsPanel.ts`). Al ajustar, «Deshacer» regresa el último cambio y «Cancelar» devuelve tamaños, orden y figuras como estaban, y la barra con «Cancelar» y «Listo» queda fija arriba.
@@ -1233,12 +1235,14 @@ recibir» y, al abrir un pedido, cada producto con «Llegó» ya lleno. Choca co
 - **Compras:** al entrar la mercadería la revisión ya no pide productos otra vez; antes la compra quedaba atascada antes del pago.
 - **Montos en columna:** `CifraTabla` (Q a la izquierda, cantidad a la derecha) en listas, detalles y tickets. En frases y totales grandes la Q va pegada.
 - **Sabido:** si la conexión falla al abrir, la app dice «Todavía no tiene empresa asignada» en lugar de avisar de la conexión.
-- **Compras y Proveedores, etapa 1 (28-dic-2026, sin SQL):** Compras = Comprar, Por recibir, Pedidos, Historial; Proveedores = Proveedores, Créditos activos, Pagos realizados. «Resumen» (`/compras`) salió del menú, la ruta sigue.
+- **Compras y Proveedores, etapa 1 (28-dic-2026, local, sin SQL):** Compras = Comprar, Por recibir, Pedidos, Historial; Proveedores = Proveedores, Créditos activos, Pagos realizados. «Resumen» (`/compras`) salió del menú, la ruta sigue.
   - **Créditos activos:** por proveedor o por vencimiento (`ListaCreditos`); «Pagar» en un crédito abre con su saldo y va solo a ese documento.
   - **Historial:** sin deuda ni «Pagar» (se borró `HojaPago`); «⋯ Ver lo que le debe» lleva a la cuenta.
   - **Pagos realizados** (`/compras/pagos`): por mes; solo Dueño, gerente, contador o quien supervisa caja, porque la base no da los pagos completos a otros. Anular sigue en la cuenta del proveedor.
-- **Comprar como punto de venta, etapa 2 (28-dic-2026, sin SQL):** `comprar/PasoPuntoCompra` (compra y pedido): buscador y `SugeridosCompra` por marcar a la izquierda; ticket a la derecha, y en teléfono en una hoja que abre la barra de abajo. Cada renglón muestra último costo, promedio y menor costo de otro proveedor (`lib/costosCompra.ts`). El promedio es de lo comprado, como en el comprobante; no es el costo promedio del inventario, que va sin IVA. El efectivo sale del saldo de la caja del pago y solo lo ve quien puede ver saldos. «Recibir» conserva `PasoArmarCompra`.
+- **Comprar como punto de venta, etapa 2 (28-dic-2026, local, sin SQL):** `comprar/PasoPuntoCompra` (compra y pedido): buscador y `SugeridosCompra` por marcar a la izquierda; ticket a la derecha, y en teléfono en una hoja que abre la barra de abajo. Cada renglón muestra último costo, promedio y menor costo de otro proveedor (`lib/costosCompra.ts`). El promedio es de lo comprado, como en el comprobante; no es el costo promedio del inventario, que va sin IVA. El efectivo sale del saldo de la caja del pago y solo lo ve quien puede ver saldos. «Recibir» conserva `PasoArmarCompra`.
 - **Etapa 3, «Realizar una compra»** (`comprar/FlujoRuta.tsx`): un pedido que nace con su compra (`purchase_orders.paid_invoice_id`). SQL 60 corrido el 28-dic-2026 (`tests/compra_en_ruta.mjs`, 49 pruebas); `hooks/useRutaDisponible.ts` activa la opción cuando la base lo tiene.
 - **Revisión del cajero** (`compras/revisar/*`, `/compras/recibir?pedido=ID`): compras en ruta siempre; pedidos, cuando la persona no tiene `compra.recibir`. Permiso nuevo `compra.revisar`.
 - **Sin probar en pantalla:** entrar como Cajero y guardar contra la base real (las pantallas se vieron con respuestas simuladas).
+- **Publicado en el PR 29 (28-dic-2026):** etapas 1 a 3, bajo costo, permisos por área y montos en columna.
+- **Faltantes pagados que no llegan:** estudio y ruta en `docs/ESTUDIO_FALTANTES_POR_RUBRO.md`. **Paso 1 hecho:** `61_faltantes_proveedor.sql` (corrido el 28-dic-2026) y `components/erp/compras/faltantes/*`. Desde Por recibir, «Lo que falta no va a llegar» abre la hoja; el saldo a favor se usa y se deshace en la cuenta del proveedor. Sin el 61 la app sigue como antes. Falta: restar notas de crédito en el reporte del contador.
 - **Pendiente:** etapas 4 y 5 de `docs/PROPUESTA_COMPRAS.md`, cada una con el sí del dueño.

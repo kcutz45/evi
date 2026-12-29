@@ -129,7 +129,7 @@ export interface CuentaConSaldo extends CuentaDinero {
 export type TipoCuentaNueva = 'banco' | 'efectivo';
 
 export type MotivoMovimiento = 'cuadre_inicial' | 'cargo_banco' | 'gasto_operativo' | 'aporte_dueno'
-  | 'retiro_dueno' | 'intereses' | 'faltante' | 'sobrante' | 'traslado';
+  | 'retiro_dueno' | 'intereses' | 'faltante' | 'sobrante' | 'traslado' | 'devolucion_proveedor';
 
 export type MoneyMovementRow = {
   id: string;

@@ -39,6 +39,8 @@ export interface ProductoEnRuta {
   cantidadPedida: number;
   /** EXISTE (purchase_order_lines.qty_received). */
   cantidadRecibida: number;
+  /** Lo que no llegó y ya se resolvió con el proveedor (61_faltantes_proveedor.sql). */
+  cantidadResuelta: number;
   /** EXISTE (purchase_order_lines.unit_cost). */
   costoUnitario: number;
   /** EXISTE (purchase_order_lines.is_bonus). */
@@ -64,6 +66,8 @@ export interface CompraEnRuta {
   total: number;
   /** De la compra (supplier_invoices); un pedido se paga al recibirlo. */
   estadoPago: EstadoPagoEnRuta;
+  /** La base ya deja resolver lo que falta (61). */
+  resuelveFaltantes: boolean;
   /** purchase_order_tracking (60); null si la base no lo tiene o el rol no lo ve. */
   compro: string | null;
   revisaron: string | null;

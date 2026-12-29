@@ -20,17 +20,19 @@ import { EstadoErp } from '@/components/erp/EstadoErp';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useCuentaProveedor } from '@/hooks/useCuentaProveedor';
+import { useFaltantesProveedor } from '@/hooks/useFaltantes';
 import { useProveedores } from '@/hooks/useProveedores';
-import { editaProveedores } from '@/lib/proveedores';
+import { anulaCompras, editaProveedores } from '@/lib/proveedores';
 import { RUTA_COMPRA_DIRECTA, RUTA_POR_PAGAR, VER_POR_PAGAR } from '@/lib/routes';
 
-function Ficha({ companyId, empresaNombre, proveedorId, esDueno, puedeEditar }: {
-  companyId: string; empresaNombre: string; proveedorId: string; esDueno: boolean; puedeEditar: boolean;
+function Ficha({ companyId, empresaNombre, proveedorId, esDueno, puedeEditar, puedeDeshacer }: {
+  companyId: string; empresaNombre: string; proveedorId: string; esDueno: boolean; puedeEditar: boolean; puedeDeshacer: boolean;
 }) {
   const puede = useAccesoErp();
   const puedePagar = puede(RUTA_POR_PAGAR);
   const proveedores = useProveedores(companyId);
   const cuenta = useCuentaProveedor(companyId, proveedorId, puedePagar);
+  const faltantes = useFaltantesProveedor(companyId, proveedorId, puedePagar);
   const inicial = useSearchParams().get('ver') === VER_POR_PAGAR ? VER_POR_PAGAR : 'resumen';
   const [editando, setEditando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -43,7 +45,7 @@ function Ficha({ companyId, empresaNombre, proveedorId, esDueno, puedeEditar }: 
   };
   return (
     <>
-      <PantallaProveedor companyId={companyId} empresaNombre={empresaNombre} proveedor={p} cuenta={cuenta} inicial={inicial}
+      <PantallaProveedor companyId={companyId} empresaNombre={empresaNombre} proveedor={p} cuenta={cuenta} faltantes={faltantes} puedeDeshacer={puedeDeshacer} inicial={inicial}
         puedePagar={puedePagar} puedeComprar={puede(RUTA_COMPRA_DIRECTA)} esDueno={esDueno}
         onEditar={puedeEditar ? () => setEditando(true) : undefined} onArchivar={puedeEditar ? archivar : undefined} />
       {editando && (
@@ -63,7 +65,7 @@ export default function ProveedorPage() {
   return (
     <Suspense fallback={<EstadoErp tipo="cargando" />}>
       <Ficha key={`${activa.id}|${id}`} companyId={activa.id} empresaNombre={activa.nombre} proveedorId={id}
-        esDueno={esDueno || activa.roles.includes('dueno')} puedeEditar={editaProveedores(esDueno, activa.roles)} />
+        esDueno={esDueno || activa.roles.includes('dueno')} puedeEditar={editaProveedores(esDueno, activa.roles)} puedeDeshacer={anulaCompras(esDueno, activa.roles)} />
     </Suspense>
   );
 }

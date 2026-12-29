@@ -2,7 +2,8 @@
  * supabaseErpRuta.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Funciones de la compra en ruta (60_compra_en_ruta.sql): comprar
- *            hoy, revisar al llegar y el seguimiento de cada pedido.
+ *            hoy, revisar al llegar y el seguimiento de cada pedido; y las de lo que
+ *            no llegó (61_faltantes_proveedor.sql).
  *
  * POR QUÉ EXISTE: types/supabaseErpFunciones.ts llegó al tope de líneas.
  *
@@ -15,5 +16,9 @@ import type { Json } from './supabaseErp';
 export type FuncionesRuta = {
   confirm_route_purchase: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
   review_purchase_order: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  settle_purchase_shortage: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  void_purchase_shortage: { Args: { p_company: string; p_shortage: string; p_reason: string }; Returns: string };
+  apply_supplier_credit: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
+  supplier_shortages: { Args: { p_company: string }; Returns: Json };
   purchase_order_tracking: { Args: { p_company: string }; Returns: Json };
 };

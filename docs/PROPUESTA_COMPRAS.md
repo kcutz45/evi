@@ -1,6 +1,6 @@
 # Propuesta: Compras y Proveedores
 
-Estado: **etapas 1, 2 y 3 aprobadas y construidas el 28-dic-2026.** Las etapas 4 y 5 esperan el sí del dueño.
+Estado: **etapas 1, 2 y 3 aprobadas y construidas el 28-dic-2026, publicadas en el PR 29.** Las etapas 4 y 5 esperan el sí del dueño.
 
 ## El problema
 

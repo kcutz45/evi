@@ -27,6 +27,8 @@ interface InfoMotivo {
   soloBanco?: boolean;
   // La nota es obligatoria: sin ella el contador no sabe en qué se fue.
   pideNota?: boolean;
+  // Lo registra otra pantalla: no se elige a mano.
+  automatico?: boolean;
 }
 
 export const MOTIVOS: Record<MotivoMovimiento, InfoMotivo> = {
@@ -37,6 +39,7 @@ export const MOTIVOS: Record<MotivoMovimiento, InfoMotivo> = {
   aporte_dueno: { nombre: 'Aporte del dueño', ayuda: 'El dueño metió dinero al negocio', grupo: 'entra' },
   intereses: { nombre: 'Intereses del banco', ayuda: 'Lo que pagó el banco', grupo: 'entra', soloBanco: true },
   sobrante: { nombre: 'Sobrante', ayuda: 'Hay más dinero del que dice EVI', grupo: 'entra' },
+  devolucion_proveedor: { nombre: 'Devolución de proveedor', ayuda: 'Regresó el dinero de lo que no entregó', grupo: 'entra', automatico: true },
   traslado: { nombre: 'Pasar a otra cuenta', ayuda: 'Reposición de caja, depositar el efectivo al banco', grupo: 'otro' },
   cuadre_inicial: { nombre: 'Saldo al empezar', ayuda: 'Solo una vez: lo que había antes de usar EVI', grupo: 'otro' },
 };
@@ -46,7 +49,7 @@ export const TEXTO_GRUPO: Record<GrupoMotivo, string> = { sale: 'Sale dinero', e
 export const MOVIMIENTO_VACIO: DatosMovimiento = { motivo: null, monto: '', destinoId: '', nota: '' };
 
 export function motivosPara(c: CuentaConSaldo): MotivoMovimiento[] {
-  return (Object.keys(MOTIVOS) as MotivoMovimiento[]).filter((m) => !MOTIVOS[m].soloBanco || c.tipo === 'banco');
+  return (Object.keys(MOTIVOS) as MotivoMovimiento[]).filter((m) => !MOTIVOS[m].automatico && (!MOTIVOS[m].soloBanco || c.tipo === 'banco'));
 }
 
 // Cómo queda el saldo si se guarda (null = falta el monto).
