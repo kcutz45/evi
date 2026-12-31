@@ -9,14 +9,16 @@
  *            barra de abajo tapaba la venta (dueño, 27-dic-2026). Se recuerda
  *            entre pantallas; en Vender empieza escondida.
  *
+ * DEPENDE DE: lib/barraInicial.ts
  * USADO EN:   components/erp/BarraErp.tsx, NavInferiorErp.tsx, MarcoErp.tsx
  * ---------------------------------------------------------------
  */
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { CLAVE_BARRA, quitarMarcaBarra } from '@/lib/barraInicial';
 import {
   RUTA_COMPRA_DIRECTA, RUTA_INVENTARIO_INICIAL, RUTA_MOVIMIENTO, RUTA_NUEVA_FACTURA, RUTA_PEDIDO_NUEVO, RUTA_PRODUCTO_NUEVO, RUTA_RECIBIR, RUTA_PRACTICA, RUTA_VENDER,
 } from '@/lib/routes';
@@ -47,16 +49,23 @@ const useBarra = create<BarraState>()(
       ponerFlotante: (enTarea, visible) => set(enTarea ? { flotanteEnTarea: visible } : { flotanteOculta: !visible }),
     }),
     {
-      name: 'evi-barra', storage: createJSONStorage(() => localStorage),
+      name: CLAVE_BARRA, storage: createJSONStorage(() => localStorage),
       partialize: ({ compacta, oculta, flotanteOculta }) => ({ compacta, oculta, flotanteOculta }),
     },
   ),
 );
 
+// En el servidor no hay pantalla que medir y useLayoutEffect solo avisaría.
+const useAntesDePintar = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 // Hasta montar se pinta igual que en el servidor (sin error de hidratación).
+// El cambio va antes de pintar, junto con quitar la marca de barraInicial.ts.
 function useMontado() {
   const [montado, setMontado] = useState(false);
-  useEffect(() => setMontado(true), []);
+  useAntesDePintar(() => {
+    quitarMarcaBarra();
+    setMontado(true);
+  }, []);
   return montado;
 }
 

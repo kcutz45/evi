@@ -85,11 +85,29 @@ function Acciones({ puedeCargar, tipos }: Pick<ListaInventarioProps, 'puedeCarga
   );
 }
 
-function Cifra({ titulo, valor }: { titulo: string; valor: string }) {
+// valor null: todavía carga. Un 0 aquí se leería como «no hay nada».
+function Cifra({ titulo, valor }: { titulo: string; valor: string | null }) {
   return (
     <div className="flex min-w-0 flex-col justify-between gap-0.5 overflow-hidden rounded-tile bg-surface p-2.5 shadow-card ring-1 ring-line sm:p-3 md:rounded-sheet md:p-4">
       <p className="truncate text-xs font-medium uppercase leading-snug tracking-wide text-muted">{titulo}</p>
-      <p className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark min-[360px]:text-lg md:text-xl">{valor}</p>
+      <p className="tabular whitespace-nowrap text-base font-semibold tracking-tight text-dark min-[360px]:text-lg md:text-xl">
+        {valor ?? <><span aria-hidden className="inline-block h-[0.8em] w-20 max-w-full rounded bg-track align-middle motion-safe:animate-pulse" /><span className="sr-only">Cargando</span></>}
+      </p>
+    </div>
+  );
+}
+
+function Cifras({ resumen: r, isLoading, error, hayProductos, veCostos }: Pick<ListaInventarioProps, 'resumen' | 'isLoading' | 'error' | 'hayProductos'> & { veCostos: boolean }) {
+  const ver = (valor: string) => {
+    if (isLoading) return null;
+    return error && !hayProductos ? '—' : valor;
+  };
+  return (
+    <div aria-busy={isLoading} className={cn('grid grid-cols-2 gap-2 md:gap-3', veCostos && 'lg:grid-cols-4')}>
+      {veCostos && <Cifra titulo="Vale el inventario" valor={ver(formatCurrency(r.valor))} />}
+      <Cifra titulo="Con existencia" valor={ver(String(r.conExistencia))} />
+      {veCostos && <Cifra titulo="Sin costo" valor={ver(String(r.sinCosto))} />}
+      <Cifra titulo="Bajos o agotados" valor={ver(String(r.bajos))} />
     </div>
   );
 }
@@ -133,7 +151,6 @@ function Cuerpo(props: ListaInventarioProps) {
 }
 
 export function ListaInventario(props: ListaInventarioProps) {
-  const r = props.resumen;
   const veCostos = useVeCostos();
   return (
     <div className="flex flex-col gap-3 md:gap-5">
@@ -144,12 +161,7 @@ export function ListaInventario(props: ListaInventarioProps) {
         </div>
         <Acciones puedeCargar={props.puedeCargar} tipos={props.tipos} />
       </header>
-      <div className={cn('grid grid-cols-2 gap-2 md:gap-3', veCostos && 'lg:grid-cols-4')}>
-        {veCostos && <Cifra titulo="Vale el inventario" valor={formatCurrency(r.valor)} />}
-        <Cifra titulo="Con existencia" valor={String(r.conExistencia)} />
-        {veCostos && <Cifra titulo="Sin costo" valor={String(r.sinCosto)} />}
-        <Cifra titulo="Bajos o agotados" valor={String(r.bajos)} />
-      </div>
+      <Cifras resumen={props.resumen} isLoading={props.isLoading} error={props.error} hayProductos={props.hayProductos} veCostos={veCostos} />
       {props.pendientes > 0 && (
         <Link href={RUTA_LOTES_PENDIENTES} className="flex items-center justify-between gap-3 rounded-card bg-gold-soft px-4 py-3 text-sm font-semibold text-gold-ink hover:brightness-95">
           <span>{props.pendientes} lote{props.pendientes === 1 ? '' : 's'} sin registrar: falta el código y el vencimiento.</span>
