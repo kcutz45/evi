@@ -23,15 +23,19 @@ const TARJETAS: { estado: EstadoLista; texto: string; Icon: LucideIcon; tono: st
 interface IndicadoresProductosProps {
   productos: Producto[];
   existencias: Existencias;
+  conExistencias: boolean;
   estado: EstadoLista;
   onEstado: (e: EstadoLista) => void;
 }
 
-export function IndicadoresProductos({ productos, existencias, estado, onEstado }: IndicadoresProductosProps) {
+const POR_EXISTENCIA: EstadoLista[] = ['con_existencia', 'agotado'];
+
+export function IndicadoresProductos({ productos, existencias, conExistencias, estado, onEstado }: IndicadoresProductosProps) {
+  const tarjetas = conExistencias ? TARJETAS : TARJETAS.filter((t) => !POR_EXISTENCIA.includes(t.estado));
   return (
-    <div role="group" aria-label="Filtrar por estado" className="grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4">
-      {TARJETAS.map(({ estado: e, texto, Icon, tono }) => {
-        const cargando = existencias === null && (e === 'agotado' || e === 'con_existencia');
+    <div role="group" aria-label="Filtrar por estado" className={cn('grid grid-cols-2 gap-2.5 md:gap-3', conExistencias && 'lg:grid-cols-4')}>
+      {tarjetas.map(({ estado: e, texto, Icon, tono }) => {
+        const cargando = existencias === null && POR_EXISTENCIA.includes(e);
         return (
           <button key={e} type="button" aria-pressed={estado === e} onClick={() => onEstado(estado === e ? 'todos' : e)}
             className={cn('flex min-w-0 items-center gap-3 rounded-sheet bg-surface p-3 text-left shadow-card transition-shadow hover:shadow-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:px-4',

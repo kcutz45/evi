@@ -79,6 +79,7 @@ En el SQL Editor de Supabase, un archivo a la vez y en este orden:
 | 73 | `73_ver_costos.sql` | Corrido el 31-dic-2026. Permiso «Ver costos», costos y línea de tiempo del producto solo para quien puede verlos, y aviso de precio bajo sin decir el costo. No cierra nada: correr **antes** de publicar la app. Prueba: `tests/ver_costos.mjs`. |
 | 74 | `74_cerrar_costos.sql` | Corrido; comprobado en la base el 31-dic-2026. Cierra en la base la lectura de costos, compras y proveedores. Correr **después** de publicar la app que usa el 73. Si se repite 12, 61 o 63, correr este otra vez. Prueba: `tests/ver_costos.mjs`. |
 | 75 | `75_permisos_por_persona.sql` | Corrido el 31-dic-2026. Cada permiso de una persona: según su puesto, permitido o quitado. Nadie gana ni pierde nada al correrlo. Correr **antes** de publicar la app que lo usa. Si se repite 37, 47 o 66, correr este otra vez. Prueba: `tests/permisos_persona.mjs`. |
+| 76 | `76_ver_inventario.sql` | Corrido el 31-dic-2026. Permiso «Ver inventario», que todos los puestos traen: nadie pierde nada al correrlo. A quien se le quite, la base deja de entregarle existencias y movimientos; el punto de venta sigue mostrando si hay. Correr **antes** de publicar la app que lo usa. Si se repite 12, correr este otra vez. Prueba: `tests/ver_inventario.mjs`. |
 
 Después de aplicar:
 

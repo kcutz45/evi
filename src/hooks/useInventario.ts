@@ -80,9 +80,9 @@ export function useInventario(companyId: string | null, categorias: Categoria[] 
   return { ...carga, filtradas, filtro, cambiarFiltro, cambiarVendible, resumen };
 }
 
-// Productos: cuánto hay de cada uno (pedido del cliente, 17-dic-2026: «qué es lo que tengo»). null mientras carga.
+// Productos: cuánto hay de cada uno (pedido del cliente, 17-dic-2026: «qué es lo que tengo»). null mientras carga o sin empresa.
 export function useExistenciasPorProducto(companyId: string | null): Map<string, number> | null {
   const { data, isLoading } = useInventario(companyId);
-  return useMemo(() => (isLoading && data.existencias.length === 0 ? null
-    : new Map(data.existencias.map((e) => [e.producto.id, e.total]))), [data, isLoading]);
+  return useMemo(() => (!companyId || (isLoading && data.existencias.length === 0) ? null
+    : new Map(data.existencias.map((e) => [e.producto.id, e.total]))), [companyId, data, isLoading]);
 }

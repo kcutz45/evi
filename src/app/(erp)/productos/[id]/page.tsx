@@ -25,6 +25,7 @@ import { useCategorias } from '@/hooks/useCategorias';
 import { useFichaProducto } from '@/hooks/useFichaProducto';
 import { useKardex } from '@/hooks/useKardex';
 import { useListasPrecios } from '@/hooks/useListasPrecios';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { useVarianteProducto } from '@/hooks/useVarianteProducto';
 import { EDITAN_CATALOGO } from '@/lib/constants';
 import type { EmpresaTicket } from '@/lib/ticketImpresion';
@@ -47,7 +48,8 @@ interface ConFichaProps {
 // Aparte: la hoja de variantes necesita la ficha ya cargada.
 function ConFicha({ companyId, ficha, carga, listas, categorias, puedePrecios, puedeCatalogo, tipos, empresa }: ConFichaProps) {
   const variante = useVarianteProducto(companyId, ficha, puedePrecios, carga.recargar);
-  const kardex = useKardex(companyId, ficha.producto.id);
+  const conExistencias = useVeExistencias();
+  const kardex = useKardex(conExistencias ? companyId : null, ficha.producto.id);
   return (
     <>
       <FichaProducto companyId={companyId} ficha={ficha} listas={listas} categorias={categorias}

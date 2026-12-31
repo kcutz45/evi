@@ -21,6 +21,7 @@ import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useExistenciasPorProducto } from '@/hooks/useInventario';
 import { useProductos } from '@/hooks/useProductos';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { useVista } from '@/hooks/useVista';
 import { EDITAN_CATALOGO } from '@/lib/constants';
 
@@ -29,7 +30,8 @@ function Productos() {
   const { activa, esDueno } = useEmpresaActual();
   const categorias = useCategorias(activa?.id ?? null);
   const productos = useProductos(activa?.id ?? null, categorias.data);
-  const existencias = useExistenciasPorProducto(activa?.id ?? null);
+  // Sin permiso no se piden: la lista queda sin existencias, no «Agotado».
+  const existencias = useExistenciasPorProducto(useVeExistencias() ? activa?.id ?? null : null);
   const { vista, elegir } = useVista('productos', 'lista');
   const [agrupar, setAgrupar] = useState(false);
   const nuevoId = useSearchParams().get('nuevo');
