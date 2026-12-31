@@ -2,7 +2,7 @@
  * usePersonalPin.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Acciones del Dueño sobre el personal con PIN: crearlo,
- *            cambiarle el PIN y darle o quitarle permisos extra.
+ *            cambiarle el PIN y ajustarle los permisos.
  *
  * POR QUÉ EXISTE: useMiembros ya maneja la lista y los roles; esto
  *            suma lo del personal sin pasar el tope de líneas. Cada
@@ -15,8 +15,9 @@
 'use client';
 
 import { useState } from 'react';
+import type { ModoPermiso } from '@/lib/permisosEquipo';
 import { validarNuevoPersonal, type NuevoPersonal } from '@/lib/personal';
-import { cambiarPermisoExtra, cambiarPinPersonal, crearPersonal } from '@/services/erp/personalService';
+import { cambiarPermisoDe, cambiarPinPersonal, crearPersonal } from '@/services/erp/personalService';
 
 type Datos = Omit<NuevoPersonal, 'companyId'>;
 
@@ -48,8 +49,8 @@ export function usePersonalPin(companyId: string, recargar: () => void) {
   const cambiarPin = (userId: string, pin: string) =>
     correr(() => cambiarPinPersonal({ companyId, userId, pin }), 'No se pudo cambiar el PIN.');
 
-  const cambiarPermiso = (userId: string, permiso: string, activo: boolean) =>
-    correr(() => cambiarPermisoExtra(companyId, userId, permiso, activo), 'No se pudo cambiar el permiso.');
+  const cambiarPermiso = (userId: string, permiso: string, modo: ModoPermiso) =>
+    correr(() => cambiarPermisoDe(companyId, userId, permiso, modo), 'No se pudo cambiar el permiso.');
 
   return { enviandoPersonal: enviando, agregarPersonal, cambiarPin, cambiarPermiso };
 }

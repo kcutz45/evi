@@ -97,9 +97,12 @@ export async function existeCuenta(correo: string): Promise<boolean | null> {
 
 // El cajero y el vendedor van directo a vender; los demás, al Panel.
 export async function soloVende(userId: string): Promise<boolean> {
-  const { data, error } = await supabaseErp
-    .from('company_members').select('role_code').eq('user_id', userId).eq('active', true);
-  if (error || data.length === 0) return false;
+  const [{ data, error }, quitado] = await Promise.all([
+    supabaseErp.from('company_members').select('role_code').eq('user_id', userId).eq('active', true),
+    supabaseErp.from('member_permission_grants').select('company_id').eq('user_id', userId).eq('permission_code', 'venta.confirmar').eq('denied', true).limit(1),
+  ]);
+  // Si le quitaron vender, no se le manda ahí (75_permisos_por_persona.sql).
+  if (error || data.length === 0 || (quitado.data ?? []).length > 0) return false;
   return data.every((m) => m.role_code === 'cajero' || m.role_code === 'vendedor');
 }
 

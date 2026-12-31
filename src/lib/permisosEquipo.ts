@@ -1,24 +1,35 @@
 /**
  * permisosEquipo.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Los permisos ordenados por área, con qué permite cada uno, y cómo se suman
- *            los que se dan aparte del rol.
+ * PROPÓSITO: Los permisos ordenados por área, con qué permite cada uno, y cuáles tiene de
+ *            verdad una persona: los de su puesto, más los permitidos, menos los quitados.
  *
  * POR QUÉ EXISTE: El dueño (28-dic-2026) no sabía qué abría cada permiso: salían en una sola
  *            lista. Además, las pantallas solo miraban el rol y el permiso extra no
  *            cambiaba nada; ahora viaja junto a los roles como «permiso:codigo».
  *
- * DEPENDE DE: types/miembros.ts
+ * DEPENDE DE: types/miembros.ts, lib/costos.ts
  * USADO EN:   services/erp/empresaService.ts, components/erp/miembros/*
  * ---------------------------------------------------------------
  */
 import type { PermisoDisponible } from '@/types/miembros';
+import { PERMISOS_CON_COSTO } from './costos';
 
 const PREFIJO = 'permiso:';
+export const esPermiso = (rol: string): boolean => rol.startsWith(PREFIJO);
 
-// Un permiso extra solo vale con algún rol (37_personal_pin.sql).
-export const conPermisosExtra = (roles: string[], extras: string[]): string[] =>
-  (roles.length > 0 ? [...roles, ...extras.map((p) => PREFIJO + p)] : roles);
+export type ModoPermiso = 'rol' | 'permitido' | 'quitado';
+
+// Lo que de verdad puede: lo de sus puestos, más lo permitido, menos lo quitado
+// (app.has_permission, 75_permisos_por_persona.sql).
+export function permisosEfectivos(delRol: Iterable<string>, permitidos: string[], quitados: string[]): Set<string> {
+  const fuera = new Set(quitados);
+  return new Set([...Array.from(delRol), ...permitidos].filter((p) => !fuera.has(p)));
+}
+
+// Los puestos y sus permisos viajan juntos en `roles`. Sin ningún puesto no vale nada.
+export const conPermisos = (roles: string[], permisos: Iterable<string>): string[] =>
+  (roles.length > 0 ? [...roles, ...Array.from(permisos, (p) => PREFIJO + p)] : roles);
 
 interface Area { id: string; nombre: string; permisos: Record<string, { titulo: string; permite: string }> }
 
@@ -29,7 +40,7 @@ export const AREAS_PERMISOS: Area[] = [
     'venta.por_recaudar': { titulo: 'Entregar y cobrar después', permite: 'Dejar una venta por recaudar.' },
   } },
   { id: 'clientes', nombre: 'Clientes', permisos: {
-    'clientes.editar': { titulo: 'Clientes y su tipo de precio', permite: 'Crear clientes, cambiar sus datos y pasarlos de minorista a mayorista.' },
+    'clientes.editar': { titulo: 'Editar clientes', permite: 'Crear clientes y cambiar sus datos.' },
     'cobro.registrar': { titulo: 'Recibir abonos', permite: 'Registrar lo que pagan los clientes con crédito.' },
   } },
   { id: 'caja', nombre: 'Caja', permisos: {
@@ -50,7 +61,7 @@ export const AREAS_PERMISOS: Area[] = [
   } },
   { id: 'productos', nombre: 'Productos y precios', permisos: {
     'catalogo.editar': { titulo: 'Editar productos', permite: 'Crear productos, presentaciones y códigos.' },
-    'precios.editar': { titulo: 'Cambiar precios', permite: 'Cambiar precios de venta y tipos de precio.' },
+    'precios.editar': { titulo: 'Cambiar precios', permite: 'Cambiar precios de venta y el tipo de precio de cada cliente.' },
     'promociones.editar': { titulo: 'Editar combos', permite: 'Crear y cambiar combos y promociones.' },
   } },
   { id: 'inventario', nombre: 'Inventario', permisos: {
@@ -83,4 +94,21 @@ export function permisosPorArea(disponibles: PermisoDisponible[]): AreaConPermis
   }));
   const otros = disponibles.filter((p) => !conocidos.has(p.codigo)).map((p) => ({ codigo: p.codigo, titulo: p.descripcion, permite: '' }));
   return [...areas, { id: 'otros', nombre: 'Otros', permisos: otros }].filter((a) => a.permisos.length > 0);
+}
+
+export interface PermisosPersona { delRol: Set<string>; permitidos: Set<string>; quitados: Set<string>; efectivos: Set<string> }
+
+export const esModo = (v: string): v is ModoPermiso => v === 'rol' || v === 'permitido' || v === 'quitado';
+
+export function modoDe(codigo: string, p: PermisosPersona): ModoPermiso {
+  if (p.quitados.has(codigo)) return 'quitado';
+  return p.permitidos.has(codigo) ? 'permitido' : 'rol';
+}
+
+// Comprar, recibir o poner precios muestra costos aunque «Ver costos» esté quitado
+// (app.cost_permissions, 73): se dice cuáles, para que nadie crea que ya no los ve.
+export function costosPorOtros(codigo: string, efectivos: Set<string>): string[] {
+  if (codigo !== 'costos.ver' || efectivos.has(codigo)) return [];
+  const titulos = new Map(AREAS_PERMISOS.flatMap((a) => Object.entries(a.permisos)).map(([c, p]) => [c, p.titulo]));
+  return PERMISOS_CON_COSTO.filter((c) => efectivos.has(c)).map((c) => titulos.get(c) ?? c);
 }

@@ -22,6 +22,7 @@ import { ReporteNegocio } from '@/components/erp/reportes/negocio/ReporteNegocio
 import { BuscadorReportes } from '@/components/erp/reportes/BuscadorReportes';
 import { PestanasReportes, type VistaReporte } from '@/components/erp/reportes/PestanasReportes';
 import { ReporteContador } from '@/components/erp/reportes/ReporteContador';
+import { esPermiso } from '@/lib/permisosEquipo';
 import { puedeEntrar } from '@/lib/accesoErp';
 import { RUTA_REPORTE_VENTAS, RUTA_REPORTES_ERP } from '@/lib/routes';
 
@@ -38,9 +39,9 @@ function Reportes() {
   if (!activa) return null;
   // La base pide reportes.ver; sin él, decirlo en vez de «No fue posible cargar».
   if (!puedeEntrar(RUTA_REPORTES_ERP, esDueno, activa.roles)) {
-    return <EstadoErp tipo="sin-empresa" titulo="Su rol no ve los reportes" mensaje="Los reportes los ven el Dueño, el Gerente o el Contador." />;
+    return <EstadoErp tipo="sin-empresa" titulo="No tiene permiso para ver los reportes" mensaje="Solicite al Dueño o al Gerente el permiso «Ver reportes»." />;
   }
-  const soloContador = !esDueno && activa.roles.every((r) => r === 'contador');
+  const soloContador = !esDueno && activa.roles.every((r) => r === 'contador' || esPermiso(r));
   const vista = vistaDe(pedida, soloContador);
   return (
     <div className="flex flex-col gap-4">

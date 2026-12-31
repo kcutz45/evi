@@ -13,13 +13,14 @@
  */
 const permisos = (codigos: string[]) => codigos.map((c) => `permiso:${c}`);
 
-// app.cost_permissions(): los roles que ya traen alguno, y cada permiso dado aparte.
-const VEN_COSTOS = ['dueno', 'gerente', 'contador', 'regente', 'bodeguero', ...permisos([
+// app.cost_permissions(): cualquiera de estos muestra costos.
+export const PERMISOS_CON_COSTO = [
   'costos.ver', 'compra.pedir', 'compra.recibir', 'compra.facturar', 'compra.anular',
   'pago.registrar', 'precios.editar', 'inventario.inicial', 'inventario.ajustar', 'reportes.ver',
-])];
+];
+const VEN_COSTOS = permisos(PERMISOS_CON_COSTO);
 // Revisan lo que llega sin ver cuánto costó.
-const REVISAN_SIN_COSTO = ['cajero', 'permiso:compra.revisar'];
+const REVISAN_SIN_COSTO = ['permiso:compra.revisar'];
 const EDITAN_PROVEEDORES_SIN_COSTO = ['permiso:proveedores.editar'];
 
 const tiene = (roles: string[], lista: string[]) => roles.some((r) => lista.includes(r));

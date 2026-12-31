@@ -28,5 +28,5 @@ export default function ImportarProductosPage() {
   if (!esDueno && !activa.roles.some((r) => EDITAN_CATALOGO.includes(r))) {
     return <EstadoErp tipo="sin-empresa" titulo="Su rol no crea productos" mensaje="Solicite al Gerente o al Bodeguero que los suba." />;
   }
-  return <Importar key={activa.id} companyId={activa.id} conPrecios={esDueno || activa.roles.some((r) => r === 'gerente' || r === 'permiso:precios.editar')} />;
+  return <Importar key={activa.id} companyId={activa.id} conPrecios={esDueno || activa.roles.includes('permiso:precios.editar')} />;
 }

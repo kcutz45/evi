@@ -20,6 +20,7 @@ import { AvisoErp } from '@/components/erp/AvisoErp';
 import { PantallaCaja } from '@/components/erp/caja/turno/PantallaCaja';
 import { useEmpresaActual } from '@/components/erp/ProveedorEmpresa';
 import { useCaja } from '@/hooks/useCaja';
+import { VEN_TURNOS } from '@/lib/constants';
 import { useTransferencias } from '@/hooks/useTransferencias';
 import { totalConteo } from '@/lib/conteoCaja';
 import { editaCuentas } from '@/lib/cuentasDinero';
@@ -88,7 +89,7 @@ export default function CajaPage() {
   const { activa, esDueno } = useEmpresaActual();
   if (!activa) return null;
   const verCuentas = editaCuentas(esDueno, activa.roles);
-  const verTurnos = verCuentas || activa.roles.some((r) => r === 'gerente' || r === 'contador' || r === 'permiso:caja.cuadrar' || r === 'permiso:reportes.ver');
+  const verTurnos = verCuentas || activa.roles.some((r) => VEN_TURNOS.includes(r));
   const puedeAnular = puedeAnularVenta(esDueno, activa.roles);
   const puedeCobrar = cobraAbonos(esDueno, activa.roles);
   return (

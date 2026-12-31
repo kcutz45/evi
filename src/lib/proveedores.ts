@@ -106,6 +106,6 @@ export const facturaCompras = (esDueno: boolean, roles: string[]) => esDueno || 
 export const anulaCompras = (esDueno: boolean, roles: string[]) => esDueno || roles.some((r) => ANULAN_COMPRAS.includes(r));
 export const pideCompras = (esDueno: boolean, roles: string[]) => esDueno || roles.some((r) => PIDEN_COMPRAS.includes(r));
 // compra.revisar (60_compra_en_ruta.sql): comparar lo que llega con el ticket, sin tocar costos.
-const REVISAN_COMPRAS = ['gerente', 'bodeguero', 'cajero', 'permiso:compra.revisar'];
+const REVISAN_COMPRAS = ['permiso:compra.revisar'];
 export const revisaCompras = (esDueno: boolean, roles: string[]) => esDueno || roles.some((r) => REVISAN_COMPRAS.includes(r));
 export const recibeCompras = (esDueno: boolean, roles: string[]) => esDueno || roles.some((r) => RECIBEN_COMPRAS.includes(r));

@@ -13,19 +13,30 @@
  * ---------------------------------------------------------------
  */
 import { mensajeErp } from '@/lib/erpErrores';
-import { conPermisosExtra } from '@/lib/permisosEquipo';
+import { conPermisos, permisosEfectivos } from '@/lib/permisosEquipo';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { DatosNegocio, Empresa, NuevaEmpresa, Rubro } from '@/types/erp';
 
 export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
-  const [empresas, membresias, extras] = await Promise.all([
+  const [empresas, membresias, ajustes, delPuesto] = await Promise.all([
     supabaseErp.from('companies').select('id, code, name, nit, business_line').eq('active', true).order('code'),
     supabaseErp.from('company_members').select('company_id, role_code').eq('user_id', userId).eq('active', true),
-    supabaseErp.from('member_permission_grants').select('company_id, permission_code').eq('user_id', userId).eq('active', true),
+    supabaseErp.from('member_permission_grants').select('company_id, permission_code, active, denied').eq('user_id', userId),
+    supabaseErp.from('role_permissions').select('role_code, permission_code'),
   ]);
   if (empresas.error) throw new Error(mensajeErp(empresas.error, 'No fue posible cargar sus empresas.'), { cause: empresas.error });
   if (membresias.error) throw new Error(mensajeErp(membresias.error, 'No fue posible cargar sus roles.'), { cause: membresias.error });
 
+  if (delPuesto.error) throw new Error(mensajeErp(delPuesto.error, 'No fue posible cargar sus permisos.'), { cause: delPuesto.error });
+
+  const rolesEn = (id: string): string[] => {
+    const roles = membresias.data.filter((m) => m.company_id === id).map((m) => m.role_code);
+    // Si no cargan, entra con lo de su puesto: la base valida igual.
+    const suyos = (ajustes.data ?? []).filter((a) => a.company_id === id);
+    const codigos = (lista: { permission_code: string }[]) => lista.map((x) => x.permission_code);
+    return conPermisos(roles, permisosEfectivos(codigos(delPuesto.data.filter((p) => roles.includes(p.role_code))),
+      codigos(suyos.filter((a) => a.active)), codigos(suyos.filter((a) => a.denied))));
+  };
   // Solo donde la persona figura en el equipo (66_cada_quien_su_negocio.sql lo exige también en la base).
   const suyas = new Set(membresias.data.map((m) => m.company_id));
   return empresas.data.filter((e) => suyas.has(e.id)).map((e) => ({
@@ -34,9 +45,7 @@ export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
     nombre: e.name,
     nit: e.nit,
     rubro: e.business_line,
-    roles: conPermisosExtra(membresias.data.filter((m) => m.company_id === e.id).map((m) => m.role_code),
-      // Si no cargan, entra solo con lo de su rol: la base valida igual.
-      (extras.data ?? []).filter((x) => x.company_id === e.id).map((x) => x.permission_code)),
+    roles: rolesEn(e.id),
   }));
 }
 

@@ -22,6 +22,7 @@ export const MENSAJES_EQUIPO: Record<string, string> = {
   MIEMBRO_NO_EXISTE: 'Esa persona no tiene ese rol en la empresa.',
   ROL_INVALIDO: 'Ese rol no se puede dar aquí.',
   DATO_INVALIDO: 'Faltó un dato. Vuelva a intentar.',
+  DUENO_PUEDE_TODO: 'El Dueño siempre tiene todos los permisos.',
   PERMISO_INVALIDO: 'Ese permiso no existe.',
   NO_ES_PERSONAL: 'Solo se cambia el PIN al personal que creó esta empresa.',
   TELEFONO_EN_USO: 'Ese teléfono ya tiene una cuenta de personal. Utilice otro número.',

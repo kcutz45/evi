@@ -24,7 +24,7 @@ import { tiposPermitidos } from '@/lib/calendarioDia';
 
 export default function PanelPage() {
   const { activa, esDueno } = useEmpresaActual();
-  const puedeDecidir = esDueno || Boolean(activa?.roles.some((r) => r === 'gerente' || r === 'permiso:autorizacion.decidir'));
+  const puedeDecidir = esDueno || Boolean(activa?.roles.includes('permiso:autorizacion.decidir'));
   const resumen = usePanelHoy(activa?.id ?? null);
   const calendario = useCalendarioDia(activa?.id ?? null, resumen.data ? tiposPermitidos(resumen.data.tareas, puedeDecidir) : []);
   const guia = useGuiaInicio(puedeDecidir ? (activa?.id ?? null) : null);

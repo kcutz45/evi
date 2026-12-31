@@ -82,7 +82,7 @@ export default function FichaProductoPage() {
   }
   return (
     <ConFicha companyId={activa.id} ficha={ficha.data} carga={ficha} listas={listas.data} categorias={categorias.data}
-      puedePrecios={esDueno || activa.roles.some((r) => r === 'gerente' || r === 'permiso:precios.editar')}
+      puedePrecios={esDueno || activa.roles.includes('permiso:precios.editar')}
       puedeCatalogo={esDueno || activa.roles.some((r) => EDITAN_CATALOGO.includes(r))} tipos={tiposPermitidos(esDueno, activa.roles)}
       empresa={{ nombre: activa.nombre, nit: activa.nit }} />
   );
