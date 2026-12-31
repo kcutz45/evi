@@ -34,6 +34,7 @@ import { Despedida } from '@/components/auth/Despedida';
 import { BarraErp } from './BarraErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { BuscadorErp } from './BuscadorErp';
+import { BotonConfiguracion } from './configuracion/BotonConfiguracion';
 import { EstadoErp } from './EstadoErp';
 import { PasoEnPantalla } from './guia/PasoEnPantalla';
 import { HojaAtajos } from './HojaAtajos';
@@ -55,6 +56,7 @@ function EncabezadoMovil({ onSalir }: { onSalir: () => void }) {
   return (
     <div className="mb-3 flex items-center gap-2 lg:hidden [@media(max-height:480px)]:mb-2 print:hidden">
       <div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={elegir} /></div>
+      <BotonConfiguracion />
       <button type="button" onClick={abrirBuscador} aria-label="Buscar o crear" title="Buscar o crear"
         className="grid h-11 w-11 flex-none place-items-center rounded-tile bg-surface text-muted ring-1 ring-line hover:text-dark">
         <Search size={16} aria-hidden />

@@ -58,6 +58,7 @@ import {
   RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
   RUTA_SUELDOS,
+  RUTA_CONFIGURACION,
   RUTA_UBICACIONES,
   RUTA_VENDER,
   RUTA_VENTAS,
@@ -102,6 +103,7 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_FORMATO_DATOS]: soloGerente,
   [RUTA_COMBOS]: conRol(['gerente', 'permiso:promociones.editar']),
   [RUTA_LISTAS_PRECIOS]: conRol(['gerente', 'permiso:precios.editar']),
+  [RUTA_CONFIGURACION]: conRol(['dueno', 'gerente']),
   [RUTA_MIEMBROS]: conRol(['dueno', 'gerente', 'permiso:equipo.manejar']),
   // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
   [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),

@@ -12,7 +12,7 @@
  * ---------------------------------------------------------------
  */
 import {
-  RUTA_BANCOS, RUTA_CAJA, RUTA_CATEGORIAS, RUTA_CLIENTES, RUTA_COMBOS, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, RUTA_ETIQUETAS, RUTA_FORMATO_DATOS, RUTA_GASTOS, RUTA_SUELDOS,
+  RUTA_BANCOS, RUTA_CAJA, RUTA_CATEGORIAS, RUTA_CLIENTES, RUTA_COMBOS, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, RUTA_ETIQUETAS, RUTA_FORMATO_DATOS, RUTA_GASTOS, RUTA_SUELDOS, RUTA_CONFIGURACION,
   RUTA_IMPORTAR_PRODUCTOS, RUTA_INVENTARIO_INICIAL, RUTA_LISTAS_PRECIOS, RUTA_MIEMBROS, RUTA_MOVIMIENTO, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PRODUCTO_NUEVO,
   RUTA_PROVEEDORES, RUTA_REPORTES_ERP, RUTA_UBICACIONES, RUTA_VENDER, RUTA_VENTAS,
 } from './routes';
@@ -71,6 +71,8 @@ export const TEMAS_AYUDA: readonly TemaAyuda[] = [
     pasos: ['Presione «Registrar gasto» e ingrese el monto y la categoría.', 'Elija la cuenta de origen.', 'Lo que se repite, agréguelo en «Gastos fijos»: recibirá un aviso cuando toque pagarlo.'] },
   { id: 'sueldos', modulo: 'sueldos', titulo: 'Pagar a un empleado', que: 'Por día, por quincena o por mes.', href: RUTA_SUELDOS, accion: 'Sueldos',
     pasos: ['Agregue al empleado con lo que gana.', 'Presione «Pagar», revise los días y elija la cuenta de origen.', 'Si no le paga hoy, marque su día: queda pendiente.'] },
+  { id: 'ubicacion', modulo: 'configuracion', titulo: 'Fijar la ubicación del negocio', que: 'Para comprobar la entrada y la salida de sus empleados.', href: RUTA_CONFIGURACION, accion: 'Configuración',
+    pasos: ['Ábralo desde el teléfono, estando en el negocio.', 'En «Ubicación», presione «Usar mi ubicación actual» y permítala.', 'Elija los metros a la redonda y guarde.'] },
   { id: 'reportes', modulo: 'reportes', titulo: 'Ver cómo va el negocio', que: 'Ventas, ganancia y reporte para el contador.', href: RUTA_REPORTES_ERP, accion: 'Reportes',
     pasos: ['Elija el reporte y el período.', 'Descárguelo si lo necesita en Excel.'] },
   { id: 'equipo', modulo: 'miembros', titulo: 'Dar acceso a una persona', que: 'Cada persona ingresa con su teléfono y su PIN.', href: RUTA_MIEMBROS, accion: 'Miembros',

@@ -69,6 +69,8 @@ export function PantallaSueldos({ companyId, negocio, esDueno }: { companyId: st
   const [abierta, setAbierta] = useState<VentanaSueldos>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const t = s.data;
+  // El aviso ya trae su botón: el ícono de arriba sale cuando está fijada.
+  const faltaLugar = Boolean(esDueno && t && t.lugar === null && t.empleados.some((e) => e.vinculado));
   const abrir = (v: VentanaSueldos) => { s.limpiar(); setAbierta(v); };
   return (
     <div className="flex flex-col gap-4">
@@ -76,7 +78,7 @@ export function PantallaSueldos({ companyId, negocio, esDueno }: { companyId: st
         <h1 className="flex-1 text-xl font-semibold tracking-tight text-dark md:text-3xl">Sueldos</h1>
         {t?.paga && <Button onClick={() => abrir({ hoja: 'nuevo' })} icon={<Plus size={17} aria-hidden />}>Agregar empleado</Button>}
         {t?.paga && <Button variant="soft" onClick={() => abrir({ hoja: 'apoyo' })}>Pagar apoyo</Button>}
-        {t && esDueno && <Button variant="soft" aria-label="Ubicación del negocio" title="Ubicación del negocio" onClick={() => abrir({ hoja: 'ubicacion' })}><MapPin size={17} aria-hidden /></Button>}
+        {t && esDueno && !faltaLugar && <Button variant="soft" aria-label="Ubicación del negocio" title="Ubicación del negocio" onClick={() => abrir({ hoja: 'ubicacion' })}><MapPin size={17} aria-hidden /></Button>}
         <div className="w-full sm:order-2 sm:w-auto"><ElegirDia s={s} /></div>
       </header>
       {!t && !s.error && <EsqueletoLista />}
@@ -85,8 +87,11 @@ export function PantallaSueldos({ companyId, negocio, esDueno }: { companyId: st
         <>
           {t.paga && t.empleados.length > 0 && <TarjetasCifra etiqueta="Resumen de sueldos" cifras={cifras(t)} />}
           {!abierta && s.errorEnvio && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2.5 text-sm font-medium text-gold-ink">{s.errorEnvio}</p>}
-          {esDueno && t.lugar === null && t.empleados.some((e) => e.vinculado) && (
-            <button type="button" onClick={() => abrir({ hoja: 'ubicacion' })} className="min-h-11 rounded-tile bg-gold-soft px-3.5 py-2.5 text-left text-sm font-medium text-gold-ink">Fije la ubicación del negocio para comprobar las entradas.</button>
+          {faltaLugar && (
+            <div className="flex flex-col gap-2.5 rounded-tile bg-gold-soft p-3 sm:flex-row sm:items-center sm:gap-4 sm:py-2 sm:pl-3.5">
+              <p className="text-sm font-medium text-gold-ink">Falta la ubicación del negocio para comprobar las entradas.</p>
+              <Button variant="soft" icon={<MapPin size={16} aria-hidden />} onClick={() => abrir({ hoja: 'ubicacion' })}>Fijar ubicación</Button>
+            </div>
           )}
           <Lista s={s} t={t} abrir={abrir} />
           <VentanasSueldos s={s} t={t} companyId={companyId} negocio={negocio} esDueno={esDueno} abierta={abierta} abrir={abrir} onListo={setAviso} />

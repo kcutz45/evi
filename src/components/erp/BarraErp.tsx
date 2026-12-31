@@ -23,6 +23,7 @@ import { useCerrarAfuera } from '@/hooks/useCerrarAfuera';
 import { cn } from '@/lib/cn';
 import type { Empresa } from '@/types/erp';
 import { AccionesBarraErp } from './AccionesBarraErp';
+import { BotonConfiguracion } from './configuracion/BotonConfiguracion';
 import { EntradaBarraErp } from './EntradaBarraErp';
 import { GloboBarraErp, useGloboBarra, type VinculadorGlobo } from './GloboBarraErp';
 import { grupoDeRuta, gruposVisibles, hrefActivo } from './gruposNavErp';
@@ -101,7 +102,7 @@ export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, cont
     <aside ref={zona} onMouseLeave={ocultar} className={cn('relative hidden flex-none transition-[width] duration-200 lg:block print:hidden', compacta ? 'w-[4.5rem]' : 'w-60')}>
       <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-line bg-light text-dark', compacta ? 'p-3' : 'p-3.5')}>
         <Encabezado compacta={compacta} vincularGlobo={vg} onAlternar={() => { setFlotante(null); alternar(); }} onEsconder={() => esconder(true)} />
-        {!compacta && <div className="mb-3 flex-none"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div>}
+        {!compacta && <div className="mb-3 flex flex-none items-center gap-2"><div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div><BotonConfiguracion /></div>}
         <AccionesBarraErp compacta={compacta} vincularGlobo={vg} />
         <div onScroll={ocultar} className={cn('-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1', compacta && 'sin-barra')}>
           {grupos.map((entrada) => (

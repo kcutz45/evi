@@ -15,7 +15,7 @@
 import { mensajeErp } from '@/lib/erpErrores';
 import { conPermisosExtra } from '@/lib/permisosEquipo';
 import { supabaseErp } from '@/lib/supabaseErp';
-import type { Empresa, NuevaEmpresa, Rubro } from '@/types/erp';
+import type { DatosNegocio, Empresa, NuevaEmpresa, Rubro } from '@/types/erp';
 
 export async function listarMisEmpresas(userId: string): Promise<Empresa[]> {
   const [empresas, membresias, extras] = await Promise.all([
@@ -56,6 +56,13 @@ export async function registrarEmpresa(nombre: string, rubro: Rubro): Promise<st
   const { data, error } = await supabaseErp.rpc('register_my_company', { p_name: nombre, p_business_line: rubro });
   if (error) throw new Error(mensajeErp(error, 'No fue posible registrar la empresa. Intente nuevamente.'), { cause: error });
   return data;
+}
+
+// Solo el Dueño (66_cada_quien_su_negocio.sql). Sin permiso la base no da error: responde cero filas.
+export async function actualizarEmpresa(companyId: string, d: DatosNegocio): Promise<void> {
+  const { data, error } = await supabaseErp.from('companies').update({ name: d.nombre, nit: d.nit }).eq('id', companyId).select('id');
+  if (error) throw new Error(mensajeErp(error, 'No fue posible guardar los datos del negocio.'), { cause: error });
+  if (data.length === 0) throw new Error('Solo el Dueño puede cambiar los datos del negocio.');
 }
 
 export async function contarPendientes(companyId: string): Promise<number> {

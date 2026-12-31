@@ -16,7 +16,7 @@ import type { EntradaNav, SubEntradaNav } from '@/components/erp/gruposNavErp';
 import { TEMAS_AYUDA, type TemaAyuda } from './ayudaTemas';
 import { sinTildes } from './catalogo';
 import {
-  RUTA_BANCOS, RUTA_CAJA, RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_COMPRA_DIRECTA, RUTA_COMPRAS, RUTA_CUENTAS_DINERO, RUTA_EN_CAMINO, RUTA_ETIQUETAS, RUTA_FACTURAS, RUTA_FORMATO_DATOS, RUTA_GASTOS, RUTA_SUELDOS,
+  RUTA_BANCOS, RUTA_CAJA, RUTA_CATEGORIAS, RUTA_COMBOS, RUTA_COMPRA_DIRECTA, RUTA_COMPRAS, RUTA_CUENTAS_DINERO, RUTA_EN_CAMINO, RUTA_ETIQUETAS, RUTA_FACTURAS, RUTA_FORMATO_DATOS, RUTA_GASTOS, RUTA_SUELDOS, RUTA_CONFIGURACION,
   RUTA_INVENTARIO, RUTA_INVENTARIO_INICIAL, RUTA_LISTAS_PRECIOS, RUTA_LOTES_PENDIENTES, RUTA_MOVIMIENTOS, RUTA_PAGOS_HECHOS, RUTA_PEDIDOS, RUTA_POR_PAGAR, RUTA_PRODUCTOS, RUTA_PROVEEDORES,
   RUTA_UBICACIONES,
 } from './routes';
@@ -37,6 +37,7 @@ const QUE_MODULO: Record<string, string> = {
   reportes: 'Resultados de ventas y contabilidad.',
   miembros: 'Personas con acceso y su rol.',
   gerentes: 'Los gerentes de todas sus empresas.',
+  configuracion: 'Los ajustes del negocio elegido.',
 };
 
 const QUE_PANTALLA: Record<string, string> = {
@@ -62,12 +63,13 @@ const QUE_PANTALLA: Record<string, string> = {
   [RUTA_CAJA]: 'Abrir, registrar movimientos y cerrar.',
   [RUTA_CUENTAS_DINERO]: 'Cajón y otros fondos en efectivo.',
   [RUTA_BANCOS]: 'Saldos y movimientos de cada cuenta.',
+  [RUTA_CONFIGURACION]: 'Nombre, NIT, ubicación e impresora.',
   [RUTA_GASTOS]: 'Registro del mes y gastos fijos.',
   [RUTA_SUELDOS]: 'Marcar días, pagar y dar adelantos.',
 };
 
 // El orden de quien comienza: primero el producto, después existencias, caja y venta.
-const ORDEN = ['productos', 'inventario', 'compras', 'proveedores', 'caja', 'bancos', 'gastos', 'sueldos', 'vender', 'clientes', 'ventas', 'reportes', 'miembros', 'gerentes', 'panel'];
+const ORDEN = ['productos', 'inventario', 'compras', 'proveedores', 'caja', 'bancos', 'gastos', 'sueldos', 'vender', 'clientes', 'ventas', 'reportes', 'miembros', 'gerentes', 'configuracion', 'panel'];
 
 export interface PantallaMapa extends SubEntradaNav { que: string }
 export interface ModuloMapa { id: string; label: string; Icon: EntradaNav['Icon']; que: string; pantallas: PantallaMapa[]; temas: TemaAyuda[] }
