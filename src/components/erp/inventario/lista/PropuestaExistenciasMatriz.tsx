@@ -15,6 +15,7 @@
  */
 import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { agruparPorCategoria } from '@/lib/categorias';
 import { cn } from '@/lib/cn';
 import { nombreBase, textoExistencia } from '@/lib/inventario';
@@ -49,19 +50,20 @@ function CeldasUbicaciones({ e, ubicaciones, href }: { e: Existencia; ubicacione
 }
 
 function CeldasMontosMatriz({ e, precio, href }: { e: Existencia; precio: number | null; href: string }) {
+  const veCostos = useVeCostos();
   return (
     <>
-      <CeldaTablaExistencia href={href} alinear="right" separador claseExtra="whitespace-nowrap">
+      {veCostos && <CeldaTablaExistencia href={href} alinear="right" separador claseExtra="whitespace-nowrap">
         {e.costo > 0 ? <CifraTabla monto={e.costo} className="font-medium text-dark" ancho="min-w-[4.75rem]" />
           : <span className={cn('text-xs font-medium', e.total > 0 ? 'text-gold-ink' : 'text-muted')}>{e.total > 0 ? 'Sin costo' : '—'}</span>}
-      </CeldaTablaExistencia>
-      <CeldaTablaExistencia href={href} alinear="right" claseExtra="whitespace-nowrap">
+      </CeldaTablaExistencia>}
+      <CeldaTablaExistencia href={href} alinear="right" separador={!veCostos} claseExtra="whitespace-nowrap">
         {precio !== null ? <CifraTabla monto={precio} className="font-medium text-dark" ancho="min-w-[4.75rem]" />
           : <span className="text-xs font-medium text-muted">Sin precio</span>}
       </CeldaTablaExistencia>
-      <CeldaTablaExistencia href={href} alinear="right" claseExtra="whitespace-nowrap">
+      {veCostos && <CeldaTablaExistencia href={href} alinear="right" claseExtra="whitespace-nowrap">
         <CifraTabla monto={e.valor} className="text-sm font-semibold text-dark" ancho="min-w-[5.25rem]" />
-      </CeldaTablaExistencia>
+      </CeldaTablaExistencia>}
       <CeldaTablaExistencia href={href} claseExtra="px-2 text-right">
         <ChevronRight size={16} className="inline-block text-muted-soft" aria-hidden />
       </CeldaTablaExistencia>
@@ -100,6 +102,7 @@ function FilaMatriz({ e, ubicaciones, conScroll, href }: { e: Existencia; ubicac
 
 export function PropuestaExistenciasMatriz({ existencias, ubicaciones, enlaceDe = rutaProducto }: TablaExistenciasProps) {
   const conScroll = ubicaciones.length > 3;
+  const veCostos = useVeCostos();
   return (
     <div className="min-w-0">
       <div className="hidden overflow-x-auto rounded-sheet bg-surface shadow-card ring-1 ring-line lg:block">
@@ -114,9 +117,9 @@ export function PropuestaExistenciasMatriz({ existencias, ubicaciones, enlaceDe 
                 </th>
               ))}
               <th className="whitespace-nowrap px-3 py-2.5 pl-5">Estado</th>
-              <th className="whitespace-nowrap border-l border-line px-3 py-2.5 text-right">Costo u.</th>
-              <th className="whitespace-nowrap px-3 py-2.5 text-right">Precio u.</th>
-              <th className="whitespace-nowrap px-3 py-2.5 text-right">Valor</th>
+              {veCostos && <th className="whitespace-nowrap border-l border-line px-3 py-2.5 text-right">Costo u.</th>}
+              <th className={cn('whitespace-nowrap px-3 py-2.5 text-right', !veCostos && 'border-l border-line')}>Precio u.</th>
+              {veCostos && <th className="whitespace-nowrap px-3 py-2.5 text-right">Valor</th>}
               <th className="w-8 px-2 py-2.5" aria-hidden />
             </tr>
           </thead>

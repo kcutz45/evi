@@ -31,6 +31,7 @@ import {
   type FiltroEnRuta,
   type ResumenEnRuta,
 } from '@/lib/comprasEnRuta';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { sinTildes } from '@/lib/catalogo';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_COMPRAS, RUTA_QUE_COMPRAR } from '@/lib/routes';
@@ -119,16 +120,17 @@ function ListaFiltrada({ compras, hoy, res, filtro, onFiltro, acciones, puedePed
 export function PantallaEnRuta({ compras, hoy, isLoading, error, acciones, puedePedir, onReintentar }: PantallaEnRutaProps) {
   const [filtro, setFiltro] = useState<FiltroEnRuta>('todas');
   const res = resumenEnRuta(compras, hoy);
+  const veCostos = useVeCostos();
   const numeros: NumeroCabecera[] = [
     { Icon: Truck, valor: String(res.totalCompras), texto: 'En camino', onClick: () => setFiltro('todas') },
-    { Icon: Wallet, valor: formatCurrency(res.montoTotal), texto: 'Monto en tránsito', onClick: () => setFiltro('todas') },
+    ...(veCostos ? [{ Icon: Wallet, valor: formatCurrency(res.montoTotal), texto: 'Monto en tránsito', onClick: () => setFiltro('todas') }] : []),
     { Icon: AlertTriangle, valor: String(res.atrasadas), texto: 'Atrasadas', alerta: res.atrasadas > 0, onClick: () => setFiltro('atrasadas') },
     { Icon: CalendarCheck, valor: String(res.lleganHoy), texto: 'Llegan hoy', onClick: () => setFiltro('hoy') },
   ];
 
   return (
     <div className="flex flex-col gap-3">
-      <CabeceraPantalla volver={{ href: RUTA_COMPRAS, texto: 'Compras' }} Icon={Truck} titulo="Por recibir"
+      <CabeceraPantalla volver={veCostos ? { href: RUTA_COMPRAS, texto: 'Compras' } : undefined} Icon={Truck} titulo="Por recibir"
         frase="Compras en camino y pedidos a proveedores." numeros={numeros} />
       {error && (
         <VacioErp Icon={PackageX} titulo="No fue posible cargar las entregas pendientes" mensaje={error}

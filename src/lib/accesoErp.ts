@@ -13,7 +13,7 @@
  *            por la dirección y la base lo deja.
  *
  * DEPENDE DE: lib/constants.ts, lib/routes.ts, lib/proveedores.ts,
- *             lib/cuentasDinero.ts, lib/movimientoInventario.ts
+ *             lib/costos.ts, lib/cuentasDinero.ts, lib/movimientoInventario.ts
  * USADO EN:   hooks/useAccesoErp.ts, components/erp/PanelInicio.tsx
  * ---------------------------------------------------------------
  */
@@ -27,6 +27,7 @@ import {
   VEN_REPORTES,
   VENDEN,
 } from './constants';
+import { veCostos, veEntregas, veProveedores } from './costos';
 import { editaCuentas } from './cuentasDinero';
 import { tiposPermitidos } from './movimientoInventario';
 import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from './proveedores';
@@ -37,8 +38,11 @@ import {
   RUTA_CLIENTES,
   RUTA_COMBOS,
   RUTA_COMPRA_DIRECTA,
+  RUTA_COMPRAS,
   RUTA_CUENTAS_DINERO,
+  RUTA_EN_CAMINO,
   RUTA_ETIQUETAS,
+  RUTA_FACTURAS,
   RUTA_FORMATO_DATOS,
   RUTA_GASTOS,
   RUTA_GERENTES,
@@ -50,6 +54,7 @@ import {
   RUTA_MOVIMIENTO,
   RUTA_NUEVA_FACTURA,
   RUTA_PEDIDO_NUEVO,
+  RUTA_PEDIDOS,
   RUTA_PAGOS_HECHOS,
   RUTA_POR_PAGAR,
   RUTA_PRODUCTO_NUEVO,
@@ -81,6 +86,12 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_GASTOS]: conRol([...VEN_REPORTES, 'cajero', 'permiso:gasto.registrar', 'permiso:caja.movimiento']),
   // El Gerente solo marca días; los montos no le llegan de la base (69_sueldos.sql).
   [RUTA_SUELDOS]: conRol(['dueno', 'gerente', 'permiso:sueldo.pagar', 'permiso:sueldo.asistencia']),
+  // Costos y montos de compra, según permiso (73_ver_costos.sql).
+  [RUTA_COMPRAS]: veCostos,
+  [RUTA_FACTURAS]: veCostos,
+  [RUTA_PEDIDOS]: veCostos,
+  [RUTA_EN_CAMINO]: veEntregas,
+  [RUTA_PROVEEDORES]: veProveedores,
   [RUTA_RECIBIR]: recibeCompras,
   [RUTA_LOTES_PENDIENTES]: recibeCompras,
   [RUTA_NUEVA_FACTURA]: facturaCompras,

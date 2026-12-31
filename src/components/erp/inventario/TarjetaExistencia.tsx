@@ -17,6 +17,7 @@
 import { ChevronRight, Package, Pill, Scale } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -35,17 +36,20 @@ interface TarjetaExistenciaProps {
 const ICONO = { peso: Scale, medicamento: Pill };
 
 function Pie({ e }: { e: Existencia }) {
+  const veCostos = useVeCostos();
   const base = e.producto.presentaciones.find((p) => p.factor === 1);
   return (
     <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3">
       <div className="tabular text-xs font-medium text-muted">
         <p>{base?.precio != null ? `Se vende a ${formatCurrency(base.precio)}` : 'Sin precio'}</p>
-        <p>{e.costo > 0 ? `Cuesta ${formatCurrency(e.costo)}` : 'Sin costo'}</p>
+        {veCostos && <p>{e.costo > 0 ? `Cuesta ${formatCurrency(e.costo)}` : 'Sin costo'}</p>}
       </div>
-      <div className="text-right">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
-        <p className="tabular font-semibold">{formatCurrency(e.valor)}</p>
-      </div>
+      {veCostos && (
+        <div className="text-right">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Vale</p>
+          <p className="tabular font-semibold">{formatCurrency(e.valor)}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -29,7 +29,8 @@ export interface NumeroCabecera {
 }
 
 interface CabeceraPantallaProps {
-  volver: { href: string; texto: string };
+  // Sin volver: quien no puede abrir la pantalla de arriba.
+  volver?: { href: string; texto: string };
   Icon: LucideIcon;
   titulo: string;
   frase: string;
@@ -60,9 +61,9 @@ export function CabeceraPantalla({ volver, titulo, frase, detalle, accion, numer
     <header className="flex flex-col gap-3 md:gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60">
-          <Link href={volver.href} className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-dark lg:my-0 lg:min-h-0">
+          {volver && <Link href={volver.href} className="-my-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-dark lg:my-0 lg:min-h-0">
             <ArrowLeft size={15} aria-hidden /> {volver.texto}
-          </Link>
+          </Link>}
           <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight text-dark">{titulo}{detalle && <span className="text-base font-medium text-muted"> · {detalle}</span>}</h1>
           {frase && <p className="mt-0.5 text-sm text-muted">{frase}</p>}
         </div>

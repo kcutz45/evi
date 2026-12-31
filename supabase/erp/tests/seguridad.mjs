@@ -98,13 +98,11 @@ const funcs = await q(`select p.oid::regprocedure::text firma, p.proname, p.proa
  where nspname = 'public' and prorettype <> 'trigger'::regtype and has_function_privilege('authenticated', p.oid, 'execute') order by 1`);
 const deEmpresa = funcs.filter((f) => f.args?.includes('p_company'));
 console.log(`\n== Usar las ${deEmpresa.length} funciones de empresa contra una empresa ajena`);
-// Este revisa primero que el pago tenga monto: se le manda uno válido para llegar al permiso.
-const DATOS = { register_payment: `'{"direction":"entrante","amount":1,"method":"efectivo"}'::jsonb` };
 const PERMISO = /SIN_PERMISO|VENTA_NO_VISIBLE|SIN_SESION|SOLO_DUENO|SIN_ACCESO|NO_ES_MIEMBRO|permission denied/;
 for (const [quien, uid] of [['de otra empresa', U.ajeno], ['con cuenta y sin empresa', U.suelto]]) {
   const pasan = [];
   for (const f of deEmpresa) {
-    const vals = f.args.map((a, i) => (a === 'p_company' ? `'${V}'::uuid` : a === 'p_role' ? `'cajero'` : a === 'p_payload' && DATOS[f.proname] ? DATOS[f.proname] : `${VACIO[f.tipos[i]] ?? 'null'}`));
+    const vals = f.args.map((a, i) => (a === 'p_company' ? `'${V}'::uuid` : a === 'p_role' ? `'cajero'` : `${VACIO[f.tipos[i]] ?? 'null'}`));
     await as(null); await db.exec('begin'); await db.exec(`select set_config('request.jwt.claim.sub', '${uid}', true); set local role authenticated;`);
     await q(`select public.${f.proname}(${f.args.map((a, i) => `${a} => ${vals[i]}`).join(', ')}) r`)
       .then((r) => pasan.push(`${f.proname} → ${JSON.stringify(r).slice(0, 120)}`), (e) => { if (!PERMISO.test(e.message)) pasan.push(`${f.proname}: ${e.message.slice(0, 120)}`); });

@@ -1,12 +1,11 @@
 /**
  * pagoService.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Cuentas de dinero (Cajón, bancos) y pagos a proveedores.
+ * PROPÓSITO: Cuentas de dinero (Cajón, bancos): saldos y movimientos.
  *
- * POR QUÉ EXISTE: Única capa que habla con money_accounts y
- *            register_payment (y create_money_account, register_money_movement). El pago nunca se escribe directo: la RPC
- *            lo reparte en la factura, revisa el límite del rol y deja la
- *            contabilidad en un solo paso.
+ * POR QUÉ EXISTE: Única capa que habla con money_accounts (create_money_account,
+ *            register_money_movement). Los pagos a proveedores van por
+ *            porPagarService.ts y los abonos por fiadoService.ts.
  *
  * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts
  * USADO EN:   hooks/useCompra.ts, hooks/useFacturas.ts, hooks/useCuentasDinero.ts
@@ -33,13 +32,6 @@ export async function listarCuentasParaPagar(companyId: string): Promise<CuentaD
   if (saldos.error) return cuentas;
   const saldo = new Map((saldos.data ?? []).map((s) => [s.money_account_id, Number(s.available)]));
   return cuentas.map((c) => ({ ...c, saldo: saldo.get(c.id) ?? 0 }));
-}
-
-// p_payload como lo arma lib/pagos.ts (aPayloadPago). Devuelve el id.
-export async function registrarPago(companyId: string, clave: string, payload: Json): Promise<string> {
-  const { data, error } = await supabaseErp.rpc('register_payment', { p_company: companyId, p_key: clave, p_payload: payload });
-  if (error) throw new Error(mensajeErp(error, 'No fue posible registrar el pago.'), { cause: error });
-  return data;
 }
 
 // Todas las cuentas (también archivadas) con su saldo del libro, para la pantalla de cuentas.

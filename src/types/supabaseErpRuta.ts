@@ -30,5 +30,11 @@ export type FuncionesRuta = {
   discard_order_draft: { Args: { p_company: string; p_draft: string }; Returns: undefined };
   send_purchase_order: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };
   order_agreements: { Args: { p_company: string }; Returns: Json };
+  // 73_ver_costos.sql: numeric puede llegar como texto; costosService.ts lo valida.
+  move_costs: { Args: { p_company: string; p_moves: number[] }; Returns: { id: number; unit_cost: number }[] };
+  order_line_costs: { Args: { p_company: string; p_orders: string[] }; Returns: { id: string; unit_cost: number; cost_as_paid: boolean }[] };
+  sale_line_costs: { Args: { p_company: string; p_lines: string[] }; Returns: { id: string; unit_cost: number }[] };
+  lines_below_cost: { Args: { p_company: string; p_lines: Json }; Returns: boolean[] };
+  product_timeline: { Args: { p_company: string; p_variants: string[]; p_months?: number }; Returns: { month: string; bought: number; sold: number }[] };
   purchase_order_tracking: { Args: { p_company: string }; Returns: Json };
 };

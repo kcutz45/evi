@@ -17,7 +17,7 @@
  */
 import { CENTAVOS } from '@/lib/constants';
 import { codigoErp, mensajeErp } from '@/lib/erpErrores';
-import { montoTexto, SIN_PERMISO_POR_PAGAR, TURNO_CERRADO_AL_PAGAR } from '@/lib/porPagar';
+import { montoTexto, PAGO_YA_REGISTRADO, SIN_PERMISO_POR_PAGAR, TURNO_CERRADO_AL_PAGAR } from '@/lib/porPagar';
 import { deudasSchema, estadoCuentaProveedorSchema } from '@/lib/porPagarEsquemas';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { numeroDocumento } from '@/lib/facturas';
@@ -36,6 +36,7 @@ function fallaLectura(error: unknown, texto: string): never {
 // Al pagar, el turno que se cerró a medio pago no es «abrí la caja antes de vender».
 function fallaPago(error: unknown, texto: string): never {
   if (codigoErp(error) === 'CAJA_CERRADA') throw new Error(TURNO_CERRADO_AL_PAGAR, { cause: error });
+  if (codigoErp(error) === 'CLAVE_REUTILIZADA') throw new Error(PAGO_YA_REGISTRADO, { cause: error });
   falla(error, texto);
 }
 

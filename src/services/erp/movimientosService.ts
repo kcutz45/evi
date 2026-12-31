@@ -70,7 +70,7 @@ async function productos(movs: StockMoveRow[]) {
 
 async function leerFilas(companyId: string, filtro: FiltroMovimientos): Promise<StockMoveRow[]> {
   let q = supabaseErp.from('stock_moves')
-    .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, unit_cost, document_type, document_id, moved_at, note')
+    .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, document_type, document_id, moved_at, note')
     .eq('company_id', companyId);
   const tipos = TIPOS_FILTRO[filtro];
   if (tipos) q = q.in('document_type', tipos);

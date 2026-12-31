@@ -25,6 +25,9 @@ export const SIN_PERMISO_POR_PAGAR =
 /** Cuando el turno de caja se cierra mientras se paga en efectivo (CAJA_CERRADA en pay_supplier). */
 export const TURNO_CERRADO_AL_PAGAR = 'El turno de caja se cerró mientras se pagaba: abra otro o pague desde un banco.';
 
+/** El primer intento sí se guardó y ahora se envía con otros datos (CLAVE_REUTILIZADA en pay_supplier). */
+export const PAGO_YA_REGISTRADO = 'Este pago ya se registró con otra cuenta, forma de pago o referencia. Revíselo en Proveedores.';
+
 /** El permiso del Dueño ya no sirve para este pago. */
 export const PERMISO_YA_NO_SIRVE = 'La autorización no es válida (fue rechazada o el pago cambió). Solicite uno nuevo.';
 

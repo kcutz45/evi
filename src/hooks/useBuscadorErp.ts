@@ -18,13 +18,14 @@
 
 import type { ResultadoBusqueda } from '@/lib/buscadorErp';
 import { formatCurrency } from '@/lib/formatCurrency';
-import { rutaCliente, rutaProveedor, rutaProducto } from '@/lib/routes';
+import { RUTA_PROVEEDORES, rutaCliente, rutaProveedor, rutaProducto } from '@/lib/routes';
 import { listarProveedores } from '@/services/erp/compraService';
 import { listarCuentas } from '@/services/erp/fiadoService';
 import { listarProductos } from '@/services/erp/productoService';
 import type { Producto } from '@/types/catalogo';
 import type { CuentaCliente } from '@/types/clientes';
 import type { Proveedor } from '@/types/compras';
+import { useAccesoErp } from './useAccesoErp';
 import { useAsyncData } from './useAsyncData';
 
 const VACIO: ResultadoBusqueda[] = [];
@@ -47,9 +48,9 @@ const deProveedor = (p: Proveedor): ResultadoBusqueda => ({
   detalle: `NIT ${p.nit}`, claves: `${p.contacto ?? ''} ${p.telefono ?? ''}`,
 });
 
-async function cargarTodo(companyId: string): Promise<ResultadoBusqueda[]> {
+async function cargarTodo(companyId: string, conProveedores: boolean): Promise<ResultadoBusqueda[]> {
   const [productos, clientes, proveedores] = await Promise.all([
-    listarProductos(companyId), listarCuentas(companyId, ''), listarProveedores(companyId),
+    listarProductos(companyId), listarCuentas(companyId, ''), conProveedores ? listarProveedores(companyId) : [],
   ]);
   return [
     ...productos.filter((p) => !p.archivado).map(deProducto),
@@ -59,5 +60,6 @@ async function cargarTodo(companyId: string): Promise<ResultadoBusqueda[]> {
 }
 
 export function useBuscadorErp(companyId: string) {
-  return useAsyncData(() => cargarTodo(companyId), VACIO, companyId);
+  const conProveedores = useAccesoErp()(RUTA_PROVEEDORES);
+  return useAsyncData(() => cargarTodo(companyId, conProveedores), VACIO, `${companyId}|${conProveedores}`);
 }

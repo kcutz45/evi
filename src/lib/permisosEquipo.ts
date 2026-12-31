@@ -60,6 +60,7 @@ export const AREAS_PERMISOS: Area[] = [
     'inventario.inicial': { titulo: 'Inventario inicial', permite: 'Registrar la existencia inicial.' },
   } },
   { id: 'administracion', nombre: 'Administración', permisos: {
+    'costos.ver': { titulo: 'Ver costos', permite: 'Ver cuánto cuesta cada producto, el valor del inventario y la línea de tiempo.' },
     'reportes.ver': { titulo: 'Ver reportes', permite: 'Ver ventas, ganancias y los totales de la caja.' },
     'sueldo.asistencia': { titulo: 'Marcar días trabajados', permite: 'Anotar quién vino a trabajar, sin ver sueldos.' },
     'sueldo.pagar': { titulo: 'Ver y pagar sueldos', permite: 'Ver cuánto gana cada empleado, pagarle y dar adelantos.' },

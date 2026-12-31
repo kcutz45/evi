@@ -17,6 +17,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { nombreBase, textoExistencia } from '@/lib/inventario';
@@ -26,7 +27,7 @@ import type { Existencia, Ubicacion } from '@/types/inventario';
 const fechaCorta = (iso: string) => iso.split('-').reverse().join('/');
 
 export function AvisosExtraExistencia({ e }: { e: Existencia }) {
-  const sinCosto = e.total > 0 && e.costo === 0;
+  const sinCosto = useVeCostos() && e.total > 0 && e.costo === 0;
   const tieneVariantes = e.producto.sabores.length > 1;
   if (!sinCosto && !tieneVariantes && !e.vence) return null;
   return (
@@ -87,21 +88,26 @@ export function CeldaTablaExistencia({
 }
 
 function PieTarjetaMovil({ e, base, precio }: { e: Existencia; base: string; precio: number | null }) {
+  const veCostos = useVeCostos();
   const textoCosto = e.costo > 0 ? formatCurrency(e.costo) : e.total > 0 ? 'Sin costo' : '—';
   return (
-    <div className="grid grid-cols-3 gap-2 border-t border-line pt-2 text-xs">
-      <div className="min-w-0">
-        <p className="text-muted">Costo / {base}</p>
-        <p className={cn('tabular truncate font-semibold', e.costo <= 0 && e.total > 0 ? 'text-gold-ink' : 'text-dark')}>{textoCosto}</p>
-      </div>
+    <div className={cn('grid gap-2 border-t border-line pt-2 text-xs', veCostos && 'grid-cols-3')}>
+      {veCostos && (
+        <div className="min-w-0">
+          <p className="text-muted">Costo / {base}</p>
+          <p className={cn('tabular truncate font-semibold', e.costo <= 0 && e.total > 0 ? 'text-gold-ink' : 'text-dark')}>{textoCosto}</p>
+        </div>
+      )}
       <div className="min-w-0">
         <p className="text-muted">Precio / {base}</p>
         <p className="tabular truncate font-semibold text-dark">{precio !== null ? formatCurrency(precio) : 'Sin precio'}</p>
       </div>
-      <div className="min-w-0 text-right">
-        <p className="text-muted">Valor</p>
-        <p className="tabular truncate font-semibold text-dark">{formatCurrency(e.valor)}</p>
-      </div>
+      {veCostos && (
+        <div className="min-w-0 text-right">
+          <p className="text-muted">Valor</p>
+          <p className="tabular truncate font-semibold text-dark">{formatCurrency(e.valor)}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -22,8 +22,10 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useState } from 'react';
 import { nombreCategoria } from '@/lib/categorias';
+import { useAccesoErp } from '@/hooks/useAccesoErp';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { cn } from '@/lib/cn';
-import { RUTA_PRODUCTOS } from '@/lib/routes';
+import { RUTA_PRODUCTOS, RUTA_REPORTES_ERP } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
 import type { Escala, FichaProducto as Ficha, ListaPrecios } from '@/types/precios';
 import { AvisoEdicion, BotonEditar } from '../ModoEdicion';
@@ -66,9 +68,10 @@ interface FichaProductoProps {
 // Lo que se puede cambiar: al editar se ocultan las pestañas de solo consulta.
 const EDITABLES: PestanaFicha[] = ['resumen', 'precios', 'variantes'];
 
-function pestanasDe(veCostos: boolean, editando: boolean): PestanaFicha[] {
+// Estadísticas suma ventas en dinero: la base solo las da a quien ve reportes.
+function pestanasDe(veCostos: boolean, veReportes: boolean, editando: boolean): PestanaFicha[] {
   if (editando) return EDITABLES;
-  return veCostos ? ['resumen', 'precios', 'estadisticas', 'compras', 'movimientos', 'variantes'] : ['resumen', 'precios', 'movimientos', 'variantes'];
+  return ['resumen', 'precios', ...(veReportes ? ['estadisticas' as const] : []), ...(veCostos ? ['compras' as const] : []), 'movimientos', 'variantes'];
 }
 
 export function FichaProducto(props: FichaProductoProps) {
@@ -79,7 +82,9 @@ export function FichaProducto(props: FichaProductoProps) {
   // Desde Inventario se llega directo a los movimientos (rutaKardex).
   useEffect(() => { if (window.location.hash === '#movimientos') setElegida('movimientos'); }, []);
   const puede = resto.puedeEditarPrecios || resto.puedeEditarCatalogo;
-  const pestanas = pestanasDe(puede, editando);
+  const veCostos = useVeCostos();
+  const veReportes = useAccesoErp()(RUTA_REPORTES_ERP);
+  const pestanas = pestanasDe(veCostos, veReportes, editando);
   const activa = pestanas.includes(elegida) ? elegida : 'resumen';
   return (
     <div className={cn('flex flex-col gap-4', editando && 'rounded-card bg-gold-soft/50 p-3 ring-2 ring-gold md:p-5')}>
@@ -99,7 +104,7 @@ export function FichaProducto(props: FichaProductoProps) {
             {puede && <BotonEditar editando={editando} onCambiar={setEditando} />}
           </EncabezadoSeccion>
           <div id={ID_PANEL_FICHA} role="tabpanel" aria-labelledby={idTabFicha(activa)}>
-            <Contenido {...props} pestana={activa} editando={editando} veCostos={puede} />
+            <Contenido {...props} pestana={activa} editando={editando} veCostos={veCostos} />
           </div>
         </div>
       </div>
@@ -126,7 +131,7 @@ function Contenido({ pestana, editando, veCostos, ...p }: FichaProductoProps & {
   if (pestana === 'precios') {
     return (
       <div className="flex flex-col gap-5">
-        <Precios {...p} editando={editando} />
+        <Precios {...p} editando={editando} veCostos={veCostos} />
         {veCostos && !editando && <HistorialPrecios companyId={companyId} ficha={ficha} listas={p.listas} />}
       </div>
     );
@@ -145,13 +150,13 @@ function Contenido({ pestana, editando, veCostos, ...p }: FichaProductoProps & {
   );
 }
 
-type PreciosProps = Omit<FichaProductoProps, 'acciones' | 'movimientos' | 'lotes'> & { editando: boolean };
+type PreciosProps = Omit<FichaProductoProps, 'acciones' | 'movimientos' | 'lotes'> & { editando: boolean; veCostos: boolean };
 
 // Quien ve costos: la tabla con todas las listas y «Cambiar precio» sin entrar
 // a editar. Los demás: los precios por lista, solo lectura.
-function Precios({ ficha, listas, editando, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado, presentaciones }: PreciosProps) {
+function Precios({ ficha, listas, editando, veCostos, puedeEditarPrecios, puedeEditarCatalogo, onGuardar, onCostoEstimado, presentaciones }: PreciosProps) {
   const p = ficha.producto;
-  if (!puedeEditarPrecios && !puedeEditarCatalogo) {
+  if (!veCostos && !puedeEditarPrecios && !puedeEditarCatalogo) {
     return <PreciosProducto producto={p} listas={listas} precios={ficha.precios} puedeEditar={false} onGuardar={onGuardar} />;
   }
   return (

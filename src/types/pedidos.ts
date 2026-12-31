@@ -38,9 +38,7 @@ export type PurchaseOrderLineRow = {
   presentation_id: string;
   variant_id: string;
   quantity: number;
-  unit_cost: number;
   qty_received: number;
-  cost_as_paid: boolean;
   is_bonus: boolean;
   bonus_of: string | null;
 };

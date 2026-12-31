@@ -1,27 +1,22 @@
 /**
  * costoVenta.ts
  * ---------------------------------------------------------------
- * PROPÓSITO: Saber si un renglón de la venta se está cobrando por debajo de lo que costó.
+ * PROPÓSITO: Preparar un renglón del ticket para preguntarle a la base si
+ *            queda por debajo del costo.
  *
- * POR QUÉ EXISTE: Regla del dueño (28-dic-2026): bajo el costo no se vende. La base lo
- *            rechaza (59_precio_minimo.sql); aquí se avisa antes de cobrar.
+ * POR QUÉ EXISTE: Quien vende no siempre ve costos (dueño, 31-dic-2026): la
+ *            base responde sí o no (lines_below_cost, 73_ver_costos.sql).
  *
- * DEPENDE DE: lib/lineasMadre.ts, lib/constants.ts
+ * DEPENDE DE: lib/lineasMadre.ts, services/erp/costosService.ts (tipo)
  * USADO EN:   hooks/useCostosVenta.ts
  * ---------------------------------------------------------------
  */
 import { CENTAVOS } from '@/lib/constants';
 import type { LineaCobro } from '@/lib/lineasMadre';
+import type { RenglonRevisado } from '@/services/erp/costosService';
 
-// Costo promedio por unidad de cada variante.
-export type Costos = Record<string, number>;
+// Mismo monto y mismas unidades = misma respuesta: no se vuelve a preguntar por la posición.
+export const claveCosto = (l: LineaCobro): string =>
+  `${l.centavos}|${Object.entries(l.sabores).map(([v, n]) => `${v}:${n}`).sort().join(',')}`;
 
-// Medio centavo de una suma con decimales no debe frenar una venta.
-const TOLERANCIA = 1e-6;
-
-// Sin costo conocido no se frena: la base tiene la última palabra.
-export function bajoCosto(l: LineaCobro, costos: Costos): boolean {
-  if (l.precio === null) return false;
-  const costo = Object.entries(l.sabores).reduce((a, [v, n]) => a + n * (costos[v] ?? 0), 0);
-  return l.centavos < Math.round(costo * CENTAVOS - TOLERANCIA);
-}
+export const aRenglonRevisado = (l: LineaCobro): RenglonRevisado => ({ total: l.centavos / CENTAVOS, items: l.sabores });

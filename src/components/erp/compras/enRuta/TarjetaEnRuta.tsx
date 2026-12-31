@@ -14,6 +14,7 @@
  */
 'use client';
 
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { enPlural } from '@/lib/catalogo';
 import { cn } from '@/lib/cn';
 import { esAtrasadaRuta, etiquetaLlegadaRuta, TEXTO_PAGO_RUTA, type CompraEnRuta } from '@/lib/comprasEnRuta';
@@ -32,6 +33,7 @@ export function EtiquetaLlegada({ compra, hoy }: { compra: CompraEnRuta; hoy: st
 
 export function TarjetaEnRuta({ compra, hoy, elegida, onElegir }: { compra: CompraEnRuta; hoy: string; elegida: boolean; onElegir: () => void }) {
   const n = compra.productos.length;
+  const veCostos = useVeCostos();
   return (
     <li>
       <button type="button" onClick={onElegir} aria-label={`Ver ${compra.numero} de ${compra.proveedor}`}
@@ -49,7 +51,7 @@ export function TarjetaEnRuta({ compra, hoy, elegida, onElegir }: { compra: Comp
         <span className="flex w-full items-end justify-between gap-3 text-xs text-muted">
           <span>{compra.origen === 'compra_directa' ? 'Compra' : 'Pedido'}<span className="block text-sm font-medium text-dark">{fechaCorta(compra.fechaCompra, hoy)}</span></span>
           <span className="text-center">Entrega<span className="block text-sm font-medium text-dark">{fechaCorta(compra.fechaEsperada, hoy)}</span></span>
-          <span className="text-right">Total<span className="tabular block text-sm font-semibold text-dark">{formatCurrency(compra.total)}</span></span>
+          {veCostos && <span className="text-right">Total<span className="tabular block text-sm font-semibold text-dark">{formatCurrency(compra.total)}</span></span>}
         </span>
       </button>
     </li>
