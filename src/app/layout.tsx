@@ -12,12 +12,15 @@
  *            usuario eligió oscuro o es su horario) y VigilanteTema la
  *            mantiene al día. suppressHydrationWarning: esa clase la pone
  *            el script, no React, y no debe tomarse como error.
+ * BARRA:     SCRIPT_BARRA marca igual si la barra lateral va escondida o
+ *            compacta, para que no aparezca ancha al recargar.
  * ---------------------------------------------------------------
  */
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { VigilanteTema } from '@/components/layout/VigilanteTema';
+import { SCRIPT_BARRA } from '@/lib/barraInicial';
 import { SCRIPT_TEMA } from '@/lib/tema';
 import { marca } from '@/styles/tokens';
 import '@/styles/globals.css';
@@ -54,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es-GT" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_BARRA }} />
       </head>
       <body className="font-sans">
         <VigilanteTema />
