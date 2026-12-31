@@ -14,11 +14,13 @@
 import type { FormaJornada, Jornada, Lugar } from '@/types/sueldos';
 import { MOTIVO_MINIMO } from './constants';
 import { horaGT } from './dates';
+import type { FallaUbicacion } from './ubicacion';
 
 const MINUTOS_HORA = 60;
 const METROS_KM = 1000;
-export const RADIOS = [50, 100, 150, 300, 500] as const;
-export const RADIO_INICIAL = 150;
+// Los que acepta la base (71). Con más, alguien podía irse y seguir contando como dentro.
+export const RADIO_MINIMO = 5;
+export const RADIO_MAXIMO = 20;
 
 export function textoHoras(minutos: number): string {
   const h = Math.floor(minutos / MINUTOS_HORA);
@@ -34,7 +36,7 @@ export function textoLugar(lugar: Lugar, distancia: number | null): string {
   switch (lugar) {
     case 'dentro': return 'En el negocio';
     case 'fuera': return distancia === null ? 'Fuera del negocio' : `A ${textoDistancia(distancia)} del negocio`;
-    case 'sin_ubicacion': return 'Sin ubicación';
+    case 'sin_ubicacion': return distancia === null ? 'Sin ubicación' : 'Ubicación imprecisa';
     case 'a_mano': return 'Ingresada a mano';
     default: return 'Ubicación sin comprobar';
   }
@@ -65,8 +67,10 @@ export function faltaEnJornada(f: FormaJornada, quitar: boolean): string | null 
 }
 
 // Lo que se le dice al empleado al marcar.
-export function avisoDeMarca(tipo: 'entrada' | 'salida', lugar: Lugar): string {
+export function avisoDeMarca(tipo: 'entrada' | 'salida', lugar: Lugar, falla: FallaUbicacion | null): string {
   const listo = tipo === 'entrada' ? 'Entrada registrada' : 'Salida registrada';
   if (lugar === 'fuera') return `${listo} fuera del negocio.`;
-  return lugar === 'sin_ubicacion' ? `${listo} sin ubicación.` : `${listo}.`;
+  if (lugar !== 'sin_ubicacion') return `${listo}.`;
+  if (falla === 'permiso') return `${listo} sin ubicación. Permítala en su navegador.`;
+  return falla ? `${listo} sin ubicación.` : `${listo} con ubicación imprecisa.`;
 }

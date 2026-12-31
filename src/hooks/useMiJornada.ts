@@ -65,7 +65,10 @@ export const useMiJornada = create<JornadaState>()((set, get) => {
         if (get().companyId === companyId) set({ cargado: true, errorCarga: texto(err) });
       }
     },
-    marcar: (tipo) => enviar(async (companyId) => avisoDeMarca(tipo, await marcar(companyId, tipo, await pedirUbicacion()))),
+    marcar: (tipo) => enviar(async (companyId) => {
+      const { u, falla } = await pedirUbicacion();
+      return avisoDeMarca(tipo, await marcar(companyId, tipo, u), falla);
+    }),
     confirmar: (pagoId) => enviar(async (companyId) => { await confirmarRecibido(companyId, pagoId); return 'Pago confirmado.'; }),
     cerrarAviso: () => set({ aviso: null }),
   };
@@ -81,7 +84,7 @@ export function useVigilarJornada(companyId: string) {
     const revisar = async () => {
       if (document.hidden || !(await ubicacionPermitida())) return;
       // Sin conexión no se molesta: la siguiente vuelta lo intenta otra vez.
-      await marcar(companyId, 'revision', await pedirUbicacion()).catch(() => undefined);
+      await marcar(companyId, 'revision', (await pedirUbicacion()).u).catch(() => undefined);
     };
     const reloj = setInterval(() => void revisar(), REVISAR_CADA_MS);
     return () => clearInterval(reloj);

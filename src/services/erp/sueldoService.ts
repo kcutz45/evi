@@ -105,7 +105,8 @@ export async function corregirJornada(companyId: string, cual: { jornadaId: stri
   if (error) throw new Error(mensajeErp(error, 'No fue posible guardar las horas.'), { cause: error });
 }
 
-export async function fijarUbicacion(companyId: string, u: Ubicacion, radio: number): Promise<void> {
-  const { error } = await supabaseErp.rpc('set_work_place', { p_company: companyId, p_payload: { lat: u.lat, lng: u.lng, radius: radio } });
+// Sin ubicación cambia solo los metros (71).
+export async function fijarUbicacion(companyId: string, u: Ubicacion | null, radio: number): Promise<void> {
+  const { error } = await supabaseErp.rpc('set_work_place', { p_company: companyId, p_payload: { ...(u && { lat: u.lat, lng: u.lng }), radius: radio } });
   if (error) throw new Error(mensajeErp(error, 'No fue posible guardar la ubicación.'), { cause: error });
 }
