@@ -24,13 +24,14 @@ import type { MiDia, MiJornada, MiPago } from '@/types/jornada';
 import type { FormaPago } from '@/types/sueldos';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { EstadoErp } from '../EstadoErp';
+import { AyudaUbicacion } from '../sueldos/AyudaUbicacion';
 
 const LISTA = 'divide-y divide-line overflow-hidden rounded-sheet bg-surface shadow-card ring-1 ring-line';
 const FILA = 'flex min-h-14 items-center gap-3 px-4 py-2.5';
 const TITULO = 'text-sm font-semibold text-dark';
 
 function Marcar({ entrada }: { entrada: string | null }) {
-  const { marcar, enviando, error } = useMiJornada();
+  const { marcar, enviando, error, falla } = useMiJornada();
   return (
     <section aria-label="Marcar" className="flex flex-col gap-3 rounded-sheet bg-surface p-4 shadow-card ring-1 ring-line">
       <p className="text-lg font-semibold text-dark">{entrada ? `Entrada ${horaGT(entrada)}` : 'No ha marcado su entrada'}</p>
@@ -38,6 +39,7 @@ function Marcar({ entrada }: { entrada: string | null }) {
         {enviando ? 'Marcando…' : entrada ? 'Marcar salida' : 'Marcar entrada'}
       </Button>
       {error && <p role="alert" className="text-sm font-medium text-gold-ink">{error}</p>}
+      {falla && !enviando && <AyudaUbicacion falla={falla} />}
       <p className="text-xs text-muted">Al marcar, y mientras tiene EVI abierto, se guarda a qué distancia está del negocio.</p>
     </section>
   );

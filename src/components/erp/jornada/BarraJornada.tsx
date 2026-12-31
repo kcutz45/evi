@@ -25,7 +25,7 @@ import { AvisoErp } from '../AvisoErp';
 
 export function BarraJornada({ companyId }: { companyId: string }) {
   useVigilarJornada(companyId);
-  const { datos, enviando, error, aviso, marcar, cerrarAviso } = useMiJornada();
+  const { datos, enviando, error, aviso, falla, marcar, cerrarAviso } = useMiJornada();
   const enMiJornada = usePathname() === RUTA_MI_JORNADA;
   if (!datos) return null;
   const { entrada } = datos;
@@ -39,6 +39,7 @@ export function BarraJornada({ companyId }: { companyId: string }) {
           <Button variant={entrada ? 'soft' : 'primary'} disabled={enviando} onClick={() => void marcar(entrada ? 'salida' : 'entrada')}>
             {enviando ? 'Marcando…' : entrada ? 'Marcar salida' : 'Marcar entrada'}
           </Button>
+          {falla && !enviando && !error && <Link href={RUTA_MI_JORNADA} className="inline-flex min-h-11 w-full items-center text-sm font-medium text-gold-ink underline">Se marcó sin ubicación. Vea cómo permitirla.</Link>}
           {error && <p role="alert" className="w-full pb-1 text-sm font-medium text-gold-ink">{error}</p>}
         </section>
       )}
