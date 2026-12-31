@@ -10,6 +10,7 @@
  * ---------------------------------------------------------------
  */
 import type { ReactNode } from 'react';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { cifrasDeProducto } from '@/lib/cifrasDetalle';
 import { cifrasConCosto } from '@/lib/fichaCosto';
 import { cuentasFicha } from '@/lib/fichaResumen';
@@ -59,6 +60,7 @@ function Existencia({ ficha, veCostos, lotes }: { ficha: FichaProducto; veCostos
 }
 
 export function ResumenFicha({ ficha, veCostos, puedeEditar, nombreCategoria, onVendible, categoria, lotes }: ResumenFichaProps) {
+  const conExistencias = useVeExistencias();
   // La existencia ya está en el encabezado de la ficha.
   const cifras = (veCostos ? cifrasConCosto(ficha) : cifrasDeProducto(ficha)).filter((c) => c.texto !== 'Existencia');
   return (
@@ -69,7 +71,7 @@ export function ResumenFicha({ ficha, veCostos, puedeEditar, nombreCategoria, on
           ? <DisponibleVenta producto={ficha.producto} puedeEditar onCambiar={onVendible} />
           : <DatosTecnicos ficha={ficha} categoria={nombreCategoria} />}
         <div className="flex min-w-0 flex-col gap-4">
-          {llevaExistencia(ficha.producto) && <Existencia ficha={ficha} veCostos={veCostos} lotes={lotes} />}
+          {conExistencias && llevaExistencia(ficha.producto) && <Existencia ficha={ficha} veCostos={veCostos} lotes={lotes} />}
           {puedeEditar && <section className={TARJETA_FICHA} aria-label="Categoría"><h2 className="font-semibold">Categoría</h2>{categoria}</section>}
         </div>
       </div>

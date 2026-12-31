@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { Vista } from '@/hooks/useVista';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import type { FiltroProductos } from '@/lib/catalogo';
 import { agruparPorCategoria, nombreCategoria } from '@/lib/categorias';
 import { textoHay } from '@/lib/inventario';
@@ -45,7 +46,7 @@ interface ListaProductosProps {
   filtro: FiltroProductos;
   isLoading: boolean;
   error: string | null;
-  // Existencia por producto (unidad base); null mientras carga.
+  // Existencia por producto (unidad base); null mientras carga o sin permiso para verla.
   existencias: Map<string, number> | null;
   puedeEditar: boolean;
   nuevoId: string | null;
@@ -86,6 +87,7 @@ function Error({ mensaje, onReintentar }: { mensaje: string; onReintentar: () =>
 
 // editando: el botón de archivar solo sale en modo edición.
 function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
+  const conExistencias = useVeExistencias();
   const [orden, setOrden] = useState<OrdenLista | null>(null);
   const ordenar = (columna: ColumnaOrden) => setOrden((o) => ({ columna, ascendente: o?.columna === columna ? !o.ascendente : true }));
   if (props.isLoading) return <EsqueletoLista />;
@@ -102,11 +104,12 @@ function Cuerpo(props: ListaProductosProps & { editando: boolean }) {
     ? <GruposCategoria grupos={agruparPorCategoria(productos, (p) => p.categoriaId, props.categorias)} clase={clase} pintar={pintar} />
     : <ul className={clase}>{productos.map(pintar)}</ul>;
   if (props.vista !== 'lista') return lista;
-  return <div className="flex flex-col gap-2"><EncabezadoCompacto conAccionExtra={props.puedeEditar && props.editando} orden={orden} onOrden={ordenar} />{lista}</div>;
+  return <div className="flex flex-col gap-2"><EncabezadoCompacto conExistencias={conExistencias} conAccionExtra={props.puedeEditar && props.editando} orden={orden} onOrden={ordenar} />{lista}</div>;
 }
 
 export function ListaProductos(props: ListaProductosProps) {
   const [editando, setEditando] = useState(false);
+  const conExistencias = useVeExistencias();
   const [estado, setEstado] = useState<EstadoLista>('todos');
   const conDatos = !props.isLoading && !props.error && props.total > 0;
   return (
@@ -127,7 +130,7 @@ export function ListaProductos(props: ListaProductosProps) {
         )}
       </header>
       <AvisoEdicion editando={editando} onCambiar={setEditando} que="los productos (archivar)" />
-      {conDatos && <IndicadoresProductos productos={props.productos} existencias={props.existencias} estado={estado} onEstado={setEstado} />}
+      {conDatos && <IndicadoresProductos productos={props.productos} existencias={props.existencias} conExistencias={conExistencias} estado={estado} onEstado={setEstado} />}
       <FiltrosProductos filtro={props.filtro} categorias={props.categorias} onCambiar={props.onFiltro}
         acciones={(
           <>

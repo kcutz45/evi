@@ -16,6 +16,7 @@
 import { Badge } from '@/components/ui/Badge';
 import { useLineaTiempo } from '@/hooks/useHistorialProducto';
 import { etiquetaDeMes } from '@/lib/dates';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { totalFicha } from '@/lib/fichaCosto';
 import { variantesDe } from '@/lib/fichaResumen';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -29,12 +30,13 @@ import { TARJETA_FICHA } from './estilosFicha';
 const COLUMNAS = 'grid grid-cols-3 items-start gap-x-3 sm:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]';
 
 function Ritmo({ ficha, porMes }: { ficha: FichaProducto; porMes: number | null }) {
+  const conExistencias = useVeExistencias();
   if (porMes === null || porMes <= 0) return null;
   const hay = totalFicha(ficha);
   return (
     <p className="text-sm text-muted">
       Se vende <b className="font-semibold text-dark">{enPresentaciones(Math.max(1, Math.round(porMes)), ficha.producto)}</b> al mes.{' '}
-      {hay > 0 ? <>La existencia alcanza para <b className="font-semibold text-dark">{alcanzaPara(hay, porMes)}</b>.</> : 'No hay existencia.'}
+      {conExistencias && (hay > 0 ? <>La existencia alcanza para <b className="font-semibold text-dark">{alcanzaPara(hay, porMes)}</b>.</> : 'No hay existencia.')}
     </p>
   );
 }

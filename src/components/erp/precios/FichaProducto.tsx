@@ -24,6 +24,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { nombreCategoria } from '@/lib/categorias';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useVeCostos } from '@/hooks/useVeCostos';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { cn } from '@/lib/cn';
 import { RUTA_PRODUCTOS, RUTA_REPORTES_ERP } from '@/lib/routes';
 import type { Categoria } from '@/types/categorias';
@@ -69,9 +70,9 @@ interface FichaProductoProps {
 const EDITABLES: PestanaFicha[] = ['resumen', 'precios', 'variantes'];
 
 // Estadísticas suma ventas en dinero: la base solo las da a quien ve reportes.
-function pestanasDe(veCostos: boolean, veReportes: boolean, editando: boolean): PestanaFicha[] {
+function pestanasDe(veCostos: boolean, veReportes: boolean, veExistencias: boolean, editando: boolean): PestanaFicha[] {
   if (editando) return EDITABLES;
-  return ['resumen', 'precios', ...(veReportes ? ['estadisticas' as const] : []), ...(veCostos ? ['compras' as const] : []), 'movimientos', 'variantes'];
+  return ['resumen', 'precios', ...(veReportes ? ['estadisticas' as const] : []), ...(veCostos ? ['compras' as const] : []), ...(veExistencias ? ['movimientos' as const] : []), 'variantes'];
 }
 
 export function FichaProducto(props: FichaProductoProps) {
@@ -83,8 +84,9 @@ export function FichaProducto(props: FichaProductoProps) {
   useEffect(() => { if (window.location.hash === '#movimientos') setElegida('movimientos'); }, []);
   const puede = resto.puedeEditarPrecios || resto.puedeEditarCatalogo;
   const veCostos = useVeCostos();
+  const conExistencias = useVeExistencias();
   const veReportes = useAccesoErp()(RUTA_REPORTES_ERP);
-  const pestanas = pestanasDe(veCostos, veReportes, editando);
+  const pestanas = pestanasDe(veCostos, veReportes, conExistencias, editando);
   const activa = pestanas.includes(elegida) ? elegida : 'resumen';
   return (
     <div className={cn('flex flex-col gap-4', editando && 'rounded-card bg-gold-soft/50 p-3 ring-2 ring-gold md:p-5')}>

@@ -14,6 +14,7 @@
  * ---------------------------------------------------------------
  */
 import { Layers, Pencil, Plus } from 'lucide-react';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentaciones } from '@/lib/inventario';
@@ -29,13 +30,14 @@ interface VariantesProductoProps {
 }
 
 function Fila({ v, ficha, puedeEditar, onEditar }: { v: FilaVariante; ficha: FichaProducto; puedeEditar: boolean; onEditar: () => void }) {
+  const conExistencias = useVeExistencias();
   return (
     <li className="flex flex-col gap-2.5 rounded-tile bg-light p-3 ring-1 ring-line">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-dark">{v.nombre}</p>
           <p className="text-xs font-normal text-muted">
-            <span className="font-mono">{v.sku}</span> · {v.existencia > 0 ? `Hay ${enPresentaciones(v.existencia, ficha.producto)}` : 'Sin existencia'}
+            <span className="font-mono">{v.sku}</span>{conExistencias && ` · ${v.existencia > 0 ? `Hay ${enPresentaciones(v.existencia, ficha.producto)}` : 'Sin existencia'}`}
           </p>
         </div>
         {puedeEditar && (

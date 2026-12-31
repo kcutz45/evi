@@ -14,6 +14,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { cn } from '@/lib/cn';
 import { AGOTADO, type TextoExistencia } from '@/lib/inventario';
 import type { ColumnaOrden, OrdenLista } from '@/lib/listaProductosFiltro';
@@ -32,11 +33,14 @@ export interface PropuestaProductoProps {
   onArchivar?: (archivar: boolean) => void;
 }
 
-const COLUMNAS = 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-4';
+const COLUMNAS = 'lg:grid lg:items-center lg:gap-4';
+const CON_EXISTENCIA = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)]';
+const SIN_EXISTENCIA = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]';
+const columnas = (conExistencias: boolean) => cn(COLUMNAS, conExistencias ? CON_EXISTENCIA : SIN_EXISTENCIA);
 
-interface EncabezadoProps { conAccionExtra?: boolean; orden: OrdenLista | null; onOrden: (c: ColumnaOrden) => void }
+interface EncabezadoProps { conExistencias: boolean; conAccionExtra?: boolean; orden: OrdenLista | null; onOrden: (c: ColumnaOrden) => void }
 
-export function EncabezadoCompacto({ conAccionExtra = false, orden, onOrden }: EncabezadoProps) {
+export function EncabezadoCompacto({ conExistencias, conAccionExtra = false, orden, onOrden }: EncabezadoProps) {
   const titulo = (columna: ColumnaOrden, texto: string, clase?: string) => {
     const activa = orden?.columna === columna;
     const Icon = !activa ? ArrowUpDown : orden.ascendente ? ArrowUp : ArrowDown;
@@ -48,10 +52,10 @@ export function EncabezadoCompacto({ conAccionExtra = false, orden, onOrden }: E
     );
   };
   return (
-    <div className={cn(COLUMNAS, 'hidden rounded-card bg-track/60 py-2 pl-4 text-xs font-semibold text-muted lg:grid', conAccionExtra ? 'pr-28' : 'pr-16')}>
+    <div className={cn(columnas(conExistencias), 'hidden rounded-card bg-track/60 py-2 pl-4 text-xs font-semibold text-muted lg:grid', conAccionExtra ? 'pr-28' : 'pr-16')}>
       {titulo('nombre', 'Producto', 'justify-self-start')}
       <span>Categoría</span>
-      {titulo('existencia', 'Existencia', 'justify-self-start')}
+      {conExistencias && titulo('existencia', 'Existencia', 'justify-self-start')}
       <span>Estado</span>
       {titulo('precio', 'Precio de venta', 'justify-self-end')}
     </div>
@@ -79,9 +83,10 @@ function Estado({ producto, hay }: { producto: Producto; hay: TextoExistencia | 
 }
 
 function Celdas({ producto, categoria, hay }: Pick<PropuestaProductoProps, 'producto' | 'categoria' | 'hay'>) {
+  const conExistencias = useVeExistencias();
   const cantidad = hay && hay.principal !== AGOTADO ? hay.principal : null;
   return (
-    <div className={cn(COLUMNAS, 'flex min-w-0 flex-1 flex-col gap-2')}>
+    <div className={cn(columnas(conExistencias), 'flex min-w-0 flex-1 flex-col gap-2')}>
       <div className="flex min-w-0 items-center gap-3">
         <IconoProducto tipo={producto.tipo} />
         <div className="min-w-0 flex-1">
@@ -91,10 +96,12 @@ function Celdas({ producto, categoria, hay }: Pick<PropuestaProductoProps, 'prod
         <div className="flex-none lg:hidden"><Precio producto={producto} /></div>
       </div>
       <p className="hidden truncate text-sm text-muted lg:block">{categoria ?? 'Sin categoría'}</p>
-      <p className={cn('tabular text-sm font-medium', cantidad ? 'text-dark' : 'hidden text-muted lg:block')}>
-        {cantidad ?? '—'}
-        {cantidad && hay?.equivalencia && <span className="block text-xs font-normal text-muted">{hay.equivalencia}</span>}
-      </p>
+      {conExistencias && (
+        <p className={cn('tabular text-sm font-medium', cantidad ? 'text-dark' : 'hidden text-muted lg:block')}>
+          {cantidad ?? '—'}
+          {cantidad && hay?.equivalencia && <span className="block text-xs font-normal text-muted">{hay.equivalencia}</span>}
+        </p>
+      )}
       <Estado producto={producto} hay={hay} />
       <div className="hidden lg:block"><Precio producto={producto} /></div>
     </div>

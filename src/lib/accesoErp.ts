@@ -13,7 +13,7 @@
  *            por la dirección y la base lo deja.
  *
  * DEPENDE DE: lib/constants.ts, lib/routes.ts, lib/proveedores.ts,
- *             lib/costos.ts, lib/cuentasDinero.ts, lib/movimientoInventario.ts
+ *             lib/costos.ts, lib/existencias.ts, lib/cuentasDinero.ts, lib/movimientoInventario.ts
  * USADO EN:   hooks/useAccesoErp.ts, components/erp/PanelInicio.tsx
  * ---------------------------------------------------------------
  */
@@ -31,6 +31,7 @@ import {
 } from './constants';
 import { veCostos, veEntregas, veProveedores } from './costos';
 import { editaCuentas } from './cuentasDinero';
+import { veExistencias } from './existencias';
 import { tiposPermitidos } from './movimientoInventario';
 import { editaProveedores, facturaCompras, pideCompras, recibeCompras } from './proveedores';
 import {
@@ -49,11 +50,13 @@ import {
   RUTA_GASTOS,
   RUTA_GERENTES,
   RUTA_IMPORTAR_PRODUCTOS,
+  RUTA_INVENTARIO,
   RUTA_INVENTARIO_INICIAL,
   RUTA_LISTAS_PRECIOS,
   RUTA_LOTES_PENDIENTES,
   RUTA_MIEMBROS,
   RUTA_MOVIMIENTO,
+  RUTA_MOVIMIENTOS,
   RUTA_NUEVA_FACTURA,
   RUTA_PEDIDO_NUEVO,
   RUTA_PEDIDOS,
@@ -105,6 +108,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_PAGOS_HECHOS]: conRol([...VEN_REPORTES, 'permiso:caja.cuadrar']),
   [`${RUTA_PROVEEDORES}?nuevo=1`]: editaProveedores,
   [`${RUTA_CLIENTES}?nuevo=1`]: conRol(EDITAN_CLIENTES),
+  // Existencias, según permiso (76_ver_inventario.sql).
+  [RUTA_INVENTARIO]: veExistencias,
+  [RUTA_MOVIMIENTOS]: veExistencias,
   [RUTA_INVENTARIO_INICIAL]: conRol(CARGAN_INVENTARIO),
   [RUTA_UBICACIONES]: conRol(CONFIGURAN_UBICACIONES),
   [RUTA_MOVIMIENTO]: (esDueno, roles) => tiposPermitidos(esDueno, roles).length > 0,

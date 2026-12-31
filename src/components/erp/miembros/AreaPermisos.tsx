@@ -15,7 +15,7 @@
 
 import { Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { costosPorOtros, esModo, modoDe, type AreaConPermisos, type ModoPermiso, type PermisoEnArea, type PermisosPersona } from '@/lib/permisosEquipo';
+import { esModo, modoDe, sigueViendoPor, type AreaConPermisos, type ModoPermiso, type PermisoEnArea, type PermisosPersona } from '@/lib/permisosEquipo';
 
 interface FilaPermisoProps {
   p: PermisoEnArea;
@@ -27,7 +27,7 @@ interface FilaPermisoProps {
 function FilaPermiso({ p, persona, guardando, onCambiar }: FilaPermisoProps) {
   const puede = persona.efectivos.has(p.codigo);
   const modo = modoDe(p.codigo, persona);
-  const otros = costosPorOtros(p.codigo, persona.efectivos);
+  const otros = sigueViendoPor(p.codigo, persona.efectivos);
   const Icono = puede ? Check : X;
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5">
@@ -36,7 +36,7 @@ function FilaPermiso({ p, persona, guardando, onCambiar }: FilaPermisoProps) {
       <span className="min-w-0 flex-1 basis-40">
         <span className={cn('block text-sm font-medium', puede ? 'text-dark' : 'text-muted')}>{p.titulo}</span>
         {p.permite && <span className="block text-sm text-muted">{p.permite}</span>}
-        {otros.length > 0 && <span className="mt-1 block text-sm font-medium text-gold-ink">Los sigue viendo por: {otros.join(', ')}.</span>}
+        {otros.length > 0 && <span className="mt-1 block text-sm font-medium text-gold-ink">Lo sigue viendo por: {otros.join(', ')}.</span>}
       </span>
       <select aria-label={p.titulo} aria-busy={guardando} value={modo} onChange={(e) => { if (esModo(e.target.value)) onCambiar(e.target.value); }}
         className={cn('ml-7 h-11 rounded-tile px-2.5 text-base text-dark outline-none ring-1 focus:ring-2 focus:ring-fuerte sm:ml-0 lg:h-9 lg:text-sm',

@@ -10,6 +10,7 @@
  * USADO EN:   components/erp/precios/FichaProducto.tsx
  */
 import { Package } from 'lucide-react';
+import { useVeExistencias } from '@/hooks/useVeExistencias';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { enPresentaciones, llevaExistencia, textoExistencia } from '@/lib/inventario';
@@ -24,7 +25,7 @@ const CIEN = 100;
 // La barra se llena al doble del mínimo: a la mitad está justo en el límite.
 const VECES_MINIMO = 2;
 
-// Un servicio no lleva existencia: ahí lo que importa es el precio.
+// Un servicio no lleva existencia y hay quien no puede verla: ahí lo que importa es el precio.
 function Precio({ p }: { p: Producto }) {
   const { principal } = resumenPrecios(p);
   return <ResumenCeleste titulo="Precio de venta" valor={principal?.precio ? formatCurrency(principal.precio) : 'Sin precio'}
@@ -32,8 +33,9 @@ function Precio({ p }: { p: Producto }) {
 }
 
 function Existencia({ ficha }: { ficha: FichaProducto }) {
+  const conExistencias = useVeExistencias();
   const p = ficha.producto;
-  if (!llevaExistencia(p)) return <Precio p={p} />;
+  if (!conExistencias || !llevaExistencia(p)) return <Precio p={p} />;
   const total = ficha.existencia.reduce((s, x) => s + x.cantidad, 0);
   const hay = textoExistencia(total, p);
   const bajo = p.minimo > 0 && total < p.minimo;

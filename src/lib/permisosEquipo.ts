@@ -8,12 +8,13 @@
  *            lista. Además, las pantallas solo miraban el rol y el permiso extra no
  *            cambiaba nada; ahora viaja junto a los roles como «permiso:codigo».
  *
- * DEPENDE DE: types/miembros.ts, lib/costos.ts
+ * DEPENDE DE: types/miembros.ts, lib/costos.ts, lib/existencias.ts
  * USADO EN:   services/erp/empresaService.ts, components/erp/miembros/*
  * ---------------------------------------------------------------
  */
 import type { PermisoDisponible } from '@/types/miembros';
 import { PERMISOS_CON_COSTO } from './costos';
+import { PERMISOS_CON_EXISTENCIAS } from './existencias';
 
 const PREFIJO = 'permiso:';
 export const esPermiso = (rol: string): boolean => rol.startsWith(PREFIJO);
@@ -65,6 +66,7 @@ export const AREAS_PERMISOS: Area[] = [
     'promociones.editar': { titulo: 'Editar combos', permite: 'Crear y cambiar combos y promociones.' },
   } },
   { id: 'inventario', nombre: 'Inventario', permisos: {
+    'inventario.ver': { titulo: 'Ver inventario', permite: 'Ver cuánto hay de cada producto y sus movimientos. Al vender siempre se muestra si hay.' },
     'inventario.trasladar': { titulo: 'Trasladar', permite: 'Mover mercadería entre bodegas y tienda.' },
     'inventario.contar': { titulo: 'Contar', permite: 'Hacer conteos físicos.' },
     'inventario.ajustar': { titulo: 'Ajustes y mermas', permite: 'Corregir existencias, registrar pérdidas y bloquear lotes.' },
@@ -105,10 +107,13 @@ export function modoDe(codigo: string, p: PermisosPersona): ModoPermiso {
   return p.permitidos.has(codigo) ? 'permitido' : 'rol';
 }
 
-// Comprar, recibir o poner precios muestra costos aunque «Ver costos» esté quitado
-// (app.cost_permissions, 73): se dice cuáles, para que nadie crea que ya no los ve.
-export function costosPorOtros(codigo: string, efectivos: Set<string>): string[] {
-  if (codigo !== 'costos.ver' || efectivos.has(codigo)) return [];
+// Permisos que también se ven por otros: quien compra ve costos aunque «Ver costos» esté
+// quitado (app.cost_permissions, 73), y quien traslada ve existencias (app.stock_permissions, 76).
+const TAMBIEN_POR: Record<string, string[]> = { 'costos.ver': PERMISOS_CON_COSTO, 'inventario.ver': PERMISOS_CON_EXISTENCIAS };
+
+// Se dice cuáles, para que nadie crea que ya no lo ve.
+export function sigueViendoPor(codigo: string, efectivos: Set<string>): string[] {
+  if (efectivos.has(codigo)) return [];
   const titulos = new Map(AREAS_PERMISOS.flatMap((a) => Object.entries(a.permisos)).map(([c, p]) => [c, p.titulo]));
-  return PERMISOS_CON_COSTO.filter((c) => efectivos.has(c)).map((c) => titulos.get(c) ?? c);
+  return (TAMBIEN_POR[codigo] ?? []).filter((c) => efectivos.has(c)).map((c) => titulos.get(c) ?? c);
 }
