@@ -43,6 +43,11 @@ export const RUTA_GUIA = '/guia';
 export const RUTA_PRACTICA = '/guia/practica';
 export const RUTA_CUENTAS_DINERO = '/caja/cuentas';
 export const RUTA_BANCOS = '/bancos';
+export const RUTA_GASTOS = '/gastos';
+export const RUTA_SUELDOS = '/sueldos';
+export const RUTA_MI_JORNADA = '/mi-jornada';
+// Abre el pago de un gasto fijo.
+export const rutaPagarFijo = (id: string) => `${RUTA_GASTOS}?pagar=${id}`;
 export const RUTA_PRODUCTOS = '/productos';
 export const RUTA_PRODUCTO_NUEVO = '/productos/nuevo';
 // Subida masiva desde Excel o CSV.

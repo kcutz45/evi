@@ -12,8 +12,10 @@
  * ---------------------------------------------------------------
  */
 import type { Json } from './supabaseErp';
+import type { FuncionesGastos } from './supabaseErpGastos';
+import type { FuncionesSueldos } from './supabaseErpSueldos';
 
-export type FuncionesPorPagar = {
+export type FuncionesPorPagar = FuncionesGastos & FuncionesSueldos & {
   supplier_payables: { Args: { p_company: string }; Returns: Json };
   supplier_statement: { Args: { p_company: string; p_supplier: string }; Returns: Json };
   pay_supplier: { Args: { p_company: string; p_key: string; p_payload: Json }; Returns: string };

@@ -40,6 +40,7 @@ import {
   RUTA_CUENTAS_DINERO,
   RUTA_ETIQUETAS,
   RUTA_FORMATO_DATOS,
+  RUTA_GASTOS,
   RUTA_GERENTES,
   RUTA_IMPORTAR_PRODUCTOS,
   RUTA_INVENTARIO_INICIAL,
@@ -56,6 +57,7 @@ import {
   RUTA_QUE_COMPRAR,
   RUTA_RECIBIR,
   RUTA_REPORTES_ERP,
+  RUTA_SUELDOS,
   RUTA_UBICACIONES,
   RUTA_VENDER,
   RUTA_VENTAS,
@@ -74,6 +76,10 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_CAJA]: conRol(USAN_CAJA),
   [RUTA_CUENTAS_DINERO]: editaCuentas,
   [RUTA_BANCOS]: editaCuentas,
+  // El Cajero registra los de su turno; el contador los lee (68_gastos.sql).
+  [RUTA_GASTOS]: conRol([...VEN_REPORTES, 'cajero', 'permiso:gasto.registrar', 'permiso:caja.movimiento']),
+  // El Gerente solo marca días; los montos no le llegan de la base (69_sueldos.sql).
+  [RUTA_SUELDOS]: conRol(['dueno', 'gerente', 'permiso:sueldo.pagar', 'permiso:sueldo.asistencia']),
   [RUTA_RECIBIR]: recibeCompras,
   [RUTA_LOTES_PENDIENTES]: recibeCompras,
   [RUTA_NUEVA_FACTURA]: facturaCompras,
