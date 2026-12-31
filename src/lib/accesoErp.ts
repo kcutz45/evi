@@ -80,6 +80,11 @@ type Regla = (esDueno: boolean, roles: string[]) => boolean;
 
 const conRol = (lista: string[]): Regla => (esDueno, roles) => esDueno || roles.some((r) => lista.includes(r));
 
+const VEN_GASTOS = conRol([...VEN_REPORTES, 'permiso:gasto.registrar', 'permiso:caja.movimiento']);
+const VEN_SUELDOS = conRol(['permiso:sueldo.pagar', 'permiso:sueldo.asistencia']);
+const MANEJAN_EQUIPO = conRol(['permiso:equipo.manejar']);
+export const configuraNegocio = conRol(['dueno', 'gerente']);
+
 // Solo las rutas con regla; las demás (listas que todos pueden leer) se ven siempre.
 const REGLAS: Record<string, Regla> = {
   [RUTA_VENDER]: conRol(VENDEN),
@@ -87,9 +92,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_CUENTAS_DINERO]: editaCuentas,
   [RUTA_BANCOS]: editaCuentas,
   // El Cajero registra los de su turno; el contador los lee (68_gastos.sql).
-  [RUTA_GASTOS]: conRol([...VEN_REPORTES, 'permiso:gasto.registrar', 'permiso:caja.movimiento']),
+  [RUTA_GASTOS]: VEN_GASTOS,
   // El Gerente solo marca días; los montos no le llegan de la base (69_sueldos.sql).
-  [RUTA_SUELDOS]: conRol(['permiso:sueldo.pagar', 'permiso:sueldo.asistencia']),
+  [RUTA_SUELDOS]: VEN_SUELDOS,
   // Costos y montos de compra, según permiso (73_ver_costos.sql).
   [RUTA_COMPRAS]: veCostos,
   [RUTA_FACTURAS]: veCostos,
@@ -121,8 +126,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_FORMATO_DATOS]: conRol(EDITAN_CUENTAS),
   [RUTA_COMBOS]: conRol(['permiso:promociones.editar']),
   [RUTA_LISTAS_PRECIOS]: conRol(EDITAN_PRECIOS),
-  [RUTA_CONFIGURACION]: conRol(['dueno', 'gerente']),
-  [RUTA_MIEMBROS]: conRol(['permiso:equipo.manejar']),
+  // El engranaje reúne lo administrativo: lo ve quien pueda entrar a algo de ahí.
+  [RUTA_CONFIGURACION]: (esDueno, roles) => [configuraNegocio, VEN_GASTOS, VEN_SUELDOS, MANEJAN_EQUIPO].some((r) => r(esDueno, roles)),
+  [RUTA_MIEMBROS]: MANEJAN_EQUIPO,
   // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
   [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),
   [RUTA_VENTAS]: conRol(VEN_REPORTES),

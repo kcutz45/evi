@@ -11,7 +11,7 @@
  *            arriba, agrupado por lo que entra y lo que sale.
  *
  * DEPENDE DE: lib/routes.ts
- * USADO EN:   components/erp/BarraErp.tsx, HojaMasErp.tsx
+ * USADO EN:   components/erp/BarraErp.tsx, HojaMasErp.tsx, BuscadorErp.tsx, configuracion/BotonConfiguracion.tsx
  * ---------------------------------------------------------------
  */
 import {
@@ -85,6 +85,8 @@ export interface EntradaNav {
   hijos?: SubEntradaNav[];
   // «Vender» se pinta distinto: abre el punto de venta, no es un módulo más.
   destacado?: boolean;
+  // Lo administrativo no llena la barra: se abre desde el engranaje (dueño, 31-dic-2026).
+  enEngranaje?: boolean;
 }
 
 // También son las pestañas de estas pantallas en el celular (productos/PestanasProductos.tsx).
@@ -142,16 +144,17 @@ export const GRUPOS_NAV: EntradaNav[] = [
     ],
   },
   { id: 'bancos', label: 'Bancos', descripcion: 'Cuentas bancarias y saldos', Icon: Landmark, href: RUTA_BANCOS },
-  { id: 'gastos', label: 'Gastos', descripcion: 'Fijos, variables y otros', Icon: Receipt, href: RUTA_GASTOS },
-  { id: 'sueldos', label: 'Sueldos', descripcion: 'Empleados, días y pagos', Icon: HandCoins, href: RUTA_SUELDOS },
+  { id: 'gastos', label: 'Gastos', descripcion: 'Fijos, variables y otros', Icon: Receipt, href: RUTA_GASTOS, enEngranaje: true },
+  { id: 'sueldos', label: 'Sueldos', descripcion: 'Empleados, días y pagos', Icon: HandCoins, href: RUTA_SUELDOS, enEngranaje: true },
   { id: 'reportes', label: 'Reportes', descripcion: 'Márgenes, horarios y análisis', Icon: BarChart3, href: RUTA_REPORTES_ERP },
-  { id: 'miembros', label: 'Miembros', descripcion: 'Equipo y permisos', Icon: UserCog, href: RUTA_MIEMBROS },
-  { id: 'gerentes', label: 'Gerentes', descripcion: 'Autorizaciones pendientes', Icon: ShieldCheck, href: RUTA_GERENTES },
-  { id: 'configuracion', label: 'Configuración', descripcion: 'Datos, ubicación e impresora', Icon: Settings, href: RUTA_CONFIGURACION },
+  { id: 'miembros', label: 'Miembros', descripcion: 'Equipo y permisos', Icon: UserCog, href: RUTA_MIEMBROS, enEngranaje: true },
+  { id: 'gerentes', label: 'Gerentes', descripcion: 'Autorizaciones pendientes', Icon: ShieldCheck, href: RUTA_GERENTES, enEngranaje: true },
+  { id: 'configuracion', label: 'Configuración', descripcion: 'Negocio, equipo y gastos', Icon: Settings, href: RUTA_CONFIGURACION, enEngranaje: true },
   { id: 'guia', label: 'Guía y ayuda', descripcion: 'Pasos iniciales y práctica', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
 // Deja solo lo que el rol puede abrir; un grupo sin hijos visibles desaparece.
+// Trae todo, también lo del engranaje: lo usan el buscador y la guía.
 export function gruposVisibles(puede: (href: string) => boolean): EntradaNav[] {
   return GRUPOS_NAV.flatMap((e) => {
     if (!e.hijos) return e.href && !puede(e.href) ? [] : [e];
@@ -159,6 +162,9 @@ export function gruposVisibles(puede: (href: string) => boolean): EntradaNav[] {
     return hijos.length ? [{ ...e, hijos }] : [];
   });
 }
+
+// Lo que se pinta en la barra lateral y en «Más».
+export const gruposDelMenu = (puede: (href: string) => boolean): EntradaNav[] => gruposVisibles(puede).filter((e) => !e.enEngranaje);
 
 function todasLasRutas(): string[] {
   return GRUPOS_NAV.flatMap((e) => (e.hijos ? e.hijos.map((h) => h.href) : e.href ? [e.href] : []));
@@ -172,6 +178,9 @@ export function hrefActivo(pathname: string): string | undefined {
     .filter((href) => coincide(pathname, href))
     .sort((a, b) => b.length - a.length)[0];
 }
+
+// Configuración y lo que se abre desde ella: el engranaje queda marcado.
+export const esDelEngranaje = (href: string | undefined): boolean => GRUPOS_NAV.some((e) => e.enEngranaje && e.href === href);
 
 export function grupoDeRuta(pathname: string): string | undefined {
   const activo = hrefActivo(pathname);

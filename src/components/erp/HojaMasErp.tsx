@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { ChevronDown, LogOut, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, LogOut, PanelLeftOpen, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { MenuTema } from '@/components/layout/MenuTema';
@@ -23,7 +23,8 @@ import { MarcoHoja } from '@/components/ui/MarcoHoja';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useBarraCompacta } from '@/hooks/useBarraCompacta';
 import { cn } from '@/lib/cn';
-import { grupoDeRuta, gruposVisibles, type EntradaNav } from './gruposNavErp';
+import { RUTA_CONFIGURACION } from '@/lib/routes';
+import { esDelEngranaje, grupoDeRuta, gruposDelMenu, type EntradaNav } from './gruposNavErp';
 
 interface HojaMasErpProps {
   activo: string | undefined;
@@ -79,7 +80,8 @@ function Cuenta({ onSalir }: { onSalir: () => void }) {
 export function HojaMasErp({ activo, onCerrar, onSalir, onEsconder }: HojaMasErpProps) {
   const idTitulo = useId();
   const { oculta, esconder } = useBarraCompacta();
-  const entradas = gruposVisibles(useAccesoErp());
+  const puede = useAccesoErp();
+  const entradas = gruposDelMenu(puede);
   const [abierto, setAbierto] = useState(() => (activo ? grupoDeRuta(activo) : undefined));
   const grupo = entradas.find((e) => e.id === abierto && e.hijos);
   return (
@@ -92,6 +94,12 @@ export function HojaMasErp({ activo, onCerrar, onSalir, onEsconder }: HojaMasErp
             <Cuadro key={e.id} e={e} activo={activo} abierto={abierto === e.id} onCerrar={onCerrar}
               onAbrir={() => setAbierto((a) => (a === e.id ? undefined : e.id))} />
           ))}
+          {/* Con la barra escondida no hay engranaje arriba; en teléfono y tableta sí. */}
+          {puede(RUTA_CONFIGURACION) && (
+            <Link href={RUTA_CONFIGURACION} onClick={onCerrar} className={cn(CUADRO, 'hidden lg:flex', esDelEngranaje(activo) ? ELEGIDO : NORMAL)}>
+              <Settings size={21} strokeWidth={1.75} aria-hidden /> Configuración
+            </Link>
+          )}
         </div>
         <Cuenta onSalir={() => { onCerrar(); onSalir(); }} />
         {onEsconder && (

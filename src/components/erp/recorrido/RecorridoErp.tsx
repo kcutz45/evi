@@ -15,15 +15,16 @@ import { useEffect, useMemo } from 'react';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { useRecorrido } from '@/hooks/useRecorrido';
 import { PARADAS } from '@/lib/recorrido';
-import { RUTA_GUIA, RUTA_INICIO } from '@/lib/routes';
-import { GRUPOS_NAV } from '../gruposNavErp';
+import { RUTA_CONFIGURACION, RUTA_GUIA, RUTA_INICIO } from '@/lib/routes';
+import { esDelEngranaje, GRUPOS_NAV } from '../gruposNavErp';
 import { Senal } from './Senal';
 import { TarjetaParada } from './TarjetaParada';
 
 const MENU = 'nav[aria-label="Módulos"]';
 
-// Del más preciso al más general: el enlace, su grupo (barra achicada) o «Más módulos» (celular).
+// Lo administrativo está en el engranaje. Lo demás, del más preciso al más general: el enlace, su grupo (barra achicada) o «Más módulos» (celular).
 function selectoresMenu(href: string, grupo?: string): string[] {
+  if (esDelEngranaje(href)) return [`a[href="${RUTA_CONFIGURACION}"]`];
   return [`${MENU} a[href="${href}"]`, ...(grupo ? [`${MENU} [aria-label="${grupo}"]`] : []), `${MENU} button[aria-label="Más módulos"]`];
 }
 

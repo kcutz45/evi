@@ -22,6 +22,7 @@ import { formatCurrency } from '@/lib/formatCurrency';
 import { totalesSueldos } from '@/lib/sueldos';
 import type { TableroSueldos } from '@/types/sueldos';
 import { AvisoErp } from '../AvisoErp';
+import { VolverConfiguracion } from '../configuracion/VolverConfiguracion';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { EstadoErp } from '../EstadoErp';
 import { TarjetasCifra, type CifraResumen } from '../TarjetaCifra';
@@ -74,6 +75,7 @@ export function PantallaSueldos({ companyId, negocio, esDueno }: { companyId: st
   const abrir = (v: VentanaSueldos) => { s.limpiar(); setAbierta(v); };
   return (
     <div className="flex flex-col gap-4">
+      <VolverConfiguracion />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-xl font-semibold tracking-tight text-dark md:text-3xl">Sueldos</h1>
         {t?.paga && <Button onClick={() => abrir({ hoja: 'nuevo' })} icon={<Plus size={17} aria-hidden />}>Agregar empleado</Button>}

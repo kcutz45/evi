@@ -23,6 +23,7 @@ import { TEXTO_TIPO_GASTO, TIPOS_GASTO, totalesDelMes } from '@/lib/gastos';
 import type { Gasto, GastoFijo, MesDeGastos } from '@/types/gastos';
 import { AvisoErp } from '../AvisoErp';
 import { ElegirMes } from '../ElegirMes';
+import { VolverConfiguracion } from '../configuracion/VolverConfiguracion';
 import { EsqueletoLista } from '../EsqueletoLista';
 import { EstadoErp } from '../EstadoErp';
 import { TarjetasCifra, type CifraResumen } from '../TarjetaCifra';
@@ -97,6 +98,7 @@ export function PantallaGastos({ companyId, esDueno, pagar }: { companyId: strin
   const cargando = g.isLoading && !m;
   return (
     <div className="flex flex-col gap-4">
+      <VolverConfiguracion />
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-xl font-semibold tracking-tight text-dark md:text-3xl">Gastos</h1>
         {m && m.cuentas.length > 0 && <Button onClick={() => abrir({ hoja: 'gasto' })} icon={<Plus size={17} aria-hidden />}>Registrar gasto</Button>}
