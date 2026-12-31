@@ -88,4 +88,5 @@ export type SaleOrderRow = {
   customer_id: string;
   delivery_date: string;
 };
-export type PermisoExtraRow = { company_id: string; user_id: string; permission_code: string; active: boolean };
+export type PermisoExtraRow = { company_id: string; user_id: string; permission_code: string; active: boolean; denied: boolean };
+export type PermisoDePuestoRow = { role_code: string; permission_code: string };

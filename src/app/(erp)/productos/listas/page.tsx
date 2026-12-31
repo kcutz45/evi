@@ -25,7 +25,7 @@ export default function ListasPreciosPage() {
   const [aviso, setAviso] = useState<string | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
   if (!activa) return null;
-  if (!esDueno && !activa.roles.some((r) => r === 'gerente' || r === 'permiso:precios.editar')) {
+  if (!esDueno && !activa.roles.includes('permiso:precios.editar')) {
     return <EstadoErp tipo="sin-empresa" titulo="Su rol no cambia precios" mensaje="Las listas de precios las maneja el Gerente o el Dueño." />;
   }
   if (listas.error) return <EstadoErp tipo="error" titulo="No fue posible cargar las listas" mensaje={listas.error} onReintentar={listas.recargar} />;

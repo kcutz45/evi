@@ -24,7 +24,9 @@ export interface Miembro {
   // Personal con PIN: entra con su teléfono (502…) y no tiene correo.
   personal: boolean;
   telefono: string | null;
+  // Lo que se le permitió o quitó aparte de su puesto (75).
   permisosExtra: string[];
+  permisosQuitados: string[];
   // 47: quien mira puede cambiarle roles, permisos y PIN.
   editable: boolean;
 }
@@ -33,7 +35,7 @@ export interface RolDisponible {
   codigo: string;
   nombre: string;
   descripcion: string;
-  // Lo que el rol ya trae: no se ofrece como permiso extra.
+  // Lo que el rol ya trae.
   permisos: string[];
 }
 

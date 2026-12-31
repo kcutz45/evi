@@ -77,7 +77,8 @@ En el SQL Editor de Supabase, un archivo a la vez y en este orden:
 | 71 | `71_ubicacion_precisa.sql` | Corrido; comprobado en la base el 30-dic-2026. Radio del negocio de 5 a 20 m, margen por la señal de 10 m como máximo, y una señal de más de 50 m de error ya no cuenta como «dentro». Cambiar los metros no pide volver a fijar el lugar. Si se corre el 70 otra vez, correr este después. |
 | 72 | `72_dinero_seguro.sql` | Corrido; comprobado en la base el 31-dic-2026. Pagos solo por sus funciones, una entrega con una sola compra, devoluciones hasta lo pagado en dinero, saldo al deshacer una devolución, reintento de pago con los mismos datos, y nada entra a un turno que ya cerró. No cambia lo guardado. Si se repite 12, 28, 61 o 67, correr este después. Prueba: `tests/dinero_seguro.mjs` (34) |
 | 73 | `73_ver_costos.sql` | Corrido el 31-dic-2026. Permiso «Ver costos», costos y línea de tiempo del producto solo para quien puede verlos, y aviso de precio bajo sin decir el costo. No cierra nada: correr **antes** de publicar la app. Prueba: `tests/ver_costos.mjs`. |
-| 74 | `74_cerrar_costos.sql` | **Sin correr.** Cierra en la base la lectura de costos, compras y proveedores. Correr **después** de publicar la app que usa el 73. Si se repite 12, 61 o 63, correr este otra vez. Prueba: `tests/ver_costos.mjs`. |
+| 74 | `74_cerrar_costos.sql` | Corrido; comprobado en la base el 31-dic-2026. Cierra en la base la lectura de costos, compras y proveedores. Correr **después** de publicar la app que usa el 73. Si se repite 12, 61 o 63, correr este otra vez. Prueba: `tests/ver_costos.mjs`. |
+| 75 | `75_permisos_por_persona.sql` | Corrido el 31-dic-2026. Cada permiso de una persona: según su puesto, permitido o quitado. Nadie gana ni pierde nada al correrlo. Correr **antes** de publicar la app que lo usa. Si se repite 37, 47 o 66, correr este otra vez. Prueba: `tests/permisos_persona.mjs`. |
 
 Después de aplicar:
 

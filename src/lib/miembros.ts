@@ -32,6 +32,8 @@ export const equipoSchema = z.object({
     // 37_personal_pin.sql; con solo el 36 corrido no vienen.
     personal: z.boolean().optional(), telefono: z.string().nullable().optional(),
     permisos_extra: z.array(z.string()).optional(),
+    // 75_permisos_por_persona.sql.
+    permisos_quitados: z.array(z.string()).optional(),
     // 47_gerentes.sql; antes solo entraba el Dueño, que puede con todos.
     editable: z.boolean().optional(),
   })),
@@ -43,14 +45,15 @@ export const equipoSchema = z.object({
   miembros: e.miembros.map((m) => ({
     userId: m.user_id, correo: m.correo ?? '', nombre: m.nombre, soyYo: m.soy_yo,
     roles: (m.roles ?? []).map((r) => ({ codigo: r.rol, activo: r.activo, hasta: r.hasta })),
-    personal: m.personal ?? false, telefono: m.telefono ?? null, permisosExtra: m.permisos_extra ?? [], editable: m.editable ?? true,
+    personal: m.personal ?? false, telefono: m.telefono ?? null, permisosExtra: m.permisos_extra ?? [],
+    permisosQuitados: m.permisos_quitados ?? [], editable: m.editable ?? true,
   })),
   roles: (e.roles ?? []).map((r) => ({ codigo: r.codigo, nombre: r.nombre, descripcion: r.descripcion ?? '', permisos: r.permisos ?? [] }))
     .sort((a, b) => posicion(a.codigo) - posicion(b.codigo)),
   permisos: e.permisos ?? [],
 }));
 
-// Permisos que ya trae alguno de sus roles activos: no se ofrecen como extra.
+// Permisos que trae alguno de sus roles activos.
 export function permisosDeSusRoles(miembro: Miembro, roles: RolDisponible[], ahora = Date.now()): Set<string> {
   const activos = new Set(miembro.roles.filter((r) => estaActivo([r], ahora)).map((r) => r.codigo));
   return new Set(roles.filter((r) => activos.has(r.codigo)).flatMap((r) => r.permisos));

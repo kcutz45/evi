@@ -52,27 +52,25 @@ export const MAX_LARGO_SABOR = 40;
 // Escalas por cantidad por presentación y lista (16_rpc_precios.sql acepta 10).
 export const MAX_ESCALAS = 5;
 
-// Roles que pueden crear y ordenar productos y categorías (catalogo.editar
-// en 13_arranque.sql). El Dueño puede todo aunque no tenga rol. «permiso:» = dado
-// aparte del rol en Miembros (lib/permisosEquipo.ts).
-export const EDITAN_CATALOGO = ['gerente', 'bodeguero', 'regente', 'permiso:catalogo.editar'];
-// Roles con permiso inventario.inicial (13_arranque.sql); el Dueño siempre.
-export const CARGAN_INVENTARIO = ['gerente', 'permiso:inventario.inicial'];
+// Quién puede qué, por permiso y no por puesto (75_permisos_por_persona.sql): «permiso:»
+// trae lo del puesto, más lo permitido y menos lo quitado (lib/permisosEquipo.ts). El Dueño puede todo.
+export const EDITAN_CATALOGO = ['permiso:catalogo.editar'];
+export const CARGAN_INVENTARIO = ['permiso:inventario.inicial'];
 // inventario.ajustar (ajustes y mermas) e inventario.trasladar.
-export const AJUSTAN_INVENTARIO = ['gerente', 'regente', 'permiso:inventario.ajustar'];
-export const TRASLADAN_INVENTARIO = ['gerente', 'bodeguero', 'permiso:inventario.trasladar'];
+export const AJUSTAN_INVENTARIO = ['permiso:inventario.ajustar'];
+export const TRASLADAN_INVENTARIO = ['permiso:inventario.trasladar'];
 // compra.recibir y proveedores.editar (13_arranque.sql); el Dueño siempre puede.
-export const RECIBEN_COMPRAS = ['gerente', 'bodeguero', 'permiso:compra.recibir'];
-export const EDITAN_PROVEEDORES = ['gerente', 'permiso:proveedores.editar'];
+export const RECIBEN_COMPRAS = ['permiso:compra.recibir'];
+export const EDITAN_PROVEEDORES = ['permiso:proveedores.editar'];
 // compra.facturar: registrar facturas de proveedor.
-export const FACTURAN_COMPRAS = ['gerente', 'permiso:compra.facturar'];
+export const FACTURAN_COMPRAS = ['permiso:compra.facturar'];
 // compra.anular (27_anular_compra.sql) y venta.anular (10_rpc_ventas_caja.sql).
-export const ANULAN_COMPRAS = ['gerente', 'permiso:compra.anular'];
-export const ANULAN_VENTAS = ['gerente', 'permiso:venta.anular'];
+export const ANULAN_COMPRAS = ['permiso:compra.anular'];
+export const ANULAN_VENTAS = ['permiso:venta.anular'];
 // cobro.registrar (13_arranque.sql): cobrar abonos de clientes desde Caja.
-export const COBRAN_ABONOS = ['gerente', 'vendedor', 'cajero', 'permiso:cobro.registrar'];
+export const COBRAN_ABONOS = ['permiso:cobro.registrar'];
 // compra.pedir (30_pedidos.sql): hacer y cerrar pedidos a proveedores.
-export const PIDEN_COMPRAS = ['gerente', 'bodeguero', 'permiso:compra.pedir'];
+export const PIDEN_COMPRAS = ['permiso:compra.pedir'];
 // Cuántos pedidos (los más nuevos) se cargan en la pantalla de Pedidos.
 export const PEDIDOS_RECIENTES = 60;
 // Topes del historial de ventas y arqueos aprobados en /caja.
@@ -81,7 +79,7 @@ export const LIMITE_HISTORIAL_TURNOS = 60;
 // Ventas por llamada a sale_payment_methods (la base acepta hasta 200; 35_cierre_a_ciegas.sql).
 export const LOTE_FORMAS_PAGO = 75;
 // Crean y archivan cuentas de dinero (permiso config.editar), además del Dueño.
-export const EDITAN_CUENTAS = ['gerente', 'permiso:config.editar'];
+export const EDITAN_CUENTAS = ['permiso:config.editar'];
 // Cuántos movimientos de dinero se ven en la pantalla de cuentas.
 export const MOVIMIENTOS_RECIENTES = 30;
 // Tope para un movimiento escrito a mano: más que esto casi siempre es un cero de más.
@@ -176,17 +174,19 @@ export const DIAS_AVISO_TRANSFERENCIA = 2;
 
 // Quién ve cada módulo en el menú (13_arranque.sql). El Dueño ve todo.
 // venta.confirmar: vender.
-export const VENDEN = ['gerente', 'vendedor', 'cajero', 'regente', 'permiso:venta.confirmar'];
-// Caja: quien vende abre su turno; el contador revisa turnos y arqueos.
-export const USAN_CAJA = [...VENDEN, 'contador'];
+export const VENDEN = ['permiso:venta.confirmar'];
+export const USAN_CAJA = [...VENDEN, 'permiso:caja.abrir', 'permiso:caja.movimiento', 'permiso:cobro.registrar', 'permiso:caja.cuadrar', 'permiso:reportes.ver'];
+// Turnos y arqueos de otros (app.sees_cash, 66).
+export const VEN_TURNOS = ['permiso:caja.cuadrar', 'permiso:reportes.ver'];
 // pago.registrar: «Por pagar» a proveedores (39_cuentas_por_pagar.sql).
-export const PAGAN_PROVEEDORES = ['gerente', 'permiso:pago.registrar'];
+export const PAGAN_PROVEEDORES = ['permiso:pago.registrar'];
 // Desde dónde se vende (config.editar), qué precio lleva cada cliente y quién lo crea o cambia.
-export const CONFIGURAN_UBICACIONES = ['dueno', 'gerente', 'permiso:config.editar'];
-export const EDITAN_PRECIOS = ['dueno', 'gerente', 'permiso:precios.editar', 'permiso:clientes.editar'];
-export const EDITAN_CLIENTES = ['gerente', 'vendedor', 'permiso:clientes.editar'];
+export const CONFIGURAN_UBICACIONES = ['permiso:config.editar'];
+// El tipo de precio de un cliente también pide precios.editar (54_precio_por_cliente.sql).
+export const EDITAN_PRECIOS = ['permiso:precios.editar'];
+export const EDITAN_CLIENTES = ['permiso:clientes.editar'];
 // reportes.ver: el reporte para el contador (25_reporte_contador.sql).
-export const VEN_REPORTES = ['gerente', 'contador', 'permiso:reportes.ver'];
+export const VEN_REPORTES = ['permiso:reportes.ver'];
 
 // Desde este ancho el buscador de Vender muestra « · F2» (tailwind `sm`).
 export const ANCHO_MIN_PLACEHOLDER_CON_TECLA = 640;

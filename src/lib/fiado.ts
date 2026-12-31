@@ -130,8 +130,7 @@ export const sumarMontos = (montos: number[]): number => Math.round(montos.reduc
 
 export const estaVencida = (vence: string | null, hoy: string = hoyGT()): boolean => vence !== null && vence < hoy;
 
-// Quién ve «Cobrar abono» (cobro.registrar). Los permisos extra no llegan al
-// navegador: quien lo tenga así entra por Clientes; la base valida igual.
+// Quién ve «Cobrar abono» (cobro.registrar).
 export const cobraAbonos = (esDueno: boolean, roles: string[]): boolean =>
   esDueno || roles.some((r) => COBRAN_ABONOS.includes(r));
 

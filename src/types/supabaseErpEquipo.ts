@@ -20,9 +20,9 @@ export type FuncionesEquipo = {
     Args: { p_company: string; p_user: string; p_role: string; p_active: boolean };
     Returns: undefined;
   };
-  // 37: permisos extra por persona y personal con PIN.
-  set_member_permission: {
-    Args: { p_company: string; p_user: string; p_permission: string; p_active: boolean };
+  // 75: según su puesto, permitido o quitado.
+  set_member_permission_mode: {
+    Args: { p_company: string; p_user: string; p_permission: string; p_mode: 'rol' | 'permitido' | 'quitado' };
     Returns: undefined;
   };
   staff_check_create: { Args: { p_company: string; p_role: string }; Returns: undefined };

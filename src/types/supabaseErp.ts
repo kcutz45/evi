@@ -26,7 +26,7 @@ import type { MoneyAccountRow, MoneyAccountUpdate, MoneyMovementRow, SupplierInv
 import type { LocationInsert, LocationRow, LotRow, StockLevelRow, VariantCostRow } from './inventario';
 import type { InventoryDocumentRow, StockMoveRow } from './kardex';
 import type { PurchaseOrderLineRow, PurchaseOrderRow } from './pedidos';
-import type { PermisoExtraRow, SaleOrderRow } from './pedidosCliente';
+import type { PermisoDePuestoRow, PermisoExtraRow, SaleOrderRow } from './pedidosCliente';
 import type { PriceListRow } from './precios';
 import type { CashCountRow, CashMovementRow, CashSessionRow } from '@/types/historialCaja';
 import type {
@@ -106,7 +106,8 @@ export type ErpDatabase = {
       money_accounts: { Row: MoneyAccountRow; Insert: never; Update: MoneyAccountUpdate; Relationships: [] };
       // Pedidos de clientes (58): se escriben por RPC.
       sale_orders: SoloLectura<SaleOrderRow>;
-      // Permisos extra (37): cada quien lee los suyos.
+      // Lo que trae cada puesto (13), y lo permitido o quitado a cada quien (75): solo lo suyo.
+      role_permissions: SoloLectura<PermisoDePuestoRow>;
       member_permission_grants: SoloLectura<PermisoExtraRow>;
       cash_sessions: SoloLectura<CashSessionRow>;
       cash_counts: SoloLectura<CashCountRow>;

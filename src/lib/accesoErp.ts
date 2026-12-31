@@ -22,6 +22,8 @@ import {
   CONFIGURAN_UBICACIONES,
   EDITAN_CATALOGO,
   EDITAN_CLIENTES,
+  EDITAN_CUENTAS,
+  EDITAN_PRECIOS,
   PAGAN_PROVEEDORES,
   USAN_CAJA,
   VEN_REPORTES,
@@ -74,7 +76,6 @@ export const ROL_DUENO_GENERAL = 'dueno_general';
 type Regla = (esDueno: boolean, roles: string[]) => boolean;
 
 const conRol = (lista: string[]): Regla => (esDueno, roles) => esDueno || roles.some((r) => lista.includes(r));
-const soloGerente = conRol(['gerente']);
 
 // Solo las rutas con regla; las demás (listas que todos pueden leer) se ven siempre.
 const REGLAS: Record<string, Regla> = {
@@ -83,9 +84,9 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_CUENTAS_DINERO]: editaCuentas,
   [RUTA_BANCOS]: editaCuentas,
   // El Cajero registra los de su turno; el contador los lee (68_gastos.sql).
-  [RUTA_GASTOS]: conRol([...VEN_REPORTES, 'cajero', 'permiso:gasto.registrar', 'permiso:caja.movimiento']),
+  [RUTA_GASTOS]: conRol([...VEN_REPORTES, 'permiso:gasto.registrar', 'permiso:caja.movimiento']),
   // El Gerente solo marca días; los montos no le llegan de la base (69_sueldos.sql).
-  [RUTA_SUELDOS]: conRol(['dueno', 'gerente', 'permiso:sueldo.pagar', 'permiso:sueldo.asistencia']),
+  [RUTA_SUELDOS]: conRol(['permiso:sueldo.pagar', 'permiso:sueldo.asistencia']),
   // Costos y montos de compra, según permiso (73_ver_costos.sql).
   [RUTA_COMPRAS]: veCostos,
   [RUTA_FACTURAS]: veCostos,
@@ -111,11 +112,11 @@ const REGLAS: Record<string, Regla> = {
   [RUTA_IMPORTAR_PRODUCTOS]: conRol(EDITAN_CATALOGO),
   [RUTA_CATEGORIAS]: conRol(EDITAN_CATALOGO),
   [RUTA_ETIQUETAS]: conRol(EDITAN_CATALOGO),
-  [RUTA_FORMATO_DATOS]: soloGerente,
-  [RUTA_COMBOS]: conRol(['gerente', 'permiso:promociones.editar']),
-  [RUTA_LISTAS_PRECIOS]: conRol(['gerente', 'permiso:precios.editar']),
+  [RUTA_FORMATO_DATOS]: conRol(EDITAN_CUENTAS),
+  [RUTA_COMBOS]: conRol(['permiso:promociones.editar']),
+  [RUTA_LISTAS_PRECIOS]: conRol(EDITAN_PRECIOS),
   [RUTA_CONFIGURACION]: conRol(['dueno', 'gerente']),
-  [RUTA_MIEMBROS]: conRol(['dueno', 'gerente', 'permiso:equipo.manejar']),
+  [RUTA_MIEMBROS]: conRol(['permiso:equipo.manejar']),
   // Cruza empresas: no basta ser Dueño de una (hooks/useAccesoErp.ts agrega este rol).
   [RUTA_GERENTES]: (_, roles) => roles.includes(ROL_DUENO_GENERAL),
   [RUTA_VENTAS]: conRol(VEN_REPORTES),

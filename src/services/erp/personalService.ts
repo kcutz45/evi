@@ -2,11 +2,11 @@
  * personalService.ts
  * ---------------------------------------------------------------
  * PROPÓSITO: Desde el navegador: crear al personal con teléfono y PIN,
- *            cambiarle el PIN y darle o quitarle permisos extra.
+ *            cambiarle el PIN y ajustarle los permisos.
  *
  * POR QUÉ EXISTE: Crear la cuenta y cambiar el PIN pasan por la ruta del
  *            servidor /api/erp/personal (necesita la llave de servicio);
- *            los permisos extra son una RPC normal (37_personal_pin.sql).
+ *            los permisos son una RPC normal (75_permisos_por_persona.sql).
  *
  * DEPENDE DE: lib/supabaseErp.ts, lib/erpErrores.ts, lib/personal.ts
  * USADO EN:   hooks/usePersonalPin.ts
@@ -14,6 +14,7 @@
  */
 import { z } from 'zod';
 import { mensajeErp } from '@/lib/erpErrores';
+import type { ModoPermiso } from '@/lib/permisosEquipo';
 import type { CambioDePin, NuevoPersonal } from '@/lib/personal';
 import { supabaseErp } from '@/lib/supabaseErp';
 
@@ -42,9 +43,9 @@ export function cambiarPinPersonal(datos: CambioDePin): Promise<void> {
   return llamar('PATCH', datos, 'No fue posible cambiar el PIN.');
 }
 
-export async function cambiarPermisoExtra(companyId: string, userId: string, permiso: string, activo: boolean): Promise<void> {
-  const { error } = await supabaseErp.rpc('set_member_permission', {
-    p_company: companyId, p_user: userId, p_permission: permiso, p_active: activo,
+export async function cambiarPermisoDe(companyId: string, userId: string, permiso: string, modo: ModoPermiso): Promise<void> {
+  const { error } = await supabaseErp.rpc('set_member_permission_mode', {
+    p_company: companyId, p_user: userId, p_permission: permiso, p_mode: modo,
   });
   if (error) throw new Error(mensajeErp(error, 'No fue posible cambiar el permiso.'), { cause: error });
 }

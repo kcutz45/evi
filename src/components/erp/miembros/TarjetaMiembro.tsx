@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * PROPÓSITO: Una persona del equipo: nombre, correo o teléfono y sus
  *            roles, cada uno con su botón para desactivarlo o reactivarlo.
- *            Además: permisos extra y, al personal con PIN, cambiarle el PIN.
+ *            Además: sus permisos y, al personal con PIN, cambiarle el PIN.
  *
  * POR QUÉ EXISTE: Quitarle el acceso a un cajero que se fue tiene que
  *            ser un toque, pero con «¿Seguro?» para no hacerlo sin querer.
@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { KeyRound, ShieldPlus, UserRound } from 'lucide-react';
+import { KeyRound, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { estaActivo } from '@/lib/miembros';
@@ -32,14 +32,14 @@ interface TarjetaMiembroProps {
 
 const ACCION = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary-soft lg:min-h-9';
 
-// Permisos extra y PIN: no a uno mismo ni a un Dueño (ya puede todo).
+// Permisos y PIN: no a uno mismo ni a un Dueño (ya puede todo).
 function Acciones({ miembro, onPermisos, onCambiarPin }: Pick<TarjetaMiembroProps, 'miembro' | 'onPermisos' | 'onCambiarPin'>) {
   if (!miembro.editable || miembro.soyYo || miembro.roles.some((r) => r.codigo === 'dueno')) return null;
-  const extra = miembro.permisosExtra.length;
+  const ajustes = miembro.permisosExtra.length + miembro.permisosQuitados.length;
   return (
     <div className="-mx-1 flex flex-wrap gap-1 border-t border-line pt-2">
       <button type="button" onClick={onPermisos} className={ACCION}>
-        <ShieldPlus size={15} aria-hidden />Permisos extra{extra > 0 && ` · ${extra}`}
+        <SlidersHorizontal size={15} aria-hidden />Permisos{ajustes > 0 && ` · ${ajustes} ajustado${ajustes === 1 ? '' : 's'}`}
       </button>
       {miembro.personal && (
         <button type="button" onClick={onCambiarPin} className={ACCION}><KeyRound size={15} aria-hidden />Cambiar PIN</button>

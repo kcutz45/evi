@@ -8,7 +8,7 @@
  *            datos y acciones vienen de hooks/useMiembros.ts.
  *
  * DEPENDE DE: CabeceraPantalla, EsqueletoLista, TarjetaMiembro,
- *             HojaAgregarMiembro, HojaCambiarPin, HojaPermisosExtra,
+ *             HojaAgregarMiembro, HojaCambiarPin, HojaPermisos,
  *             lib/miembros.ts
  * USADO EN:   app/(erp)/miembros/page.tsx
  * ---------------------------------------------------------------
@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { estaActivo } from '@/lib/miembros';
 import { RUTA_INICIO } from '@/lib/routes';
+import type { ModoPermiso } from '@/lib/permisosEquipo';
 import type { EquipoEmpresa, Miembro } from '@/types/miembros';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
@@ -27,7 +28,7 @@ import { VacioErp } from '../VacioErp';
 import type { DatosPersonal } from './CamposPersonal';
 import { HojaAgregarMiembro } from './HojaAgregarMiembro';
 import { HojaCambiarPin } from './HojaCambiarPin';
-import { HojaPermisosExtra } from './HojaPermisosExtra';
+import { HojaPermisos } from './HojaPermisos';
 import { TarjetaMiembro } from './TarjetaMiembro';
 
 interface PantallaMiembrosProps {
@@ -41,12 +42,12 @@ interface PantallaMiembrosProps {
   personal: AccionesPersonal;
 }
 
-// Personal con PIN y permisos extra (hooks/usePersonalPin.ts).
+// Personal con PIN y permisos de cada quien (hooks/usePersonalPin.ts).
 export interface AccionesPersonal {
   enviando: boolean;
   agregar: (datos: DatosPersonal & { rol: string }) => Promise<string | null>;
   cambiarPin: (userId: string, pin: string) => Promise<string | null>;
-  cambiarPermiso: (userId: string, permiso: string, activo: boolean) => Promise<string | null>;
+  cambiarPermiso: (userId: string, permiso: string, modo: ModoPermiso) => Promise<string | null>;
 }
 
 type HojaAbierta = { tipo: 'pin' | 'permisos'; userId: string } | null;
@@ -59,7 +60,7 @@ function HojaDeMiembro({ hoja, equipo, personal, onCerrar }: { hoja: HojaAbierta
     return <HojaCambiarPin nombre={m.nombre || 'esta persona'} enviando={personal.enviando}
       onGuardar={(pin) => personal.cambiarPin(m.userId, pin)} onCerrar={onCerrar} />;
   }
-  return <HojaPermisosExtra miembro={m} roles={equipo.roles} permisos={equipo.permisos}
+  return <HojaPermisos miembro={m} roles={equipo.roles} permisos={equipo.permisos}
     onCambiar={(p, a) => personal.cambiarPermiso(m.userId, p, a)} onCerrar={onCerrar} />;
 }
 
