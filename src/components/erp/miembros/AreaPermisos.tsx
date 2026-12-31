@@ -30,16 +30,16 @@ function FilaPermiso({ p, persona, guardando, onCambiar }: FilaPermisoProps) {
   const otros = sigueViendoPor(p.codigo, persona.efectivos);
   const Icono = puede ? Check : X;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-3.5 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_13.5rem]">
       <Icono size={16} role="img" aria-label={puede ? 'Puede' : 'No puede'}
         className={cn('mt-0.5 flex-none self-start', puede ? 'text-mint-ink dark:text-mint-dark' : 'text-muted')} />
-      <span className="min-w-0 flex-1 basis-40">
+      <span className="min-w-0">
         <span className={cn('block text-sm font-medium', puede ? 'text-dark' : 'text-muted')}>{p.titulo}</span>
         {p.permite && <span className="block text-sm text-muted">{p.permite}</span>}
         {otros.length > 0 && <span className="mt-1 block text-sm font-medium text-gold-ink">Lo sigue viendo por: {otros.join(', ')}.</span>}
       </span>
       <select aria-label={p.titulo} aria-busy={guardando} value={modo} onChange={(e) => { if (esModo(e.target.value)) onCambiar(e.target.value); }}
-        className={cn('ml-7 h-11 rounded-tile px-2.5 text-base text-dark outline-none ring-1 focus:ring-2 focus:ring-fuerte sm:ml-0 lg:h-9 lg:text-sm',
+        className={cn('col-start-2 h-11 w-full rounded-tile px-2.5 text-base text-dark outline-none ring-1 focus:ring-2 focus:ring-fuerte sm:col-start-3 lg:h-9 lg:text-sm',
           modo === 'rol' ? 'bg-surface ring-line' : 'bg-primary-soft font-semibold ring-primary/30')}>
         <option value="rol">Según su puesto: {persona.delRol.has(p.codigo) ? 'sí' : 'no'}</option>
         <option value="permitido">Permitido</option>

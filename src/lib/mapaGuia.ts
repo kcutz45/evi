@@ -63,7 +63,7 @@ const QUE_PANTALLA: Record<string, string> = {
   [RUTA_CAJA]: 'Abrir, registrar movimientos y cerrar.',
   [RUTA_CUENTAS_DINERO]: 'Cajón y otros fondos en efectivo.',
   [RUTA_BANCOS]: 'Saldos y movimientos de cada cuenta.',
-  [RUTA_CONFIGURACION]: 'Nombre, NIT, ubicación e impresora.',
+  [RUTA_CONFIGURACION]: 'Negocio, equipo, gastos y sueldos: el engranaje junto al nombre de la empresa.',
   [RUTA_GASTOS]: 'Registro del mes y gastos fijos.',
   [RUTA_SUELDOS]: 'Marcar días, pagar y dar adelantos.',
 };

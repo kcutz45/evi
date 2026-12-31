@@ -18,13 +18,19 @@ import { usePathname } from 'next/navigation';
 import { useAccesoErp } from '@/hooks/useAccesoErp';
 import { cn } from '@/lib/cn';
 import { RUTA_CONFIGURACION } from '@/lib/routes';
+import type { VinculadorGlobo } from '../GloboBarraErp';
+import { esDelEngranaje, hrefActivo } from '../gruposNavErp';
 
-export function BotonConfiguracion() {
+const TEXTO = 'Configuración y administración';
+
+// vincularGlobo: en la barra achicada, el nombre sale en un globo.
+export function BotonConfiguracion({ vincularGlobo }: { vincularGlobo?: VinculadorGlobo }) {
   const puede = useAccesoErp();
-  const aqui = usePathname() === RUTA_CONFIGURACION;
+  const aqui = esDelEngranaje(hrefActivo(usePathname()));
   if (!puede(RUTA_CONFIGURACION)) return null;
   return (
-    <Link href={RUTA_CONFIGURACION} aria-label="Configuración del negocio" title="Configuración del negocio" aria-current={aqui ? 'page' : undefined}
+    <Link href={RUTA_CONFIGURACION} aria-label={TEXTO} title={vincularGlobo ? undefined : TEXTO} aria-current={aqui ? 'page' : undefined}
+      {...(vincularGlobo ? vincularGlobo({ titulo: 'Configuración', descripcion: 'Negocio, equipo y gastos' }) : {})}
       className={cn('grid size-11 flex-none place-items-center rounded-tile ring-1 ring-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         aqui ? 'bg-primary-soft text-primary dark:text-dark' : 'bg-surface text-muted hover:text-dark')}>
       <Settings size={17} aria-hidden />

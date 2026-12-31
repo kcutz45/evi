@@ -18,7 +18,7 @@ import { Plus, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { nombreRubro, type EmpresaConGerentes, type Gerente } from '@/lib/gerentes';
-import { RUTA_INICIO } from '@/lib/routes';
+import { RUTA_CONFIGURACION } from '@/lib/routes';
 import { CabeceraPantalla } from '../CabeceraPantalla';
 import { EsqueletoLista } from '../EsqueletoLista';
 import type { DatosPersonal } from '../miembros/CamposPersonal';
@@ -72,7 +72,7 @@ export function PantallaGerentes(props: PantallaGerentesProps) {
   const g = abierta?.gerente;
   return (
     <div className="flex flex-col gap-3.5">
-      <CabeceraPantalla volver={{ href: RUTA_INICIO, texto: 'Dashboard' }} Icon={ShieldCheck} titulo="Gerentes"
+      <CabeceraPantalla volver={{ href: RUTA_CONFIGURACION, texto: 'Configuración' }} Icon={ShieldCheck} titulo="Gerentes"
         frase="Quién maneja cada empresa. Visible solo para usted." detalle={isLoading || error ? undefined : `${activos} con acceso`} numeros={[]} />
       {aviso && <p role="alert" className="rounded-tile bg-gold-soft px-3.5 py-2 text-sm font-medium text-gold-ink">{aviso}</p>}
       {isLoading && empresas.length === 0 ? <EsqueletoLista /> : error ? (

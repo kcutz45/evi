@@ -26,7 +26,7 @@ import { AccionesBarraErp } from './AccionesBarraErp';
 import { BotonConfiguracion } from './configuracion/BotonConfiguracion';
 import { EntradaBarraErp } from './EntradaBarraErp';
 import { GloboBarraErp, useGloboBarra, type VinculadorGlobo } from './GloboBarraErp';
-import { grupoDeRuta, gruposVisibles, hrefActivo } from './gruposNavErp';
+import { grupoDeRuta, gruposDelMenu, hrefActivo } from './gruposNavErp';
 import { PanelGrupoErp } from './PanelGrupoErp';
 import { BotonTemaErp } from './BotonTemaErp';
 import { SelectorEmpresa } from './SelectorEmpresa';
@@ -96,7 +96,7 @@ export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, cont
   const zona = useCerrarAfuera(flotante !== null, () => setFlotante(null));
   const [abierto, setAbierto] = useGrupoAbierto(pathname);
   const activo = hrefActivo(pathname);
-  const grupos = gruposVisibles(useAccesoErp());
+  const grupos = gruposDelMenu(useAccesoErp());
   const enPanel = compacta ? grupos.find((g) => g.id === flotante) : undefined;
   const { globo, ocultar, vincular } = useGloboBarra(compacta && !enPanel);
   const vg = compacta ? vincular : undefined;
@@ -106,6 +106,7 @@ export function BarraErp({ empresas, activa, usuarioNombre, usuarioDetalle, cont
       <nav aria-label="Módulos" className={cn('flex h-full flex-col gap-1 overflow-hidden border-r border-line bg-light text-dark', compacta ? 'p-3' : 'p-3.5')}>
         <Encabezado compacta={compacta} vincularGlobo={vg} onAlternar={() => { setFlotante(null); alternar(); }} onEsconder={() => esconder(true)} />
         {!compacta && <div className="mb-3 flex flex-none items-center gap-2"><div className="min-w-0 flex-1"><SelectorEmpresa empresas={empresas} activa={activa} onElegir={onElegir} /></div><BotonConfiguracion /></div>}
+        {compacta && <div className="mb-1 flex flex-none justify-center"><BotonConfiguracion vincularGlobo={vg} /></div>}
         <AccionesBarraErp compacta={compacta} vincularGlobo={vg} />
         <div onScroll={ocultar} className={cn('-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1', compacta && 'sin-barra')}>
           {grupos.map((entrada) => (
