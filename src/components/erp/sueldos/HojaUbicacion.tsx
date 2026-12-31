@@ -8,7 +8,7 @@
  *            está el Dueño en ese momento: no hay que buscarlo en un mapa.
  *
  * DEPENDE DE: lib/ubicacion.ts, lib/jornadas.ts
- * USADO EN:   ./VentanasSueldos.tsx
+ * USADO EN:   ./VentanasSueldos.tsx, ../configuracion/PantallaConfiguracion.tsx
  * ---------------------------------------------------------------
  */
 'use client';

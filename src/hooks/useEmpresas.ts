@@ -65,9 +65,11 @@ export function useEmpresas() {
     activa,
     esDuenoGeneral,
     esDueno: Boolean(activa?.roles.includes('dueno')),
-    isLoading: cargandoSesion || isLoading,
+    // Al recargar los datos de la que ya está elegida, la pantalla no se quita.
+    isLoading: cargandoSesion || (isLoading && !empresas.some((e) => e.id === (empresaId ?? empresas[0]?.id))),
     error,
     elegir,
+    recargar,
     crear,
     registrar,
   };

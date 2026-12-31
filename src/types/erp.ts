@@ -76,6 +76,9 @@ export interface Empresa {
   roles: string[];
 }
 
+// Lo que el Dueño corrige después (Configuración).
+export type DatosNegocio = Pick<NuevaEmpresa, 'nombre' | 'nit'>;
+
 export interface NuevaEmpresa {
   codigo: string;
   nombre: string;

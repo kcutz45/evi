@@ -43,7 +43,8 @@ type SoloLectura<R> = { Row: R; Insert: never; Update: never; Relationships: [] 
 export type ErpDatabase = {
   public: {
     Tables: {
-      companies: SoloLectura<CompanyRow>;
+      // El Dueño cambia nombre y NIT (12_seguridad.sql, 66_cada_quien_su_negocio.sql).
+      companies: { Row: CompanyRow; Insert: never; Update: { name?: string; nit?: string }; Relationships: [] };
       company_members: SoloLectura<CompanyMemberRow>;
       user_profiles: {
         Row: UserProfileRow;

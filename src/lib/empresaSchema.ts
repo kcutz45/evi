@@ -8,7 +8,8 @@
  *            revisan antes de enviar, para avisar en el campo y no con
  *            un error del servidor.
  *
- * USADO EN:   components/erp/NuevaEmpresaForm.tsx
+ * USADO EN:   components/erp/NuevaEmpresaForm.tsx,
+ *             components/erp/configuracion/HojaDatosNegocio.tsx
  * ---------------------------------------------------------------
  */
 import { z } from 'zod';
@@ -27,4 +28,9 @@ export const empresaSchema = z.object({
     .toUpperCase()
     .regex(/^[0-9]{1,12}[0-9K]$/, 'NIT sin guion (ej. 1234567K).'),
   rubro: z.enum(RUBROS, { errorMap: () => ({ message: 'Seleccione el rubro.' }) }),
+});
+
+// Al registrarse queda «CF» (48_registro.sql): se acepta para poder cambiar solo el nombre.
+export const datosNegocioSchema = empresaSchema.pick({ nombre: true }).extend({
+  nit: z.string().trim().toUpperCase().regex(/^(CF|[0-9]{1,12}[0-9K])$/, 'NIT sin guion (ej. 1234567K) o CF.'),
 });

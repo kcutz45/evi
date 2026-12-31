@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   HandCoins,
+  Settings,
   Package,
   Receipt,
   TrendingUp,
@@ -63,6 +64,7 @@ import {
   RUTA_PROVEEDORES,
   RUTA_REPORTES_ERP,
   RUTA_SUELDOS,
+  RUTA_CONFIGURACION,
   RUTA_UBICACIONES,
   RUTA_VENDER,
   RUTA_VENTAS,
@@ -145,6 +147,7 @@ export const GRUPOS_NAV: EntradaNav[] = [
   { id: 'reportes', label: 'Reportes', descripcion: 'Márgenes, horarios y análisis', Icon: BarChart3, href: RUTA_REPORTES_ERP },
   { id: 'miembros', label: 'Miembros', descripcion: 'Equipo y permisos', Icon: UserCog, href: RUTA_MIEMBROS },
   { id: 'gerentes', label: 'Gerentes', descripcion: 'Autorizaciones pendientes', Icon: ShieldCheck, href: RUTA_GERENTES },
+  { id: 'configuracion', label: 'Configuración', descripcion: 'Datos, ubicación e impresora', Icon: Settings, href: RUTA_CONFIGURACION },
   { id: 'guia', label: 'Guía y ayuda', descripcion: 'Pasos iniciales y práctica', Icon: BookOpen, href: RUTA_GUIA },
 ];
 
