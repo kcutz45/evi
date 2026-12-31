@@ -19,7 +19,7 @@ import type { Existencia, LoteExistencia, Ubicacion } from './inventario';
 // ------------------------------------------------------------- filas
 export type StockMoveRow = {
   id: number; company_id: string; variant_id: string; lot_id: string | null;
-  from_location_id: string; to_location_id: string; quantity: number; unit_cost: number;
+  from_location_id: string; to_location_id: string; quantity: number;
   document_type: string; document_id: string; moved_at: string; note: string | null;
 };
 export type InventoryDocumentRow = { id: string; company_id: string; kind: string; number: string | null; reason: string | null };

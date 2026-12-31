@@ -17,6 +17,7 @@
 import { enPlural } from '@/lib/catalogo';
 import { ArrowRight, ChevronDown, ReceiptText } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { APP_TIME_ZONE } from '@/lib/constants';
 import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
@@ -88,6 +89,7 @@ interface FilaKardexProps {
 
 export function FilaKardex({ fila, base, onTicket }: FilaKardexProps) {
   const d = fila.detalle;
+  const veCostos = useVeCostos();
   return (
     <li>
       <details className="group rounded-tile bg-surface ring-1 ring-line open:ring-primary/40">
@@ -104,7 +106,7 @@ export function FilaKardex({ fila, base, onTicket }: FilaKardexProps) {
         <dl className="grid grid-cols-2 gap-3 border-t border-line px-4 py-3 xl:grid-cols-4">
           <Dato titulo="De → a"><span className="inline-flex flex-wrap items-center gap-1">{fila.de} <ArrowRight size={12} aria-label="a" /> {fila.a}</span></Dato>
           <Dato titulo="Quedan">{fila.saldo} {enPlural(fila.saldo, base)}</Dato>
-          <Dato titulo={`Costo por ${base}`}>{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</Dato>
+          {veCostos && <Dato titulo={`Costo por ${base}`}>{fila.costo > 0 ? formatCurrency(fila.costo) : '—'}</Dato>}
           <Dato titulo="Lote">{fila.lote ? nombreLote(fila.lote) : 'Sin lote'}</Dato>
           {fila.nota && <Dato titulo="Motivo" ancho>{fila.nota}</Dato>}
           {d?.tipo === 'venta' && <DetalleVenta d={d} onTicket={() => onTicket(d.ventaId, d.numero)} />}

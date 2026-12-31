@@ -13,6 +13,7 @@
 import { CifraTabla } from '@/components/erp/CifraTabla';
 import { ClipboardCheck, PackageCheck, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import { enPlural, nombrePresentable } from '@/lib/catalogo';
 import { esAtrasadaRuta, TEXTO_PAGO_RUTA, type CompraEnRuta, type ProductoEnRuta } from '@/lib/comprasEnRuta';
 import { fechaCorta } from '@/lib/dates';
@@ -22,13 +23,13 @@ import { EtiquetaLlegada } from './TarjetaEnRuta';
 
 const CIEN = 100;
 
-function FilaProducto({ p }: { p: ProductoEnRuta }) {
+function FilaProducto({ p, veCostos }: { p: ProductoEnRuta; veCostos: boolean }) {
   const parte = p.cantidadPedida > 0 ? Math.min(CIEN, (p.cantidadRecibida / p.cantidadPedida) * CIEN) : 0;
   return (
     <li className="flex flex-col gap-1.5 py-3">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="min-w-0 break-words font-semibold text-dark">{p.nombre}{p.bonificacion && <span className="font-medium text-mint-dark"> · Bonificación</span>}</span>
-        <span className="tabular flex-none font-semibold text-dark">{p.bonificacion ? 'Sin costo' : <CifraTabla monto={p.cantidadPedida * p.costoUnitario} />}</span>
+        {veCostos && <span className="tabular flex-none font-semibold text-dark">{p.bonificacion ? 'Sin costo' : <CifraTabla monto={p.cantidadPedida * p.costoUnitario} />}</span>}
       </div>
       <p className="text-xs text-muted">Recibido: {p.cantidadRecibida.toLocaleString('es-GT')} de {p.cantidadPedida.toLocaleString('es-GT')} {enPlural(p.cantidadPedida, nombrePresentable(p.presentacion).toLowerCase())}{p.cantidadResuelta > 0 && ` · No llegaron ${p.cantidadResuelta.toLocaleString('es-GT')}`}</p>
       {parte > 0 && (
@@ -78,10 +79,11 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null }) {
 
 export function DetalleEnRuta({ compra, hoy, acciones }: { compra: CompraEnRuta; hoy: string; acciones: AccionesRuta }) {
   const comprada = compra.origen === 'compra_directa';
+  const veCostos = useVeCostos();
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="tabular text-2xl font-semibold tracking-tight text-dark">{formatCurrency(compra.total)}</p>
+        {veCostos && <p className="tabular text-2xl font-semibold tracking-tight text-dark">{formatCurrency(compra.total)}</p>}
         <EtiquetaLlegada compra={compra} hoy={hoy} />
       </div>
       <SeguimientoRuta actual={compra.etapa} tarde={esAtrasadaRuta(compra, hoy)} conTextos />
@@ -94,7 +96,7 @@ export function DetalleEnRuta({ compra, hoy, acciones }: { compra: CompraEnRuta;
       </dl>
       <section aria-label="Productos de la entrega">
         <h3 className="text-sm font-semibold">Productos</h3>
-        <ul className="divide-y divide-line">{compra.productos.map((p) => <FilaProducto key={p.id} p={p} />)}</ul>
+        <ul className="divide-y divide-line">{compra.productos.map((p) => <FilaProducto key={p.id} p={p} veCostos={veCostos} />)}</ul>
       </section>
       <Acciones compra={compra} a={acciones} />
     </div>

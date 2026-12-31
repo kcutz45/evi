@@ -18,6 +18,7 @@ import { nombreDocumento } from '@/lib/kardex';
 import { supabaseErp } from '@/lib/supabaseErp';
 import { lineaVendida, partirDescripcion, precioConUnidad } from '@/lib/textoVenta';
 import type { DetalleMovimiento, MovimientoKardex, StockMoveRow } from '@/types/kardex';
+import { costosDeMovimientos } from './costosService';
 
 function falla(error: unknown): never {
   throw new Error(mensajeErp(error, 'No fue posible cargar los movimientos.'), { cause: error });
@@ -88,17 +89,17 @@ function detalleDe(m: StockMoveRow, n: Nombres, lineas: Map<string, string[]>): 
 // Todos los sabores (variantes) del producto juntos.
 export async function listarKardex(companyId: string, variantIds: string[]): Promise<MovimientoKardex[]> {
   const { data, error } = await supabaseErp.from('stock_moves')
-    .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, unit_cost, document_type, document_id, moved_at, note')
+    .select('id, company_id, variant_id, lot_id, from_location_id, to_location_id, quantity, document_type, document_id, moved_at, note')
     .eq('company_id', companyId).in('variant_id', variantIds).order('id', { ascending: false }).limit(MAX_KARDEX);
   if (error) falla(error);
   const movs = data ?? [];
   if (movs.length === 0) return [];
-  const n = await nombres(companyId, movs);
+  const [n, costos] = await Promise.all([nombres(companyId, movs), costosDeMovimientos(companyId, movs.map((m) => m.id))]);
   const lineas = await lineasDeVentas([...n.venta.keys()], variantIds);
   return movs.map((m) => {
     const doc = n.doc.get(m.document_id);
     return {
-      id: m.id, fecha: m.moved_at, cantidad: Number(m.quantity), costo: Number(m.unit_cost),
+      id: m.id, fecha: m.moved_at, cantidad: Number(m.quantity), costo: costos.get(m.id) ?? 0,
       documento: doc ? nombreDocumento(doc.kind, doc.number) : nombreDocumento(m.document_type, n.numero.get(m.document_id) ?? null),
       deId: m.from_location_id, de: n.ubicacion.get(m.from_location_id) ?? '—',
       aId: m.to_location_id, a: n.ubicacion.get(m.to_location_id) ?? '—',

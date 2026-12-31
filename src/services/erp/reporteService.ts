@@ -18,6 +18,7 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { reporteMesSchema, type ReporteMes } from '@/lib/reporteContador';
 import { reporteVentasSchema, type ReporteVentas } from '@/lib/reporteVentas';
 import { supabaseErp } from '@/lib/supabaseErp';
+import { costosDeRenglonesVenta } from './costosService';
 
 // inicioDeMes = 'AAAA-MM-01' (como lo da lib/dates.ts).
 export async function cargarReporteMes(companyId: string, inicioDeMes: string): Promise<ReporteMes> {
@@ -52,11 +53,11 @@ export interface VentasProducto extends MontoCosto {
 }
 
 const lineaVentaSchema = z.object({
-  sale_id: z.string(), base_qty: z.coerce.number(), line_total: z.coerce.number(), unit_cost: z.coerce.number(),
+  id: z.string(), sale_id: z.string(), base_qty: z.coerce.number(), line_total: z.coerce.number(),
   sales: z.object({ payment_status: z.string(), business_date: z.string() }),
 });
 
-type LineaVenta = z.infer<typeof lineaVentaSchema>;
+type LineaVenta = z.infer<typeof lineaVentaSchema> & { unit_cost: number };
 const sumar = (ls: LineaVenta[]): MontoCosto => ({
   total: ls.reduce((t, l) => t + l.line_total, 0), costo: ls.reduce((t, l) => t + l.base_qty * l.unit_cost, 0),
 });
@@ -80,12 +81,14 @@ export async function cargarVentasProducto(companyId: string, variantes: string[
   const lineas: LineaVenta[] = [];
   for (let inicio = 0; ; inicio += POR_PAGINA) {
     const { data, error } = await supabaseErp.from('sale_lines')
-      .select('sale_id, base_qty, line_total, unit_cost, sales!inner(company_id, status, business_date, payment_status)')
+      .select('id, sale_id, base_qty, line_total, sales!inner(company_id, status, business_date, payment_status)')
       .in('variant_id', variantes).eq('sales.company_id', companyId).eq('sales.status', 'confirmada')
       .gte('sales.business_date', desde).lte('sales.business_date', hasta)
       .order('id').range(inicio, inicio + POR_PAGINA - 1);
     if (error) throw new Error(mensajeErp(error, 'No fue posible traer las ventas del producto.'), { cause: error });
-    lineas.push(...z.array(lineaVentaSchema).parse(data ?? []));
+    const pagina = z.array(lineaVentaSchema).parse(data ?? []);
+    const costos = await costosDeRenglonesVenta(companyId, pagina.map((l) => l.id));
+    lineas.push(...pagina.map((l) => ({ ...l, unit_cost: costos.get(l.id) ?? 0 })));
     if ((data ?? []).length < POR_PAGINA) break;
   }
   return {

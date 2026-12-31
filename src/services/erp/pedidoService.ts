@@ -23,6 +23,7 @@ import { supabaseErp } from '@/lib/supabaseErp';
 import type { Pedido, PurchaseOrderLineRow, PurchaseOrderRow } from '@/types/pedidos';
 import type { Json } from '@/types/supabaseErp';
 import type { AcuerdoPedido } from '@/types/pedidoArmado';
+import { costosDePedidos, type CostoRenglon } from './costosService';
 import { acuerdosDePedidos } from './pedidoArmadoService';
 import { seguimientoPedidos } from './rutaService';
 
@@ -33,37 +34,42 @@ function falla(error: unknown, texto: string): never {
 // El nombre del proveedor lo pone el hook (ya tiene la lista).
 type Seguimiento = Pedido['seguimiento'] & { resueltas: Record<string, number> };
 
-const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], general: boolean, seguimiento: Seguimiento | null, acuerdo: AcuerdoPedido | null): Pedido => ({
+const DECIMALES_COSTO = 10_000;
+// 0 si la persona no ve costos.
+const costoDe = (c: CostoRenglon | undefined, general: boolean) =>
+  (c ? Math.round(c.costo * factorGuardado(general, c.comoPagado) * DECIMALES_COSTO) / DECIMALES_COSTO : 0);
+
+const aPedido = (o: PurchaseOrderRow, lineas: PurchaseOrderLineRow[], general: boolean, costos: Map<string, CostoRenglon>, seguimiento: Seguimiento | null, acuerdo: AcuerdoPedido | null): Pedido => ({
   id: o.id, numero: o.number ?? '', proveedorId: o.supplier_id, proveedor: '',
   estado: o.status, llega: o.expected_date ?? hoyGT(new Date(o.created_at)), creado: o.created_at, notas: o.notes,
   motivoCierre: o.close_reason, seguimiento, acuerdo,
   lineas: lineas.filter((l) => l.order_id === o.id).map((l) => ({
     id: l.id, presentacionId: l.presentation_id, variantId: l.variant_id,
     cantidad: Number(l.quantity), recibido: Number(l.qty_received), resuelto: seguimiento?.resueltas[l.id] ?? 0, 
-    costo: Math.round(Number(l.unit_cost) * factorGuardado(general, l.cost_as_paid) * DECIMALES_COSTO) / DECIMALES_COSTO,
+    costo: costoDe(costos.get(l.id), general),
     bonificacion: l.is_bonus, de: l.bonus_of,
   })),
 });
-
-const DECIMALES_COSTO = 10_000;
 
 // Un solo texto literal: supabase-js deduce el tipo de la fila a partir de él.
 const COLUMNAS_PEDIDO = 'id, company_id, supplier_id, number, status, expected_date, notes, created_at, closed_at, close_reason';
 
 async function conLineas(companyId: string, pedidos: PurchaseOrderRow[]): Promise<Pedido[]> {
   if (pedidos.length === 0) return [];
-  const [lineas, seguimientos, acuerdos, proveedores] = await Promise.all([
+  const ids = pedidos.map((o) => o.id);
+  const [lineas, seguimientos, acuerdos, proveedores, costos] = await Promise.all([
     supabaseErp.from('purchase_order_lines')
-      .select('id, order_id, presentation_id, variant_id, quantity, unit_cost, cost_as_paid, qty_received, is_bonus, bonus_of')
-      .in('order_id', pedidos.map((o) => o.id)),
+      .select('id, order_id, presentation_id, variant_id, quantity, qty_received, is_bonus, bonus_of')
+      .in('order_id', ids),
     seguimientoPedidos(companyId),
     acuerdosDePedidos(companyId),
     supabaseErp.from('suppliers').select('id, tax_regime').eq('company_id', companyId).in('id', Array.from(new Set(pedidos.map((o) => o.supplier_id)))),
+    costosDePedidos(companyId, ids),
   ]);
   if (lineas.error ?? proveedores.error) falla(lineas.error ?? proveedores.error, 'No fue posible cargar los pedidos.');
   const generales = new Set((proveedores.data ?? []).filter((p) => p.tax_regime === 'general').map((p) => p.id));
   const acuerdoDe = new Map(acuerdos.map((a) => [a.pedidoId, a]));
-  return pedidos.map((o) => aPedido(o, lineas.data ?? [], generales.has(o.supplier_id), seguimientos?.get(o.id) ?? null, acuerdoDe.get(o.id) ?? null));
+  return pedidos.map((o) => aPedido(o, lineas.data ?? [], generales.has(o.supplier_id), costos, seguimientos?.get(o.id) ?? null, acuerdoDe.get(o.id) ?? null));
 }
 
 // Los más nuevos primero; los borradores no se usan en la tienda.

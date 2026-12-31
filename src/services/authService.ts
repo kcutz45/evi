@@ -22,7 +22,7 @@
  * ---------------------------------------------------------------
  */
 import { AuthApiError, type User } from '@supabase/supabase-js';
-import { borrarMemoria } from '@/lib/memoria';
+import { abrirMemoria, cerrarMemoria } from '@/lib/memoria';
 import { supabase } from '@/lib/supabase';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { AuthUser, Profile } from '@/types/user';
@@ -58,6 +58,7 @@ export async function registrarse(
   if (error) fallar(error);
   // Con un correo ya confirmado, Supabase responde bien pero no envía nada: viene sin identidades.
   if (data.user?.identities?.length === 0) fallar(new AuthApiError('User already registered', 422, 'user_already_exists'));
+  if (data.session) abrirMemoria();
   return {
     usuario: data.user ? toAuthUser(data.user) : null,
     tieneSesion: data.session !== null,
@@ -73,7 +74,7 @@ export async function reenviarConfirmacion(correo: string, volverA: string): Pro
 export async function confirmarConCodigo(correo: string, codigo: string): Promise<void> {
   const { error } = await supabase.auth.verifyOtp({ email: correo, token: codigo, type: 'email' });
   if (error) fallar(error);
-  borrarMemoria();
+  abrirMemoria();
 }
 
 export async function iniciarSesion(correo: string, contrasena: string): Promise<AuthUser> {
@@ -82,8 +83,7 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
     password: contrasena,
   });
   if (error) fallar(error);
-  // Nada de quien usó antes este dispositivo.
-  borrarMemoria();
+  abrirMemoria();
   return toAuthUser(data.user);
 }
 
@@ -106,9 +106,12 @@ export async function soloVende(userId: string): Promise<boolean> {
 // 'local': solo este navegador. Por defecto Supabase cierra la sesión de la
 // persona en todos sus dispositivos (salir en la caja la sacaba del teléfono).
 export async function cerrarSesion(): Promise<void> {
-  borrarMemoria();
+  cerrarMemoria();
   const { error } = await supabase.auth.signOut({ scope: 'local' });
-  if (error) fallar(error);
+  if (!error) return;
+  // Sigue adentro: se vuelve a guardar como siempre.
+  abrirMemoria();
+  fallar(error);
 }
 
 // getUser() y no getSession(): getUser valida el token contra el
@@ -139,7 +142,7 @@ export async function obtenerPerfil(userId: string): Promise<Profile | null> {
 export function escucharCierreDeSesion(alCerrar: () => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((evento) => {
     if (evento !== 'SIGNED_OUT') return;
-    borrarMemoria();
+    cerrarMemoria();
     alCerrar();
   });
   return () => data.subscription.unsubscribe();
@@ -158,4 +161,6 @@ export async function pedirRecuperacion(correo: string, volverA: string): Promis
 export async function cambiarContrasena(nueva: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error) fallar(error);
+  // El enlace pudo abrir una cuenta distinta a la que usaba este dispositivo.
+  abrirMemoria();
 }

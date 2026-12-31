@@ -18,8 +18,10 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { FiltroInventario } from '@/hooks/useInventario';
+import { useVeCostos } from '@/hooks/useVeCostos';
 import type { Vista } from '@/hooks/useVista';
 import { agruparPorCategoria } from '@/lib/categorias';
+import { cn } from '@/lib/cn';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { ICONO_MOVIMIENTO } from './iconosMovimiento';
 import { NOMBRE_MOVIMIENTO } from '@/lib/movimientoInventario';
@@ -132,19 +134,20 @@ function Cuerpo(props: ListaInventarioProps) {
 
 export function ListaInventario(props: ListaInventarioProps) {
   const r = props.resumen;
+  const veCostos = useVeCostos();
   return (
     <div className="flex flex-col gap-3 md:gap-5">
       <header className="flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium text-muted md:text-sm">Existencias y costo</p>
+          <p className="text-xs font-medium text-muted md:text-sm">{veCostos ? 'Existencias y costo' : 'Existencias'}</p>
           <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Inventario</h1>
         </div>
         <Acciones puedeCargar={props.puedeCargar} tipos={props.tipos} />
       </header>
-      <div className="grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
-        <Cifra titulo="Vale el inventario" valor={formatCurrency(r.valor)} />
+      <div className={cn('grid grid-cols-2 gap-2 md:gap-3', veCostos && 'lg:grid-cols-4')}>
+        {veCostos && <Cifra titulo="Vale el inventario" valor={formatCurrency(r.valor)} />}
         <Cifra titulo="Con existencia" valor={String(r.conExistencia)} />
-        <Cifra titulo="Sin costo" valor={String(r.sinCosto)} />
+        {veCostos && <Cifra titulo="Sin costo" valor={String(r.sinCosto)} />}
         <Cifra titulo="Bajos o agotados" valor={String(r.bajos)} />
       </div>
       {props.pendientes > 0 && (

@@ -10,11 +10,17 @@
  * USADO EN:   app/(auth)/cuenta-confirmada/page.tsx
  * ---------------------------------------------------------------
  */
+'use client';
+
 import { ArrowRight, CircleCheck } from 'lucide-react';
+import { useEffect } from 'react';
+import { abrirMemoria } from '@/lib/memoria';
 import { RUTA_LOGIN } from '@/lib/routes';
 import { AvisoCuenta } from './AvisoCuenta';
 
 export function CuentaConfirmada() {
+  // El enlace del correo pudo abrir otra cuenta: nada de quien usó antes este dispositivo.
+  useEffect(abrirMemoria, []);
   return (
     <AvisoCuenta Icon={CircleCheck} titulo="Cuenta confirmada" texto="Su correo quedó verificado. Ingrese para registrar su empresa.">
       {/* Con recarga: si el enlace ya abrió la sesión, el middleware pasa de /login al inicio. */}
