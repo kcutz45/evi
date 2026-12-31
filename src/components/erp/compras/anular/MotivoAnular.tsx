@@ -40,7 +40,7 @@ export function MotivoAnular({ motivo, onMotivo, intento, error, anulando, place
     <>
       <Input label="Motivo de anulación" placeholder={placeholder} maxLength={MOTIVO_MAXIMO}
         value={motivo} onChange={(e) => onMotivo(e.target.value)}
-        error={intento && motivoCorto(motivo) ? `Contanos el motivo (mínimo ${MOTIVO_MINIMO} letras).` : undefined} />
+        error={intento && motivoCorto(motivo) ? `Ingrese el motivo (mínimo ${MOTIVO_MINIMO} letras).` : undefined} />
       {error && <p role="alert" className="rounded-tile bg-gold-soft p-3 text-sm font-medium text-gold-ink ring-1 ring-gold">{error}</p>}
       <button type="submit" disabled={anulando} className={`${BOTON_ANULAR} bg-fuerte text-fuerte-ink hover:bg-fuerte-soft disabled:opacity-40`}>
         {anulando ? 'Anulando…' : textoBoton}

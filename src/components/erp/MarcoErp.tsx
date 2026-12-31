@@ -37,6 +37,7 @@ import { BuscadorErp } from './BuscadorErp';
 import { EstadoErp } from './EstadoErp';
 import { PasoEnPantalla } from './guia/PasoEnPantalla';
 import { HojaAtajos } from './HojaAtajos';
+import { BarraJornada } from './jornada/BarraJornada';
 import { NavInferiorErp } from './NavInferiorErp';
 import { BotonNotificaciones } from './notificaciones/BotonNotificaciones';
 import { HojaNotificaciones } from './notificaciones/HojaNotificaciones';
@@ -93,6 +94,7 @@ function Contenido({ children, onSalir }: { children: ReactNode; onSalir: () => 
   return (
     <>
       <EncabezadoMovil onSalir={onSalir} />
+      <BarraJornada companyId={activa.id} />
       {conPasos && <PasoEnPantalla key={pathname} companyId={activa.id} href={pathname} />}
       {children}
       {usuario && <RecorridoErp userId={usuario.id} ofrecer={!configura} />}

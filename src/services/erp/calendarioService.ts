@@ -18,6 +18,7 @@ import { mensajeErp } from '@/lib/erpErrores';
 import { supabaseErp } from '@/lib/supabaseErp';
 import type { Proveedor } from '@/types/compras';
 import { listarProveedores } from './compraService';
+import { listarFijosPorPagar } from './gastoService';
 import { acuerdosDePedidos } from './pedidoArmadoService';
 
 // Van en la dirección de la consulta: más de esto y la petición sale demasiado larga.
@@ -101,17 +102,18 @@ export async function cargarCalendario(companyId: string, rango: RangoCalendario
   const ve = (...t: TipoCalendario[]) => t.some((x) => tipos.includes(x));
   const proveedores = ve('llega', 'pedir', 'pagar') ? listarProveedores(companyId) : Promise.resolve([]);
   const nada = CALENDARIO_VACIO;
-  const [p, v, o, g, c, l] = await Promise.all([
+  const [p, v, o, g, c, l, fijos] = await Promise.all([
     proveedores,
     ve('pedir') ? visitas(companyId) : nada.visitas,
     ve('llega', 'pedir', 'pagar') ? pedidos(companyId, rango, ve('pagar')) : nada.pedidos,
     ve('pagar') ? pagos(companyId, rango.hasta, proveedores) : nada.pagos,
     ve('cobrar') ? cobros(companyId, rango.hasta) : nada.cobros,
     ve('vence') ? lotes(companyId, rango.hasta) : nada.lotes,
+    ve('pagar') ? listarFijosPorPagar(companyId, rango.hasta) : [],
   ]);
   // Las listas se filtran aquí: sin «pedir» no salen visitas, sin «llega» no salen entregas.
   return {
     proveedores: ve('pedir') ? p : p.map((x) => ({ ...x, pedido: { ...x.pedido, dias: [] } })), visitas: v,
-    pedidos: ve('llega') ? o : o.map((x) => ({ ...x, abierto: false })), pagos: g, cobros: c, lotes: l,
+    pedidos: ve('llega') ? o : o.map((x) => ({ ...x, abierto: false })), pagos: g, cobros: c, lotes: l, fijos,
   };
 }

@@ -12,7 +12,7 @@
  * USADO EN:   hooks/useDetalleAviso.ts, components/erp/notificaciones/HojaNotificaciones.tsx
  * ---------------------------------------------------------------
  */
-import type { DiaDelCalendario, EventoCalendario } from '@/lib/calendarioDia';
+import { ID_FIJO, type DiaDelCalendario, type EventoCalendario } from '@/lib/calendarioDia';
 import { fechaCorta } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { textoExistencia } from '@/lib/inventario';
@@ -24,7 +24,7 @@ export interface RenglonAviso { id: string; titulo: string; detalle: string; hre
 
 // Qué eventos del calendario forman cada aviso.
 const DEL_CALENDARIO: Record<string, (e: EventoCalendario, esHoy: boolean) => boolean> = {
-  pagos: (e) => e.tipo === 'pagar',
+  pagos: (e) => e.tipo === 'pagar' && !e.id.startsWith(ID_FIJO),
   cobros: (e) => e.tipo === 'cobrar' && e.atrasadoDesde !== null,
   atrasados: (e) => e.tipo === 'llega' && e.atrasadoDesde !== null,
   'llegan-hoy': (e, esHoy) => e.tipo === 'llega' && esHoy && e.atrasadoDesde === null,

@@ -11,15 +11,15 @@
  */
 'use client';
 
-import { Banknote, ChevronLeft, ChevronRight, HandCoins, ReceiptText, Search, Truck } from 'lucide-react';
+import { Banknote, HandCoins, ReceiptText, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import type { usePagosHechos } from '@/hooks/usePagosHechos';
 import { sinTildes } from '@/lib/catalogo';
-import { etiquetaDeMes } from '@/lib/dates';
 import { formatCurrency } from '@/lib/formatCurrency';
 import { RUTA_INICIO } from '@/lib/routes';
 import { CabeceraPantalla } from '../../CabeceraPantalla';
+import { ElegirMes } from '../../ElegirMes';
 import { EsqueletoLista } from '../../EsqueletoLista';
 import { EstadoErp } from '../../EstadoErp';
 import { VacioErp } from '../../VacioErp';
@@ -27,17 +27,6 @@ import { PestanasProveedores } from '../PestanasProveedores';
 import { ListaPagosHechos } from './ListaPagosHechos';
 
 type Datos = ReturnType<typeof usePagosHechos>;
-const FLECHA = 'grid size-11 flex-none place-items-center rounded-tile text-dark hover:bg-light disabled:text-muted-faint lg:size-10';
-
-function ElegirMes({ d }: { d: Datos }) {
-  return (
-    <div className="flex items-center justify-between rounded-tile bg-surface ring-1 ring-line sm:w-64">
-      <button type="button" className={FLECHA} aria-label="Mes anterior" onClick={() => d.mover(-1)}><ChevronLeft size={18} aria-hidden /></button>
-      <span className="text-sm font-semibold first-letter:uppercase" aria-live="polite">{etiquetaDeMes(d.mes)}</span>
-      <button type="button" className={FLECHA} aria-label="Mes siguiente" disabled={d.esMesActual} onClick={() => d.mover(1)}><ChevronRight size={18} aria-hidden /></button>
-    </div>
-  );
-}
 
 function Cuerpo({ d, texto }: { d: Datos; texto: string }) {
   if (d.isLoading) return <EsqueletoLista />;
@@ -61,7 +50,7 @@ export function PantallaPagosHechos({ d }: { d: Datos }) {
         ]} />
       <PestanasProveedores />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <ElegirMes d={d} />
+        <ElegirMes mes={d.mes} esMesActual={d.esMesActual} onMover={d.mover} />
         <div className="min-w-0 flex-1">
           <Input icon={<Search size={18} aria-hidden />} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Proveedor, documento o boleta" aria-label="Buscar pagos" />
         </div>

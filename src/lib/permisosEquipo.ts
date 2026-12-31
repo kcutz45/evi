@@ -36,6 +36,7 @@ export const AREAS_PERMISOS: Area[] = [
     'caja.abrir': { titulo: 'Abrir caja', permite: 'Iniciar un turno.' },
     'caja.cerrar': { titulo: 'Cerrar caja', permite: 'Registrar el efectivo contado sin ver el saldo esperado.' },
     'caja.movimiento': { titulo: 'Entradas y salidas de efectivo', permite: 'Registrar ingresos y egresos de efectivo.' },
+    'gasto.registrar': { titulo: 'Registrar gastos', permite: 'Pagar gastos desde cualquier cuenta y manejar los gastos fijos.' },
     'caja.cuadrar': { titulo: 'Conciliar la caja de otra persona', permite: 'Revisar turnos ajenos y ver los totales de la caja.' },
   } },
   { id: 'compras', nombre: 'Compras y proveedores', permisos: {
@@ -60,6 +61,8 @@ export const AREAS_PERMISOS: Area[] = [
   } },
   { id: 'administracion', nombre: 'Administración', permisos: {
     'reportes.ver': { titulo: 'Ver reportes', permite: 'Ver ventas, ganancias y los totales de la caja.' },
+    'sueldo.asistencia': { titulo: 'Marcar días trabajados', permite: 'Anotar quién vino a trabajar, sin ver sueldos.' },
+    'sueldo.pagar': { titulo: 'Ver y pagar sueldos', permite: 'Ver cuánto gana cada empleado, pagarle y dar adelantos.' },
     'autorizacion.decidir': { titulo: 'Decidir autorizaciones', permite: 'Aprobar o rechazar solicitudes.' },
     'bitacora.ver': { titulo: 'Ver la bitácora', permite: 'Ver quién hizo cada cambio.' },
     'config.editar': { titulo: 'Bodegas, cajas y cuentas', permite: 'Configurar la ubicación de venta y las cuentas.' },

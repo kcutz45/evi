@@ -20,8 +20,9 @@ import { DIAS_POR_SEMANA } from '@/lib/constants';
 import { festivoDe } from '@/lib/festivos';
 import { formatCurrency } from '@/lib/formatCurrency';
 import type { TareasDeHoy } from '@/lib/panelHoy';
-import { rutaAbonarCliente, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, rutaCuentaProveedor, rutaPedidoNuevo, rutaProducto, rutaRecibirPedido } from '@/lib/routes';
+import { rutaAbonarCliente, RUTA_COMPRA_DIRECTA, RUTA_EN_CAMINO, rutaCuentaProveedor, rutaPedidoNuevo, rutaProducto, rutaPagarFijo, rutaRecibirPedido } from '@/lib/routes';
 import type { Proveedor } from '@/types/compras';
+import type { FijoPorPagar } from '@/types/gastos';
 
 export const TIPOS_CALENDARIO = ['llega', 'pedir', 'pagar', 'cobrar', 'vence'] as const;
 export type TipoCalendario = (typeof TIPOS_CALENDARIO)[number];
@@ -49,6 +50,8 @@ export interface DatosCalendario {
   pagos: SaldoCalendario[];
   cobros: SaldoCalendario[];
   lotes: LoteCalendario[];
+  // Opcional: la semana guardada en el dispositivo antes de este cambio no los trae.
+  fijos?: FijoPorPagar[];
 }
 
 export const CALENDARIO_VACIO: DatosCalendario = { proveedores: [], visitas: [], pedidos: [], pagos: [], cobros: [], lotes: [] };
@@ -141,6 +144,15 @@ function pagosAcordados(d: DatosCalendario, fecha: string): EventoCalendario[] {
   }));
 }
 
+// Se distinguen de las facturas por su id: el aviso de facturas no los cuenta.
+export const ID_FIJO = 'fijo-';
+function gastosFijos(fijos: FijoPorPagar[], fecha: string, hoy: string): EventoCalendario[] {
+  return fijos.filter((f) => diaVisible(f.vence, hoy) === fecha).map((f) => ({
+    id: `${ID_FIJO}${f.id}`, tipo: 'pagar', titulo: f.nombre, detalle: `Gasto fijo · ${formatCurrency(f.monto)}`,
+    atrasadoDesde: atraso(f.vence, hoy), hecho: false, href: rutaPagarFijo(f.id), accion: TEXTO_TIPO.pagar.accion,
+  }));
+}
+
 function vencimientos(lotes: LoteCalendario[], fecha: string, hoy: string): EventoCalendario[] {
   const grupos = new Map<string, LoteCalendario>();
   for (const l of lotes) {
@@ -164,7 +176,7 @@ export function semanaCalendario(d: DatosCalendario, desde: string, hoy: string,
     fecha,
     festivo: festivoDe(fecha),
     eventos: [
-      ...entregas(d, fecha, hoy), ...porPedir(d, fecha), ...saldos('pagar', d.pagos, fecha, hoy), ...pagosAcordados(d, fecha),
+      ...entregas(d, fecha, hoy), ...porPedir(d, fecha), ...saldos('pagar', d.pagos, fecha, hoy), ...pagosAcordados(d, fecha), ...gastosFijos(d.fijos ?? [], fecha, hoy),
       ...saldos('cobrar', d.cobros, fecha, hoy), ...vencimientos(d.lotes, fecha, hoy),
     ].sort((a, b) => peso(a) - peso(b) || a.titulo.localeCompare(b.titulo)),
   }));
