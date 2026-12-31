@@ -55,7 +55,7 @@ export function useSueldos(companyId: string) {
     // Con jornadaId corrige esa; sin él agrega una en la fecha que se está viendo.
     corregir: (empleadoId: string, jornadaId: string | null, f: FormaJornada, quitar: boolean) =>
       guardar(() => corregirJornada(companyId, jornadaId ? { jornadaId } : { empleadoId, fecha }, f, quitar)),
-    ubicar: (u: Ubicacion, radio: number) => guardar(() => fijarUbicacion(companyId, u, radio)),
+    ubicar: (u: Ubicacion | null, radio: number) => guardar(() => fijarUbicacion(companyId, u, radio)),
     quitarEmpleado: (id: string) => guardar(() => quitarEmpleado(companyId, id)),
   };
 }

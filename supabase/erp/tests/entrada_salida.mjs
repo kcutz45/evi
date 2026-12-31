@@ -1,6 +1,6 @@
 // =====================================================================
 // entrada_salida.mjs — entrada y salida del empleado, y pago por hora
-// PROPÓSITO: Probar 70_entrada_salida.sql: marcar con ubicación, horas y días,
+// PROPÓSITO: Probar 70_entrada_salida.sql y 71_ubicacion_precisa.sql: marcar con ubicación, horas y días,
 //            correcciones con motivo, recibo confirmado y lo que ve cada quien.
 // POR QUÉ EXISTE: De aquí sale lo que se le paga a cada persona.
 // DEPENDE DE: @electric-sql/pglite instalado en la carpeta actual.
@@ -95,7 +95,26 @@ await q(LUGAR, [E, j({ ...AQUI, radius: 150 })]);
 await as(U.vendedor);
 ok('dentro', (await q(MARCA, [E, j({ kind: 'revision', ...AQUI })]))[0].r === 'dentro');
 ok('fuera', (await q(MARCA, [E, j({ kind: 'revision', ...LEJOS })]))[0].r === 'fuera');
-ok('un GPS impreciso no aleja el límite más de 100 m', (await q(MARCA, [E, j({ kind: 'revision', ...LEJOS, accuracy: 99999 })]))[0].r === 'fuera');
+ok('una señal muy imprecisa no prueba nada', (await q(MARCA, [E, j({ kind: 'revision', ...LEJOS, accuracy: 99999 })]))[0].r === 'sin_ubicacion');
+await as(U.dueno);
+for (const r of [4, 21, 0, -5, '5.5', '']) await falla(`radio «${r}» no vale`, LUGAR, [E, j({ radius: r })], 'UBICACION_INVALIDA');
+await falla('ni media ubicación', LUGAR, [E, j({ lat: 14.6, radius: 20 })], 'UBICACION_INVALIDA');
+await q(LUGAR, [E, j({ radius: 20 })]);
+const lugar = await una(`select lat, lng, radius from work_places where company_id=$1`, [E]);
+ok('cambiar los metros no mueve el lugar', lugar.radius === 20 && lugar.lat === AQUI.lat && lugar.lng === AQUI.lng, j(lugar));
+await as(U.otro);
+await falla('sin lugar fijado no hay metros que cambiar', LUGAR, [E2, j({ radius: 10 })], 'UBICACION_INVALIDA');
+await falla('ni los de otro negocio', LUGAR, [E, j({ radius: 5 })], 'SOLO_DUENO');
+await as(U.vendedor);
+// Un grado de latitud son 111,195 m.
+const aMetros = async (metros, accuracy) => (await q(MARCA, [E, j({ kind: 'revision', lat: AQUI.lat + metros / 111195, lng: AQUI.lng, accuracy })]))[0].r;
+ok('en el local, dentro', (await aMetros(10, 15)) === 'dentro' && (await aMetros(18, 5)) === 'dentro');
+ok('el margen llega a 10 m, no más', (await aMetros(29, 10)) === 'dentro' && (await aMetros(32, 10)) === 'fuera' && (await aMetros(32, 20)) === 'sin_ubicacion');
+ok('en la otra cuadra, fuera', (await aMetros(100, 20)) === 'fuera' && (await aMetros(140, 50)) === 'fuera');
+ok('si la señal no alcanza para saberlo, no se afirma nada', (await aMetros(60, 45)) === 'sin_ubicacion' && (await aMetros(5, 80)) === 'sin_ubicacion');
+await as(U.dueno); await q(LUGAR, [E, j({ radius: 5 })]); await as(U.vendedor);
+ok('con 5 m', (await aMetros(4, 5)) === 'dentro' && (await aMetros(14, 10)) === 'dentro' && (await aMetros(20, 10)) === 'fuera');
+await as(U.dueno); await q(LUGAR, [E, j({ radius: 20 })]); await as(U.vendedor);
 ok('sin ubicación', (await q(MARCA, [E, j({ kind: 'revision', lat: 'NaN', lng: 'x' })]))[0].r === 'sin_ubicacion');
 ok('no se guarda más de una comprobación cada 10 minutos', Number((await una(`select count(*) n from work_checks`)).n) === 1);
 ok('no se guardan las coordenadas del empleado', !/14\.6/.test(j(await una(`select json_agg(c) a, (select json_agg(s) from work_shifts s) b, (select json_agg(l) from audit_log l) d from work_checks c`))));
@@ -212,6 +231,7 @@ await as(null, 'anon');
 await falla('sin sesión no', MARCA, [E, j({ kind: 'entrada' })], 'permission denied');
 await as(null);
 await db.exec(leer('70_entrada_salida.sql'));
+await db.exec(leer('71_ubicacion_precisa.sql'));
 await as(U.dueno);
 ok('se puede volver a correr', (await tablero()).empleados.length === 3);
 

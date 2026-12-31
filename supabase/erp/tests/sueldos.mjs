@@ -203,6 +203,7 @@ ok('gastos = libro', (await suma(`select sum(amount) n from expenses where compa
 ok('pagos de sueldo = gastos de sueldo', (await suma(`select sum(total) n from payroll_payments where company_id=$1 and status='confirmado'`)) === (await suma(`select sum(amount) n from expenses where company_id=$1 and payroll and status='confirmado'`)));
 await db.exec(leer('69_sueldos.sql'));
 await db.exec(leer('70_entrada_salida.sql'));
+await db.exec(leer('71_ubicacion_precisa.sql'));
 await as(U.dueno);
 ok('volver a correrlo no cambia nada', (await tablero()).empleados.length === 2);
 

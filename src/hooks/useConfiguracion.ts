@@ -34,7 +34,7 @@ export function useConfiguracion(companyId: string, esDueno: boolean) {
   return {
     lugar, isLoading, error, recargar, enviando: envio.enviando, errorEnvio: envio.error, limpiar: envio.cerrarError,
     guardarDatos: (d: DatosNegocio) => guardar(() => actualizarEmpresa(companyId, d), recargarEmpresas),
-    ubicar: (u: Ubicacion, radio: number) => guardar(() => fijarUbicacion(companyId, u, radio), recargar),
+    ubicar: (u: Ubicacion | null, radio: number) => guardar(() => fijarUbicacion(companyId, u, radio), recargar),
   };
 }
 
