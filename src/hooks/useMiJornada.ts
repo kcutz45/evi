@@ -16,7 +16,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { avisoDeMarca } from '@/lib/jornadas';
-import { pedirUbicacion, ubicacionPermitida } from '@/lib/ubicacion';
+import { pedirUbicacion, ubicacionPermitida, type FallaUbicacion } from '@/lib/ubicacion';
 import { cargarMiJornada, confirmarRecibido, marcar } from '@/services/erp/jornadaService';
 import type { MiJornada } from '@/types/jornada';
 
@@ -30,6 +30,8 @@ interface JornadaState {
   errorCarga: string | null;
   error: string | null;
   aviso: string | null;
+  // Por qué el teléfono no dio la ubicación en la última marca.
+  falla: FallaUbicacion | null;
   cargar: (companyId: string) => Promise<void>;
   marcar: (tipo: 'entrada' | 'salida') => Promise<void>;
   confirmar: (pagoId: string) => Promise<void>;
@@ -54,10 +56,10 @@ export const useMiJornada = create<JornadaState>()((set, get) => {
     }
   };
   return {
-    companyId: null, datos: null, cargado: false, enviando: false, errorCarga: null, error: null, aviso: null,
+    companyId: null, datos: null, cargado: false, enviando: false, errorCarga: null, error: null, aviso: null, falla: null,
     cargar: async (companyId) => {
       // Al cambiar de empresa no puede quedar la jornada de la anterior.
-      if (get().companyId !== companyId) set({ companyId, datos: null, cargado: false, error: null });
+      if (get().companyId !== companyId) set({ companyId, datos: null, cargado: false, error: null, falla: null });
       try {
         const datos = await cargarMiJornada(companyId);
         if (get().companyId === companyId) set({ datos, cargado: true, errorCarga: null });
@@ -67,6 +69,7 @@ export const useMiJornada = create<JornadaState>()((set, get) => {
     },
     marcar: (tipo) => enviar(async (companyId) => {
       const { u, falla } = await pedirUbicacion();
+      set({ falla });
       return avisoDeMarca(tipo, await marcar(companyId, tipo, u), falla);
     }),
     confirmar: (pagoId) => enviar(async (companyId) => { await confirmarRecibido(companyId, pagoId); return 'Pago confirmado.'; }),
